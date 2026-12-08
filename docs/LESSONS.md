@@ -31,3 +31,5 @@
    Check `text/full.txt` around those lectures before making them.
 16. Code slides: keep code lines short (≤ ~40 chars incl. comments) or the font gets small; put extra info
    (like hex codes) in the step `note`. Lists with 5-6 points use tighter spacing automatically.
+17. CS501 L01 (16:29, 98 beats): voice ~25 min per shard, render ~10 min; whole run ~45 min. One retry on a
+   very short sentence ("पहला सवाल।"): very short sentences are now joined to the next one before Parler.

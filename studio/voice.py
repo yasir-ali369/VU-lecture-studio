@@ -52,7 +52,14 @@ def split_sentences(text, max_len=190):
             p = p[cut + 1:].strip()
         if p:
             out.append(p)
-    return out
+    # very short sentences ("पहला सवाल।") come out garbled on their own: join them to the next one
+    merged = []
+    for p in out:
+        if merged and len(merged[-1]) < 28 and len(merged[-1]) + len(p) <= max_len + 30:
+            merged[-1] = merged[-1] + " " + p
+        else:
+            merged.append(p)
+    return merged
 
 
 def _run(args):
