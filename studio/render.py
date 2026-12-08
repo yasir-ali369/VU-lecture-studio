@@ -227,7 +227,7 @@ def youtube_text(lec, sub, chaps, total, cfg):
     desc += [f"What this video explains ({code} {which}):"]
     desc += [f"- {t}" for t in topics]
     desc += ["", "Short, easy Urdu explanations of VU lectures with examples, code and MCQs for midterm and "
-             "final term preparation. Subscribe and share with your VU class group."]
+             "final term preparation. Subscribe to VU HUB and share with your VU class group."]
     if chaps:
         desc += ["", "Chapters:"] + [f"{fmt_ts(t)} {c}" for t, c in chaps]
     hs = []

@@ -1,5 +1,8 @@
 # Owner rules (always follow) — every new owner instruction is added here
 
+Channel name: **VU HUB** (logo + banner: `branding/`, made by `tools/branding.py`; original design, never the
+university's own logo).
+
 ## Videos
 - **One video per lecture**, lecture by lecture. Every subject = one folder on the `videos` branch
   (= one YouTube playlist): `videos/<CODE>/<CODE>-LNN.mp4` + thumbnail + YouTube text.
