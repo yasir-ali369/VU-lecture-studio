@@ -33,3 +33,7 @@
    (like hex codes) in the step `note`. Lists with 5-6 points use tighter spacing automatically.
 17. CS501 L01 (16:29, 98 beats): voice ~25 min per shard, render ~10 min; whole run ~45 min. One retry on a
    very short sentence ("पहला सवाल।"): very short sentences are now joined to the next one before Parler.
+18. CS501 handout tables/figures are NOT in the split text (e.g. L02 expression tables, code-size table). Rebuild
+   them from the surrounding text + the textbook (Heuring & Jordan) and double-check the numbers; the
+   handout also has typos (L02 says 3-address = 22 bytes accessed, its own sum gives 19 → use 19).
+   Code slides with 16 lines are too small on a phone: split into two slides (≤ ~10 lines each).

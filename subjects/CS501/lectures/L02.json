@@ -1,0 +1,786 @@
+{
+  "subject": "CS501",
+  "lecture": 2,
+  "title": "Instruction Set Architecture",
+  "thumb_title": "ISA Types, Addressing Modes & RISC vs CISC",
+  "slides": [
+    {
+      "type": "title",
+      "heading": "Instruction Set Architecture",
+      "sub": "Machine Types • Instruction Formats • Addressing Modes • RISC vs CISC",
+      "say": "आज हम इंस्ट्रक्शन सेट आर्किटेक्चर को डिटेल में समझेंगे। मशीनों की क़िस्में, फ़ोर, थ्री, टू, वन और ज़ीरो एड्रेस इंस्ट्रक्शन्स, एड्रेसिंग मोड्स, और रिस्क और सिस्क का फ़र्क़। ये पूरा लेक्चर एग्ज़ाम के लिए बहुत इम्पॉर्टेंट है, और आख़िर में क्विज़ भी है, तो एंड तक ज़रूर देखें।"
+    },
+    {
+      "type": "points",
+      "heading": "3 Classes of ISA (by operand storage)",
+      "chapter": "Classes of ISA",
+      "points": [
+        {
+          "text": "Accumulator based machines",
+          "detail": "1-address machines",
+          "say": "सी पी यू इंस्ट्रक्शन्स और डेटा को कहाँ रखता है, इस बेस पर आई एस ए की तीन क़िस्में हैं। पहली है अक्यूमुलेटर बेस्ड मशीन्स।"
+        },
+        {
+          "text": "Stack based machines",
+          "detail": "0-address machines",
+          "say": "दूसरी है स्टैक बेस्ड मशीन्स।"
+        },
+        {
+          "text": "General Purpose Register (GPR) machines",
+          "detail": "Many registers inside the CPU",
+          "say": "और तीसरी है जनरल पर्पज़ रजिस्टर मशीन्स, यानी जी पी आर मशीन्स। अब तीनों को एक एक करके देखते हैं।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Accumulator Based Machines",
+      "points": [
+        {
+          "text": "Accumulator holds one source operand + the result",
+          "detail": "It 'accumulates' data",
+          "say": "अक्यूमुलेटर मशीन में एक ख़ास रजिस्टर होता है, जिसे अक्यूमुलेटर कहते हैं। ये एक सोर्स ऑपरेंड को भी रखता है और ऑपरेशन का रिज़ल्ट भी, यानी डेटा को जमा करता है।"
+        },
+        {
+          "text": "Only the other operand's address is given",
+          "detail": "Accumulator never holds an address → 1-address machine",
+          "say": "दूसरे ऑपरेंड का सिर्फ़ एड्रेस देना पड़ता है, और अक्यूमुलेटर ख़ुद कभी एड्रेस नहीं रखता। इसलिए इन्हें वन एड्रेस मशीन्स कहते हैं।"
+        },
+        {
+          "text": "Usually only one accumulator register",
+          "say": "इनमें अक्यूमुलेटर रजिस्टर्स बहुत कम होते हैं, आम तौर पर सिर्फ़ एक।"
+        },
+        {
+          "text": "Useful when memory was expensive",
+          "detail": "Today limited use, weak for long expressions",
+          "say": "ये मशीन्स उस वक़्त फ़ायदेमंद थीं जब मेमोरी बहुत महंगी थी। अब मेमोरी सस्ती है, और बहुत से ऑपरेंड्स वाले एक्सप्रेशन्स के लिए ये अच्छी नहीं, इसलिए इनका इस्तेमाल बहुत कम है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Stack Based Machines",
+      "points": [
+        {
+          "text": "Stack = registers in LIFO order",
+          "detail": "Last In, First Out",
+          "say": "स्टैक रजिस्टर्स का एक ग्रुप है जो लिफ़ो ऑर्डर में चलता है, यानी लास्ट इन, फ़र्स्ट आउट।"
+        },
+        {
+          "text": "PUSH stores, POP takes out",
+          "detail": "First stored = last accessed",
+          "say": "पुश से डेटा स्टोर होता है और पॉप से बाहर आता है। जो चीज़ सबसे पहले रखी, वो सबसे आख़िर में निकलेगी।"
+        },
+        {
+          "text": "Analogy: plate dispenser in a cafeteria",
+          "say": "इसकी मिसाल है कैफ़ेटेरिया में प्लेट्स का ढेर। सबसे ऊपर वाली प्लेट पहले उठती है, जो सबसे आख़िर में रखी गई थी।"
+        },
+        {
+          "text": "Operations use Top Of Stack (TOS)",
+          "detail": "No operand address needed → 0-address machine",
+          "say": "अरिथमेटिक और लॉजिक ऑपरेशन्स ऑपरेंड्स को स्टैक के टॉप से उठाते हैं और रिज़ल्ट वापस टॉप पर पुश करते हैं। कोई एड्रेस देने की ज़रूरत नहीं, इसलिए इन्हें ज़ीरो एड्रेस मशीन्स कहते हैं।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "General Purpose Register Machines",
+      "points": [
+        {
+          "text": "Many registers, no dedicated function",
+          "detail": "64 registers → a 6-bit field selects one",
+          "say": "जी पी आर मशीन में सी पी यू के अंदर बहुत से रजिस्टर्स होते हैं, जिनका कोई फ़िक्स काम नहीं, किसी भी काम में यूज़ हो सकते हैं। रजिस्टर पहचानने के लिए थोड़े बिट्स काफ़ी हैं, जैसे चौंसठ रजिस्टर्स में से एक चुनने के लिए छह बिट्स।"
+        },
+        {
+          "text": "Registers are faster than cache",
+          "detail": "Easy for the compiler to use",
+          "say": "सी पी यू रजिस्टर्स कैश मेमोरी से भी फ़ास्ट होते हैं, और कंपाइलर इन्हें आसानी से और अच्छे तरीक़े से यूज़ करता है।"
+        },
+        {
+          "text": "Hold variables → less memory traffic",
+          "detail": "Faster execution, smaller code size",
+          "say": "वेरिएबल्स रजिस्टर्स में रखने से मेमोरी ट्रैफ़िक कम होता है, स्पीड बढ़ती है, और कोड साइज़ भी छोटा होता है, क्योंकि रजिस्टर का नाम लिखने में मेमोरी एड्रेस से कम बिट्स लगते हैं।"
+        },
+        {
+          "text": "Can hold data, addresses and pointers",
+          "say": "रजिस्टर्स डेटा के साथ एड्रेसेज़ और पॉइंटर्स भी रख सकते हैं, यानी एड्रेस का एड्रेस। इससे प्रोग्रामर को फ़्लेक्सिबिलिटी मिलती है।"
+        },
+        {
+          "text": "Special (transparent) registers too",
+          "detail": "SP, PC, MAR, MDR, flags",
+          "say": "इनमें कुछ स्पेशल पर्पज़ रजिस्टर्स भी होते हैं जो प्रोग्रामर को नहीं मिलते, जैसे स्टैक पॉइंटर, प्रोग्राम काउंटर, मेमोरी एड्रेस रजिस्टर, मेमोरी डेटा रजिस्टर, और फ़्लैग्स रजिस्टर।"
+        }
+      ],
+      "say_after": "एक बात याद रखें, असल में ज़्यादातर मशीन्स इन तीनों का मिक्सचर होती हैं।"
+    },
+    {
+      "type": "definition",
+      "heading": "Instruction Set",
+      "chapter": "Instruction Set & its Elements",
+      "term": "Instruction Set",
+      "meaning": "The collection of all machine language commands that a processor can understand and execute.",
+      "say": "अब आता है इंस्ट्रक्शन सेट। इंस्ट्रक्शन सेट उन तमाम मशीन लैंग्वेज कमांड्स का कलेक्शन है, जिन्हें प्रोसेसर समझ सकता है और एग्ज़ीक्यूट कर सकता है।"
+    },
+    {
+      "type": "points",
+      "heading": "4 Essential Elements of an Instruction",
+      "points": [
+        {
+          "text": "Type of operation → op-code field",
+          "detail": "mov, add, jmp = mnemonics; op-code = bit pattern",
+          "say": "हर इंस्ट्रक्शन में चार ज़रूरी चीज़ें होती हैं। पहली, कौन सा ऑपरेशन करना है, जो ऑप कोड फ़ील्ड में होता है। ध्यान रहे, मूव, ऐड, जंप ये असेंबली नेमॉनिक्स हैं, जबकि ऑप कोड सिर्फ़ बिट पैटर्न है। एग्ज़ाम में ये कन्फ़्यूज़ न करें।"
+        },
+        {
+          "text": "Where to find source operand(s)",
+          "detail": "Registers, memory, I/O, or immediate (in instruction)",
+          "say": "दूसरी, सोर्स ऑपरेंड्स कहाँ से मिलेंगे। ये सी पी यू रजिस्टर्स, मेमोरी या आई ओ में हो सकते हैं, या इंस्ट्रक्शन के अंदर ही, जिन्हें इमीडिएट ऑपरेंड्स कहते हैं।"
+        },
+        {
+          "text": "Where to store the result",
+          "detail": "Registers, memory cells or I/O locations",
+          "say": "तीसरी, रिज़ल्ट कहाँ स्टोर होगा, यानी रजिस्टर, मेमोरी या आई ओ लोकेशन।"
+        },
+        {
+          "text": "Source of the next instruction",
+          "detail": "Implicit normally; encoded only for a branch",
+          "say": "और चौथी, अगली इंस्ट्रक्शन कहाँ से आएगी। नॉर्मली अगली इंस्ट्रक्शन सीक्वेंस में होती है, तो इसे लिखने की ज़रूरत नहीं। लेकिन ब्रांच, सबरूटीन कॉल या इंटरप्ट सर्विस रूटीन की कॉल में ये इंस्ट्रक्शन में लिखना पड़ता है।"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "Example: add cx, dx",
+      "lang": "nasm",
+      "compile": false,
+      "code": "add cx, dx   ; cx = cx + dx",
+      "steps": [
+        {
+          "lines": [
+            1
+          ],
+          "note": "Type: arithmetic. Op-code of add = 0000. Result is stored in cx.",
+          "say": "एक मिसाल देखें। ऐड सी एक्स, डी एक्स में डी एक्स का कंटेंट सी एक्स में जुड़ता है, और रिज़ल्ट सी एक्स में ही स्टोर होता है। ये अरिथमेटिक इंस्ट्रक्शन है, और इस मिसाल में ऐड का ऑप कोड ज़ीरो ज़ीरो ज़ीरो ज़ीरो है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Instruction Formats (by addresses)",
+      "chapter": "4, 3, 2, 1, 0-Address Instructions",
+      "points": [
+        {
+          "text": "4-address: 2 sources + destination + next instr.",
+          "detail": "Rare (next address is redundant); used in micro-coded control",
+          "say": "अब इंस्ट्रक्शन्स को एड्रेसेज़ की गिनती पर बाँटते हैं। फ़ोर एड्रेस इंस्ट्रक्शन में दो सोर्स ऑपरेंड्स, डेस्टिनेशन, और अगली इंस्ट्रक्शन का एड्रेस होता है। ये कम मिलती है, क्योंकि अगली इंस्ट्रक्शन वैसे भी साथ में पड़ी होती है, तो उसका एड्रेस फ़ालतू है। ये माइक्रो कोडेड कंट्रोल यूनिट में यूज़ होती है।"
+        },
+        {
+          "text": "3-address: 2 sources + destination",
+          "say": "थ्री एड्रेस इंस्ट्रक्शन में दो सोर्स ऑपरेंड्स और एक डेस्टिनेशन का एड्रेस होता है।"
+        },
+        {
+          "text": "2-address: one field = source AND destination",
+          "detail": "Fields: op-code, src/dest, second source",
+          "say": "टू एड्रेस इंस्ट्रक्शन में तीन फ़ील्ड्स हैं। ऑप कोड, फिर एक फ़ील्ड जो सोर्स भी है और डेस्टिनेशन भी, और तीसरी फ़ील्ड दूसरे सोर्स के लिए। यानी एक फ़ील्ड के दो काम।"
+        },
+        {
+          "text": "1-address: accumulator is implicit",
+          "detail": "Accumulator holds one operand and the result",
+          "say": "वन एड्रेस इंस्ट्रक्शन में अक्यूमुलेटर एक ऑपरेंड और रिज़ल्ट रखता है, और उसका एड्रेस लिखने की ज़रूरत नहीं, क्योंकि वो इम्प्लिसिट है।"
+        },
+        {
+          "text": "0-address: stack holds operands + result",
+          "detail": "Only the op-code field",
+          "say": "और ज़ीरो एड्रेस इंस्ट्रक्शन स्टैक यूज़ करती है। ऑपरेशन टॉप और उसके नीचे वाली वैल्यू पर होता है, रिज़ल्ट टॉप पर जाता है। इसमें सिर्फ़ ऑप कोड की फ़ील्ड होती है।"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "a = (b+c)*d - e  (3 & 2-address)",
+      "chapter": "Example: a = (b+c)*d - e",
+      "lang": "nasm",
+      "compile": false,
+      "code": "; 3-address\nadd a, b, c   ; a = b + c\nmul a, a, d   ; a = a * d\nsub a, a, e   ; a = a - e\n\n; 2-address\nload a, b     ; a = b\nadd  a, c     ; a = a + c\nmul  a, d     ; a = a * d\nsub  a, e     ; a = a - e",
+      "steps": [
+        {
+          "lines": [
+            [
+              1,
+              4
+            ]
+          ],
+          "note": "3 instructions. Pseudo-code, not real machine language.",
+          "say": "अब एक एक्सप्रेशन को सब फ़ॉर्मैट्स में लिखते हैं, ए बराबर बी प्लस सी, गुणा डी, माइनस ई। थ्री एड्रेस में सिर्फ़ तीन इंस्ट्रक्शन्स लगती हैं। पहले बी और सी जोड़ कर ए में, फिर ए को डी से मल्टिप्लाई, फिर ई माइनस। ये सूडो कोड है, असली मशीन लैंग्वेज नहीं।"
+        },
+        {
+          "lines": [
+            [
+              6,
+              10
+            ]
+          ],
+          "note": "4 instructions: first copy b into a, because a is both source and destination.",
+          "say": "टू एड्रेस में एक फ़ील्ड सोर्स भी है और डेस्टिनेशन भी, इसलिए पहले बी को ए में लोड करना पड़ता है। फिर ऐड, मल्टिप्लाई और सब्ट्रैक्ट। कुल चार इंस्ट्रक्शन्स।"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "a = (b+c)*d - e  (1-address)",
+      "lang": "nasm",
+      "compile": false,
+      "code": "; 1-address (accumulator)\nlda b   ; acc = b\nadd c   ; acc = acc + c\nmul d   ; acc = acc * d\nsub e   ; acc = acc - e\nsta a   ; a = acc",
+      "steps": [
+        {
+          "lines": [
+            [
+              1,
+              6
+            ]
+          ],
+          "note": "5 instructions: load acc, work on it, store acc into a.",
+          "say": "वन एड्रेस में सारा काम अक्यूमुलेटर में होता है। पहले बी लोड करो, फिर सी ऐड, डी से मल्टिप्लाई, ई सब्ट्रैक्ट, और आख़िर में अक्यूमुलेटर को ए में स्टोर करो। पाँच इंस्ट्रक्शन्स।"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "a = (b+c)*d - e  (0-address)",
+      "lang": "nasm",
+      "compile": false,
+      "code": "; 0-address (stack)\npush b\npush c\nadd      ; b+c on top\npush d\nmul      ; (b+c)*d\npush e\nsub      ; (b+c)*d - e\npop a    ; a = result",
+      "steps": [
+        {
+          "lines": [
+            [
+              1,
+              9
+            ]
+          ],
+          "note": "8 instructions: push operands, op works on the top two, pop result into a.",
+          "say": "ज़ीरो एड्रेस में बी और सी पुश करो, ऐड दोनों को उठा कर जोड़ता है और रिज़ल्ट टॉप पर रखता है। फिर डी पुश करके मल्टिप्लाई, ई पुश करके सब्ट्रैक्ट, और आख़िर में पॉप ए। आठ इंस्ट्रक्शन्स।"
+        }
+      ],
+      "say_after": "तो देखा आपने, एड्रेसेज़ कम होते जाते हैं तो इंस्ट्रक्शन्स की गिनती बढ़ती जाती है। हैंडआउट में दूसरी मिसाल ज़ेड बराबर फ़ोर, ए प्लस बी, माइनस सिक्सटीन, सी प्लस अट्ठावन भी इसी तरीक़े से हल होती है।"
+    },
+    {
+      "type": "points",
+      "heading": "Comparison: Basis & Assumptions",
+      "chapter": "Comparing Instruction Formats",
+      "points": [
+        {
+          "text": "Compare by: code size & memory accesses",
+          "detail": "Bigger code → more memory; more accesses → slower",
+          "say": "अब इन फ़ॉर्मैट्स को दो चीज़ों पर कम्पेयर करते हैं। कोड साइज़, जितना बड़ा कोड, उतनी ज़्यादा मेमोरी। और मेमोरी एक्सेसेज़, जितने ज़्यादा एक्सेस, उतना ज़्यादा टाइम, क्योंकि मेमोरी स्लो होती है।"
+        },
+        {
+          "text": "Op-code = 1 byte (2^8 = 256 instructions)",
+          "say": "कुछ असम्प्शन्स। ऑप कोड एक बाइट का है, यानी दो सौ छप्पन इंस्ट्रक्शन्स बन सकती हैं।"
+        },
+        {
+          "text": "Memory = 16 MB, byte addressable",
+          "detail": "So each address / operand = 24 bits = 3 bytes",
+          "say": "मेमोरी सोलह मेगाबाइट्स की है और बाइट एड्रेसेबल है, इसलिए हर एड्रेस चौबीस बिट्स का, यानी तीन बाइट्स। ऑपरेंड भी चौबीस बिट्स का है।"
+        },
+        {
+          "text": "Address bus = 24 bits, data bus = 8 bits",
+          "say": "एड्रेस बस चौबीस बिट्स की और डेटा बस आठ बिट्स की है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Code Size & Bytes Accessed",
+      "points": [
+        {
+          "text": "4-address: 13 bytes code, 22 bytes accessed",
+          "detail": "1+3+3+3+3 = 13; 13 fetch + 6 operands + 3 store = 22",
+          "say": "फ़ोर एड्रेस में कोड साइज़ तेरह बाइट्स है, एक ऑप कोड और चार एड्रेसेज़ के तीन तीन बाइट्स। मेमोरी एक्सेस बाईस बाइट्स, तेरह फ़ेच, छह सोर्स ऑपरेंड्स, और तीन रिज़ल्ट स्टोर। अगली इंस्ट्रक्शन का एड्रेस फ़ेच के साथ ही आ चुका है।"
+        },
+        {
+          "text": "3-address: 10 bytes code, 19 bytes accessed",
+          "detail": "1+3+3+3 = 10; 10 + 6 + 3 = 19",
+          "say": "थ्री एड्रेस में कोड दस बाइट्स, और एक्सेस दस प्लस छह प्लस तीन, यानी उन्नीस बाइट्स।"
+        },
+        {
+          "text": "2-address: 7 bytes code, 16 bytes accessed",
+          "detail": "1+3+3 = 7; 7 + 6 + 3 = 16",
+          "say": "टू एड्रेस में कोड सात बाइट्स, और एक्सेस सोलह बाइट्स।"
+        },
+        {
+          "text": "1-address: 4 bytes code, 7 bytes accessed",
+          "detail": "1+3 = 4; 4 + 3 + 0 (result stays in accumulator)",
+          "say": "वन एड्रेस में कोड चार बाइट्स, और एक्सेस सिर्फ़ सात बाइट्स, क्योंकि रिज़ल्ट अक्यूमुलेटर में ही रहता है, मेमोरी में स्टोर नहीं होता।"
+        },
+        {
+          "text": "0-address: 1 byte code, 10 bytes accessed",
+          "detail": "1 fetch + 6 operands + 3 store = 10",
+          "say": "और ज़ीरो एड्रेस में कोड सिर्फ़ एक बाइट, लेकिन एक्सेस दस बाइट्स। ये नंबर्स एग्ज़ाम में अक्सर आते हैं, इन्हें याद कर लें।"
+        }
+      ]
+    },
+    {
+      "type": "definition",
+      "heading": "Half Addresses (1½-address)",
+      "term": "Half address",
+      "meaning": "A CPU register needs fewer bits than a memory address, so a register field is called a 'half address'. One memory address + one register = 1½-address instruction.",
+      "example": "mov al, [34h]   •   Real machines mix 3, 2, 1, 0 & 1½ (e.g. VAX 11)",
+      "say": [
+        "अब तक हमने मेमोरी एड्रेसेज़ की बात की। रजिस्टर को पहचानने के लिए मेमोरी एड्रेस से बहुत कम बिट्स लगते हैं, इसलिए रजिस्टर एड्रेस को हाफ़ एड्रेस कहते हैं।",
+        "जिस इंस्ट्रक्शन में एक मेमोरी एड्रेस और एक रजिस्टर हो, वो वन एंड हाफ़ एड्रेस इंस्ट्रक्शन है, जैसे मूव ए एल, ब्रैकेट थर्टी फ़ोर हेक्स।",
+        "और असल मशीन्स इतनी सिंपल नहीं होतीं। उनमें थ्री, टू, वन, ज़ीरो और वन एंड हाफ़, सब तरह की इंस्ट्रक्शन्स मिली होती हैं। जैसे वैक्स इलेवन में सब क्लासेज़ की इंस्ट्रक्शन्स हैं।"
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Machines by Operand Location",
+      "chapter": "Load-Store, Register-Memory, Memory-Memory",
+      "points": [
+        {
+          "text": "Load-store (register-register)",
+          "detail": "ALU uses only registers; only load/store touch memory",
+          "say": "अब मशीनों को इस बेस पर बाँटते हैं कि ए एल यू इंस्ट्रक्शन्स मेमोरी से डेटा लेती हैं या नहीं। अगर ए एल यू सिर्फ़ रजिस्टर्स यूज़ करे, तो वो लोड स्टोर मशीन है।"
+        },
+        {
+          "text": "Register-memory",
+          "detail": "Some operands in memory, some in registers",
+          "say": "दूसरी है रजिस्टर मेमोरी मशीन, जहाँ कुछ ऑपरेंड्स मेमोरी में और कुछ रजिस्टर्स में होते हैं।"
+        },
+        {
+          "text": "Memory-memory",
+          "detail": "All operands in memory",
+          "say": "और तीसरी मेमोरी मेमोरी मशीन, जहाँ सारे ऑपरेंड्स मेमोरी में होते हैं। एक ए एल यू इंस्ट्रक्शन में मेमोरी ऑपरेंड्स ज़ीरो से तीन तक हो सकते हैं।"
+        },
+        {
+          "text": "SPARC, MIPS, PowerPC, ALPHA",
+          "detail": "0 memory addresses, max 3 operands",
+          "say": "मिसालें याद कर लें। स्पार्क, मिप्स, पावर पी सी और अल्फ़ा में ज़ीरो मेमोरी एड्रेसेज़ और ज़्यादा से ज़्यादा तीन ऑपरेंड्स।"
+        },
+        {
+          "text": "x86, 68x series",
+          "detail": "1 memory address, max 2 operands",
+          "say": "और एक्स एटी सिक्स और सिक्सटी एट एक्स सीरीज़ में एक मेमोरी एड्रेस और ज़्यादा से ज़्यादा दो ऑपरेंड्स।"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Load-Store Machines",
+      "left": {
+        "title": "Advantages",
+        "items": [
+          "Simple, fixed-length instructions",
+          "Simple code generation model",
+          "Similar clock cycles per instruction"
+        ]
+      },
+      "right": {
+        "title": "Disadvantages",
+        "items": [
+          "Higher instruction count (extra load/store)",
+          "Fixed size wastes bits in unused fields"
+        ]
+      },
+      "say": [
+        "लोड स्टोर मशीन्स को रजिस्टर टू रजिस्टर मशीन्स भी कहते हैं। ये आम तौर पर वन एंड हाफ़ एड्रेस फ़ॉर्मैट यूज़ करती हैं। लोड मेमोरी से डेटा रजिस्टर में लाता है, बाक़ी इंस्ट्रक्शन्स रजिस्टर्स पर काम करती हैं, और स्टोर रिज़ल्ट वापस मेमोरी में रखता है। ज़्यादातर रिस्क कंप्यूटर्स इसी कैटेगरी में हैं।",
+        "फ़ायदे ये हैं कि इंस्ट्रक्शन्स सिंपल और फ़िक्स लेंथ की हैं, कोड जनरेशन आसान है, और सब इंस्ट्रक्शन्स लगभग बराबर क्लॉक साइकल्स लेती हैं।",
+        "नुक़सान ये कि इंस्ट्रक्शन्स की गिनती ज़्यादा होती है, क्योंकि लोड और स्टोर अलग से करने पड़ते हैं। और फ़िक्स साइज़ की वजह से जिन इंस्ट्रक्शन्स को सारी फ़ील्ड्स नहीं चाहिए, उनके बिट्स ज़ाया होते हैं।"
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Register-Memory Machines",
+      "left": {
+        "title": "Advantages",
+        "items": [
+          "Memory operand used without a separate load",
+          "Easy encoding",
+          "Better bit usage (more instructions per bits)"
+        ]
+      },
+      "right": {
+        "title": "Disadvantages",
+        "items": [
+          "Source operand may be destroyed",
+          "Different encodings may limit no. of registers",
+          "Clock cycles vary with operand location"
+        ]
+      },
+      "say": [
+        "रजिस्टर मेमोरी मशीन्स वन या वन एंड हाफ़ एड्रेस फ़ॉर्मैट यूज़ करती हैं, जिसमें एक ऑपरेंड अक्यूमुलेटर या जनरल पर्पज़ रजिस्टर होता है। यानी दो में से एक ऑपरेंड मेमोरी में।",
+        "फ़ायदा ये कि मेमोरी वाले ऑपरेंड को पहले अलग से लोड नहीं करना पड़ता, एनकोडिंग आसान है, और बिट्स का इस्तेमाल बेहतर है।",
+        "नुक़सान ये कि एक ऑपरेंड सोर्स भी है और डेस्टिनेशन भी, तो सोर्स की वैल्यू मिट सकती है। मेमोरी और रजिस्टर की अलग साइज़ की एनकोडिंग से रजिस्टर्स की गिनती लिमिट हो सकती है। और क्लॉक साइकल्स बदलते रहते हैं, क्योंकि मेमोरी से ऑपरेंड लाना रजिस्टर से स्लो है।"
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Memory-Memory Machines",
+      "left": {
+        "title": "Advantages",
+        "items": [
+          "Most compact instructions, minimal wastage",
+          "No CPU registers wasted for temp storage"
+        ]
+      },
+      "right": {
+        "title": "Disadvantages",
+        "items": [
+          "Variable instruction size → complex decoding",
+          "Cycles per instruction vary",
+          "Too many slow memory references"
+        ]
+      },
+      "say": [
+        "मेमोरी मेमोरी मशीन्स में तीनों ऑपरेंड्स, यानी दो सोर्स और एक डेस्टिनेशन, मेमोरी में होते हैं। अगर एक ऑपरेंड सोर्स भी और डेस्टिनेशन भी हो तो टू एड्रेस फ़ॉर्मैट, वरना थ्री एड्रेस फ़ॉर्मैट यूज़ होता है।",
+        "फ़ायदा ये कि इंस्ट्रक्शन्स सबसे कॉम्पैक्ट हैं, एनकोडिंग में बिट्स ज़ाया नहीं होते, और टेम्पररी स्टोरेज के लिए रजिस्टर्स भी ख़र्च नहीं होते।",
+        "नुक़सान ये कि इंस्ट्रक्शन साइज़ फ़िक्स नहीं, तो डिकोडिंग मुश्किल है। हर इंस्ट्रक्शन के साइकल्स अलग हैं। और मेमोरी स्लो है, तो बहुत ज़्यादा मेमोरी रेफ़रेंसेज़ से परफ़ॉर्मेंस गिर जाती है।"
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Functional Classification",
+      "chapter": "Functional Classification",
+      "points": [
+        {
+          "text": "Data processing (ALU instructions)",
+          "detail": "Arithmetic & logic operations",
+          "say": "काम के हिसाब से इंस्ट्रक्शन्स की चार कैटेगरीज़ हैं। पहली, डेटा प्रोसेसिंग, जो मैथ या लॉजिक ऑपरेशन करती हैं। ये ए एल यू करता है, इसलिए इन्हें ए एल यू इंस्ट्रक्शन्स भी कहते हैं।"
+        },
+        {
+          "text": "Data storage (main memory)",
+          "detail": "Move data between memory and CPU registers",
+          "say": "दूसरी, डेटा स्टोरेज। ऑपरेंड्स असल में मेन मेमोरी में रहते हैं। उन्हें रजिस्टर्स में लाना और काम के बाद वापस मेमोरी में रखना, ये डेटा स्टोरेज इंस्ट्रक्शन्स हैं।"
+        },
+        {
+          "text": "Data movement (I/O)",
+          "detail": "Input devices (keyboard) → output devices (monitor)",
+          "say": "तीसरी, डेटा मूवमेंट। डेटा असल में कीबोर्ड जैसे इनपुट डिवाइस से आता है और मॉनिटर जैसे आउटपुट डिवाइस पर जाता है। ये काम डेटा मूवमेंट इंस्ट्रक्शन्स करती हैं।"
+        },
+        {
+          "text": "Program flow control (branch)",
+          "detail": "Conditional / unconditional; target → PC",
+          "say": "और चौथी, प्रोग्राम फ़्लो कंट्रोल। सी पी यू इंस्ट्रक्शन्स सीक्वेंस में चलाता है, जब तक ब्रांच न आए। ब्रांच कंडीशनल या अनकंडीशनल होती है। कंडीशनल ब्रांच में कंडीशन पूरी हो तो टार्गेट एड्रेस प्रोग्राम काउंटर में लोड हो जाता है।"
+        }
+      ]
+    },
+    {
+      "type": "definition",
+      "heading": "Addressing Modes",
+      "chapter": "Addressing Modes",
+      "term": "Addressing Modes",
+      "meaning": "The different ways in which the CPU generates the address of operands (access paths to memory and registers).",
+      "example": "Effective address = the address the CPU finally issues to the memory",
+      "say": [
+        "अब लेक्चर का सबसे इम्पॉर्टेंट टॉपिक, एड्रेसिंग मोड्स। एड्रेसिंग मोड्स वो अलग अलग तरीक़े हैं जिनसे सी पी यू ऑपरेंड का एड्रेस बनाता है। यानी मेमोरी और रजिस्टर्स तक पहुँचने के रास्ते।",
+        "और इफ़ेक्टिव एड्रेस वो बाइनरी एड्रेस है जो सी पी यू आख़िर में मेमोरी को भेजता है। सी पी यू इसे कई तरीक़ों से कैलकुलेट कर सकता है।"
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "7 Common Addressing Modes",
+      "lang": "nasm",
+      "compile": false,
+      "code": "lda 123       ; immediate\nlda [123]     ; direct\nlda [[123]]   ; indirect\nlda R2        ; register\nlda [R1]      ; register indirect\nlda [R1 + 8]  ; displacement\njump 4        ; relative",
+      "steps": [
+        {
+          "lines": [
+            1
+          ],
+          "note": "Data is inside the instruction. No address calculation. Source only. Range: -2^(n-1) to 2^(n-1)-1",
+          "say": "पहला है इमीडिएट मोड। एल डी ए वन टू थ्री में डेटा, यानी एक सौ तेईस, इंस्ट्रक्शन के अंदर ही है और सीधा अक्यूमुलेटर में लोड होता है। कोई एड्रेस कैलकुलेशन नहीं। ये सिर्फ़ सोर्स ऑपरेंड के लिए है, रिज़ल्ट इसमें स्टोर नहीं हो सकता। और एन बिट्स की फ़ील्ड में रेंज है माइनस टू की पावर एन माइनस वन से, टू की पावर एन माइनस वन, माइनस वन तक।"
+        },
+        {
+          "lines": [
+            2
+          ],
+          "note": "Operand's address is a constant in the instruction. Space: 2^(operand field size) locations",
+          "say": "दूसरा, डायरेक्ट मोड। यहाँ ब्रैकेट में एक सौ तेईस ऑपरेंड का एड्रेस है, जो इंस्ट्रक्शन में लिखा है। ऑपरेंड उस मेमोरी एड्रेस से आता है। एड्रेस स्पेस ऑपरेंड फ़ील्ड के साइज़ से लिमिटेड है।"
+        },
+        {
+          "lines": [
+            3
+          ],
+          "note": "Memory holds the operand's address. 2 memory accesses (slow). Space: 2^(word size). Used for pointers",
+          "say": "तीसरा, इनडायरेक्ट मोड। इंस्ट्रक्शन में उस लोकेशन का एड्रेस है जहाँ ऑपरेंड का एड्रेस पड़ा है। यानी एड्रेस का एड्रेस। बड़ा एड्रेस स्पेस मिलता है, लेकिन दो मेमोरी एक्सेसेज़ लगते हैं, इसलिए स्लो है। पॉइंटर्स इसी से बनते हैं।"
+        },
+        {
+          "lines": [
+            4
+          ],
+          "note": "Operand is in a CPU register. No memory access = fast, but few registers",
+          "say": "चौथा, रजिस्टर मोड। ऑपरेंड रजिस्टर आर टू के अंदर है। कोई मेमोरी एक्सेस नहीं, इसलिए सबसे फ़ास्ट। लेकिन रजिस्टर्स कम होते हैं, ये इसकी लिमिटेशन है।"
+        },
+        {
+          "lines": [
+            5
+          ],
+          "note": "Register holds the operand's memory address. 1 memory access. Space: 2^(register size)",
+          "say": "पाँचवाँ, रजिस्टर इनडायरेक्ट मोड। रजिस्टर आर वन में ऑपरेंड का मेमोरी एड्रेस है। बड़ा एड्रेस स्पेस, और इनडायरेक्ट से कम एक्सेसेज़, सिर्फ़ एक मेमोरी एक्सेस।"
+        },
+        {
+          "lines": [
+            6
+          ],
+          "note": "EA = register + constant. Also 'based' or 'indexed'. Great for arrays",
+          "say": "छठा, डिस्प्लेसमेंट मोड, जिसे बेस्ड या इंडेक्स्ड भी कहते हैं। इफ़ेक्टिव एड्रेस है रजिस्टर की वैल्यू प्लस एक कॉन्स्टेंट, यहाँ आर वन प्लस आठ। एरेज़ के लिए बहुत फ़ायदेमंद। कॉन्स्टेंट एरे का बेस हो और रजिस्टर में इंडेक्स, तो इंडेक्स्ड कहते हैं। और रजिस्टर में पहले एलिमेंट का एड्रेस हो और कॉन्स्टेंट ऑफ़सेट, तो बेस्ड कहते हैं।"
+        },
+        {
+          "lines": [
+            7
+          ],
+          "note": "Like indexed, but the PC holds the base: target = PC + 4. Good for short jumps",
+          "say": "और सातवाँ, रिलेटिव मोड। ये इंडेक्स्ड जैसा है, बस बेस एड्रेस प्रोग्राम काउंटर में होता है। जंप फ़ोर में चार, पी सी के एड्रेस में जुड़ता है। ये शॉर्ट जंप्स के लिए यूज़ होता है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "RISC: Reduced Instruction Set Computer",
+      "chapter": "RISC Features",
+      "points": [
+        {
+          "text": "One instruction per clock period",
+          "detail": "Most important; via pipelining (throughput)",
+          "say": "अब रिस्क और सिस्क। रिस्क यानी रिड्यूस्ड इंस्ट्रक्शन सेट कंप्यूटर, असल में फ़ीचर्स से ज़्यादा एक डिज़ाइन फ़िलॉसफ़ी है, कि इंस्ट्रक्शन्स की गिनती और कॉम्प्लेक्सिटी कम रखो। इसका सबसे इम्पॉर्टेंट फ़ीचर है, हर क्लॉक पीरियड में एक इंस्ट्रक्शन, औसतन। ये पाइपलाइनिंग से मुमकिन होता है, साइकल टाइम बढ़ाए बग़ैर।"
+        },
+        {
+          "text": "Fixed size instructions (usually 32 bits)",
+          "say": "दूसरा, इंस्ट्रक्शन्स का साइज़ फ़िक्स होता है, आम तौर पर बत्तीस बिट्स।"
+        },
+        {
+          "text": "Memory accessed only by Load & Store",
+          "say": "तीसरा, मेमोरी सिर्फ़ लोड और स्टोर से एक्सेस होती है। बाक़ी सब ऑपरेंड्स रजिस्टर्स में होते हैं।"
+        },
+        {
+          "text": "Simple and few addressing modes",
+          "detail": "Complex modes need complex decoding → slow",
+          "say": "चौथा, थोड़े और सिंपल एड्रेसिंग मोड्स, क्योंकि कॉम्प्लेक्स मोड्स की डिकोडिंग में टाइम लगता है और परफ़ॉर्मेंस कम होती है।"
+        },
+        {
+          "text": "Less work per instruction → smaller clock period T",
+          "say": "पाँचवाँ, हर इंस्ट्रक्शन कम काम करती है, तो क्लॉक पीरियड टी छोटा किया जा सकता है।"
+        },
+        {
+          "text": "Delay slots, pre-fetching, speculative execution",
+          "detail": "Better use, with pipelining and smart compilers",
+          "say": "और छठा, डिले स्लॉट्स, प्री फ़ेचिंग और स्पेक्युलेटिव एग्ज़ीक्यूशन का अच्छा इस्तेमाल। ये तीनों अगली स्लाइड पर समझते हैं।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Delay Slot, Pre-fetch & Speculation",
+      "points": [
+        {
+          "text": "Delay slot = waiting time",
+          "detail": "Load/store waits for memory; branch waits for target",
+          "say": "डिले स्लॉट वो वेटिंग टाइम है जब लोड या स्टोर मेमोरी का इंतज़ार करता है, या ब्रांच अपनी टार्गेट इंस्ट्रक्शन का।"
+        },
+        {
+          "text": "Fill it with an independent instruction",
+          "detail": "Needs a compiler that checks dependencies",
+          "say": "रिस्क में इस दौरान अगली इंस्ट्रक्शन चल सकती है। अगर कंपाइलर वहाँ ऐसी इंस्ट्रक्शन रखे जो पिछले रिज़ल्ट पर डिपेंड न करे, तो ये टाइम ज़ाया नहीं होता। इसके लिए स्मार्ट कंपाइलर चाहिए।"
+        },
+        {
+          "text": "Pre-fetching",
+          "detail": "Bring operands / branch targets early",
+          "say": "प्री फ़ेचिंग में मशीन पहले से देख लेती है कि ऑपरेंड या ब्रांच टार्गेट चाहिए, और उसे पहले ही ले आती है।"
+        },
+        {
+          "text": "Speculative execution",
+          "detail": "Guess branch taken / not taken; discard if wrong",
+          "say": "और स्पेक्युलेटिव एग्ज़ीक्यूशन में कंडीशनल ब्रांच का इंतज़ार नहीं किया जाता। प्रोसेसर अंदाज़ा लगाता है कि ब्रांच होगी या नहीं, और इंस्ट्रक्शन्स चला देता है। अंदाज़ा ग़लत निकले तो रिज़ल्ट्स फेंक कर सही इंस्ट्रक्शन्स चलाता है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "CISC: Complex Instruction Set Computer",
+      "chapter": "CISC Features & Drawbacks",
+      "points": [
+        {
+          "text": "More work per instruction",
+          "detail": "Compact programs; useful when memory was costly & slow",
+          "say": "सिस्क यानी कॉम्प्लेक्स इंस्ट्रक्शन सेट कंप्यूटर की कोई फ़िलॉसफ़ी नहीं। ये डिज़ाइनर्स की इस कोशिश से बने कि मेमोरी अच्छे से यूज़ हो, और ज़्यादा फ़ॉर्मैट्स और मोड्स डाले जाएँ। पहला फ़ीचर, हर इंस्ट्रक्शन ज़्यादा काम करती है। जब मेमोरी महंगी और स्लो थी, तब ये बहुत फ़ायदेमंद था।"
+        },
+        {
+          "text": "Wide variety of addressing modes",
+          "detail": "MC68000: 14 modes, MC68020: 25 modes",
+          "say": "दूसरा, बहुत से एड्रेसिंग मोड्स, जिससे इंस्ट्रक्शन्स की गिनती कम होती है। एम सी सिक्सटी एट थाउज़ंड में चौदह मोड्स हैं, और एम सी सिक्सटी एट ज़ीरो ट्वेंटी में पच्चीस।"
+        },
+        {
+          "text": "Variable instruction length & execution time",
+          "say": "तीसरा, इंस्ट्रक्शन की लेंथ और एग्ज़ीक्यूशन टाइम फ़िक्स नहीं।"
+        },
+        {
+          "text": "Tries to reduce the 'semantic gap'",
+          "detail": "Gap between machine instructions and high-level language",
+          "say": "चौथा, सिस्क सिमैंटिक गैप कम करने की कोशिश करता है। सिमैंटिक गैप मतलब मशीन इंस्ट्रक्शन्स और हाई लेवल लैंग्वेज के बीच का फ़ासला। लेकिन ये आइडिया काम नहीं आया, क्योंकि कंपाइलर राइटर्स को ये इम्प्रूवमेंट्स फ़ायदेमंद नहीं लगे।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Disadvantages of CISC",
+      "points": [
+        {
+          "text": "Clock period T can't go below a limit",
+          "detail": "Complex circuits → more logic stages & delays",
+          "say": "अब सिस्क के नुक़सान। पहला, इंस्ट्रक्शन में ज़्यादा काम डालो तो सर्किट्स कॉम्प्लेक्स हो जाते हैं, लॉजिक की स्टेजेज़ और प्रोपेगेशन डिले बढ़ जाते हैं। इसलिए क्लॉक पीरियड टी एक हद से कम नहीं हो सकता, और क्लॉक फ़्रीक्वेंसी की भी लिमिट लग जाती है।"
+        },
+        {
+          "text": "Complex addressing modes delay operand fetch",
+          "detail": "Decoding takes more time",
+          "say": "दूसरा, कॉम्प्लेक्स एड्रेसिंग मोड्स की डिकोडिंग में ज़्यादा टाइम लगता है, तो मेमोरी से ऑपरेंड लाना लेट होता है।"
+        },
+        {
+          "text": "Hard to use speedup techniques",
+          "detail": "Pipelining, pre-fetching (8086: 6-byte queue), superscalar, speculation",
+          "say": "और तीसरा, स्पीड बढ़ाने वाली टेक्नीक्स का अच्छा इस्तेमाल मुश्किल है, जैसे पाइपलाइनिंग, प्री फ़ेचिंग, सुपर स्केलर ऑपरेशन और स्पेक्युलेटिव एग्ज़ीक्यूशन। इंटेल एट्टी एट्टी सिक्स में प्री फ़ेचिंग के लिए छह बाइट की क्यू थी।"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "RISC vs CISC",
+      "left": {
+        "title": "RISC",
+        "items": [
+          "Design philosophy: few, simple instructions",
+          "Fixed size (32-bit)",
+          "Few simple addressing modes",
+          "Memory only via load/store",
+          "~1 instruction per clock"
+        ]
+      },
+      "right": {
+        "title": "CISC",
+        "items": [
+          "No underlying philosophy",
+          "Variable length & time",
+          "Many modes (MC68020: 25)",
+          "More work per instruction",
+          "Clock period T limited"
+        ]
+      },
+      "say": [
+        "एग्ज़ाम के लिए एक लाइन में फ़र्क़ याद रखें। रिस्क एक फ़िलॉसफ़ी है, थोड़ी और सिंपल इंस्ट्रक्शन्स, फ़िक्स साइज़, थोड़े मोड्स, मेमोरी सिर्फ़ लोड स्टोर से, और हर क्लॉक में लगभग एक इंस्ट्रक्शन।",
+        "जबकि सिस्क की कोई फ़िलॉसफ़ी नहीं, लेंथ और टाइम बदलते रहते हैं, मोड्स बहुत ज़्यादा, हर इंस्ट्रक्शन ज़्यादा काम करती है, और क्लॉक पीरियड छोटा करने की लिमिट है।"
+      ]
+    },
+    {
+      "type": "mcq",
+      "question": "Stack based machines are also called:",
+      "options": [
+        "1-address machines",
+        "0-address machines",
+        "3-address machines",
+        "Load-store machines"
+      ],
+      "answer": 1,
+      "say": "चलें अब क्विज़ टाइम। पहला सवाल। स्टैक बेस्ड मशीन्स को और क्या कहते हैं?",
+      "reveal_say": "सही जवाब है बी, ज़ीरो एड्रेस मशीन्स। क्योंकि ऑपरेंड्स स्टैक के टॉप से आते हैं, कोई एड्रेस नहीं देना पड़ता।"
+    },
+    {
+      "type": "mcq",
+      "question": "With the lecture's assumptions, the code size of a 3-address instruction is:",
+      "options": [
+        "13 bytes",
+        "7 bytes",
+        "10 bytes",
+        "4 bytes"
+      ],
+      "answer": 2,
+      "say": "दूसरा सवाल। लेक्चर की असम्प्शन्स के साथ, थ्री एड्रेस इंस्ट्रक्शन का कोड साइज़ कितना है?",
+      "reveal_say": "सही जवाब है सी, दस बाइट्स। एक बाइट ऑप कोड, और तीन एड्रेसेज़ के तीन तीन बाइट्स।"
+    },
+    {
+      "type": "mcq",
+      "question": "In which addressing mode is the operand part of the instruction itself?",
+      "options": [
+        "Direct",
+        "Indirect",
+        "Register indirect",
+        "Immediate"
+      ],
+      "answer": 3,
+      "say": "तीसरा सवाल। किस एड्रेसिंग मोड में ऑपरेंड ख़ुद इंस्ट्रक्शन का हिस्सा होता है?",
+      "reveal_say": "सही जवाब है डी, इमीडिएट मोड। जैसे एल डी ए वन टू थ्री।"
+    },
+    {
+      "type": "mcq",
+      "question": "Which addressing mode needs two memory accesses to fetch the operand?",
+      "options": [
+        "Indirect",
+        "Register",
+        "Immediate",
+        "Register indirect"
+      ],
+      "answer": 0,
+      "say": "चौथा सवाल। किस एड्रेसिंग मोड में ऑपरेंड लाने के लिए दो मेमोरी एक्सेसेज़ लगते हैं?",
+      "reveal_say": "सही जवाब है ए, इनडायरेक्ट मोड। पहले एड्रेस लाओ, फिर उस एड्रेस से ऑपरेंड।"
+    },
+    {
+      "type": "mcq",
+      "question": "Which is NOT a feature of RISC machines?",
+      "options": [
+        "Fixed size instructions",
+        "Wide variety of addressing modes",
+        "Memory access only by load/store",
+        "One instruction per clock period"
+      ],
+      "answer": 1,
+      "say": "और आख़िरी सवाल। इनमें से कौन सा रिस्क मशीन्स का फ़ीचर नहीं है?",
+      "reveal_say": "सही जवाब है बी। बहुत से एड्रेसिंग मोड्स सिस्क का फ़ीचर है, रिस्क में थोड़े और सिंपल मोड्स होते हैं।"
+    },
+    {
+      "type": "summary",
+      "heading": "Quick Revision",
+      "points": [
+        "ISA classes: accumulator (1-addr), stack (0-addr), GPR",
+        "Instruction: operation, sources, result, next instruction",
+        "Code size: 4→13, 3→10, 2→7, 1→4, 0→1 bytes",
+        "Load-store, register-memory, memory-memory machines",
+        "Modes: immediate, direct, indirect, register, reg. indirect, displacement, relative",
+        "RISC: simple, fixed, load/store; CISC: complex, variable"
+      ],
+      "say": [
+        "चलें जल्दी से रिवाइज़ करते हैं। आई एस ए की तीन क़िस्में, अक्यूमुलेटर यानी वन एड्रेस, स्टैक यानी ज़ीरो एड्रेस, और जी पी आर।",
+        "हर इंस्ट्रक्शन के चार एलिमेंट्स, ऑपरेशन, सोर्स ऑपरेंड्स, रिज़ल्ट की जगह, और अगली इंस्ट्रक्शन।",
+        "कोड साइज़, फ़ोर एड्रेस तेरह, थ्री एड्रेस दस, टू एड्रेस सात, वन एड्रेस चार, और ज़ीरो एड्रेस एक बाइट।",
+        "ऑपरेंड की जगह से तीन मशीन्स, लोड स्टोर, रजिस्टर मेमोरी, और मेमोरी मेमोरी।",
+        "सात एड्रेसिंग मोड्स, इमीडिएट, डायरेक्ट, इनडायरेक्ट, रजिस्टर, रजिस्टर इनडायरेक्ट, डिस्प्लेसमेंट और रिलेटिव।",
+        "और रिस्क सिंपल, फ़िक्स साइज़ और लोड स्टोर, जबकि सिस्क कॉम्प्लेक्स और वेरिएबल।"
+      ]
+    },
+    {
+      "type": "outro",
+      "heading": "Lecture 2 Complete!",
+      "next": "Lecture 3: Measures of performance & introduction to the SRC processor",
+      "say": "तो ये था सी एस फ़ाइव ज़ीरो वन का दूसरा लेक्चर। अगर समझ आया हो तो चैनल सब्सक्राइब करें, और अपने वी यू क्लास ग्रुप में शेयर करें। कोई सवाल हो तो कमेंट में पूछें। अगले लेक्चर में हम परफ़ॉर्मेंस के मेज़र्स और एस आर सी प्रोसेसर का इंट्रोडक्शन समझेंगे। मिलते हैं अगले लेक्चर में।"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "CS501 Lecture 2 in Urdu | Instruction Set Architecture, Addressing Modes & RISC vs CISC | VU",
+      "CS501 Advanced Computer Architecture Lecture 2 | Easy Urdu Explanation | Virtual University",
+      "CS501 Short Lecture 2: 0,1,2,3-Address Instructions & Addressing Modes in Urdu | VU"
+    ],
+    "description": "Easy and detailed Urdu explanation of CS501 Lecture 2 (Instruction Set Architecture): accumulator, stack and GPR machines, the elements of an instruction, 4/3/2/1/0-address instructions with code size comparison, load-store vs register-memory vs memory-memory machines, addressing modes, and RISC vs CISC.",
+    "tags": [
+      "cs501 lecture 2",
+      "instruction set architecture urdu",
+      "addressing modes",
+      "risc vs cisc",
+      "0 1 2 3 address instructions",
+      "accumulator stack gpr machines",
+      "load store architecture",
+      "cs501 handouts",
+      "cs501 midterm preparation"
+    ],
+    "hashtags": [
+      "#ComputerArchitecture",
+      "#AddressingModes"
+    ]
+  }
+}
