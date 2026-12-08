@@ -37,3 +37,8 @@
    them from the surrounding text + the textbook (Heuring & Jordan) and double-check the numbers; the
    handout also has typos (L02 says 3-address = 22 bytes accessed, its own sum gives 19 → use 19).
    Code slides with 16 lines are too small on a phone: split into two slides (≤ ~10 lines each).
+19. (2026-12-08, CS501 L02) Voice jobs finished, but the render job was not started: "recent account payments have
+   failed or your spending limit needs to be increased" (private repo Actions minutes used up). The sandbox cannot
+   download artifacts (blob.core.windows.net blocked), so it cannot render locally. Fix = owner makes the repo
+   public (free minutes) or fixes billing; then re-run only the failed job (voice is kept as tts-* artifacts for
+   3 days): `gh api -X POST repos/yasir-ali369/VU-lecture-studio/actions/runs/<run_id>/rerun-failed-jobs`.
