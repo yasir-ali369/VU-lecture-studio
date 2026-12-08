@@ -12,6 +12,11 @@ gives only this repo's link and says what he wants. You must already know everyt
 VU subject handout (PDF) → **one short Urdu explainer video per lecture** (themed slides + animation +
 fluent Parler voice at 1.25x) → `videos` branch, one folder per subject (= playlist) → YouTube text in chat.
 
+**Owner rules in short:** whole subject PDF is given once → keep it in the repo; make **one lecture at a time,
+only when he asks**; quality first, render time doesn't matter; no salam (auto intro line); Parler voice 1.25x,
+Devanagari letters with everyday Urdu words; every subject its own theme; QA before and after render;
+YouTube titles/description/tags in chat in separate code boxes.
+
 ## Start of a chat
 1. Read the 3 docs above and every `subjects/*/subject.json` (progress per subject).
 2. Ask in Roman Urdu, only if not already clear from his message:

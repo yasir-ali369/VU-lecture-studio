@@ -15,6 +15,14 @@
   (theme in `subject.json`, auto-picked from unused themes in `studio/slides.py`). Never reuse a theme
   that another subject already has (8 themes; add a new one when they run out).
 
+## Working pace (owner rule 2026-12-08)
+- The owner gives the **whole subject PDF once** (save it in the repo, split it, keep it). Subjects have
+  ~45 lectures.
+- Make videos **lecture by lecture, only when the owner asks** ("lecture 5 banao" / "next lecture").
+  Never start the next lecture on your own. Each chat: do the lecture he asked for, deliver, stop.
+- **Quality is the only priority — render time is never an issue.** Explain every lecture the right way for
+  students: correct, complete, easy.
+
 ## Opening (owner rule 2026-12-08)
 - No salam. Every video starts with: "Hi students! Aaj hum <CODE> <subject name> ka lecture number N
   dekhenge" — this line is added automatically from `subject.json` (`spoken_code`, `spoken_name`).
