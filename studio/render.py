@@ -317,14 +317,20 @@ def main():
     # every image gets a whole number of frames, placed on the audio timeline (no drift)
     entries, k, cur = [], 0, 0
 
+    import os
+    (work / "seq").mkdir()
+
     def put(im, end_time):
+        """Save the image once, then hard-link it once per video frame (exact constant frame rate)."""
         nonlocal k, cur
         frames = max(1, round(end_time * FPS) - cur)
-        p = f"img/{k:05d}.png"
-        im.save(work / p, compress_level=1)
-        entries.append((p, frames / FPS))
+        p = work / f"img/{k:05d}.png"
+        im.save(p, compress_level=1)
+        for _ in range(frames):
+            os.link(p, work / "seq" / f"{cur:06d}.png")
+            cur += 1
+        entries.append((p.name, frames / FPS))
         k += 1
-        cur += frames
 
     style = S.T.get("transition", "fade")
     for i, im in enumerate(imgs):
@@ -336,6 +342,10 @@ def main():
         for f in range(1, n_tr + 1):
             st = "fade" if beats[i + 1]["slide"] == beats[i]["slide"] else style
             put(transition_frame(im, imgs[i + 1], f / (n_tr + 1), st), end - (n_tr - f) / FPS)
+    last = work / "seq" / f"{cur - 1:06d}.png"     # pad so video >= audio; -shortest trims to the audio
+    while cur < round(total * FPS) + FPS:
+        os.link(last, work / "seq" / f"{cur:06d}.png")
+        cur += 1
 
     # 3) audio track
     with open(work / "aud.txt", "w") as f:
@@ -345,24 +355,22 @@ def main():
                     "-c", "copy", "voice.wav"], cwd=work, check=True)
 
     # 4) video
-    with open(work / "img.txt", "w") as f:
-        for p, s in entries:
-            f.write(f"file '{p}'\nduration {s:.4f}\n")
-        f.write(f"file '{entries[-1][0]}'\n")
     mp4 = out / f"{name}.mp4"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "img.txt",
-                    "-i", "voice.wav", "-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
-                    "-tune", "stillimage", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-af",
-                    "loudnorm=I=-16:TP=-1.5:LRA=11", "-shortest", "-movflags", "+faststart", str(mp4.resolve())],
-                   cwd=work, check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", "seq/%06d.png",
+                    "-i", "voice.wav", "-c:v", "libx264", "-preset", "veryfast", "-tune", "stillimage", "-crf", "20",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+                    "-shortest", "-movflags", "+faststart", str(mp4.resolve())], cwd=work, check=True)
 
     # 5) thumbnail + youtube text + QA report
     S.thumbnail(meta, lec.get("thumb_title") or lec["title"]).save(out / f"{name}-thumbnail.jpg", quality=92)
     chaps = chapters(beats, starts)
     (out / f"{name}-youtube.md").write_text(youtube_text(lec, sub, chaps, total, cfg), encoding="utf-8")
     real = V.duration(mp4)
-    if abs(real - total) > 2:
-        problems.append(f"video length {real:.1f}s != audio {total:.1f}s")
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration", "-of", "csv=p=0",
+                        str(mp4)], capture_output=True, text=True).stdout.split()
+    lens = {x.split(",")[0]: float(x.split(",")[1]) for x in r if "," in x}
+    if abs(lens.get("video", 0) - lens.get("audio", 0)) > 0.5 or abs(real - total) > 1:
+        problems.append(f"video {lens.get('video')}s / audio {lens.get('audio')}s / expected {total:.1f}s")
     if total > 30 * 60:
         problems.append("longer than 30 minutes")
     print("===== VIDEO QA =====")
