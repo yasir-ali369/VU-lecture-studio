@@ -27,3 +27,7 @@
 13. Video drifted 3.5 s behind the voice on GitHub (concat-demuxer timing differs between ffmpeg versions). Fixed: one hard-linked PNG per video frame at a fixed 24 fps, so every image has an exact frame count on the audio timeline; VIDEO QA compares the video and audio stream lengths.
 14. Parler speed: ~3 min of narration takes ~12 min with 8 parallel jobs (no garbled-line retries in the
    first test). A 15-20 min lecture ≈ 45-60 min.
+15. CS501 handout split: 44 lectures found (L45 not detected, L11 only ~600 chars = probably split wrong).
+   Check `text/full.txt` around those lectures before making them.
+16. Code slides: keep code lines short (≤ ~40 chars incl. comments) or the font gets small; put extra info
+   (like hex codes) in the step `note`. Lists with 5-6 points use tighter spacing automatically.

@@ -303,7 +303,7 @@ def slide_points(meta, s, progress, visible, active):
         yy = text_block(d, (200, y + 2), txt, f, col, max_w, gap=6)
         if detail:
             yy = text_block(d, (200, yy), detail, fd, ACCENT_2 if is_active else MUTED, max_w, gap=6)
-        y = yy + 34
+        y = yy + (34 if big else 18)
     return chrome(img, meta, progress)
 
 
@@ -571,25 +571,78 @@ def slide_outro(meta, s, progress):
     return chrome(img, meta, progress)
 
 
-def thumbnail(meta, title, badge="URDU"):
-    """1280x720 thumbnail."""
-    img = background().resize((1280, 720))
+def _shadow_text(img, xy, text, fnt, fill, shadow=(0, 0, 0), blur=8, offset=(0, 6), alpha=170, stroke=0,
+                 stroke_fill=None):
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(lay).text((xy[0] + offset[0], xy[1] + offset[1]), text, font=fnt, fill=shadow + (alpha,),
+                             stroke_width=stroke, stroke_fill=shadow + (alpha,))
+    lay = lay.filter(ImageFilter.GaussianBlur(blur))
+    img.paste(lay, (0, 0), lay)
+    ImageDraw.Draw(img).text(xy, text, font=fnt, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
+
+
+def thumbnail(meta, topic, subject_name=""):
+    """1280x720 YouTube thumbnail. Same layout + theme colours for every lecture of a subject (= playlist look);
+    only the lecture number and topic change. Focus: subject code, subject name, lecture number."""
+    TW, TH = 1280, 720
+    img = background().resize((TW, TH), Image.LANCZOS).convert("RGB")
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle((50, 50, 50 + font("display", 64).getlength(meta["subject"]) + 60, 150), 24, fill=ACCENT)
-    d.text((80, 58), meta["subject"], font=font("display", 64), fill=on_accent())
-    lx = 50 + font("display", 64).getlength(meta["subject"]) + 90
-    d.text((lx, 70), lecture_label(meta), font=font("bold", 54), fill=TEXT)
-    tf = fit_font(title, "display", 92, 54, 1160, 3)
-    y = 200
-    tl = wrap(title, tf, 1160)
-    for k, ln in enumerate(tl):
-        d.text((60, y), ln, font=tf, fill=ACCENT if (k == len(tl) - 1 and len(tl) > 1) else TEXT)
-        y += int(tf.size * 1.12)
-    bf = font("display", 44)
-    bw = bf.getlength(badge) + 50
-    d.rounded_rectangle((60, 610, 60 + bw, 680), 18, fill=RED)
-    d.text((85, 617), badge, font=bf, fill=TEXT)
-    sf = font("bold", 40)
-    s = "Easy Explanation"
-    d.text((60 + bw + 30, 622), s, font=sf, fill=ACCENT_2)
+    acc, acc2 = ACCENT, ACCENT_2
+    # big diagonal accent panel on the right
+    panel = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(panel)
+    pd.polygon([(800, 0), (TW, 0), (TW, TH), (660, TH)], fill=acc + (255,))
+    pd.polygon([(770, 0), (800, 0), (660, TH), (630, TH)], fill=acc2 + (255,))
+    img.paste(panel, (0, 0), panel)
+    d = ImageDraw.Draw(img)
+    # lecture number block
+    n = meta["lecture"]
+    is_n = isinstance(n, int) or str(n).isdigit()
+    label = "LECTURE" if is_n else "PREPARATION"
+    big = f"{int(n)}" if is_n else {"MID": "MID", "FINAL": "FINAL"}.get(str(n).upper(), str(n))
+    dark = (14, 18, 30)
+    lf = font("display", 54)
+    cx = 1000
+    d.text((cx - lf.getlength(label) / 2, 120), label, font=lf, fill=dark)
+    nf = font("display", 300 if len(big) <= 2 else 150)
+    bw = nf.getlength(big)
+    asc, desc = nf.getmetrics()
+    _shadow_text(img, (cx - bw / 2, 170 if len(big) <= 2 else 260), big, nf, (255, 255, 255), shadow=dark,
+                 blur=10, offset=(0, 10), alpha=150, stroke=6, stroke_fill=dark)
+    d = ImageDraw.Draw(img)
+    # left side: subject code (hero), subject name, topic
+    code = meta["subject"]
+    cf = font("display", 168)
+    _shadow_text(img, (54, 40), code, cf, acc, blur=12, offset=(0, 10), alpha=190, stroke=3, stroke_fill=(0, 0, 0))
+    d = ImageDraw.Draw(img)
+    name = subject_name or ""
+    y = 245
+    if name:
+        nf2 = fit_font(name, "display", 64, 40, 600, 2)
+        for ln in wrap(name, nf2, 600):
+            _shadow_text(img, (60, y), ln, nf2, TEXT if not light() else (20, 20, 30), blur=6, offset=(0, 4), alpha=160)
+            y += int(nf2.size * 1.12)
+        d = ImageDraw.Draw(img)
+    if topic:
+        tf = fit_font(topic, "bold", 40, 28, 580, 2)
+        y += 14
+        d.rounded_rectangle((54, y - 6, 62, y + int(tf.size * 1.15) * len(wrap(topic, tf, 580)) - 6), 4, fill=acc2)
+        for ln in wrap(topic, tf, 580):
+            d.text((78, y), ln, font=tf, fill=acc2)
+            y += int(tf.size * 1.15)
+    # bottom: easy + detailed explanation, Urdu badge
+    bf = font("display", 40)
+    b1 = "EASY & DETAILED"
+    b1w = bf.getlength(b1) + 44
+    d.rounded_rectangle((54, 600, 54 + b1w, 670), 16, fill=TEXT if not light() else (20, 20, 30))
+    d.text((76, 612), b1, font=bf, fill=dark if not light() else (255, 255, 255))
+    rx = 54 + b1w + 16
+    u = "URDU"
+    uw = bf.getlength(u) + 44
+    d.rounded_rectangle((rx, 600, rx + uw, 670), 16, fill=RED)
+    d.text((rx + 22, 612), u, font=bf, fill=(255, 255, 255))
+    # small "VU" tag on the accent panel
+    vf = font("bold", 34)
+    vt = "Virtual University"
+    d.text((cx - vf.getlength(vt) / 2, 620), vt, font=vf, fill=dark)
     return img

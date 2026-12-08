@@ -119,7 +119,9 @@ def coverage(lec, path, warns):
     missing = []
     for line in txt.read_text(encoding="utf-8").splitlines():
         ln = line.strip()
-        if not (4 <= len(ln) <= 60) or ln.endswith((".", ",", ";", ":")) or ln.lower().startswith(("lecture", "page")):
+        if not (4 <= len(ln) <= 60) or ln.endswith((".", ",", ";", ":")) or ln.lower().startswith(("lecture", "page")) \
+                or ln.lower().strip() in ("reading material", "summary", "references", "course outline", "introduction",
+                                          "example", "examples", "solution", "note"):
             continue
         if not (re.match(r"^\d+(\.\d+)*\s+\S", ln) or (ln[:1].isupper() and len(ln.split()) <= 7
                                                       and sum(w[:1].isupper() for w in ln.split()) >= len(ln.split()) / 2)):

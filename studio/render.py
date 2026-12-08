@@ -362,7 +362,8 @@ def main():
                     "-shortest", "-movflags", "+faststart", str(mp4.resolve())], cwd=work, check=True)
 
     # 5) thumbnail + youtube text + QA report
-    S.thumbnail(meta, lec.get("thumb_title") or lec["title"]).save(out / f"{name}-thumbnail.jpg", quality=92)
+    S.thumbnail(meta, lec.get("thumb_title") or lec["title"], sub.get("name", "")).save(
+        out / f"{name}-thumbnail.jpg", quality=95)
     chaps = chapters(beats, starts)
     (out / f"{name}-youtube.md").write_text(youtube_text(lec, sub, chaps, total, cfg), encoding="utf-8")
     real = V.duration(mp4)

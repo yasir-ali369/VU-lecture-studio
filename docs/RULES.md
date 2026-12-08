@@ -16,8 +16,10 @@
   that another subject already has (8 themes; add a new one when they run out).
 
 ## Working pace (owner rule 2026-12-08)
-- The owner gives the **whole subject PDF once** (save it in the repo, split it, keep it). Subjects have
-  ~45 lectures.
+- The owner gives the subject's **handout link** (e.g. genrica.com/vustuff/...pdf). Don't store the PDF:
+  save the link in `subject.json` (`handout_url`) and run the **Prepare subject** Action (code + link), which
+  downloads it on GitHub, splits it into `subjects/<CODE>/text/LNN.txt` and commits the text.
+  Subjects have ~45 lectures. Cover **only the topics that are in the handout** for that lecture.
 - Make videos **lecture by lecture, only when the owner asks** ("lecture 5 banao" / "next lecture").
   Never start the next lecture on your own. Each chat: do the lecture he asked for, deliver, stop.
 - **Quality is the only priority — render time is never an issue.** Explain every lecture the right way for
@@ -38,6 +40,9 @@
 - English/technical words are written in Devanagari so they are pronounced right:
   जेवीएम, कम्पाइलर, क्लास, ऑब्जेक्ट, मेथड, वेरिएबल, लूप, डेटाबेस, सर्वर, रिक्वेस्ट, एरर.
   No English letters in narration. Code is read in words: `System.out.println` → सिस्टम डॉट आउट डॉट प्रिंटलाइन.
+- Use **English words generously** — common modern friendly language, the way students mix Urdu and
+  English (टॉपिक, डिफ़रेंस, सिंपल, इम्पॉर्टेंट, एग्ज़ाम, कॉन्सेप्ट). Urdu only for everyday glue words
+  (यानी, मतलब, असल में, फ़र्क़, ज़रूरी, आसान). Never traditional/bookish Hindi or Urdu.
 - Short, clear sentences; easy wording; warm, confident tone. Never read the handout word by word.
 
 ## On screen
@@ -51,6 +56,11 @@
   language (Urdu words, no Hindi bookish words, correct technical words, no typos).
 - After render: read the `===== VIDEO QA =====` block in the GitHub log; if any PROBLEM, fix and re-render
   before giving the video to the owner.
+
+## Thumbnail (owner rule 2026-12-08)
+- High quality, engaging colours. **Same style for the whole subject (= playlist)**, only the text changes.
+- Focus: big subject code, subject name, big lecture number, "EASY & DETAILED" + "URDU", short topic line
+  (`thumb_title`). Built by `slides.thumbnail()` from the subject theme. Give the thumbnail link with every video.
 
 ## YouTube text (give in chat after every video, each in its own code box)
 - 3 title options: subject code + lecture/topic + "Urdu" + VU (≤ 100 chars).

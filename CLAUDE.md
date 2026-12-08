@@ -20,15 +20,16 @@ YouTube titles/description/tags in chat in separate code boxes.
 ## Start of a chat
 1. Read the 3 docs above and every `subjects/*/subject.json` (progress per subject).
 2. Ask in Roman Urdu, only if not already clear from his message:
-   - new subject? → he uploads the handout PDF (put it at `subjects/<CODE>/handout.pdf`)
+   - new subject? → he gives the handout link (genrica.com/vustuff/... pdf)
    - next lecture(s) of a subject? which numbers?
    - midterm / final preparation video?
 
 ## Making a lecture video (do all of it)
-1. **New subject:** save handout as `subjects/<CODE>/handout.pdf`, run
-   `python tools/split_handout.py subjects/<CODE>/handout.pdf`, check `text/index.json`, then create
-   `subjects/<CODE>/subject.json` (copy the CS506 one; write `spoken_code` + `spoken_name` in Devanagari;
-   the theme is auto-picked on first render — a theme no other subject uses).
+1. **New subject:** create `subjects/<CODE>/subject.json` (copy CS501's; `handout_url`, `spoken_code` +
+   `spoken_name` in Devanagari; theme auto-picked on first render — one no other subject uses). The sandbox
+   cannot download from genrica, so run the **Prepare subject** Action:
+   `gh api -X POST repos/yasir-ali369/VU-lecture-studio/actions/workflows/prepare-subject.yml/dispatches -f ref=main -f 'inputs[code]=<CODE>' -f 'inputs[url]=<link>'`
+   then `git pull` and check `subjects/<CODE>/text/index.json` (lectures found, sizes).
 2. Read `subjects/<CODE>/text/LNN.txt` **completely**. List the important topics, definitions, code,
    differences and exam points.
 3. Write `subjects/<CODE>/lectures/LNN.json` (format: `docs/SCRIPT_GUIDE.md`, rules: `docs/RULES.md`).
@@ -47,6 +48,7 @@ YouTube titles/description/tags in chat in separate code boxes.
 8. Give the owner in chat:
    - video link: `https://github.com/yasir-ali369/VU-lecture-studio/blob/videos/<CODE>/<NAME>.mp4`
      (folder: `https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/<CODE>`)
+   - thumbnail link: `https://github.com/yasir-ali369/VU-lecture-studio/blob/videos/<CODE>/<NAME>-thumbnail.jpg`
    - from `subjects/<CODE>/out/<NAME>-youtube.md`: the 3 titles, the description and the tags,
      **each in its own code box** so he can copy them.
 9. Update `subject.json` (status of that lecture) and add any new learning to `docs/LESSONS.md`. Commit.

@@ -1,0 +1,652 @@
+{
+  "subject": "CS501",
+  "lecture": 1,
+  "title": "Introduction to Computer Architecture",
+  "thumb_title": "Architecture vs Organization, Fetch-Execute & ISA",
+  "slides": [
+    {
+      "type": "title",
+      "heading": "Introduction to Computer Architecture",
+      "sub": "Architecture vs Organization • Levels of Abstraction • Fetch-Execute • ISA",
+      "say": "आज का लेक्चर पूरे कोर्स की फ़ाउंडेशन है। हम समझेंगे कि कंप्यूटर आर्किटेक्चर, ऑर्गेनाइज़ेशन और डिज़ाइन में क्या फ़र्क़ है, डिज़ाइन के लेवल्स क्या होते हैं, अलग अलग लोग कंप्यूटर को कैसे देखते हैं, और फ़ेच एग्ज़ीक्यूट प्रोसेस और आई एस ए क्या है। आख़िर में क्विज़ भी है, तो एंड तक ज़रूर देखें।"
+    },
+    {
+      "type": "definition",
+      "heading": "What is a Computer?",
+      "chapter": "What is a Computer?",
+      "term": "Computer",
+      "meaning": "An electronic device, controlled by instructions stored in its own memory, that takes input, processes data (arithmetic & logic), gives output and stores results.",
+      "example": "In this course: computer = general-purpose digital computer",
+      "say": [
+        "सबसे पहले ये क्लियर कर लें कि हम कंप्यूटर किसे कहते हैं। अबेकस से लेकर माइक्रोवेव ओवन के छोटे से माइक्रोकंट्रोलर तक, बहुत सी चीज़ों को कंप्यूटर कहा जा सकता है।",
+        "इस कोर्स की डेफ़िनिशन ये है। कंप्यूटर एक इलेक्ट्रॉनिक डिवाइस है, जो अपनी मेमोरी में रखी इंस्ट्रक्शन्स के कंट्रोल में चलता है। ये इनपुट लेता है, डेटा को अरिथमेटिक और लॉजिकल तरीक़े से प्रोसेस करता है, आउटपुट देता है, और रिज़ल्ट्स को बाद के लिए स्टोर करता है।",
+        "कार का इंजन कंट्रोल करने वाला कंप्यूटर भी डिजिटल कंप्यूटर है, लेकिन वो एक ही काम करता है। इस कोर्स में जब हम कंप्यूटर बोलेंगे, तो मतलब होगा जनरल पर्पज़ डिजिटल कंप्यूटर, जो हर तरह के अरिथमेटिक और लॉजिक काम कर सके।"
+      ]
+    },
+    {
+      "type": "flow",
+      "heading": "The Computer as a System",
+      "steps": [
+        {
+          "label": "Systems",
+          "sub": "chemical, optical, biological, mechanical...",
+          "say": "अब कंप्यूटर को एक सिस्टम की तरह देखते हैं। सिस्टम मतलब कुछ कंपोनेंट्स जो मिल कर इनपुट्स पर काम करें और आउटपुट दें। दुनिया में बहुत से सिस्टम्स हैं, जैसे केमिकल, ऑप्टिकल, बायोलॉजिकल और मैकेनिकल।"
+        },
+        {
+          "label": "Electrical systems",
+          "sub": "inputs & outputs: voltage, current",
+          "say": "इनमें एक हिस्सा है इलेक्ट्रिकल सिस्टम्स, जिनके इनपुट और आउटपुट इलेक्ट्रिकल होते हैं, यानी वोल्टेज और करंट।"
+        },
+        {
+          "label": "Digital systems",
+          "sub": "inputs & outputs are digital",
+          "say": "इलेक्ट्रिकल सिस्टम्स के अंदर एक और हिस्सा है डिजिटल सिस्टम्स, जहाँ इनपुट और आउटपुट डिजिटल होते हैं।"
+        },
+        {
+          "label": "General-purpose computers",
+          "sub": "our focus in this course",
+          "say": "और डिजिटल सिस्टम्स का एक हिस्सा है जनरल पर्पज़ डिजिटल कंप्यूटर्स। पूरा कोर्स इन्हीं पर फ़ोकस करेगा।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "3 Essential Elements of a Computer",
+      "points": [
+        {
+          "text": "Memory subsystem",
+          "detail": "Programs (and data) are stored here",
+          "say": "हर जनरल पर्पज़ कंप्यूटर के तीन मेन हिस्से होते हैं। पहला है मेमोरी सबसिस्टम, जहाँ प्रोग्राम्स स्टोर होते हैं।"
+        },
+        {
+          "text": "Central Processing Unit (CPU)",
+          "detail": "Program instructions are executed here",
+          "say": "दूसरा है सी पी यू, यानी सेंट्रल प्रोसेसिंग यूनिट। प्रोग्राम की इंस्ट्रक्शन्स यहीं एग्ज़ीक्यूट होती हैं।"
+        },
+        {
+          "text": "Input/Output (I/O) subsystem",
+          "detail": "Talks to the outside world through peripherals",
+          "say": "और तीसरा है इनपुट आउटपुट सबसिस्टम, जिसके ज़रिए कंप्यूटर बाहर की दुनिया से बात करता है, जैसे कीबोर्ड, स्क्रीन और प्रिंटर।"
+        }
+      ]
+    },
+    {
+      "type": "definition",
+      "heading": "Computer Architecture",
+      "chapter": "What is Computer Architecture?",
+      "term": "Computer Architecture",
+      "meaning": "The structure of a computer that a machine language programmer must understand to write a correct program for that machine.",
+      "example": "Term first used in 1964 by Amdahl, Blaauw & Brooks (IBM). Example: the x86 family runs the same software.",
+      "say": [
+        "डिक्शनरी में आर्किटेक्चर का मतलब है बिल्डिंग बनाने का आर्ट या स्टाइल। कंप्यूटर आर्किटेक्चर का टर्म पहली बार उन्नीस सौ चौंसठ में आई बी एम के अमडाल, ब्लाउ और ब्रुक्स ने इस्तेमाल किया। ये एग्ज़ाम का फ़ेवरेट सवाल है।",
+        "उनकी डेफ़िनिशन थी, कंप्यूटर का वो स्ट्रक्चर जो एक मशीन लैंग्वेज प्रोग्रामर को समझना ज़रूरी है ताकि वो उस मशीन के लिए सही प्रोग्राम लिख सके। यानी इंस्ट्रक्शन सेट का वो हिस्सा जो प्रोग्रामर को नज़र आता है।",
+        "इसका फ़ायदा ये है कि एक ही आर्किटेक्चर वाली मशीनों की पूरी फ़ैमिली एक ही सॉफ़्टवेयर चला सकती है। सबसे मशहूर मिसाल है एक्स एटी सिक्स आर्किटेक्चर। और कंप्यूटर आर्किटेक्चर में हम तीन चीज़ें पढ़ते हैं, कंप्यूटर का स्ट्रक्चर, उसका इंस्ट्रक्शन सेट, और उसे डिज़ाइन करने का प्रोसेस।"
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Architecture vs Organization",
+      "left": {
+        "title": "Architecture (visible to programmer)",
+        "items": [
+          "Instruction set",
+          "Number of bits for data types",
+          "I/O mechanisms",
+          "Memory addressing modes"
+        ]
+      },
+      "right": {
+        "title": "Organization (how it is built)",
+        "items": [
+          "Operational units & their connections",
+          "Control signals",
+          "Interfaces with peripherals",
+          "Memory technology used"
+        ]
+      },
+      "say": [
+        "अब आता है इस लेक्चर का सबसे इम्पॉर्टेंट फ़र्क़, आर्किटेक्चर और ऑर्गेनाइज़ेशन। आर्किटेक्चर वो चीज़ें हैं जो प्रोग्रामर को नज़र आती हैं, जैसे इंस्ट्रक्शन सेट, डेटा टाइप्स के लिए कितने बिट्स, आई ओ मैकेनिज़्म, और मेमोरी एड्रेसिंग मोड्स।",
+        "जबकि ऑर्गेनाइज़ेशन बताती है कि ये सब असल में बना कैसे है। यानी ऑपरेशनल यूनिट्स और उनके कनेक्शन्स, कंट्रोल सिग्नल्स, पेरिफ़ेरल्स के साथ इंटरफ़ेसेज़, और कौन सी मेमोरी टेक्नोलॉजी लगी है।",
+        "एक आसान मिसाल याद रखें। कंप्यूटर में मल्टिप्लाई की इंस्ट्रक्शन होगी या नहीं, ये आर्किटेक्चर का फ़ैसला है। और वो इंस्ट्रक्शन अंदर हार्डवेयर में कैसे बनेगी, ये ऑर्गेनाइज़ेशन का फ़ैसला है।"
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Design & the Computer Architect",
+      "chapter": "Design and the Computer Architect",
+      "points": [
+        {
+          "text": "Design is a process, not just a sketch",
+          "detail": "Devising a system to meet desired needs",
+          "say": "डिज़ाइन का मतलब लोग अक्सर स्केच समझते हैं। लेकिन इंजीनियरिंग में डिज़ाइन एक प्रोसेस है, यानी कोई सिस्टम या कंपोनेंट ऐसे बनाना कि वो ज़रूरतें पूरी करे।"
+        },
+        {
+          "text": "Requirements + constraints → best solution",
+          "detail": "Best is not always the cheapest: efficiency, robustness...",
+          "say": "डिज़ाइनर के पास कुछ रिक्वायरमेंट्स होती हैं और कुछ कंस्ट्रेंट्स, और उसे बेस्ट सॉल्यूशन निकालना होता है। बेस्ट हमेशा सबसे सस्ता नहीं होता, कभी एफ़िशिएंसी या रोबस्टनेस ज़्यादा ज़रूरी होती है।"
+        },
+        {
+          "text": "A decision-making, iterative process",
+          "detail": "Science + math + engineering applied to resources",
+          "say": "इसलिए डिज़ाइन फ़ैसले करने का प्रोसेस है, जो बार बार दोहराया जाता है, और इसमें साइंस, मैथ्स और इंजीनियरिंग मिल कर इस्तेमाल होते हैं।"
+        },
+        {
+          "text": "Computer architect = the person who designs computers",
+          "detail": "Knows the structure, instruction set & design process",
+          "say": "और कंप्यूटर आर्किटेक्ट वो इंसान है जो कंप्यूटर डिज़ाइन करता है। उसे कंप्यूटर का स्ट्रक्चर, इंस्ट्रक्शन सेट और डिज़ाइन प्रोसेस, तीनों आने चाहिए।"
+        }
+      ],
+      "say_after": "कार की मिसाल से समझें। बहुत से लोग कार चलाना जानते हैं, ये यूज़र्स हैं। कुछ लोग कार रिपेयर करते हैं, ये टेक्नीशियन्स हैं। लेकिन कार डिज़ाइन करने वाले बहुत कम होते हैं। कंप्यूटर में भी ऐसा ही है, और इस कोर्स में आप कंप्यूटर डिज़ाइन करना सीखेंगे।"
+    },
+    {
+      "type": "points",
+      "heading": "Digital Design: 6 Levels of Abstraction",
+      "chapter": "Levels of Abstraction",
+      "points": [
+        {
+          "text": "PMS level (Processor-Memory-Switch)",
+          "detail": "Highest: block diagram of components & connections",
+          "say": "कंप्यूटर कोई एक इंसान ज़ीरो से नहीं बनाता। डिज़ाइन के अलग अलग लेवल्स होते हैं, और हर लेवल के अपने एक्सपर्ट्स। सबसे ऊपर है पी एम एस लेवल, यानी प्रोसेसर मेमोरी स्विच। आर्किटेक्ट यहाँ से सिस्टम को देखता है, बस ब्लॉक डायग्राम में कंपोनेंट्स और उनके कनेक्शन्स।"
+        },
+        {
+          "text": "Instruction Set level",
+          "detail": "Function of each instruction: behavior, not hardware",
+          "say": "दूसरा है इंस्ट्रक्शन सेट लेवल। यहाँ हर इंस्ट्रक्शन का काम डिफ़ाइन होता है। फ़ोकस सिस्टम के बिहेवियर पर है, हार्डवेयर पर नहीं।"
+        },
+        {
+          "text": "Register Transfer Level (RTL)",
+          "detail": "Registers, multiplexers, decoders, buses, buffers",
+          "say": "तीसरा है रजिस्टर ट्रांसफ़र लेवल। यहाँ हार्डवेयर स्ट्रक्चर नज़र आने लगता है, यानी रजिस्टर्स, मल्टीप्लेक्सर्स, डिकोडर्स, बसेज़ और बफ़र्स। ये तीनों लेवल्स सिस्टम डिज़ाइन कहलाते हैं।"
+        },
+        {
+          "text": "Logic Design (gate) level",
+          "detail": "Gates and flip-flops",
+          "say": "चौथा है लॉजिक डिज़ाइन लेवल, जिसे गेट लेवल भी कहते हैं। इसके बेसिक एलिमेंट्स हैं गेट्स और फ़्लिप फ़्लॉप्स। यहाँ बिहेवियर कम और हार्डवेयर स्ट्रक्चर ज़्यादा नज़र आता है।"
+        },
+        {
+          "text": "Circuit level",
+          "detail": "Transistors, resistors, capacitors, diodes",
+          "say": "पाँचवाँ है सर्किट लेवल, जहाँ ट्रांज़िस्टर्स, रेज़िस्टर्स, कैपेसिटर्स और डायोड्स होते हैं।"
+        },
+        {
+          "text": "Mask level",
+          "detail": "Lowest: silicon structures & layout of the IC",
+          "say": "और सबसे नीचे है मास्क लेवल, जहाँ सिलिकॉन पर आई सी का लेआउट बनता है। सर्किट और मास्क लेवल मिल कर सर्किट डिज़ाइन कहलाते हैं।"
+        }
+      ],
+      "say_after": "एग्ज़ाम के लिए नोट करें, इस कोर्स का मेन फ़ोकस इंस्ट्रक्शन सेट लेवल और रजिस्टर ट्रांसफ़र लेवल पर है, साथ में थोड़ा पी एम एस और लॉजिक डिज़ाइन लेवल भी आएगा।"
+    },
+    {
+      "type": "points",
+      "heading": "What This Course Covers",
+      "chapter": "Course Objectives and Topics",
+      "points": [
+        {
+          "text": "Classification of computers & their instructions",
+          "say": "अब जल्दी से देख लें कि पूरे कोर्स में क्या आएगा। पहले कंप्यूटर्स और उनकी इंस्ट्रक्शन्स की क्लासिफ़िकेशन, और परफ़ॉर्मेंस कैसे नापते हैं।"
+        },
+        {
+          "text": "Design of a simple RISC computer: the SRC",
+          "say": "फिर एक सिंपल रिस्क कंप्यूटर, एस आर सी, का पूरा डिज़ाइन। साथ में रिस्क और सिस्क टाइप के सी पी यूज़ का फ़र्क़।"
+        },
+        {
+          "text": "Advanced processor design: pipelining",
+          "say": "फिर एडवांस्ड टॉपिक्स जैसे पाइपलाइनिंग।"
+        },
+        {
+          "text": "I/O subsystems, ALU and memory (cache)",
+          "say": "और आख़िर में इनपुट आउटपुट सबसिस्टम्स, ए एल यू का इम्प्लीमेंटेशन, और मेमोरी सबसिस्टम्स, जिनमें कैश मेमोरी भी आती है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "4 Views of a Computer",
+      "chapter": "Different Views of a Computer",
+      "points": [
+        {
+          "text": "User's view",
+          "detail": "Uses apps; cares about speed, storage, peripherals",
+          "say": "एक बच्चा कंप्यूटर को अलग तरह देखता है और एक डिज़ाइनर अलग तरह। मशीन समझने के लिए चार व्यूज़ देखे जाते हैं। पहला है यूज़र का व्यू। यूज़र सॉफ़्टवेयर से काम करता है, जैसे रिपोर्ट लिखना या गेम खेलना। उसे बस स्पीड, स्टोरेज और डिवाइसेज़ से मतलब है, अंदर का सिस्टम ऑपरेटिंग सिस्टम छुपा देता है।"
+        },
+        {
+          "text": "Programmer's view",
+          "detail": "Machine / assembly language programmer",
+          "say": "दूसरा है प्रोग्रामर का व्यू। यहाँ प्रोग्रामर से मतलब है मशीन या असेंबली लैंग्वेज प्रोग्रामर।"
+        },
+        {
+          "text": "Computer architect's view",
+          "detail": "Design of the whole system + performance",
+          "say": "तीसरा है कंप्यूटर आर्किटेक्ट का व्यू, जो पूरे सिस्टम के डिज़ाइन और परफ़ॉर्मेंस को देखता है।"
+        },
+        {
+          "text": "Logic designer's view",
+          "detail": "Design at the logic gate level",
+          "say": "और चौथा है लॉजिक डिज़ाइनर का व्यू, जो गेट लेवल पर मशीन बनाता है। अब इन्हें एक एक करके समझते हैं।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Programmer's View: Key Terms",
+      "chapter": "Programmer's View",
+      "points": [
+        {
+          "text": "Machine language",
+          "detail": "Strings of 1s and 0s; the computer's native language",
+          "say": "प्रोग्रामर का व्यू समझने के लिए कुछ टर्म्स ज़रूरी हैं। मशीन लैंग्वेज वो प्रिमिटिव इंस्ट्रक्शन्स हैं जो कंप्यूटर सीधे समझता है, यानी वन्स और ज़ीरोज़। ये कंप्यूटर की अपनी ज़बान है और सबसे लो लेवल।"
+        },
+        {
+          "text": "Instruction set",
+          "detail": "All commands a processor understands; unique per processor",
+          "say": "किसी कंप्यूटर की सारी मशीन लैंग्वेज कमांड्स मिल कर उसका इंस्ट्रक्शन सेट बनाती हैं। हर प्रोसेसर का इंस्ट्रक्शन सेट अलग होता है, इसलिए एक प्रोसेसर का प्रोग्राम आम तौर पर दूसरे पर नहीं चलता।"
+        },
+        {
+          "text": "3 ways to list an instruction set",
+          "detail": "By function, by alphabetical mnemonics, by ascending op-codes",
+          "say": "इंस्ट्रक्शन सेट को तीन तरीक़ों से लिस्ट कर सकते हैं। फ़ंक्शन की कैटेगरी से, मनेमॉनिक्स की अल्फ़ाबेटिकल ऑर्डर से, या ऑप कोड्स की बढ़ती ऑर्डर से। ये एम सी क्यू में आ सकता है।"
+        },
+        {
+          "text": "Assembly language",
+          "detail": "English-like mnemonics; mostly 1 statement = 1 machine instruction",
+          "say": "वन्स और ज़ीरोज़ में पूरा प्रोग्राम लिखना थका देने वाला काम है और ग़लतियाँ भी बहुत होती हैं। इसलिए असेंबली लैंग्वेज इस्तेमाल होती है, जिसमें इंग्लिश जैसे शॉर्ट वर्ड्स होते हैं, जिन्हें मनेमॉनिक्स कहते हैं। आम तौर पर असेंबली की एक लाइन से एक ही मशीन इंस्ट्रक्शन बनती है।"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "Assembly vs Machine Language (x86)",
+      "lang": "nasm",
+      "compile": false,
+      "code": "MOV AL, 61h   ; 10110000 01100001\nINC AL        ; 11111110 11000000\nJMP alpha     ; 11101011 ????????",
+      "steps": [
+        {
+          "lines": [
+            1
+          ],
+          "note": "One assembly statement = one machine instruction (one-to-one). Hex: B0 61",
+          "say": "एक मिसाल देखते हैं इंटेल एक्स एटी सिक्स की। पहली लाइन में मूव ए एल, इकसठ हेक्स लिखा है। इसकी मशीन लैंग्वेज है बी ज़ीरो, सिक्स वन। यानी एक असेंबली स्टेटमेंट से एक मशीन इंस्ट्रक्शन, वन टू वन।"
+        },
+        {
+          "lines": [
+            2
+          ],
+          "note": "Easy for us to read; the CPU only sees the bits. Hex: FE C0",
+          "say": "दूसरी लाइन इंक्रीमेंट ए एल है, जिसका मशीन कोड है एफ़ ई, सी ज़ीरो। हमारे लिए आई एन सी पढ़ना आसान है, लेकिन सी पी यू सिर्फ़ बिट्स देखता है।"
+        },
+        {
+          "lines": [
+            3
+          ],
+          "note": "Exception: the 2nd byte depends on where 'alpha' is, so one statement can give different machine codes (one-to-many).",
+          "say": "अब तीसरी लाइन है जंप अल्फ़ा। अल्फ़ा एक लेबल है, और मशीन कोड का दूसरा बाइट इस पर डिपेंड करता है कि प्रोग्राम में अल्फ़ा कहाँ है। तो अलग प्रोग्राम्स में यही लाइन अलग मशीन कोड बनाएगी। ये वन टू मेनी का एक्सेप्शन है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Who Uses Assembly Language?",
+      "points": [
+        {
+          "text": "The machine designer",
+          "detail": "Studies other instruction sets to understand trade-offs",
+          "say": "असेंबली लैंग्वेज कौन इस्तेमाल करता है? पहला, नई मशीन का डिज़ाइनर, जिसे दूसरी मशीनों के इंस्ट्रक्शन सेट्स पता होने चाहिए ताकि उनके ट्रेड ऑफ़्स समझ सके।"
+        },
+        {
+          "text": "The compiler writer",
+          "detail": "Must know the target machine language",
+          "say": "दूसरा, कंपाइलर लिखने वाला। कंपाइलर हाई लेवल लैंग्वेज को मशीन लैंग्वेज में बदलता है, तो सही और ऑप्टिमाइज़्ड कोड के लिए उसे उस प्रोसेसर की मशीन लैंग्वेज आनी ज़रूरी है।"
+        },
+        {
+          "text": "Writer of time or space critical code",
+          "detail": "Compilers don't always give optimal code",
+          "say": "तीसरा, वो प्रोग्रामर जिसका कोड बहुत तेज़ या बहुत छोटा होना ज़रूरी है, क्योंकि कंपाइलर हमेशा बेस्ट कोड नहीं बनाता।"
+        },
+        {
+          "text": "Embedded / special purpose programmer",
+          "detail": "Highly specialized functions in appliances",
+          "say": "और चौथा, एम्बेडेड प्रोसेसर्स का प्रोग्रामर, जैसे घरेलू अप्लायंसेज़ में लगे प्रोसेसर्स, जहाँ काम इतना स्पेशल होता है कि हाई लेवल लैंग्वेज ठीक नहीं बैठती।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Tools for Assembly Programmers",
+      "points": [
+        {
+          "text": "Assembler",
+          "detail": "Assembly → machine language. Cross assembler: runs on one CPU, makes code for another",
+          "say": "अब असेंबली प्रोग्रामर के टूल्स। पहला है असेंबलर, जो असेंबली को मशीन लैंग्वेज में बदलता है। और अगर असेंबलर एक प्रोसेसर पर चले लेकिन किसी दूसरे प्रोसेसर के लिए कोड बनाए, तो उसे क्रॉस असेंबलर कहते हैं। ये डेफ़िनिशन याद कर लें।"
+        },
+        {
+          "text": "Linker",
+          "detail": "Joins separate modules into one loadable program",
+          "say": "दूसरा है लिंकर। बड़े प्रोग्राम में अलग अलग लोग अलग मॉड्यूल्स बनाते हैं, और लिंकर उन्हें जोड़ कर एक प्रोग्राम बनाता है। इसे मॉड्यूलर या टॉप डाउन अप्रोच कहते हैं, और एक बार चेक हुआ मॉड्यूल बार बार यूज़ हो सकता है।"
+        },
+        {
+          "text": "Debugger / Monitor",
+          "detail": "View & change memory/registers, disassembly, single step, breakpoints",
+          "say": "तीसरा है डीबगर, जिसे मॉनिटर भी कहते हैं। ये एरर्स ढूँढने में मदद करता है, मेमोरी और रजिस्टर्स दिखाता और बदलता है, मशीन कोड को वापस असेंबली में बदलता है, और सिंगल स्टेप और ब्रेकपॉइंट्स देता है। लेकिन याद रखें, हर लॉजिकल एरर डीबगर भी नहीं पकड़ सकता।"
+        },
+        {
+          "text": "Development system",
+          "detail": "Full set: assemblers, linkers, debuggers, compilers, emulators, logic analyzers",
+          "say": "और चौथा है डेवलपमेंट सिस्टम, यानी हार्डवेयर और सॉफ़्टवेयर टूल्स का पूरा सेट, जिसमें असेंबलर, लिंकर, डीबगर, कंपाइलर, इम्यूलेटर और लॉजिक एनालाइज़र सब शामिल हैं।"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "High-Level Language vs Assembly",
+      "left": {
+        "title": "High-Level Language",
+        "items": [
+          "Used for application software",
+          "Data types: integer, Boolean, string",
+          "Type checking by the compiler",
+          "Can be portable"
+        ]
+      },
+      "right": {
+        "title": "Assembly / Machine",
+        "items": [
+          "Unique to each processor",
+          "Machine sees only bits",
+          "No type checking",
+          "A 32-bit word: instruction, integer, float or 4 ASCII chars"
+        ]
+      },
+      "say": [
+        "अब हाई लेवल लैंग्वेज और असेंबली का फ़र्क़। हाई लेवल लैंग्वेज से एप्लिकेशन सॉफ़्टवेयर बनता है, और कंपाइलर उसे असेंबली में बदलता है। इन दोनों में मेनी टू मेनी मैपिंग होती है, यानी एक हाई लेवल लाइन कई तरह की असेंबली में लिखी जा सकती है, और उल्टा भी।",
+        "हाई लेवल लैंग्वेज में इंटीजर, बूलियन और स्ट्रिंग जैसे डेटा टाइप्स होते हैं, और टाइप चेकिंग ग़लत इस्तेमाल पकड़ लेती है। मशीन लेवल पर टाइप चेकिंग नहीं होती, मशीन सिर्फ़ बिट्स देखती है। एक बत्तीस बिट वर्ड इंस्ट्रक्शन भी हो सकता है, इंटीजर भी, फ़्लोटिंग पॉइंट नंबर भी, या चार आस्की कैरेक्टर्स भी। ये तय करना कंपाइलर राइटर का काम है।"
+      ]
+    },
+    {
+      "type": "definition",
+      "heading": "The Stored Program Concept",
+      "chapter": "Stored Program Concept",
+      "term": "Stored Program Concept",
+      "meaning": "The program is stored with the data in the computer's memory, and the computer can handle the program just like data.",
+      "example": "Load a program from disk, move it in memory, save it back. Common to all machines: stored programs + a program counter.",
+      "say": "अब आता है स्टोर्ड प्रोग्राम कॉन्सेप्ट, जो आज के हर जनरल पर्पज़ कंप्यूटर की बुनियाद है। इसका मतलब है कि प्रोग्राम डेटा के साथ मेमोरी में स्टोर होता है, और कंप्यूटर उसे डेटा की तरह हैंडल कर सकता है, जैसे डिस्क से लोड करना, मेमोरी में मूव करना और वापस सेव करना। हर मशीन का इंस्ट्रक्शन सेट अलग होता है, लेकिन स्टोर्ड प्रोग्राम और प्रोग्राम काउंटर सब में कॉमन हैं।"
+    },
+    {
+      "type": "flow",
+      "heading": "The Fetch-Execute Cycle",
+      "chapter": "Fetch-Execute Process",
+      "caption": "Branch: PC gets the branch address; processor status saved in the PSW (flag register).",
+      "steps": [
+        {
+          "label": "PC → address bus",
+          "sub": "PC holds the address of the next instruction",
+          "say": "अब समझते हैं कि प्रोग्राम असल में चलता कैसे है। प्रोग्राम मेमोरी में आता है और एक एक इंस्ट्रक्शन करके चलता है। प्रोग्राम काउंटर, यानी पी सी, में अगली इंस्ट्रक्शन का एड्रेस होता है। इसे इंस्ट्रक्शन पॉइंटर भी कहते हैं। सबसे पहले पी सी का एड्रेस, एड्रेस बस पर जाता है।"
+        },
+        {
+          "label": "Fetch into IR",
+          "sub": "Memory sends the instruction on the data bus",
+          "say": "मेमोरी उस एड्रेस की इंस्ट्रक्शन डेटा बस पर रख देती है, और सी पी यू उसे इंस्ट्रक्शन रजिस्टर, यानी आई आर, में ले आता है। इसे फ़ेच कहते हैं।"
+        },
+        {
+          "label": "Decode + update PC",
+          "sub": "PC += instruction length (fixed in RISC)",
+          "say": "फिर इंस्ट्रक्शन डिकोड होती है, उसकी लेंथ पता चलती है, और पी सी उतना बढ़ जाता है ताकि अगली इंस्ट्रक्शन पर पॉइंट करे। रिस्क मशीन्स में इंस्ट्रक्शन की लेंथ फ़िक्स होती है, तो पी सी हमेशा एक ही नंबर से बढ़ता है।"
+        },
+        {
+          "label": "Execute → repeat",
+          "sub": "Then the whole cycle repeats",
+          "say": "फिर इंस्ट्रक्शन एग्ज़ीक्यूट होती है, और पूरा साइकल दोबारा चलता है। यही है फ़ेच एंड एग्ज़ीक्यूट प्रिंसिपल।"
+        }
+      ],
+      "say_after": "और अगर ब्रांच इंस्ट्रक्शन आए, तो पी सी में ब्रांच वाला एड्रेस आ जाता है, और प्रोसेसर का स्टेटस पी एस डब्ल्यू में सेव होता है, जिसे फ़्लैग रजिस्टर भी कहते हैं। इसमें स्टेटस बिट्स होते हैं जैसे साइन और ओवरफ़्लो, और कंट्रोल बिट्स जैसे इंटरप्ट इनेबल। आज के प्रोसेसर्स में इससे ज़्यादा भी होता है, जैसे पाइपलाइनिंग, जो आगे आएगी।"
+    },
+    {
+      "type": "definition",
+      "heading": "Instruction Set Architecture",
+      "chapter": "What is ISA?",
+      "term": "ISA = Instructions + Resources",
+      "meaning": "All instructions a computer can execute, plus the resources they manage: memory space and all programmer-accessible registers. The ISA is the interface between the program and the hardware.",
+      "example": "'Memory space', not 'memory': not all of it has to be filled with memory chips.",
+      "say": [
+        "अब प्रोग्रामर के व्यू पर वापस आते हैं। प्रोग्रामर को वो सारी इंस्ट्रक्शन्स नज़र आती हैं जो कंप्यूटर चला सकता है, और वो रिसोर्सेज़ जिन्हें ये इंस्ट्रक्शन्स मैनेज करती हैं, यानी मेमोरी स्पेस और प्रोग्रामर के इस्तेमाल वाले सारे रजिस्टर्स।",
+        "ये इंस्ट्रक्शन्स और रिसोर्सेज़ मिल कर बनते हैं इंस्ट्रक्शन सेट आर्किटेक्चर, यानी आई एस ए। आई एस ए प्रोग्राम और कंप्यूटर के हार्डवेयर के बीच का इंटरफ़ेस है। और ध्यान दें, यहाँ मेमोरी स्पेस बोला जाता है, सिर्फ़ मेमोरी नहीं, क्योंकि ज़रूरी नहीं कि पूरी स्पेस में मेमोरी चिप्स लगी हों।"
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "The Computer Architect's View",
+      "chapter": "Computer Architect's View",
+      "points": [
+        {
+          "text": "Designs the ISA",
+          "detail": "For best programming utility and performance",
+          "say": "अब कंप्यूटर आर्किटेक्ट का व्यू। उसका काम है पूरा सिस्टम डिज़ाइन करना और बेस्ट परफ़ॉर्मेंस लाना। पहले वो आई एस ए डिज़ाइन करता है, ताकि प्रोग्रामिंग भी आसान हो और परफ़ॉर्मेंस भी अच्छी।"
+        },
+        {
+          "text": "Designs the hardware for those instructions",
+          "say": "फिर उन इंस्ट्रक्शन्स को अच्छे से चलाने वाला हार्डवेयर डिज़ाइन करता है।"
+        },
+        {
+          "text": "Checks performance with benchmarks",
+          "say": "बेंचमार्क प्रोग्राम्स से चेक करता है कि परफ़ॉर्मेंस गोल्स पूरे हुए या नहीं।"
+        },
+        {
+          "text": "Balances CPU, memory, I/O; lowest cost",
+          "say": "सी पी यू, मेमोरी और आई ओ डिवाइसेज़ की परफ़ॉर्मेंस बैलेंस करता है, और कोशिश करता है कि सब कम से कम कॉस्ट में हो।"
+        }
+      ],
+      "say_after": "उसके टूल्स हैं सॉफ़्टवेयर मॉडल्स, सिम्युलेटर्स, इम्यूलेटर्स, बेंचमार्क प्रोग्राम्स, डेटा फ़्लो और बॉटलनेक एनालिसिस, और कॉस्ट एनालिसिस।"
+    },
+    {
+      "type": "points",
+      "heading": "The Logic Designer's View",
+      "chapter": "Logic Designer's View",
+      "points": [
+        {
+          "text": "Designs the machine at the logic gate level",
+          "say": "लॉजिक डिज़ाइनर मशीन को लॉजिक गेट लेवल पर डिज़ाइन करता है। इसी लेवल पर तय होता है कि आर्किटेक्ट के कॉस्ट और परफ़ॉर्मेंस गोल्स पूरे होंगे या नहीं।"
+        },
+        {
+          "text": "Works closely with the architect",
+          "detail": "Often the same person or team does both",
+          "say": "इसलिए आर्किटेक्ट और लॉजिक डिज़ाइनर मिल कर काम करते हैं, और कई बार एक ही इंसान या एक ही टीम दोनों काम करती है।"
+        },
+        {
+          "text": "Tools: CAD, simulation, PCB & IC layout",
+          "detail": "Also logic analyzers, oscilloscopes, hardware dev systems",
+          "say": "इसके टूल्स हैं कैड टूल्स, लॉजिक डिज़ाइन और सिम्युलेशन पैकेजेज़, पी सी बी और आई सी लेआउट टूल्स, लॉजिक एनालाइज़र्स और ऑसिलोस्कोप्स।"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "The Implementation Domain",
+      "chapter": "Implementation Domain",
+      "left": {
+        "title": "Gate implementation",
+        "items": [
+          "VLSI on silicon",
+          "TTL or ECL chips",
+          "Gallium arsenide chips",
+          "PLAs, sea-of-gates",
+          "Fluidic logic, optical switches"
+        ]
+      },
+      "right": {
+        "title": "Interconnections",
+        "items": [
+          "Poly-silicon lines in ICs",
+          "Conductive traces on a PCB",
+          "Electrical cable",
+          "Optical fiber"
+        ]
+      },
+      "say": [
+        "लॉजिक डिज़ाइनर जिन हार्डवेयर डिवाइसेज़ से गेट्स बनाता और जोड़ता है, उन्हें इम्प्लीमेंटेशन डोमेन कहते हैं। गेट्स के लिए डोमेन हो सकता है सिलिकॉन पर वी एल एस आई, टी टी एल या ई सी एल चिप्स, गैलियम आर्सेनाइड चिप्स, पी एल एज़, या ऑप्टिकल स्विचेज़।",
+        "और कनेक्शन्स के लिए आई सी के अंदर पॉली सिलिकॉन लाइन्स, पी सी बी पर ट्रेसेज़, इलेक्ट्रिकल केबल, या ऑप्टिकल फ़ाइबर। मिसाल के लिए एक टू टू वन मल्टीप्लेक्सर, टी टी एल चिप से भी बन सकता है, और फ़ाइबर ऑप्टिक स्विच से भी। लोअर लेवल पर डिज़ाइनर सिर्फ़ फ़ंक्शन देखता है, इम्प्लीमेंटेशन बाद में आती है।"
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Classical vs Computer Logic Design",
+      "chapter": "Classical vs Computer Logic Design",
+      "left": {
+        "title": "Classical (FSM) design",
+        "items": [
+          "State diagram → next-state table",
+          "State assignment, transition table",
+          "Excitation tables → minimize",
+          "Too complex: a computer has hundreds of states"
+        ]
+      },
+      "right": {
+        "title": "Computer logic design",
+        "items": [
+          "Split into data path + control path",
+          "Behavior first, then structure",
+          "Reuse blocks: mux, decoders, adders",
+          "Modular approach"
+        ]
+      },
+      "say": [
+        "डिजिटल लॉजिक डिज़ाइन में आपने सीक्वेंशियल सर्किट्स का क्लासिकल तरीक़ा पढ़ा है। स्टेट डायग्राम, फिर नेक्स्ट स्टेट टेबल, स्टेट असाइनमेंट, ट्रांज़िशन टेबल, एक्साइटेशन टेबल्स, मिनिमाइज़ेशन, और फिर सर्किट।",
+        "कंप्यूटर भी एक फ़ाइनाइट स्टेट मशीन है, लेकिन इसकी सैकड़ों स्टेट्स होती हैं, तो ये तरीक़ा बहुत कॉम्प्लेक्स हो जाता है। इसलिए कंप्यूटर को दो हिस्सों में बाँटते हैं। डेटा पाथ, जिसमें स्टोरेज, अरिथमेटिक लॉजिक कंपोनेंट्स और उनके कनेक्शन्स होते हैं, और कंट्रोल पाथ, जो डेटा का फ़्लो मैनेज करता है। पहले बिहेवियर, फिर स्ट्रक्चर, और मल्टीप्लेक्सर्स, डिकोडर्स और एडर्स जैसे ब्लॉक्स बार बार इस्तेमाल होते हैं।"
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Program Counter: Two Views",
+      "chapter": "Program Counter: Two Views",
+      "left": {
+        "title": "Programmer's view",
+        "items": [
+          "Just a register",
+          "32 bits (4 bytes)",
+          "Holds address of next instruction"
+        ]
+      },
+      "right": {
+        "title": "Logic designer's view",
+        "items": [
+          "32 D flip-flops",
+          "PCout: puts PC on the A bus",
+          "PCin + clock edge (CK): loads from the B bus"
+        ]
+      },
+      "say": [
+        "आख़िर में एक ख़ूबसूरत मिसाल जो दोनों व्यूज़ का फ़र्क़ दिखाती है, प्रोग्राम काउंटर। प्रोग्रामर के लिए पी सी बस एक रजिस्टर है, यहाँ बत्तीस बिट्स, यानी चार बाइट्स का।",
+        "लेकिन लॉजिक डिज़ाइनर के लिए यही पी सी बत्तीस डी फ़्लिप फ़्लॉप्स का ग्रुप है। पी सी आउट सिग्नल देने से पी सी का कंटेंट ए बस पर जाता है। और पी सी इन सिग्नल के साथ क्लॉक की लीडिंग एज पर बी बस का एड्रेस पी सी में स्टोर हो जाता है। यानी प्रोग्रामर को कंट्रोल की डिटेल्स से मतलब नहीं, लेकिन डिज़ाइनर के लिए यही सबसे ज़रूरी हैं।"
+      ]
+    },
+    {
+      "type": "mcq",
+      "question": "The term 'computer architecture' was first used in 1964 by:",
+      "options": [
+        "Amdahl, Blaauw & Brooks (IBM)",
+        "Von Neumann",
+        "Patterson & Hennessy",
+        "Intel engineers"
+      ],
+      "answer": 0,
+      "say": "चलें अब क्विज़ टाइम। पहला सवाल। कंप्यूटर आर्किटेक्चर का टर्म उन्नीस सौ चौंसठ में पहली बार किसने इस्तेमाल किया?",
+      "reveal_say": "सही जवाब है ए। आई बी एम के अमडाल, ब्लाउ और ब्रुक्स।"
+    },
+    {
+      "type": "mcq",
+      "question": "Whether a computer will have a multiply instruction is an issue of:",
+      "options": [
+        "Organization",
+        "Architecture",
+        "Circuit design",
+        "Mask level"
+      ],
+      "answer": 1,
+      "say": "दूसरा सवाल। कंप्यूटर में मल्टिप्लाई इंस्ट्रक्शन होगी या नहीं, ये किसका इशू है?",
+      "reveal_say": "सही जवाब है बी, आर्किटेक्चर। वो इंस्ट्रक्शन कैसे बनेगी, ये ऑर्गेनाइज़ेशन का इशू है।"
+    },
+    {
+      "type": "mcq",
+      "question": "Which register holds the address of the next instruction to be executed?",
+      "options": [
+        "Instruction Register (IR)",
+        "Program Counter (PC)",
+        "Processor Status Word (PSW)",
+        "Data register"
+      ],
+      "answer": 1,
+      "say": "तीसरा सवाल। अगली एग्ज़ीक्यूट होने वाली इंस्ट्रक्शन का एड्रेस कौन सा रजिस्टर रखता है?",
+      "reveal_say": "सही जवाब है बी, प्रोग्राम काउंटर। आई आर में करंट इंस्ट्रक्शन होती है, और पी एस डब्ल्यू में स्टेटस और कंट्रोल बिट्स।"
+    },
+    {
+      "type": "mcq",
+      "question": "The basic elements at the logic design (gate) level are:",
+      "options": [
+        "Resistors & transistors",
+        "Registers & buses",
+        "Gates & flip-flops",
+        "Silicon layouts"
+      ],
+      "answer": 2,
+      "say": "चौथा सवाल। लॉजिक डिज़ाइन यानी गेट लेवल के बेसिक एलिमेंट्स क्या हैं?",
+      "reveal_say": "सही जवाब है सी, गेट्स और फ़्लिप फ़्लॉप्स। रजिस्टर्स और बसेज़ आर टी एल पर हैं, और ट्रांज़िस्टर्स सर्किट लेवल पर।"
+    },
+    {
+      "type": "mcq",
+      "question": "An assembler that runs on one processor but makes machine code for another processor is a:",
+      "options": [
+        "Cross assembler",
+        "Linker",
+        "Debugger",
+        "Compiler"
+      ],
+      "answer": 0,
+      "say": "और आख़िरी सवाल। जो असेंबलर एक प्रोसेसर पर चले लेकिन दूसरे प्रोसेसर के लिए मशीन कोड बनाए, उसे क्या कहते हैं?",
+      "reveal_say": "सही जवाब है ए, क्रॉस असेंबलर।"
+    },
+    {
+      "type": "summary",
+      "heading": "Quick Revision",
+      "points": [
+        "Architecture = what the programmer sees; Organization = how it is built",
+        "6 levels: PMS, ISA, RTL, Logic, Circuit, Mask (course focus: ISA & RTL)",
+        "4 views: user, programmer, architect, logic designer",
+        "Fetch-execute: PC → fetch into IR → decode, PC update → execute",
+        "ISA = instructions + memory space + programmer-visible registers"
+      ],
+      "say": [
+        "चलें जल्दी से रिवाइज़ करते हैं। आर्किटेक्चर वो है जो प्रोग्रामर को नज़र आता है, और ऑर्गेनाइज़ेशन ये कि वो बना कैसे है।",
+        "डिज़ाइन के छह लेवल्स हैं, पी एम एस, इंस्ट्रक्शन सेट, आर टी एल, लॉजिक, सर्किट और मास्क, और इस कोर्स का फ़ोकस आई एस ए और आर टी एल है।",
+        "कंप्यूटर को चार व्यूज़ से देखते हैं, यूज़र, प्रोग्रामर, आर्किटेक्ट और लॉजिक डिज़ाइनर।",
+        "फ़ेच एग्ज़ीक्यूट में पी सी से एड्रेस, इंस्ट्रक्शन आई आर में, डिकोड और पी सी अपडेट, फिर एग्ज़ीक्यूट।",
+        "और आई एस ए मतलब इंस्ट्रक्शन्स, मेमोरी स्पेस और प्रोग्रामर वाले रजिस्टर्स।"
+      ]
+    },
+    {
+      "type": "outro",
+      "heading": "Lecture 1 Complete!",
+      "next": "Lecture 2: Taxonomy of computers, instruction set features, addressing modes, RISC vs CISC",
+      "say": "तो ये था सी एस फ़ाइव ज़ीरो वन का पहला लेक्चर। अगर समझ आया हो तो चैनल सब्सक्राइब करें, और अपने वी यू क्लास ग्रुप में शेयर करें। कोई सवाल हो तो कमेंट में पूछें। अगले लेक्चर में हम कंप्यूटर्स की टैक्सोनॉमी, इंस्ट्रक्शन सेट फ़ीचर्स, एड्रेसिंग मोड्स, और रिस्क और सिस्क आर्किटेक्चर समझेंगे। मिलते हैं अगले लेक्चर में।"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "CS501 Lecture 1 in Urdu | Computer Architecture vs Organization, Fetch-Execute & ISA | VU",
+      "CS501 Advanced Computer Architecture Lecture 1 | Easy Urdu Explanation | Virtual University",
+      "CS501 Short Lecture 1: Levels of Abstraction, Stored Program & ISA in Urdu | VU"
+    ],
+    "description": "Easy and detailed Urdu explanation of CS501 Lecture 1 (Introduction): what a computer is, architecture vs organization, levels of abstraction, four views of a computer, assembly language and its tools, the stored program concept, the fetch-execute cycle and the Instruction Set Architecture (ISA).",
+    "tags": [
+      "cs501 lecture 1",
+      "computer architecture in urdu",
+      "architecture vs organization",
+      "levels of abstraction",
+      "fetch execute cycle",
+      "instruction set architecture",
+      "stored program concept",
+      "cs501 handouts",
+      "cs501 midterm preparation"
+    ],
+    "hashtags": [
+      "#ComputerArchitecture"
+    ]
+  }
+}
