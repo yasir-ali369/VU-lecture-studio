@@ -1,0 +1,489 @@
+"""Slide drawing for VU lecture videos (1920x1080).
+
+Every function returns a PIL Image. On-screen text is English (VU material is English);
+the Urdu explanation is in the voice. Keep slides clean: few words, big text.
+"""
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+ROOT = Path(__file__).resolve().parent.parent
+FONTS = ROOT / "assets" / "fonts"
+W, H = 1920, 1080
+
+# ---- theme ----
+BG_TOP = (14, 21, 38)
+BG_BOTTOM = (8, 12, 24)
+CARD = (24, 33, 56)
+CARD_2 = (31, 43, 72)
+LINE = (52, 66, 99)
+TEXT = (241, 245, 249)
+MUTED = (148, 163, 184)
+DIM = (100, 116, 139)
+ACCENT = (251, 191, 36)      # amber
+ACCENT_2 = (45, 212, 191)    # teal
+GOOD = (74, 222, 128)
+BAD = (248, 113, 113)
+RED = (229, 57, 53)
+CODE_BG = (10, 14, 26)
+HILITE = (56, 72, 40)
+
+_cache = {}
+
+
+def font(name, size):
+    key = (name, size)
+    if key not in _cache:
+        files = {
+            "display": "InterDisplay-ExtraBold.otf",
+            "bold": "InterDisplay-Bold.otf",
+            "semibold": "Inter-SemiBold.otf",
+            "medium": "Inter-Medium.otf",
+            "regular": "Inter-Regular.otf",
+            "mono": "DejaVuSansMono.ttf",
+            "monob": "DejaVuSansMono-Bold.ttf",
+        }
+        _cache[key] = ImageFont.truetype(str(FONTS / files[name]), size)
+    return _cache[key]
+
+
+def wrap(text, fnt, max_w):
+    """Word-wrap text to a list of lines that fit max_w pixels."""
+    lines = []
+    for para in str(text).split("\n"):
+        words, cur = para.split(" "), ""
+        for w in words:
+            test = (cur + " " + w).strip()
+            if fnt.getlength(test) <= max_w or not cur:
+                cur = test
+            else:
+                lines.append(cur)
+                cur = w
+        lines.append(cur)
+    return lines
+
+
+def text_block(d, xy, text, fnt, fill, max_w, gap=10):
+    x, y = xy
+    asc, desc = fnt.getmetrics()
+    lh = asc + desc + gap
+    for ln in wrap(text, fnt, max_w):
+        d.text((x, y), ln, font=fnt, fill=fill)
+        y += lh
+    return y
+
+
+def block_height(text, fnt, max_w, gap=10):
+    asc, desc = fnt.getmetrics()
+    return len(wrap(text, fnt, max_w)) * (asc + desc + gap)
+
+
+def fit_font(text, name, start, min_size, max_w, max_lines):
+    size = start
+    while size > min_size:
+        if len(wrap(text, font(name, size), max_w)) <= max_lines:
+            break
+        size -= 2
+    return font(name, size)
+
+
+def lecture_label(meta):
+    n = meta["lecture"]
+    if isinstance(n, int) or str(n).isdigit():
+        return f"Lecture {int(n)}"
+    return {"MID": "Midterm Prep", "FINAL": "Final Term Prep"}.get(str(n).upper(), str(n))
+
+
+# ---- base canvas ----
+_bg = None
+
+
+def background():
+    global _bg
+    if _bg is None:
+        img = Image.new("RGB", (W, H), BG_TOP)
+        d = ImageDraw.Draw(img)
+        for y in range(H):
+            t = y / H
+            c = tuple(int(BG_TOP[i] * (1 - t) + BG_BOTTOM[i] * t) for i in range(3))
+            d.line([(0, y), (W, y)], fill=c)
+        # soft glow shapes
+        glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        g = ImageDraw.Draw(glow)
+        g.ellipse((1350, -300, 2300, 550), fill=(45, 212, 191, 38))
+        g.ellipse((-400, 700, 500, 1500), fill=(251, 191, 36, 26))
+        glow = glow.filter(ImageFilter.GaussianBlur(120))
+        img.paste(glow, (0, 0), glow)
+        _bg = img
+    return _bg.copy()
+
+
+def chrome(img, meta, progress):
+    """Top bar (subject + lecture), channel name, progress bar, subscribe pill."""
+    d = ImageDraw.Draw(img)
+    tag = f"{meta['subject']}  •  {lecture_label(meta)}"
+    f = font("semibold", 30)
+    tw = f.getlength(tag)
+    d.rounded_rectangle((60, 40, 60 + tw + 48, 96), 28, fill=CARD_2)
+    d.ellipse((80, 60, 96, 76), fill=ACCENT)
+    d.text((106, 49), tag, font=f, fill=TEXT)
+    ch = meta.get("channel", "")
+    if ch:
+        f2 = font("medium", 28)
+        d.text((W - 60 - f2.getlength(ch), 54), ch, font=f2, fill=MUTED)
+    # progress
+    d.rectangle((0, H - 10, W, H), fill=(20, 28, 48))
+    d.rectangle((0, H - 10, int(W * max(0.0, min(1.0, progress))), H), fill=ACCENT)
+    # subscribe pill
+    sf = font("bold", 24)
+    s = "SUBSCRIBE"
+    sw = sf.getlength(s)
+    x1 = W - 60 - sw - 70
+    d.rounded_rectangle((x1, H - 82, W - 60, H - 36), 23, fill=RED)
+    # small bell
+    bx, by = x1 + 22, H - 68
+    d.pieslice((bx, by, bx + 22, by + 26), 180, 360, fill=TEXT)
+    d.rectangle((bx, by + 12, bx + 22, by + 20), fill=TEXT)
+    d.ellipse((bx + 7, by + 19, bx + 15, by + 27), fill=TEXT)
+    d.text((x1 + 54, H - 75), s, font=sf, fill=TEXT)
+    return img
+
+
+def heading(d, text, y=150):
+    f = fit_font(text, "display", 64, 40, W - 160, 2)
+    end = text_block(d, (80, y), text, f, TEXT, W - 160, gap=6)
+    d.rounded_rectangle((80, end + 6, 200, end + 14), 4, fill=ACCENT)
+    return end + 50
+
+
+# ---- slide types ----
+
+def slide_title(meta, s, progress):
+    img = background()
+    d = ImageDraw.Draw(img)
+    d.text((120, 300), lecture_label(meta).upper(), font=font("bold", 44), fill=ACCENT)
+    f = fit_font(s["heading"], "display", 104, 60, W - 240, 3)
+    y = text_block(d, (120, 370), s["heading"], f, TEXT, W - 240, gap=8)
+    if s.get("sub"):
+        text_block(d, (120, y + 30), s["sub"], font("medium", 44), MUTED, W - 240)
+    d.rounded_rectangle((120, 250, 300, 262), 6, fill=ACCENT_2)
+    wm = font("display", 260)
+    d.text((W - 80 - wm.getlength(meta["subject"]), H - 380), meta["subject"], font=wm, fill=(28, 38, 62))
+    return chrome(img, meta, progress)
+
+
+def slide_points(meta, s, progress, visible, active):
+    img = background()
+    d = ImageDraw.Draw(img)
+    y = heading(d, s["heading"])
+    pts = s["points"]
+    max_w = W - 300
+    big = len(pts) <= 4
+    f = font("semibold", 46 if big else 40)
+    fd = font("regular", 32 if big else 30)
+    for i, p in enumerate(pts[:visible]):
+        txt = p["text"] if isinstance(p, dict) else p
+        detail = p.get("detail") if isinstance(p, dict) else None
+        is_active = i == active
+        h = block_height(txt, f, max_w) + (block_height(detail, fd, max_w) if detail else 0) + 30
+        if is_active:
+            d.rounded_rectangle((70, y - 18, W - 80, y + h - 12), 22, fill=CARD)
+            d.rounded_rectangle((70, y - 18, 82, y + h - 12), 6, fill=ACCENT)
+        # number badge
+        d.ellipse((110, y + 2, 166, y + 58), fill=ACCENT if is_active else CARD_2)
+        n = str(i + 1)
+        nf = font("bold", 30)
+        d.text((138 - nf.getlength(n) / 2, y + 11), n, font=nf, fill=(15, 20, 30) if is_active else MUTED)
+        col = TEXT if is_active else (203, 213, 225)
+        yy = text_block(d, (200, y + 2), txt, f, col, max_w, gap=6)
+        if detail:
+            yy = text_block(d, (200, yy), detail, fd, ACCENT_2 if is_active else MUTED, max_w, gap=6)
+        y = yy + 34
+    return chrome(img, meta, progress)
+
+
+def slide_definition(meta, s, progress):
+    img = background()
+    d = ImageDraw.Draw(img)
+    y = heading(d, s.get("heading", "Definition"))
+    d.rounded_rectangle((80, y, W - 80, y + 560), 28, fill=CARD)
+    d.rounded_rectangle((80, y, 96, y + 560), 8, fill=ACCENT_2)
+    tf = fit_font(s["term"], "display", 76, 48, W - 280, 1)
+    d.text((140, y + 50), s["term"], font=tf, fill=ACCENT)
+    yy = text_block(d, (140, y + 170), s["meaning"], fit_font(s["meaning"], "medium", 48, 34, W - 300, 4),
+                    TEXT, W - 300, gap=10)
+    if s.get("example"):
+        d.text((140, yy + 30), "Example", font=font("bold", 32), fill=ACCENT_2)
+        text_block(d, (140, yy + 80), s["example"], font("regular", 36), MUTED, W - 300)
+    return chrome(img, meta, progress)
+
+
+def slide_flow(meta, s, progress, visible, active):
+    img = background()
+    d = ImageDraw.Draw(img)
+    y = heading(d, s["heading"])
+    steps = s["steps"]
+    n = len(steps)
+    gap = 70
+    bw = min(380, (W - 160 - gap * (n - 1)) // n)
+    total = n * bw + (n - 1) * gap
+    x0 = (W - total) // 2
+    top = max(y + 60, 430)
+    bh = 300
+    for i, st in enumerate(steps[:visible]):
+        x = x0 + i * (bw + gap)
+        on = i == active
+        d.rounded_rectangle((x, top, x + bw, top + bh), 26, fill=CARD_2 if on else CARD,
+                            outline=ACCENT if on else LINE, width=4)
+        lab = st["label"] if isinstance(st, dict) else st
+        sub = st.get("sub") if isinstance(st, dict) else None
+        lf = fit_font(lab, "bold", 40, 26, bw - 40, 3)
+        lines = wrap(lab, lf, bw - 40)
+        asc, desc = lf.getmetrics()
+        ty = top + 70
+        for ln in lines:
+            d.text((x + (bw - lf.getlength(ln)) / 2, ty), ln, font=lf, fill=ACCENT if on else TEXT)
+            ty += asc + desc + 4
+        if sub:
+            sf = font("regular", 30)
+            for ln in wrap(sub, sf, bw - 40):
+                d.text((x + (bw - sf.getlength(ln)) / 2, ty + 14), ln, font=sf, fill=MUTED)
+                ty += 38
+        if i > 0:
+            ax = x - gap + 10
+            ay = top + bh // 2
+            d.line((ax, ay, x - 14, ay), fill=ACCENT, width=6)
+            d.polygon([(x - 10, ay), (x - 30, ay - 14), (x - 30, ay + 14)], fill=ACCENT)
+    if s.get("caption"):
+        cf = font("medium", 36)
+        text_block(d, (120, top + bh + 70), s["caption"], cf, MUTED, W - 240)
+    return chrome(img, meta, progress)
+
+
+def slide_compare(meta, s, progress):
+    img = background()
+    d = ImageDraw.Draw(img)
+    y = heading(d, s["heading"])
+    cw = (W - 160 - 40) // 2
+    for k, side in enumerate(("left", "right")):
+        c = s[side]
+        x = 80 + k * (cw + 40)
+        col = ACCENT if k == 0 else ACCENT_2
+        f = font("medium", 42)
+        body = sum(block_height(it, f, cw - 120, 6) + 18 for it in c["items"])
+        d.rounded_rectangle((x, y, x + cw, y + 170 + body), 26, fill=CARD)
+        d.rounded_rectangle((x, y, x + cw, y + 100), 26, fill=CARD_2)
+        d.rectangle((x, y + 70, x + cw, y + 100), fill=CARD_2)
+        tf = fit_font(c["title"], "bold", 46, 30, cw - 60, 1)
+        d.text((x + 36, y + 22), c["title"], font=tf, fill=col)
+        yy = y + 140
+        for it in c["items"]:
+            d.ellipse((x + 40, yy + 18, x + 58, yy + 36), fill=col)
+            yy = text_block(d, (x + 76, yy), it, f, TEXT, cw - 120, gap=6) + 18
+    return chrome(img, meta, progress)
+
+
+# ---- code ----
+TOKEN_COLORS = {
+    "Keyword": (198, 120, 221),
+    "Name.Builtin": (97, 175, 239),
+    "Name.Function": (97, 175, 239),
+    "Name.Class": (229, 192, 123),
+    "Literal.String": (152, 195, 121),
+    "Literal.Number": (209, 154, 102),
+    "Comment": (110, 125, 145),
+    "Operator": (86, 182, 194),
+    "Name.Tag": (224, 108, 117),
+    "Name.Attribute": (209, 154, 102),
+    "Name.Decorator": (229, 192, 123),
+}
+
+
+def _tok_color(ttype):
+    t = str(ttype).replace("Token.", "")
+    while t:
+        if t in TOKEN_COLORS:
+            return TOKEN_COLORS[t]
+        if "." not in t:
+            break
+        t = t.rsplit(".", 1)[0]
+    return (220, 223, 228)
+
+
+def _highlight(code, lang):
+    from pygments.lexers import get_lexer_by_name, TextLexer
+    try:
+        lex = get_lexer_by_name(lang)
+    except Exception:
+        lex = TextLexer()
+    lines, cur = [], []
+    for ttype, val in lex.get_tokens(code):
+        parts = val.split("\n")
+        for j, part in enumerate(parts):
+            if j > 0:
+                lines.append(cur)
+                cur = []
+            if part:
+                cur.append((part, _tok_color(ttype)))
+    if cur:
+        lines.append(cur)
+    # drop trailing empty line pygments adds
+    while lines and not lines[-1]:
+        lines.pop()
+    return lines
+
+
+def slide_code(meta, s, progress, step):
+    img = background()
+    d = ImageDraw.Draw(img)
+    y = heading(d, s["heading"], y=140)
+    lines = _highlight(s["code"].rstrip("\n"), s.get("lang", "java"))
+    st = s["steps"][step] if s.get("steps") else {}
+    hl = set()
+    for a in st.get("lines", []):
+        if isinstance(a, list):
+            hl.update(range(a[0], a[1] + 1))
+        else:
+            hl.add(a)
+    show_out = st.get("output") or None
+    note = st.get("note")
+    side = bool(note or show_out)
+    panel_r = 1240 if side else W - 80
+    n = len(lines)
+    avail = H - 130 - y - 60
+    size = max(18, min(46, int(avail / max(n, 1) / 1.45)))
+    longest = max((sum(len(t.replace("\t", "    ")) for t, _ in toks) for toks in lines), default=1)
+    size = max(16, min(size, int((panel_r - 40 - 180) / (max(longest, 1) * 0.61))))
+    mf, mb = font("mono", size), font("monob", size)
+    lh = int(size * 1.45)
+    ph = n * lh + 60
+    d.rounded_rectangle((80, y, panel_r, y + ph), 22, fill=CODE_BG, outline=LINE, width=2)
+    for i, toks in enumerate(lines, start=1):
+        ly = y + 30 + (i - 1) * lh
+        if i in hl:
+            d.rectangle((82, ly - 6, panel_r - 2, ly + lh - 6), fill=HILITE)
+            d.rectangle((82, ly - 6, 90, ly + lh - 6), fill=ACCENT)
+        num = str(i)
+        d.text((150 - mf.getlength(num), ly), num, font=mf, fill=DIM)
+        x = 180
+        dim = bool(hl) and i not in hl
+        for txt, col in toks:
+            if dim:
+                col = tuple(int(c * 0.45 + 20) for c in col)
+            ff = mb if i in hl else mf
+            d.text((x, ly), txt.replace("\t", "    "), font=ff, fill=col)
+            x += ff.getlength(txt.replace("\t", "    "))
+    if side:
+        sx = panel_r + 40
+        sw = W - 80 - sx
+        yy = y
+        if note:
+            d.rounded_rectangle((sx, yy, W - 80, yy + 60 + block_height(note, font("medium", 36), sw - 60, 8) + 10),
+                                22, fill=CARD)
+            d.text((sx + 30, yy + 24), "WHAT'S HAPPENING", font=font("bold", 24), fill=ACCENT)
+            yy = text_block(d, (sx + 30, yy + 70), note, font("medium", 36), TEXT, sw - 60, gap=8) + 40
+        if show_out:
+            of = font("mono", 30)
+            oh = 80 + block_height(show_out, of, sw - 60, 6)
+            d.rounded_rectangle((sx, yy, W - 80, yy + oh), 22, fill=(6, 30, 22), outline=(34, 120, 80), width=2)
+            d.text((sx + 30, yy + 20), "OUTPUT", font=font("bold", 24), fill=GOOD)
+            text_block(d, (sx + 30, yy + 64), show_out, of, (190, 255, 210), sw - 60, gap=6)
+    return chrome(img, meta, progress)
+
+
+def slide_mcq(meta, s, progress, reveal):
+    img = background()
+    d = ImageDraw.Draw(img)
+    d.text((80, 150), "QUICK QUIZ", font=font("bold", 36), fill=ACCENT_2)
+    qf = fit_font(s["question"], "bold", 54, 36, W - 160, 3)
+    y = text_block(d, (80, 210), s["question"], qf, TEXT, W - 160, gap=8) + 40
+    letters = "ABCD"
+    ow = (W - 160 - 40) // 2
+    of = fit_font(max(s["options"], key=len), "medium", 40, 28, ow - 140, 2)
+    for i, opt in enumerate(s["options"]):
+        x = 80 + (i % 2) * (ow + 40)
+        oy = y + (i // 2) * 190
+        right = reveal and i == s["answer"]
+        wrong = reveal and i != s["answer"]
+        fill = (20, 70, 45) if right else CARD
+        outline = GOOD if right else LINE
+        d.rounded_rectangle((x, oy, x + ow, oy + 160), 24, fill=fill, outline=outline, width=4 if right else 2)
+        d.ellipse((x + 30, oy + 45, x + 100, oy + 115), fill=GOOD if right else CARD_2)
+        lf = font("bold", 36)
+        d.text((x + 65 - lf.getlength(letters[i]) / 2, oy + 57), letters[i], font=lf,
+               fill=(10, 20, 14) if right else TEXT)
+        lines = wrap(opt, of, ow - 140)
+        asc, desc = of.getmetrics()
+        ty = oy + 80 - len(lines) * (asc + desc) / 2
+        for ln in lines:
+            d.text((x + 125, ty), ln, font=of, fill=DIM if wrong else TEXT)
+            ty += asc + desc
+    if not reveal:
+        hf = font("semibold", 34)
+        msg = "Pause the video and think!"
+        d.text(((W - hf.getlength(msg)) / 2, H - 150), msg, font=hf, fill=ACCENT)
+    return chrome(img, meta, progress)
+
+
+def slide_summary(meta, s, progress, visible):
+    img = background()
+    d = ImageDraw.Draw(img)
+    y = heading(d, s.get("heading", "Quick Revision"))
+    f = font("semibold", 42)
+    for i, p in enumerate(s["points"][:visible]):
+        d.rounded_rectangle((90, y + 4, 140, y + 54), 12, fill=GOOD)
+        d.line((102, y + 30, 113, y + 42, 130, y + 16), fill=(10, 30, 18), width=7)
+        y = text_block(d, (175, y + 2), p, f, TEXT, W - 300, gap=6) + 30
+    return chrome(img, meta, progress)
+
+
+def slide_outro(meta, s, progress):
+    img = background()
+    d = ImageDraw.Draw(img)
+    t = s.get("heading", "Thanks for watching!")
+    tf = fit_font(t, "display", 96, 56, W - 240, 2)
+    y = 300
+    for ln in wrap(t, tf, W - 240):
+        d.text(((W - tf.getlength(ln)) / 2, y), ln, font=tf, fill=TEXT)
+        y += 120
+    if s.get("next"):
+        nf = font("medium", 44)
+        msg = "Next: " + s["next"]
+        for ln in wrap(msg, nf, W - 300):
+            d.text(((W - nf.getlength(ln)) / 2, y + 20), ln, font=nf, fill=ACCENT_2)
+            y += 60
+    # big subscribe button
+    bf = font("display", 56)
+    b = "SUBSCRIBE"
+    bw = bf.getlength(b) + 120
+    bx = (W - bw) / 2
+    by = y + 90
+    d.rounded_rectangle((bx, by, bx + bw, by + 120), 60, fill=RED)
+    d.text((bx + 60, by + 26), b, font=bf, fill=TEXT)
+    hf = font("medium", 34)
+    h = "Like • Share with your VU class group • Comment your questions"
+    d.text(((W - hf.getlength(h)) / 2, by + 170), h, font=hf, fill=MUTED)
+    return chrome(img, meta, progress)
+
+
+def thumbnail(meta, title, badge="URDU"):
+    """1280x720 thumbnail."""
+    img = background().resize((1280, 720))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((50, 50, 50 + font("display", 64).getlength(meta["subject"]) + 60, 150), 24, fill=ACCENT)
+    d.text((80, 58), meta["subject"], font=font("display", 64), fill=(15, 20, 30))
+    lx = 50 + font("display", 64).getlength(meta["subject"]) + 90
+    d.text((lx, 70), lecture_label(meta), font=font("bold", 54), fill=TEXT)
+    tf = fit_font(title, "display", 92, 54, 1160, 3)
+    y = 200
+    tl = wrap(title, tf, 1160)
+    for k, ln in enumerate(tl):
+        d.text((60, y), ln, font=tf, fill=ACCENT if (k == len(tl) - 1 and len(tl) > 1) else TEXT)
+        y += int(tf.size * 1.12)
+    bf = font("display", 44)
+    bw = bf.getlength(badge) + 50
+    d.rounded_rectangle((60, 610, 60 + bw, 680), 18, fill=RED)
+    d.text((85, 617), badge, font=bf, fill=TEXT)
+    sf = font("bold", 40)
+    s = "Easy Explanation"
+    d.text((60 + bw + 30, 622), s, font=sf, fill=ACCENT_2)
+    return img
