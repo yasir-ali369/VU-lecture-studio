@@ -1,11 +1,11 @@
 name: Voice test
 
-# Makes short MP3 samples so the owner can listen and pick voice/speed/English-word style.
+# Short MP3 samples so the owner can listen and compare voices/speeds.
 on:
   workflow_dispatch:
     inputs:
       text:
-        description: "Urdu text to speak (leave empty for the default sample)"
+        description: "Text to speak (Devanagari for Parler). Empty = default sample"
         required: false
 
 permissions:
@@ -14,22 +14,27 @@ permissions:
 jobs:
   voices:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HUGGING_FACE_HUB_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q edge-tts
+          cache: pip
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          bash tools/install_parler.sh
       - name: Make samples
         env:
           TEXT: ${{ github.event.inputs.text }}
-        run: |
-          mkdir -p samples
-          python tools/voice_samples.py samples
+        run: python tools/voice_samples.py samples
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete voice-test -y --cleanup-tag >/dev/null 2>&1 || true
           gh release create voice-test samples/*.mp3 --title "Voice test" --notes "Listen and tell Claude which one you like."
-          echo "Samples: https://github.com/${{ github.repository }}/releases/tag/voice-test" >> "$GITHUB_STEP_SUMMARY"
