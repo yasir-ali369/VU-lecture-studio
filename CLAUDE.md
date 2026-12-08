@@ -18,7 +18,10 @@ Devanagari letters with everyday Urdu words; every subject its own theme; QA bef
 YouTube titles/description/tags in chat in separate code boxes.
 
 ## Start of a chat
-1. Read the 3 docs above and every `subjects/*/subject.json` (progress per subject).
+1. Read the 3 docs above, `PROGRESS.md` (what is made, what's next, storage) and every
+   `subjects/*/subject.json`. If PROGRESS.md warns about storage, ask the owner before deleting anything.
+   If he sends a new handout link, save that subject right away (step 1 below) even if he doesn't ask for a
+   lecture yet.
 2. Ask in Roman Urdu, only if not already clear from his message:
    - new subject? → he gives the handout link (genrica.com/vustuff/... pdf)
    - next lecture(s) of a subject? which numbers?
@@ -51,7 +54,8 @@ YouTube titles/description/tags in chat in separate code boxes.
    - thumbnail link: `https://github.com/yasir-ali369/VU-lecture-studio/blob/videos/<CODE>/<NAME>-thumbnail.jpg`
    - from `subjects/<CODE>/out/<NAME>-youtube.md`: the 3 titles, the description and the tags,
      **each in its own code box** so he can copy them.
-9. Update `subject.json` (status of that lecture) and add any new learning to `docs/LESSONS.md`. Commit.
+9. The Action updates `subject.json` + `PROGRESS.md` automatically. Tell the owner the count
+   ("CS501: 2/45 ban gaye, next lecture 3"). Add any new learning to `docs/LESSONS.md`. Commit.
 
 Several lectures in one push are fine (the Action renders each changed JSON).
 

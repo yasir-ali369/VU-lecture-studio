@@ -25,6 +25,15 @@
 - **Quality is the only priority — render time is never an issue.** Explain every lecture the right way for
   students: correct, complete, easy.
 
+## Subjects, record and storage (owner rule 2026-12-08)
+- The owner sends handout links for more subjects over time: **save every link right away** (new
+  `subjects/<CODE>/subject.json` + run Prepare subject), even if no lecture is made yet. He can ask for any
+  subject's lecture at any time.
+- Keep the record: `PROGRESS.md` (auto-updated after every render) shows per subject how many lectures are
+  made and which one is next. The owner will not remember — tell him from PROGRESS.md when he asks.
+- Storage: when space gets full (PROGRESS.md warns above 4 GB), **ask the owner before deleting** any video.
+  Never delete on your own.
+
 ## Opening (owner rule 2026-12-08)
 - No salam. Every video starts with: "Hi students! Aaj hum <CODE> <subject name> ka lecture number N
   dekhenge" — this line is added automatically from `subject.json` (`spoken_code`, `spoken_name`).
@@ -58,7 +67,10 @@
   before giving the video to the owner.
 
 ## Thumbnail (owner rule 2026-12-08)
-- High quality, engaging colours. **Same style for the whole subject (= playlist)**, only the text changes.
+- High quality, engaging colours. **Exactly the same design + colours for every lecture of a subject
+  (= playlist)**; only the lecture number and topic text change. Midterm / final prep thumbnails use a
+  different look (colours swapped, "EXAM PREP", "MIDTERM/FINAL TERM PREPARATION").
+- Video style/animation: same for all lectures of one subject, different for every subject.
 - Focus: big subject code, subject name, big lecture number, "EASY & DETAILED" + "URDU", short topic line
   (`thumb_title`). Built by `slides.thumbnail()` from the subject theme. Give the thumbnail link with every video.
 

@@ -587,7 +587,9 @@ def thumbnail(meta, topic, subject_name=""):
     TW, TH = 1280, 720
     img = background().resize((TW, TH), Image.LANCZOS).convert("RGB")
     d = ImageDraw.Draw(img)
-    acc, acc2 = ACCENT, ACCENT_2
+    n0 = meta["lecture"]
+    prep = not (isinstance(n0, int) or str(n0).isdigit())
+    acc, acc2 = (ACCENT_2, ACCENT) if prep else (ACCENT, ACCENT_2)   # prep videos: colours swapped
     # big diagonal accent panel on the right
     panel = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
     pd = ImageDraw.Draw(panel)
@@ -598,7 +600,7 @@ def thumbnail(meta, topic, subject_name=""):
     # lecture number block
     n = meta["lecture"]
     is_n = isinstance(n, int) or str(n).isdigit()
-    label = "LECTURE" if is_n else "PREPARATION"
+    label = "LECTURE" if is_n else "EXAM PREP"
     big = f"{int(n)}" if is_n else {"MID": "MID", "FINAL": "FINAL"}.get(str(n).upper(), str(n))
     dark = (14, 18, 30)
     lf = font("display", 54)
@@ -632,7 +634,7 @@ def thumbnail(meta, topic, subject_name=""):
             y += int(tf.size * 1.15)
     # bottom: easy + detailed explanation, Urdu badge
     bf = font("display", 40)
-    b1 = "EASY & DETAILED"
+    b1 = "EASY & DETAILED" if not prep else ("MIDTERM PREPARATION" if str(n).upper() == "MID" else "FINAL TERM PREPARATION")
     b1w = bf.getlength(b1) + 44
     d.rounded_rectangle((54, 600, 54 + b1w, 670), 16, fill=TEXT if not light() else (20, 20, 30))
     d.text((76, 612), b1, font=bf, fill=dark if not light() else (255, 255, 255))

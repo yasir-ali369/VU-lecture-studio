@@ -118,9 +118,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash tools/publish_videos.sh ${{ needs.pick.outputs.list }}
-      - name: Save YouTube text, thumbnails, QA to main
+      - name: Update the progress record
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export REPO_KB=$(gh api repos/${{ github.repository }} --jq .size || echo "")
+          python tools/update_progress.py --done ${{ needs.pick.outputs.list }}
+          cat PROGRESS.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save YouTube text, thumbnails, QA, record to main
         run: |
           git config user.name "lecture-bot"
           git config user.email "lecture-bot@users.noreply.github.com"
-          git add subjects/*/out/*.md subjects/*/out/*.jpg subjects/*/out/*.txt subjects/*/subject.json || true
+          git add PROGRESS.md subjects/*/out/*.md subjects/*/out/*.jpg subjects/*/out/*.txt subjects/*/subject.json || true
           git diff --cached --quiet || (git commit -m "Rendered: ${{ needs.pick.outputs.list }} [skip ci]" && git pull --rebase && git push)
