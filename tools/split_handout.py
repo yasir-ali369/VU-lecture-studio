@@ -1,7 +1,9 @@
 """Split a VU handout PDF into one text file per lecture.
 
 Usage:
-    python tools/split_handout.py subjects/CS506/handout.pdf
+    python tools/split_handout.py <handout.pdf> subjects/CS501     # writes subjects/CS501/text/
+(the PDF itself is not kept in the repo — subject.json has `handout_url`; the
+"Prepare subject" GitHub Action downloads it and runs this)
 
 Writes subjects/<CODE>/text/L01.txt, L02.txt ... and subjects/<CODE>/text/index.json
 (lecture number -> first heading line + size). The handout's table of contents also says
@@ -21,11 +23,12 @@ PAT = re.compile(r"^\s*(?:Lecture|Lesson|Lec\.?)\s*(?:No\.?|Number|#)?\s*[:\-]?\
 
 def main():
     pdf = Path(sys.argv[1])
-    out = pdf.parent / "text"
+    out = (Path(sys.argv[2]) if len(sys.argv) > 2 else pdf.parent) / "text"
     out.mkdir(exist_ok=True)
     pages = [p.extract_text() or "" for p in PdfReader(str(pdf)).pages]
     full = "\n".join(pages)
-    (out / "full.txt").write_text(full, encoding="utf-8")
+    # page markers help when a lecture has to be checked against the handout
+    (out / "full.txt").write_text("\n".join(f"[[page {i + 1}]]\n{t}" for i, t in enumerate(pages)), encoding="utf-8")
     marks = [(m.start(), int(m.group(1))) for m in PAT.finditer(full)]
     best = {}
     for i, (pos, num) in enumerate(marks):

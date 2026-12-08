@@ -1,0 +1,39 @@
+name: Prepare subject
+
+# Download a subject's handout PDF from its link, split it into one text file per lecture and commit the
+# text (the PDF itself is not stored). Run by hand: subject code + handout URL.
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "Subject code, e.g. CS501"
+        required: true
+      url:
+        description: "Handout PDF link"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pypdf
+      - name: Download + split
+        run: |
+          mkdir -p "subjects/${{ inputs.code }}"
+          curl -sSL --fail -A "Mozilla/5.0" -o /tmp/handout.pdf "${{ inputs.url }}"
+          ls -la /tmp/handout.pdf
+          python tools/split_handout.py /tmp/handout.pdf "subjects/${{ inputs.code }}"
+          cat "subjects/${{ inputs.code }}/text/index.json" | head -60
+      - name: Commit text
+        run: |
+          git config user.name "lecture-bot"
+          git config user.email "lecture-bot@users.noreply.github.com"
+          git add "subjects/${{ inputs.code }}/text"
+          git commit -m "Handout text: ${{ inputs.code }} [skip ci]" && git pull --rebase && git push
