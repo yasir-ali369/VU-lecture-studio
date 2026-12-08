@@ -9,18 +9,33 @@
       "type": "title",
       "heading": "How a Java Program Really Runs",
       "sub": "Compiler, Bytecode, JVM & your first program",
-      "chapter": "Introduction",
-      "say": "السلام علیکم دوستو! آج ہم بالکل آسان طریقے سے سمجھیں گے کہ Java program اصل میں چلتا کیسے ہے۔ Compiler کیا کرتا ہے، bytecode کیا چیز ہے، اور JVM کا کیا role ہے۔ آخر میں ایک چھوٹا سا quiz بھی ہے، تو video آخر تک ضرور دیکھیں۔"
+      "say": "आज हम बिल्कुल आसान तरीक़े से समझेंगे कि जावा प्रोग्राम असल में चलता कैसे है। कम्पाइलर क्या करता है, बाइटकोड क्या चीज़ है, और जेवीएम का क्या रोल है। आख़िर में एक छोटा सा क्विज़ भी है, तो वीडियो आख़िर तक ज़रूर देखें।"
     },
     {
       "type": "points",
       "heading": "Why Java? 4 Key Features",
       "chapter": "Key Features of Java",
       "points": [
-        {"text": "Platform independent", "detail": "Write once, run anywhere", "say": "سب سے پہلی اور سب سے important بات، Java platform independent ہے۔ مطلب آپ نے code ایک بار لکھا، اور وہ Windows، Linux یا Mac، کہیں بھی چل جائے گا۔ اسی لیے کہتے ہیں، write once, run anywhere۔"},
-        {"text": "Object oriented", "detail": "Code is organized into classes and objects", "say": "دوسری بات، Java ایک object oriented language ہے۔ یعنی ہم پورے program کو classes اور objects میں بانٹ دیتے ہیں۔ بالکل ایسے جیسے گھر بنانے سے پہلے ایک نقشہ بنتا ہے۔ Class وہ نقشہ ہے، اور object اصل گھر۔"},
-        {"text": "Automatic memory management", "detail": "Garbage collector frees unused memory", "say": "تیسری بات، memory کی ٹینشن آپ کو نہیں لینی۔ Java کا garbage collector خود ہی وہ memory صاف کر دیتا ہے جو اب use نہیں ہو رہی۔"},
-        {"text": "Secure and robust", "detail": "No direct pointers, strong type checking", "say": "اور چوتھی بات، Java secure ہے۔ اس میں direct pointers نہیں ہوتے، اور بہت سی غلطیاں compile کرتے وقت ہی پکڑ لی جاتی ہیں۔ اس لیے program آسانی سے crash نہیں ہوتا۔"}
+        {
+          "text": "Platform independent",
+          "detail": "Write once, run anywhere",
+          "say": "सबसे पहली और सबसे इम्पॉर्टेंट बात, जावा प्लेटफ़ॉर्म इंडिपेंडेंट है। मतलब आपने कोड एक बार लिखा, और वो विंडोज़, लिनक्स या मैक, कहीं भी चल जाएगा। इसी लिए कहते हैं, राइट वन्स, रन एनीवेयर।"
+        },
+        {
+          "text": "Object oriented",
+          "detail": "Code is organized into classes and objects",
+          "say": "दूसरी बात, जावा एक ऑब्जेक्ट ओरिएंटेड लैंग्वेज है। यानी हम पूरे प्रोग्राम को क्लासेज़ और ऑब्जेक्ट्स में बाँट देते हैं। जैसे घर बनाने से पहले नक़्शा बनता है। क्लास वो नक़्शा है, और ऑब्जेक्ट असली घर।"
+        },
+        {
+          "text": "Automatic memory management",
+          "detail": "Garbage collector frees unused memory",
+          "say": "तीसरी बात, मेमोरी की टेंशन आपको नहीं लेनी। जावा का गार्बेज कलेक्टर ख़ुद ही वो मेमोरी साफ़ कर देता है जो अब इस्तेमाल नहीं हो रही।"
+        },
+        {
+          "text": "Secure and robust",
+          "detail": "No direct pointers, strong type checking",
+          "say": "और चौथी बात, जावा सिक्योर है। इसमें डायरेक्ट पॉइंटर्स नहीं होते, और बहुत सी ग़लतियाँ कम्पाइल करते वक़्त ही पकड़ ली जाती हैं। इसलिए प्रोग्राम आसानी से क्रैश नहीं होता।"
+        }
       ]
     },
     {
@@ -29,12 +44,28 @@
       "chapter": "How Java Code Runs",
       "caption": "Exam tip: the JVM is what makes Java platform independent.",
       "steps": [
-        {"label": "Hello.java", "sub": "Source code you write", "say": "اب دیکھتے ہیں پورا سفر۔ سب سے پہلے آپ ایک file لکھتے ہیں، جیسے Hello.java۔ یہ آپ کا source code ہے، جو انسان پڑھ سکتا ہے۔"},
-        {"label": "javac", "sub": "Java compiler", "say": "پھر آتا ہے compiler، جس کا نام ہے javac۔ یہ آپ کے code کو check کرتا ہے، اور اگر کوئی غلطی نہیں ہے، تو اسے ایک نئی شکل میں بدل دیتا ہے۔"},
-        {"label": "Hello.class", "sub": "Bytecode", "say": "یہ نئی شکل ہے bytecode، جو Hello.class نام کی file میں save ہوتی ہے۔ یہ نہ پوری طرح انسانی زبان ہے، نہ machine کی زبان۔ یہ بیچ کی چیز ہے۔"},
-        {"label": "JVM", "sub": "Runs the bytecode on any OS", "say": "اور آخر میں JVM، یعنی Java Virtual Machine، اس bytecode کو پڑھتی ہے اور چلاتی ہے۔ ہر operating system کی اپنی JVM ہوتی ہے، اس لیے ایک ہی bytecode ہر جگہ چل جاتا ہے۔"}
+        {
+          "label": "Hello.java",
+          "sub": "Source code you write",
+          "say": "अब देखते हैं पूरा सफ़र। सबसे पहले आप एक फ़ाइल लिखते हैं, जैसे हेलो डॉट जावा। ये आपका सोर्स कोड है, जो इंसान पढ़ सकता है।"
+        },
+        {
+          "label": "javac",
+          "sub": "Java compiler",
+          "say": "फिर आता है कम्पाइलर, जिसका नाम है जावा सी। ये आपके कोड को चेक करता है, और अगर कोई ग़लती नहीं है, तो उसे एक नई शक्ल में बदल देता है।"
+        },
+        {
+          "label": "Hello.class",
+          "sub": "Bytecode",
+          "say": "ये नई शक्ल है बाइटकोड, जो हेलो डॉट क्लास नाम की फ़ाइल में सेव होती है। ये ना पूरी तरह इंसानी ज़बान है, ना मशीन की ज़बान। ये बीच की चीज़ है।"
+        },
+        {
+          "label": "JVM",
+          "sub": "Runs the bytecode on any OS",
+          "say": "और आख़िर में जेवीएम, यानी जावा वर्चुअल मशीन, इस बाइटकोड को पढ़ती है और चलाती है। हर ऑपरेटिंग सिस्टम की अपनी जेवीएम होती है, इसलिए एक ही बाइटकोड हर जगह चल जाता है।"
+        }
       ],
-      "say_after": "یاد رکھیں، exam میں اکثر پوچھا جاتا ہے کہ Java کو platform independent کون بناتا ہے۔ جواب ہے JVM۔"
+      "say_after": "याद रखें, एग्ज़ाम में अक्सर पूछा जाता है कि जावा को प्लेटफ़ॉर्म इंडिपेंडेंट कौन बनाता है। जवाब है जेवीएम।"
     },
     {
       "type": "definition",
@@ -42,7 +73,7 @@
       "term": "Bytecode",
       "meaning": "Intermediate code produced by the Java compiler. It is not tied to one machine; the JVM reads and runs it.",
       "example": "Hello.java  ->  javac  ->  Hello.class (bytecode)",
-      "say": "تو bytecode کی definition یاد کر لیں۔ Bytecode وہ intermediate code ہے جو Java compiler بناتا ہے۔ یہ کسی ایک machine کے ساتھ بندھا ہوا نہیں ہوتا، JVM اسے پڑھ کر چلاتی ہے۔"
+      "say": "तो बाइटकोड की डेफ़िनिशन याद कर लें। बाइटकोड वो इंटरमीडिएट कोड है जो जावा कम्पाइलर बनाता है। ये किसी एक मशीन के साथ बंधा हुआ नहीं होता, जेवीएम इसे पढ़ कर चलाती है।"
     },
     {
       "type": "code",
@@ -51,27 +82,75 @@
       "lang": "java",
       "code": "public class Hello {\n    public static void main(String[] args) {\n        System.out.println(\"Hello VU!\");\n    }\n}",
       "steps": [
-        {"lines": [1], "note": "Every Java program lives inside a class. The file name must match the class: Hello.java", "say": "اب آتے ہیں practical پر۔ یہ ہے آپ کا پہلا Java program۔ پہلی line میں ہم نے ایک class بنائی ہے جس کا نام Hello ہے۔ ایک بات دھیان میں رکھیں، file کا نام بھی بالکل یہی ہونا چاہیے، یعنی Hello.java، ورنہ error آئے گا۔"},
-        {"lines": [2], "note": "main() is the starting point. The JVM starts running your program from here.", "say": "دوسری line سب سے important ہے۔ یہ main method ہے۔ جب JVM آپ کا program چلاتی ہے، تو سب سے پہلے یہی main method ڈھونڈتی ہے اور یہیں سے کام شروع کرتی ہے۔"},
-        {"lines": [3], "note": "System.out.println() prints text on the screen and moves to the next line.", "output": "Hello VU!", "say": "اور تیسری line میں System.out.println لکھا ہے۔ اس کا کام ہے screen پر text دکھانا۔ تو جب یہ program چلے گا، screen پر آئے گا، Hello VU۔"},
-        {"lines": [4, 5], "note": "Every { must close with }. Missing braces are a very common error.", "say": "آخری دو lines میں ہم نے brackets بند کیے ہیں۔ ہر کھلنے والا bracket بند ہونا ضروری ہے۔ Students کی سب سے common غلطی یہی ہوتی ہے، تو اس کا خاص خیال رکھیں۔"}
+        {
+          "lines": [
+            1
+          ],
+          "note": "Every Java program lives inside a class. The file name must match the class: Hello.java",
+          "say": "अब आते हैं प्रैक्टिकल पर। ये है आपका पहला जावा प्रोग्राम। पहली लाइन में हमने एक क्लास बनाई है जिसका नाम हेलो है। ध्यान रखें, फ़ाइल का नाम भी बिल्कुल यही होना चाहिए, यानी हेलो डॉट जावा, वरना एरर आएगा।"
+        },
+        {
+          "lines": [
+            2
+          ],
+          "note": "main() is the starting point. The JVM starts running your program from here.",
+          "say": "दूसरी लाइन सबसे इम्पॉर्टेंट है। ये मेन मेथड है। जब जेवीएम आपका प्रोग्राम चलाती है, तो सबसे पहले यही मेन मेथड ढूँढती है और यहीं से काम शुरू करती है।"
+        },
+        {
+          "lines": [
+            3
+          ],
+          "note": "System.out.println() prints text on the screen and moves to the next line.",
+          "output": "Hello VU!",
+          "say": "और तीसरी लाइन में सिस्टम डॉट आउट डॉट प्रिंटलाइन लिखा है। इसका काम है स्क्रीन पर टेक्स्ट दिखाना। तो जब ये प्रोग्राम चलेगा, स्क्रीन पर आएगा, हेलो वी यू।"
+        },
+        {
+          "lines": [
+            4,
+            5
+          ],
+          "note": "Every { must close with }. Missing braces are a very common error.",
+          "say": "आख़िरी दो लाइनों में हमने ब्रैकेट्स बंद किए हैं। हर खुलने वाला ब्रैकेट बंद होना ज़रूरी है। स्टूडेंट्स की सबसे कॉमन ग़लती यही होती है, तो इसका ख़ास ख़याल रखें।"
+        }
       ]
     },
     {
       "type": "compare",
       "heading": "JDK vs JRE",
-      "left": {"title": "JDK", "items": ["For developers", "Has the compiler (javac)", "Includes the JRE"]},
-      "right": {"title": "JRE", "items": ["For running programs", "Has the JVM + libraries", "No compiler"]},
-      "say": ["ایک اور چیز جو اکثر confuse کرتی ہے، وہ ہے JDK اور JRE کا فرق۔ JDK developers کے لیے ہے۔ اس میں compiler ہوتا ہے، اور JRE بھی اسی کے اندر ہوتی ہے۔", "جبکہ JRE صرف program چلانے کے لیے ہے۔ اس میں JVM اور ضروری libraries ہوتی ہیں، لیکن compiler نہیں ہوتا۔ آسان الفاظ میں، code لکھنا ہے تو JDK، صرف چلانا ہے تو JRE۔"]
+      "left": {
+        "title": "JDK",
+        "items": [
+          "For developers",
+          "Has the compiler (javac)",
+          "Includes the JRE"
+        ]
+      },
+      "right": {
+        "title": "JRE",
+        "items": [
+          "For running programs",
+          "Has the JVM + libraries",
+          "No compiler"
+        ]
+      },
+      "say": [
+        "एक और चीज़ जो अक्सर कन्फ़्यूज़ करती है, वो है जेडीके और जेआरई का फ़र्क़। जेडीके डेवलपर्स के लिए है। इसमें कम्पाइलर होता है, और जेआरई भी इसी के अंदर होती है।",
+        "जबकि जेआरई सिर्फ़ प्रोग्राम चलाने के लिए है। इसमें जेवीएम और ज़रूरी लाइब्रेरीज़ होती हैं, लेकिन कम्पाइलर नहीं होता। आसान अल्फ़ाज़ में, कोड लिखना है तो जेडीके, सिर्फ़ चलाना है तो जेआरई।"
+      ]
     },
     {
       "type": "mcq",
       "chapter": "Quick Quiz",
       "question": "Which component makes Java platform independent?",
-      "options": ["javac compiler", "JVM", "Notepad", "Operating system"],
+      "options": [
+        "javac compiler",
+        "JVM",
+        "Notepad",
+        "Operating system"
+      ],
       "answer": 1,
-      "say": "چلیں اب ایک quick quiz۔ بتائیں، Java کو platform independent کون سی چیز بناتی ہے؟ Video pause کریں اور سوچیں۔",
-      "reveal_say": "صحیح جواب ہے B، یعنی JVM۔ Compiler صرف bytecode بناتا ہے، لیکن اسے ہر operating system پر چلانے کا کام JVM کرتی ہے۔"
+      "say": "चलें अब एक क्विक क्विज़। बताएं, जावा को प्लेटफ़ॉर्म इंडिपेंडेंट कौन सी चीज़ बनाती है? वीडियो पॉज़ करें और सोचें।",
+      "reveal_say": "सही जवाब है बी, यानी जेवीएम। कम्पाइलर सिर्फ़ बाइटकोड बनाता है, लेकिन उसे हर ऑपरेटिंग सिस्टम पर चलाने का काम जेवीएम करती है।"
     },
     {
       "type": "summary",
@@ -83,17 +162,17 @@
         "JDK = to develop, JRE = to run"
       ],
       "say": [
-        "چلیں جلدی سے revise کر لیتے ہیں۔ Java platform independent ہے، اور اس کی وجہ ہے JVM۔",
-        "javac compiler آپ کے code کو bytecode میں بدلتا ہے۔",
-        "ہر program main method سے شروع ہوتا ہے۔",
-        "اور JDK code بنانے کے لیے ہے، جبکہ JRE صرف چلانے کے لیے۔"
+        "चलें जल्दी से रिवाइज़ कर लेते हैं। जावा प्लेटफ़ॉर्म इंडिपेंडेंट है, और इसकी वजह है जेवीएम।",
+        "जावा सी कम्पाइलर आपके कोड को बाइटकोड में बदलता है।",
+        "हर प्रोग्राम मेन मेथड से शुरू होता है।",
+        "और जेडीके कोड बनाने के लिए है, जबकि जेआरई सिर्फ़ चलाने के लिए।"
       ]
     },
     {
       "type": "outro",
       "heading": "Thanks for watching!",
       "next": "Variables & Data Types in Java",
-      "say": "تو یہ تھا آج کا topic۔ اگر video سے کچھ سمجھ آیا ہو تو channel کو subscribe کریں، اور اپنے VU class group میں share کریں۔ کوئی سوال ہو تو comment میں پوچھیں۔ اگلی video میں ہم variables اور data types سمجھیں گے۔ اللہ حافظ!"
+      "say": "तो ये था आज का टॉपिक। अगर वीडियो से कुछ समझ आया हो तो चैनल को सब्सक्राइब करें, और अपने वी यू क्लास ग्रुप में शेयर करें। कोई सवाल हो तो कमेंट में पूछें। अगली वीडियो में हम वेरिएबल्स और डेटा टाइप्स समझेंगे। अल्लाह हाफ़िज़!"
     }
   ],
   "youtube": {
@@ -102,8 +181,23 @@
       "What is JVM & Bytecode? CS506 Easy Urdu Explanation | Virtual University",
       "CS506 Short Lecture in Urdu: Java Compiler, JVM & First Program"
     ],
-    "description": "CS506 (Web Design and Development) short lecture in Urdu for Virtual University students.\nIn this video:\n- Key features of Java\n- How Java code runs: source code, javac, bytecode, JVM\n- What is bytecode\n- First Java program explained line by line\n- JDK vs JRE\n- Quick MCQ for midterm/final preparation\n\nSubscribe for short, easy Urdu explanations of VU lectures.",
-    "tags": ["cs506", "cs506 lecture 1", "cs506 urdu", "cs506 short lectures", "vu cs506", "virtual university cs506", "java in urdu", "jvm in urdu", "what is bytecode", "jdk vs jre", "vu lectures in urdu", "cs506 midterm preparation"],
-    "hashtags": ["#CS506", "#VirtualUniversity", "#JavaInUrdu"]
+    "description": "Easy Urdu explanation of how a Java program runs: compiler, bytecode, JVM and your first Java program line by line.",
+    "tags": [
+      "cs506",
+      "cs506 lecture 1",
+      "cs506 urdu",
+      "cs506 short lectures",
+      "vu cs506",
+      "virtual university cs506",
+      "java in urdu",
+      "jvm in urdu",
+      "what is bytecode",
+      "jdk vs jre",
+      "vu lectures in urdu",
+      "cs506 midterm preparation"
+    ],
+    "hashtags": [
+      "#JavaInUrdu"
+    ]
   }
 }

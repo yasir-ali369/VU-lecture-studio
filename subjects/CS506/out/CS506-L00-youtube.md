@@ -1,4 +1,4 @@
-# YouTube text — CS506 Lecture 0
+# YouTube text — CS506-L00
 
 ## Title options (pick one)
 
@@ -17,35 +17,35 @@ CS506 Short Lecture in Urdu: Java Compiler, JVM & First Program
 ## Description
 
 ```
-CS506 (Web Design and Development) short lecture in Urdu for Virtual University students.
-In this video:
-- Key features of Java
-- How Java code runs: source code, javac, bytecode, JVM
-- What is bytecode
-- First Java program explained line by line
-- JDK vs JRE
-- Quick MCQ for midterm/final preparation
+CS506 Web Design and Development | Lecture 0 in Urdu | Virtual University of Pakistan (VU)
 
-Subscribe for short, easy Urdu explanations of VU lectures.
+Easy Urdu explanation of how a Java program runs: compiler, bytecode, JVM and your first Java program line by line.
+
+What this video explains (CS506 Lecture 0):
+- Key Features of Java
+- How Java Code Runs
+- First Program: Line by Line
+- JDK vs JRE
+
+Short, easy Urdu explanations of VU lectures with examples, code and MCQs for midterm and final term preparation. Subscribe and share with your VU class group.
 
 Chapters:
 0:00 Introduction
-0:19 Key Features of Java
-1:14 How Java Code Runs
-2:11 What is Bytecode?
-2:24 First Program: Line by Line
-3:20 JDK vs JRE
-3:48 Quick Quiz
-4:13 Quick Revision
-4:34 Thanks for watching!
+0:18 Key Features of Java
+0:59 How Java Code Runs
+1:48 First Program: Line by Line
+2:27 JDK vs JRE
+2:48 Quick Quiz
+3:05 Quick Revision
+3:21 Thanks for watching!
 
-#CS506 #VirtualUniversity #JavaInUrdu
+#VirtualUniversity #VUShortLectures #CS506 #JavaInUrdu
 ```
 
-## Tags (comma separated)
+## Tags
 
 ```
-cs506, cs506 lecture 1, cs506 urdu, cs506 short lectures, vu cs506, virtual university cs506, java in urdu, jvm in urdu, what is bytecode, jdk vs jre, vu lectures in urdu, cs506 midterm preparation
+cs506, cs506 lecture 0, cs506 urdu, cs506 short lectures, vu cs506, virtual university cs506, vu short lectures, vu lectures in urdu, cs506 lecture 1, java in urdu, jvm in urdu, what is bytecode, jdk vs jre, cs506 midterm preparation
 ```
 
-Video length: 4:53
+Video length: 3:34

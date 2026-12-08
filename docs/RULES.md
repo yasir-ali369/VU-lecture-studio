@@ -1,41 +1,52 @@
-# Owner rules (always follow)
+# Owner rules (always follow) — every new owner instruction is added here
 
 ## Videos
-- **One video per lecture**, lecture by lecture, in a playlist per subject.
-- Short: VU's own lectures are ~1 hour; ours explain the same lecture in **as little time as it needs —
-  usually 10–20 min, never more than 30 min.** A small lecture can be 6–8 min.
-- Cover **all important topics** of the lecture (not every sentence). Explain like a senior student who
-  makes it easy: main concept → simple real-life example → exam tip.
-- Most subjects are **coding subjects**: show the code on screen and explain it line by line (`code` slide
-  with steps), show the output. Keep each code block ≤ 22 lines; split longer code.
-- Every lecture ends with: 3–5 MCQs (`mcq`), Quick Revision (`summary`), outro with the next lecture's topic.
-- Also make a **midterm preparation** and a **final term preparation** video per subject.
+- **One video per lecture**, lecture by lecture. Every subject = one folder on the `videos` branch
+  (= one YouTube playlist): `videos/<CODE>/<CODE>-LNN.mp4` + thumbnail + YouTube text.
+- The owner gives the subject's handout file. Explain it **lecture by lecture**: cover the lecture
+  **completely** with all important points; less important points may be added but very briefly.
+  Nothing unnecessary. Usually 8–20 min, never more than 30 min.
+- Explain like a friendly senior: main concept → simple real-life example → exam tip.
+- Most subjects are **coding subjects**: show the code and explain it line by line (`code` slide with steps),
+  show the output. Code must compile (QA checks it). Keep each block ≤ 22 lines.
+- Every lecture ends with 3–5 MCQs, Quick Revision (`summary`) and the outro with the next lecture's topic.
+- Also a **midterm preparation** and a **final term preparation** video per subject.
+- **Every subject has its own look**: own colours, background pattern, transition animation and bullet style
+  (theme in `subject.json`, auto-picked from unused themes in `studio/slides.py`). Never reuse a theme
+  that another subject already has (8 themes; add a new one when they run out).
+
+## Opening (owner rule 2026-12-08)
+- No salam. Every video starts with: "Hi students! Aaj hum <CODE> <subject name> ka lecture number N
+  dekhenge" — this line is added automatically from `subject.json` (`spoken_code`, `spoken_name`).
+  The title slide's own `say` then says in 1–2 sentences what we will learn today.
 
 ## Voice and language
-- Voice: **male**, `ur-PK-AsadNeural` (AI voice is the owner's choice).
-- Language: **modern, everyday Urdu** — the way students talk today. Not traditional/bookish Urdu.
-  - Keep technical words in English: variable, loop, class, object, method, compile, memory, output,
-    server, database, request, function, error, etc.
-  - Short sentences. Friendly: "دوستو", "چلیں اب دیکھتے ہیں", "یہ بہت important ہے".
-  - Avoid words like: علاوہ ازیں، بایں ہمہ، مذکورہ، درحقیقت، ماحصل، بنابریں، مزید برآں، ملاحظہ فرمائیے
-    (`tools/check_lecture.py` flags the common ones).
-- Narration is written in Urdu letters; English terms stay in English letters (e.g. `JVM اسے run کرتی ہے`).
-  If the voice test shows Urdu-letter English sounds better, update this line and `docs/LESSONS.md`.
-- Never read the handout word by word. Explain in our own words with our own examples
-  (YouTube does not pay for copied/mass-produced content).
+- Voice: **Parler** (same fluent voice as Infinite Uplift), warm and confident teacher tone,
+  **speed 1.25x by default** (`config.json`). Fallback only if Parler breaks: Asad (`"voice": "asad"`).
+- Narration is written in **Devanagari letters** (Parler reads Devanagari best), but the words are
+  **modern everyday Urdu + English** — how Pakistani students talk. Never Sanskrit/bookish Hindi
+  (`तथा, अतः, प्रश्न, उत्तर, महत्वपूर्ण, आवश्यक, सरल, द्वारा, परीक्षा...` → `और, इसलिए, सवाल, जवाब,
+  इम्पॉर्टेंट, ज़रूरी, आसान, से, एग्ज़ाम`). QA (`tools/check_lecture.py`) blocks these.
+- English/technical words are written in Devanagari so they are pronounced right:
+  जेवीएम, कम्पाइलर, क्लास, ऑब्जेक्ट, मेथड, वेरिएबल, लूप, डेटाबेस, सर्वर, रिक्वेस्ट, एरर.
+  No English letters in narration. Code is read in words: `System.out.println` → सिस्टम डॉट आउट डॉट प्रिंटलाइन.
+- Short, clear sentences; easy wording; warm, confident tone. Never read the handout word by word.
 
 ## On screen
-- Short English notes/keywords of the topic, diagrams (flow), comparisons, code with highlights, MCQs.
-- Showing the lecture's key notes is fine (owner's decision), but as our own short points — no page
-  screenshots, no VU logo, no clips from VU's videos.
-- Text must be big and readable on a phone. Max ~6 points per slide.
+- Short English notes/keywords, diagrams (flow), comparisons, code with highlights, MCQs. Showing the
+  lecture's key notes is fine (owner), as our own short points — no page screenshots, no VU logo/clips.
+- Big text, readable on a phone; ≤ 6 points per slide.
 
-## YouTube text (give in chat, each in its own code box)
-- 3 title options: subject code + topic + "Urdu" + VU/Virtual University (≤ 100 chars),
-  e.g. `CS506 Lecture 5 in Urdu | JDBC Explained Easy | VU`.
-- Description: one line about the video, "In this video:" bullet list, auto chapters, 3–5 hashtags.
-- 10–15 tags: `<code>`, `<code> lecture N`, `<code> urdu`, `<code> short lectures`, `vu <code>`,
-  `virtual university <code>`, topic words, `<code> midterm preparation` / `final term preparation`.
+## QA (owner rule: check everything before render and after render)
+- Before pushing: `tools/check_lecture.py` must show no ERROR; read every COVERAGE warning against the
+  handout; check MCQ answers yourself; open 3–5 preview PNGs; re-read all narration once only for
+  language (Urdu words, no Hindi bookish words, correct technical words, no typos).
+- After render: read the `===== VIDEO QA =====` block in the GitHub log; if any PROBLEM, fix and re-render
+  before giving the video to the owner.
 
-## Delivery
-- MP4 (1080p) via the GitHub Release download link + thumbnail. Don't paste the video in chat.
+## YouTube text (give in chat after every video, each in its own code box)
+- 3 title options: subject code + lecture/topic + "Urdu" + VU (≤ 100 chars).
+- Description (auto-built from `subject.json` + chapters): which subject, which lecture, what is explained
+  chapter-wise, chapter timestamps, hashtags `#VirtualUniversity #VUShortLectures #<CODE>` + 1–3 relevant.
+  In the JSON, `youtube.description` is just 1–2 lines about the lecture.
+- Tags: auto base tags + 5–10 topic tags from the JSON.

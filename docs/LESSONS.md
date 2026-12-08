@@ -14,3 +14,13 @@
    (`gh workflow run` / `gh release download` use GraphQL, which is blocked in Claude sessions — use `gh api` REST).
 7. Download a release asset for checking: `gh api repos/<repo>/releases/assets/<id> -H "Accept: application/octet-stream" > file`.
 8. First real render (CS506-L00 sample): 1080p, 5:02, voice present (mean -17 dB). Voice samples in Release `voice-test`.
+9. (2026-12-08) Owner heard the Microsoft Asad voice: many pronunciation mistakes, sounded AI. Switched to
+   Parler (ai4bharat/indic-parler-tts) with Devanagari narration. The model is gated: the repo needs the
+   `HF_TOKEN` Actions secret (owner adds it; Claude must never type tokens). Without it the voice jobs fail
+   with "401 / GatedRepoError".
+10. Parler is slow on CPU (~2 h for 10 min of speech), so voice is made in 8 parallel jobs
+   (`narrate` matrix) and the render job only reads the cache. GitHub minutes: a private repo has a monthly
+   limit shared by all the owner's private repos — keep an eye on it (or make the repo public = free).
+11. Releases are no longer used for videos: the `videos` branch holds `<CODE>/` folders (owner's wish, like
+   the Jungle engine). Link to give: `https://github.com/yasir-ali369/VU-lecture-studio/blob/videos/<CODE>/<NAME>.mp4`.
+12. Chapters closer than 10 s: the shorter earlier chapter is dropped (YouTube rule).

@@ -10,22 +10,69 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "assets" / "fonts"
 W, H = 1920, 1080
 
-# ---- theme ----
-BG_TOP = (14, 21, 38)
-BG_BOTTOM = (8, 12, 24)
-CARD = (24, 33, 56)
-CARD_2 = (31, 43, 72)
-LINE = (52, 66, 99)
-TEXT = (241, 245, 249)
-MUTED = (148, 163, 184)
-DIM = (100, 116, 139)
-ACCENT = (251, 191, 36)      # amber
-ACCENT_2 = (45, 212, 191)    # teal
+# ---- themes (one per subject, owner rule: every subject looks different) ----
+THEMES = {
+    "midnight": dict(bg_top=(14, 21, 38), bg_bottom=(8, 12, 24), card=(24, 33, 56), card2=(31, 43, 72),
+                     line=(52, 66, 99), text=(241, 245, 249), muted=(148, 163, 184), dim=(100, 116, 139),
+                     accent=(251, 191, 36), accent2=(45, 212, 191), glow1=(45, 212, 191), glow2=(251, 191, 36),
+                     motif="blobs", transition="fade", bullet="circle"),
+    "ocean": dict(bg_top=(6, 30, 52), bg_bottom=(3, 16, 32), card=(12, 47, 77), card2=(18, 62, 99),
+                  line=(40, 95, 140), text=(240, 249, 255), muted=(147, 197, 228), dim=(90, 135, 170),
+                  accent=(56, 189, 248), accent2=(163, 230, 53), glow1=(56, 189, 248), glow2=(163, 230, 53),
+                  motif="grid", transition="slide", bullet="square"),
+    "forest": dict(bg_top=(10, 34, 26), bg_bottom=(5, 20, 15), card=(18, 52, 40), card2=(24, 68, 52),
+                   line=(45, 100, 78), text=(240, 253, 244), muted=(160, 210, 185), dim=(100, 150, 125),
+                   accent=(250, 204, 21), accent2=(52, 211, 153), glow1=(52, 211, 153), glow2=(250, 204, 21),
+                   motif="dots", transition="zoom", bullet="diamond"),
+    "plum": dict(bg_top=(38, 16, 48), bg_bottom=(20, 8, 28), card=(56, 28, 70), card2=(72, 38, 90),
+                 line=(110, 70, 135), text=(253, 244, 255), muted=(216, 180, 226), dim=(160, 120, 175),
+                 accent=(251, 146, 60), accent2=(244, 114, 182), glow1=(244, 114, 182), glow2=(251, 146, 60),
+                 motif="diagonal", transition="up", bullet="circle"),
+    "graphite": dict(bg_top=(28, 30, 34), bg_bottom=(14, 15, 18), card=(42, 45, 51), card2=(54, 58, 66),
+                     line=(80, 85, 96), text=(245, 245, 245), muted=(170, 175, 185), dim=(115, 120, 130),
+                     accent=(239, 68, 68), accent2=(96, 165, 250), glow1=(96, 165, 250), glow2=(239, 68, 68),
+                     motif="blueprint", transition="wipe", bullet="square"),
+    "sunrise": dict(bg_top=(255, 247, 237), bg_bottom=(254, 236, 214), card=(255, 255, 255), card2=(255, 237, 213),
+                    line=(240, 200, 160), text=(30, 27, 46), muted=(87, 83, 110), dim=(150, 140, 160),
+                    accent=(234, 88, 12), accent2=(37, 99, 235), glow1=(251, 146, 60), glow2=(96, 165, 250),
+                    motif="circles", transition="fade", bullet="diamond"),
+    "teal": dict(bg_top=(4, 47, 46), bg_bottom=(2, 26, 26), card=(10, 66, 64), card2=(15, 84, 81),
+                 line=(40, 120, 115), text=(240, 253, 250), muted=(153, 220, 210), dim=(95, 160, 150),
+                 accent=(251, 113, 133), accent2=(253, 224, 71), glow1=(45, 212, 191), glow2=(251, 113, 133),
+                 motif="waves", transition="slide", bullet="circle"),
+    "royal": dict(bg_top=(23, 25, 72), bg_bottom=(12, 13, 40), card=(36, 39, 100), card2=(48, 52, 124),
+                  line=(80, 86, 170), text=(245, 246, 255), muted=(180, 186, 240), dim=(120, 126, 190),
+                  accent=(250, 204, 21), accent2=(129, 140, 248), glow1=(129, 140, 248), glow2=(250, 204, 21),
+                  motif="hex", transition="zoom", bullet="diamond"),
+}
+THEME_ORDER = list(THEMES)
 GOOD = (74, 222, 128)
 BAD = (248, 113, 113)
 RED = (229, 57, 53)
 CODE_BG = (10, 14, 26)
 HILITE = (56, 72, 40)
+T = {}
+BG_TOP = BG_BOTTOM = CARD = CARD_2 = LINE = TEXT = MUTED = DIM = ACCENT = ACCENT_2 = None
+
+
+def set_theme(name):
+    """Switch every colour/style for one subject's videos."""
+    global BG_TOP, BG_BOTTOM, CARD, CARD_2, LINE, TEXT, MUTED, DIM, ACCENT, ACCENT_2, _bg
+    T.clear()
+    T.update(THEMES.get(name, THEMES["midnight"]), name=name)
+    BG_TOP, BG_BOTTOM, CARD, CARD_2 = T["bg_top"], T["bg_bottom"], T["card"], T["card2"]
+    LINE, TEXT, MUTED, DIM, ACCENT, ACCENT_2 = T["line"], T["text"], T["muted"], T["dim"], T["accent"], T["accent2"]
+    _bg = None
+
+
+def light():
+    return sum(T["bg_top"]) > 600
+
+
+def on_accent():
+    """Text colour on top of the accent colour."""
+    return (15, 20, 30)
+
 
 _cache = {}
 
@@ -97,8 +144,61 @@ def lecture_label(meta):
 _bg = None
 
 
+def _motif(img):
+    m = T.get("motif", "blobs")
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    g = ImageDraw.Draw(lay)
+    c1, c2 = T["glow1"], T["glow2"]
+    a = 26 if light() else 18
+    if m == "grid":
+        for x in range(0, W, 80):
+            g.line([(x, 0), (x, H)], fill=c1 + (a,), width=1)
+        for y in range(0, H, 80):
+            g.line([(0, y), (W, y)], fill=c1 + (a,), width=1)
+    elif m == "blueprint":
+        for x in range(0, W, 40):
+            g.line([(x, 0), (x, H)], fill=c1 + (a // 2 if x % 200 else a,), width=1 if x % 200 else 2)
+        for y in range(0, H, 40):
+            g.line([(0, y), (W, y)], fill=c1 + (a // 2 if y % 200 else a,), width=1 if y % 200 else 2)
+    elif m == "dots":
+        for y in range(30, H, 56):
+            for x in range(30 + (28 if (y // 56) % 2 else 0), W, 56):
+                g.ellipse((x - 3, y - 3, x + 3, y + 3), fill=c1 + (a + 14,))
+    elif m == "diagonal":
+        for x in range(-H, W, 70):
+            g.line([(x, H), (x + H, 0)], fill=c1 + (a,), width=14)
+    elif m == "circles":
+        for i, r in enumerate(range(160, 1400, 120)):
+            g.ellipse((W - 200 - r, -200 - r, W - 200 + r, -200 + r), outline=c1 + (a + 10,), width=3)
+    elif m == "waves":
+        import math
+        for k in range(9):
+            pts = [(x, H - 120 - k * 70 + 26 * math.sin(x / 140 + k)) for x in range(0, W + 20, 20)]
+            g.line(pts, fill=c1 + (a + 6,), width=3)
+    elif m == "hex":
+        import math
+        r = 60
+        for row in range(0, 14):
+            for col in range(0, 22):
+                cx = col * r * 1.75 + (r * 0.87 if row % 2 else 0)
+                cy = row * r * 1.5
+                pts = [(cx + r * math.cos(math.radians(60 * i + 30)), cy + r * math.sin(math.radians(60 * i + 30)))
+                       for i in range(6)]
+                g.polygon(pts, outline=c1 + (a,))
+    img.paste(lay, (0, 0), lay)
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gg = ImageDraw.Draw(glow)
+    ga = 50 if light() else 38
+    gg.ellipse((1350, -300, 2300, 550), fill=c1 + (ga,))
+    gg.ellipse((-400, 700, 500, 1500), fill=c2 + (ga - 12,))
+    glow = glow.filter(ImageFilter.GaussianBlur(120))
+    img.paste(glow, (0, 0), glow)
+
+
 def background():
     global _bg
+    if not T:
+        set_theme("midnight")
     if _bg is None:
         img = Image.new("RGB", (W, H), BG_TOP)
         d = ImageDraw.Draw(img)
@@ -106,15 +206,20 @@ def background():
             t = y / H
             c = tuple(int(BG_TOP[i] * (1 - t) + BG_BOTTOM[i] * t) for i in range(3))
             d.line([(0, y), (W, y)], fill=c)
-        # soft glow shapes
-        glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        g = ImageDraw.Draw(glow)
-        g.ellipse((1350, -300, 2300, 550), fill=(45, 212, 191, 38))
-        g.ellipse((-400, 700, 500, 1500), fill=(251, 191, 36, 26))
-        glow = glow.filter(ImageFilter.GaussianBlur(120))
-        img.paste(glow, (0, 0), glow)
+        _motif(img)
         _bg = img
     return _bg.copy()
+
+
+def bullet(d, x, y, size, fill):
+    b = T.get("bullet", "circle")
+    if b == "square":
+        d.rounded_rectangle((x, y, x + size, y + size), max(2, size // 5), fill=fill)
+    elif b == "diamond":
+        h = size / 2
+        d.polygon([(x + h, y), (x + size, y + h), (x + h, y + size), (x, y + h)], fill=fill)
+    else:
+        d.ellipse((x, y, x + size, y + size), fill=fill)
 
 
 def chrome(img, meta, progress):
@@ -131,7 +236,7 @@ def chrome(img, meta, progress):
         f2 = font("medium", 28)
         d.text((W - 60 - f2.getlength(ch), 54), ch, font=f2, fill=MUTED)
     # progress
-    d.rectangle((0, H - 10, W, H), fill=(20, 28, 48))
+    d.rectangle((0, H - 10, W, H), fill=CARD)
     d.rectangle((0, H - 10, int(W * max(0.0, min(1.0, progress))), H), fill=ACCENT)
     # subscribe pill
     sf = font("bold", 24)
@@ -167,7 +272,8 @@ def slide_title(meta, s, progress):
         text_block(d, (120, y + 30), s["sub"], font("medium", 44), MUTED, W - 240)
     d.rounded_rectangle((120, 250, 300, 262), 6, fill=ACCENT_2)
     wm = font("display", 260)
-    d.text((W - 80 - wm.getlength(meta["subject"]), H - 380), meta["subject"], font=wm, fill=(28, 38, 62))
+    wmc = tuple(int(BG_BOTTOM[i] * 0.85 + ACCENT[i] * 0.15) for i in range(3))
+    d.text((W - 80 - wm.getlength(meta["subject"]), H - 380), meta["subject"], font=wm, fill=wmc)
     return chrome(img, meta, progress)
 
 
@@ -189,11 +295,11 @@ def slide_points(meta, s, progress, visible, active):
             d.rounded_rectangle((70, y - 18, W - 80, y + h - 12), 22, fill=CARD)
             d.rounded_rectangle((70, y - 18, 82, y + h - 12), 6, fill=ACCENT)
         # number badge
-        d.ellipse((110, y + 2, 166, y + 58), fill=ACCENT if is_active else CARD_2)
+        bullet(d, 110, y + 2, 56, ACCENT if is_active else CARD_2)
         n = str(i + 1)
         nf = font("bold", 30)
-        d.text((138 - nf.getlength(n) / 2, y + 11), n, font=nf, fill=(15, 20, 30) if is_active else MUTED)
-        col = TEXT if is_active else (203, 213, 225)
+        d.text((138 - nf.getlength(n) / 2, y + 11), n, font=nf, fill=on_accent() if is_active else MUTED)
+        col = TEXT if is_active else tuple(int(TEXT[i] * 0.8 + MUTED[i] * 0.2) for i in range(3))
         yy = text_block(d, (200, y + 2), txt, f, col, max_w, gap=6)
         if detail:
             yy = text_block(d, (200, yy), detail, fd, ACCENT_2 if is_active else MUTED, max_w, gap=6)
@@ -277,7 +383,7 @@ def slide_compare(meta, s, progress):
         d.text((x + 36, y + 22), c["title"], font=tf, fill=col)
         yy = y + 140
         for it in c["items"]:
-            d.ellipse((x + 40, yy + 18, x + 58, yy + 36), fill=col)
+            bullet(d, x + 40, yy + 18, 18, col)
             yy = text_block(d, (x + 76, yy), it, f, TEXT, cw - 120, gap=6) + 18
     return chrome(img, meta, progress)
 
@@ -404,7 +510,7 @@ def slide_mcq(meta, s, progress, reveal):
         oy = y + (i // 2) * 190
         right = reveal and i == s["answer"]
         wrong = reveal and i != s["answer"]
-        fill = (20, 70, 45) if right else CARD
+        fill = ((210, 245, 220) if light() else (20, 70, 45)) if right else CARD
         outline = GOOD if right else LINE
         d.rounded_rectangle((x, oy, x + ow, oy + 160), 24, fill=fill, outline=outline, width=4 if right else 2)
         d.ellipse((x + 30, oy + 45, x + 100, oy + 115), fill=GOOD if right else CARD_2)
@@ -470,7 +576,7 @@ def thumbnail(meta, title, badge="URDU"):
     img = background().resize((1280, 720))
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((50, 50, 50 + font("display", 64).getlength(meta["subject"]) + 60, 150), 24, fill=ACCENT)
-    d.text((80, 58), meta["subject"], font=font("display", 64), fill=(15, 20, 30))
+    d.text((80, 58), meta["subject"], font=font("display", 64), fill=on_accent())
     lx = 50 + font("display", 64).getlength(meta["subject"]) + 90
     d.text((lx, 70), lecture_label(meta), font=font("bold", 54), fill=TEXT)
     tf = fit_font(title, "display", 92, 54, 1160, 3)

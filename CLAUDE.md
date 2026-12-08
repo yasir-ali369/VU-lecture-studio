@@ -9,8 +9,8 @@ gives only this repo's link and says what he wants. You must already know everyt
   `docs/SCRIPT_GUIDE.md` (lecture JSON format), `docs/LESSONS.md` (mistakes not to repeat).
 
 ## What this repo does
-VU subject handout (PDF) → **one short Urdu explainer video per lecture** (slides + male Urdu voice)
-→ GitHub Release with the MP4 + thumbnail → YouTube title/description/tags text.
+VU subject handout (PDF) → **one short Urdu explainer video per lecture** (themed slides + animation +
+fluent Parler voice at 1.25x) → `videos` branch, one folder per subject (= playlist) → YouTube text in chat.
 
 ## Start of a chat
 1. Read the 3 docs above and every `subjects/*/subject.json` (progress per subject).
@@ -22,20 +22,26 @@ VU subject handout (PDF) → **one short Urdu explainer video per lecture** (sli
 ## Making a lecture video (do all of it)
 1. **New subject:** save handout as `subjects/<CODE>/handout.pdf`, run
    `python tools/split_handout.py subjects/<CODE>/handout.pdf`, check `text/index.json`, then create
-   `subjects/<CODE>/subject.json` (copy the CS506 one).
+   `subjects/<CODE>/subject.json` (copy the CS506 one; write `spoken_code` + `spoken_name` in Devanagari;
+   the theme is auto-picked on first render — a theme no other subject uses).
 2. Read `subjects/<CODE>/text/LNN.txt` **completely**. List the important topics, definitions, code,
    differences and exam points.
 3. Write `subjects/<CODE>/lectures/LNN.json` (format: `docs/SCRIPT_GUIDE.md`, rules: `docs/RULES.md`).
-4. `python tools/check_lecture.py subjects/<CODE>/lectures/LNN.json` → fix every ERROR.
+4. **QA before render** (owner rule): `python tools/check_lecture.py <json>` → fix every ERROR; read every
+   COVERAGE warning against the handout; verify each MCQ answer; re-read all narration once only for
+   language (Urdu words, no bookish Hindi, technical words in Devanagari, no typos).
 5. `python -m studio.render <json> --frames-only` → open 3-5 PNGs from `.work/<NAME>/img/` with the Read
    tool and check nothing is cut off, overlapping or too small. Fix and repeat.
-6. Commit + push to `main`. The **Render lecture video** GitHub Action makes the real voice
-   (this sandbox cannot reach the Microsoft voice service; `PREVIEW=1` gives a silent local test only),
-   renders the MP4 and publishes Release `<CODE>-LNN`.
-7. Watch it: `gh run list -w "Render lecture video" -L 3`, `gh run view <id> --log-failed` if it fails.
-8. Give the owner:
-   - the MP4 download link: `https://github.com/yasir-ali369/vu-lecture-studio/releases/download/<NAME>/<NAME>.mp4`
-   - the thumbnail link (same place, `<NAME>-thumbnail.jpg`)
+6. Commit + push to `main`. The **Render lecture video** Action: script QA → Parler voice in 8 parallel jobs
+   (needs the `HF_TOKEN` secret) → render → `videos` branch `<CODE>/` folder. The sandbox cannot make the
+   real voice (`PREVIEW=1` = silent local test). Parler takes ~45-60 min per lecture.
+7. Watch it via REST (GraphQL is blocked here):
+   `gh api "repos/yasir-ali369/VU-lecture-studio/actions/runs?per_page=3" --jq '.workflow_runs[]|"\(.id) \(.status) \(.conclusion)"'`;
+   logs: `gh api repos/yasir-ali369/VU-lecture-studio/actions/jobs/<job_id>/logs`.
+   **QA after render**: read the `===== VIDEO QA =====` block; any PROBLEM → fix + re-render first.
+8. Give the owner in chat:
+   - video link: `https://github.com/yasir-ali369/VU-lecture-studio/blob/videos/<CODE>/<NAME>.mp4`
+     (folder: `https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/<CODE>`)
    - from `subjects/<CODE>/out/<NAME>-youtube.md`: the 3 titles, the description and the tags,
      **each in its own code box** so he can copy them.
 9. Update `subject.json` (status of that lecture) and add any new learning to `docs/LESSONS.md`. Commit.
@@ -48,9 +54,12 @@ Several lectures in one push are fine (the Action renders each changed JSON).
 - Same JSON format; mostly `points`, `definition`, `compare`, short `code`, and **many MCQs**.
 
 ## Files
-- `studio/slides.py` — slide designs (title, points, flow, definition, code, compare, mcq, summary, outro, thumbnail)
-- `studio/voice.py` — edge-tts voice `ur-PK-AsadNeural` (male), cache, silent preview mode
-- `studio/render.py` — JSON → beats → voice → slides → MP4 + thumbnail + YouTube text (+ auto chapters)
-- `tools/split_handout.py`, `tools/check_lecture.py`, `tools/voice_samples.py`
-- `.github/workflows/render.yml` (render on push), `voice-test.yml` (voice samples for the owner)
-- `config.json` — channel name, voice, speed
+- `studio/slides.py` — 8 subject themes (colours, background motif, transition, bullets) + slide designs
+- `studio/voice.py` — Parler voice (Devanagari, sentence by sentence, garbled-line retry), edge-tts fallback
+- `studio/render.py` — JSON → beats (+ auto intro) → voice → slides + transitions → MP4 + thumbnail +
+  YouTube text (auto description, chapters, hashtags) + VIDEO QA
+- `tools/check_lecture.py` (script QA), `tools/narrate_shard.py`, `tools/publish_videos.sh`,
+  `tools/split_handout.py`, `tools/voice_samples.py`, `tools/install_parler.sh`
+- `.github/workflows/render.yml` (render on push / by hand), `voice-test.yml` (voice samples)
+- `config.json` — channel name, voice, speed (1.25), fixed hashtags
+- Every new owner instruction → add it to `docs/RULES.md` (and lessons to `docs/LESSONS.md`) in the same push.

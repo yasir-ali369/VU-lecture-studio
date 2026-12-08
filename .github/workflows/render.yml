@@ -1,5 +1,6 @@
 name: Render lecture video
 
+# push a lecture JSON (or run by hand) -> QA -> voice in 8 parallel jobs -> render -> videos branch
 on:
   push:
     branches: [main]
@@ -8,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       lecture:
-        description: "Lecture JSON path, e.g. subjects/CS506/lectures/L01.json"
+        description: "Lecture JSON path(s), e.g. subjects/CS506/lectures/L01.json"
         required: true
 
 permissions:
@@ -18,78 +19,106 @@ concurrency:
   group: render-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  HUGGING_FACE_HUB_TOKEN: ${{ secrets.HF_TOKEN }}
+
 jobs:
-  render:
+  pick:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    outputs:
+      list: ${{ steps.pick.outputs.list }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            list="${{ github.event.inputs.lecture }}"
+          elif git rev-parse -q --verify HEAD~1 >/dev/null; then
+            list=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'subjects/*/lectures/*.json' | tr '\n' ' ')
+          else
+            list=$(git ls-files 'subjects/*/lectures/*.json' | tr '\n' ' ')
+          fi
+          echo "Lectures: $list"
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+      - name: Script QA (must pass before any voice is made)
+        if: steps.pick.outputs.list != ''
+        run: |
+          pip install -q -r requirements.txt
+          python tools/check_lecture.py ${{ steps.pick.outputs.list }}
 
+  narrate:
+    needs: pick
+    if: needs.pick.outputs.list != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-
-      - name: Voice cache (re-runs skip already spoken lines)
+      - name: Voice cache from earlier runs
         uses: actions/cache@v4
         with:
           path: .cache/tts
-          key: tts-${{ github.run_id }}-${{ github.run_attempt }}
+          key: tts-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: tts-
-
-      - name: Install ffmpeg + packages
+      - name: Install
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q -r requirements.txt
+          bash tools/install_parler.sh
+      - name: Narrate shard
+        run: python tools/narrate_shard.py ${{ matrix.shard }} 8 ${{ needs.pick.outputs.list }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tts-${{ matrix.shard }}
+          path: .cache/tts
+          retention-days: 3
 
-      - name: Pick lectures
-        id: pick
+  render:
+    needs: [pick, narrate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Voices made by the narrate jobs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: tts-*
+          path: .cache/tts
+          merge-multiple: true
+      - name: Install
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            list="${{ github.event.inputs.lecture }}"
-          else
-            if git rev-parse -q --verify HEAD~1 >/dev/null; then
-              list=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'subjects/*/lectures/*.json' | tr '\n' ' ')
-            else
-              list=$(git ls-files 'subjects/*/lectures/*.json' | tr '\n' ' ')
-            fi
-          fi
-          echo "Lectures: $list"
-          echo "list=$list" >> "$GITHUB_OUTPUT"
-
-      - name: QA check
-        if: steps.pick.outputs.list != ''
-        run: python tools/check_lecture.py ${{ steps.pick.outputs.list }}
-
-      - name: Render + publish
-        if: steps.pick.outputs.list != ''
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          bash tools/install_parler.sh
+      - name: Render (prints VIDEO QA)
+        run: |
+          for f in ${{ needs.pick.outputs.list }}; do
+            echo "::group::Render $f"
+            python -m studio.render "$f"
+            echo "::endgroup::"
+          done
+      - name: Publish to the videos branch (one folder per subject = one playlist)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -e
-          echo "## Rendered videos" >> "$GITHUB_STEP_SUMMARY"
-          for f in ${{ steps.pick.outputs.list }}; do
-            python -m studio.render "$f"
-            subj=$(python -c "import json;d=json.load(open('$f'));print(d['subject'])")
-            name=$(python -c "import json;from studio.render import lecture_name;print(lecture_name(json.load(open('$f'))))")
-            out="subjects/$subj/out"
-            title=$(python -c "import json;d=json.load(open('$f'));print(d['title'])")
-            if gh release view "$name" >/dev/null 2>&1; then
-              gh release upload "$name" "$out/$name.mp4" "$out/$name-thumbnail.jpg" --clobber
-            else
-              gh release create "$name" "$out/$name.mp4" "$out/$name-thumbnail.jpg" \
-                --title "$name: $title" --notes "Download the MP4 and thumbnail below. YouTube text: $out/$name-youtube.md"
-            fi
-            url="https://github.com/${{ github.repository }}/releases/download/$name/$name.mp4"
-            echo "- **$name** — [video]($url) · [page](https://github.com/${{ github.repository }}/releases/tag/$name)" >> "$GITHUB_STEP_SUMMARY"
-          done
-
-      - name: Save YouTube text + thumbnails to the repo
-        if: steps.pick.outputs.list != ''
+        run: bash tools/publish_videos.sh ${{ needs.pick.outputs.list }}
+      - name: Save YouTube text, thumbnails, QA to main
         run: |
           git config user.name "lecture-bot"
           git config user.email "lecture-bot@users.noreply.github.com"
-          git add subjects/*/out/*.md subjects/*/out/*.jpg || true
-          git diff --cached --quiet || (git commit -m "Rendered: ${{ steps.pick.outputs.list }} [skip ci]" && git pull --rebase && git push)
+          git add subjects/*/out/*.md subjects/*/out/*.jpg subjects/*/out/*.txt subjects/*/subject.json || true
+          git diff --cached --quiet || (git commit -m "Rendered: ${{ needs.pick.outputs.list }} [skip ci]" && git pull --rebase && git push)

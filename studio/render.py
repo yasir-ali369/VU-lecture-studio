@@ -12,10 +12,18 @@ import subprocess
 import sys
 from pathlib import Path
 
+from PIL import Image
+
 from studio import slides as S
 from studio import voice as V
 
 ROOT = Path(__file__).resolve().parent.parent
+FPS = 24
+NUM_WORDS = ("शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस "
+             "इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस "
+             "पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस "
+             "सैंतालीस अड़तालीस उनचास पचास").split()
+SKIP_IN_TOPICS = {"introduction", "quick quiz", "quick revision", "thanks for watching!", "mcqs"}
 
 
 def load_config():
@@ -29,17 +37,56 @@ def as_list(x):
     return x if isinstance(x, list) else [x]
 
 
+def is_num(n):
+    return isinstance(n, int) or str(n).isdigit()
+
+
 def lecture_name(lec):
     """CS506-L05 for normal lectures, CS506-MID / CS506-FINAL for prep videos."""
     n = lec["lecture"]
-    if isinstance(n, int) or str(n).isdigit():
-        return f"{lec['subject']}-L{int(n):02d}"
-    return f"{lec['subject']}-{str(n).upper()}"
+    return f"{lec['subject']}-L{int(n):02d}" if is_num(n) else f"{lec['subject']}-{str(n).upper()}"
 
 
-def build_beats(lec):
+# ---------------- subject info + theme ----------------
+def subject_file(lec):
+    return ROOT / "subjects" / lec["subject"] / "subject.json"
+
+
+def load_subject(lec, write_theme=True):
+    """subject.json; gives the subject its own theme (first unused) and saves it."""
+    p = subject_file(lec)
+    sub = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"code": lec["subject"]}
+    if not sub.get("theme"):
+        used = set()
+        for q in (ROOT / "subjects").glob("*/subject.json"):
+            if q != p:
+                used.add(json.loads(q.read_text(encoding="utf-8")).get("theme"))
+        free = [t for t in S.THEME_ORDER if t not in used] or S.THEME_ORDER
+        sub["theme"] = free[0]
+        if write_theme:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(sub, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return sub
+
+
+def intro_text(lec, sub):
+    """Owner rule: every video starts with 'Hi students, aaj hum <code> <name> ka lecture number N dekhenge'."""
+    code = sub.get("spoken_code") or lec["subject"]
+    name = sub.get("spoken_name") or sub.get("name", "")
+    n = lec["lecture"]
+    if is_num(n):
+        num = NUM_WORDS[int(n)] if int(n) < len(NUM_WORDS) else str(n)
+        return f"हाय स्टूडेंट्स! आज हम {code}, {name} का लेक्चर नंबर {num} देखेंगे।"
+    what = {"MID": "मिडटर्म", "FINAL": "फ़ाइनल टर्म"}.get(str(n).upper(), str(n))
+    return f"हाय स्टूडेंट्स! आज हम {code}, {name} के {what} की पूरी तैयारी करेंगे।"
+
+
+# ---------------- beats ----------------
+def build_beats(lec, sub=None):
     """A beat = one image shown while one piece of narration plays."""
     beats = []
+    if sub is not None and lec.get("auto_intro", True):
+        beats.append(dict(slide=0, draw=("title",), say=intro_text(lec, sub), chapter="Introduction"))
     for si, s in enumerate(lec["slides"]):
         t = s["type"]
         chap = s.get("chapter") or s.get("heading")
@@ -62,9 +109,9 @@ def build_beats(lec):
                 beats.append(dict(slide=si, draw=("code", i), say=st.get("say", "")))
         elif t == "mcq":
             beats.append(dict(slide=si, draw=("mcq", False), say=s["say"]))
-            beats.append(dict(slide=si, draw=("mcq", False), say="", silent=float(s.get("think", 4))))
+            beats.append(dict(slide=si, draw=("mcq", False), say="", silent=float(s.get("think", 3))))
             beats.append(dict(slide=si, draw=("mcq", True), say=s["reveal_say"]))
-            chap = chap or "Quick Quiz"
+            chap = s.get("chapter") or "Quick Quiz"
         elif t == "summary":
             says = as_list(s.get("say"))
             if len(says) == len(s["points"]):
@@ -79,15 +126,16 @@ def build_beats(lec):
                 beats.append(dict(slide=si, draw=(t,), say=sy))
             if t == "definition":
                 chap = s.get("chapter") or f"What is {s['term']}?"
-        if beats and len(beats) > first:
+            if t == "title":
+                chap = None if sub is not None else (s.get("chapter") or "Introduction")
+        if len(beats) > first and chap:
             beats[first]["chapter"] = chap
     return beats
 
 
 def draw(meta, lec, beat, progress):
     s = lec["slides"][beat["slide"]]
-    kind = beat["draw"][0]
-    a = beat["draw"][1:]
+    kind, a = beat["draw"][0], beat["draw"][1:]
     if kind == "title":
         return S.slide_title(meta, s, progress)
     if kind == "points":
@@ -109,41 +157,112 @@ def draw(meta, lec, beat, progress):
     raise ValueError(f"unknown slide type {kind}")
 
 
+# ---------------- transitions (animation) ----------------
+def ease(t):
+    return t * t * (3 - 2 * t)
+
+
+def transition_frame(a, b, t, style):
+    t = ease(t)
+    if style == "slide":
+        img = Image.new("RGB", a.size)
+        off = int(t * a.width)
+        img.paste(a, (-off, 0))
+        img.paste(b, (a.width - off, 0))
+        return img
+    if style == "up":
+        img = Image.new("RGB", a.size)
+        off = int(t * a.height)
+        img.paste(a, (0, -off))
+        img.paste(b, (0, a.height - off))
+        return img
+    if style == "zoom":
+        sc = 0.9 + 0.1 * t
+        w, h = int(b.width * sc), int(b.height * sc)
+        canvas = a.copy()
+        canvas.paste(b.resize((w, h)), ((a.width - w) // 2, (a.height - h) // 2))
+        return Image.blend(a, canvas, t)
+    if style == "wipe":
+        img = a.copy()
+        x = int(t * a.width)
+        if x > 0:
+            img.paste(b.crop((0, 0, x, a.height)), (0, 0))
+        return img
+    return Image.blend(a, b, t)   # fade
+
+
 def fmt_ts(sec):
     sec = int(sec)
     h, m, s = sec // 3600, (sec % 3600) // 60, sec % 60
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
-def chapters(beats, starts, total):
+def chapters(beats, starts):
     out = []
     for b, st in zip(beats, starts):
         if b.get("chapter"):
             if out and out[-1][1] == b["chapter"]:
                 continue
-            if out and st - out[-1][0] < 10:   # YouTube: each chapter >= 10 s
-                continue
+            while out and st - out[-1][0] < 10:   # YouTube: each chapter >= 10 s -> drop the short one
+                out.pop()
             out.append((st, b["chapter"]))
     if out:
         out[0] = (0, out[0][1])
     return out if len(out) >= 3 else []
 
 
-def youtube_text(lec, meta, chaps, total):
+def youtube_text(lec, sub, chaps, total, cfg):
+    """Owner rules: say which subject + lecture, what is explained (chapter-wise), fixed hashtags."""
     yt = lec.get("youtube", {})
-    lines = [f"# YouTube text — {meta['subject']} Lecture {meta['lecture']}", ""]
-    lines += ["## Title options (pick one)", ""]
+    code, name = lec["subject"], sub.get("name", "")
+    n = lec["lecture"]
+    which = f"Lecture {int(n)}" if is_num(n) else {"MID": "Midterm Preparation", "FINAL": "Final Term Preparation"}.get(
+        str(n).upper(), str(n))
+    topics = [c for _, c in chaps if c.lower() not in SKIP_IN_TOPICS] or [lec["title"]]
+    desc = [f"{code} {name} | {which} in Urdu | Virtual University of Pakistan (VU)", ""]
+    if yt.get("description"):
+        desc += [yt["description"].strip(), ""]
+    desc += [f"What this video explains ({code} {which}):"]
+    desc += [f"- {t}" for t in topics]
+    desc += ["", "Short, easy Urdu explanations of VU lectures with examples, code and MCQs for midterm and "
+             "final term preparation. Subscribe and share with your VU class group."]
+    if chaps:
+        desc += ["", "Chapters:"] + [f"{fmt_ts(t)} {c}" for t, c in chaps]
+    hs = []
+    for h in cfg.get("hashtags", ["#VirtualUniversity", "#VUShortLectures"]) + [f"#{code}"] + yt.get("hashtags", []):
+        if h.lower() not in [x.lower() for x in hs]:
+            hs.append(h)
+    desc += ["", " ".join(hs[:6])]
+    base = [code.lower(), f"{code.lower()} {which.lower()}", f"{code.lower()} urdu", f"{code.lower()} short lectures",
+            f"vu {code.lower()}", f"virtual university {code.lower()}", "vu short lectures", "vu lectures in urdu"]
+    tags = []
+    for t in base + yt.get("tags", []):
+        if t.lower() not in tags:
+            tags.append(t.lower())
+    while len(", ".join(tags)) > 480:
+        tags.pop()
+    lines = [f"# YouTube text — {lecture_name(lec)}", "", "## Title options (pick one)", ""]
     for t in yt.get("titles", []):
         lines += ["```", t, "```", ""]
-    desc = yt.get("description", "").rstrip()
-    if chaps:
-        desc += "\n\nChapters:\n" + "\n".join(f"{fmt_ts(t)} {name}" for t, name in chaps)
-    if yt.get("hashtags"):
-        desc += "\n\n" + " ".join(yt["hashtags"])
-    lines += ["## Description", "", "```", desc, "```", ""]
-    lines += ["## Tags (comma separated)", "", "```", ", ".join(yt.get("tags", [])), "```", ""]
-    lines += [f"Video length: {fmt_ts(total)}", ""]
+    lines += ["## Description", "", "```", "\n".join(desc), "```", "", "## Tags", "", "```", ", ".join(tags), "```",
+              "", f"Video length: {fmt_ts(total)}", ""]
     return "\n".join(lines)
+
+
+def voice_cfg(lec, cfg):
+    v = dict(voice=cfg.get("voice", "parler"), speed=cfg.get("speed", 1.25))
+    for k in ("voice", "speed", "caption"):
+        if k in lec:
+            v[k] = lec[k]
+    return v
+
+
+def prepare(path):
+    """Load lecture + subject + voice settings (also used by tools/narrate_shard.py)."""
+    lec = json.loads(Path(path).read_text(encoding="utf-8"))
+    cfg = load_config()
+    sub = load_subject(lec)
+    return lec, cfg, sub, voice_cfg(lec, cfg), build_beats(lec, sub)
 
 
 def main():
@@ -154,11 +273,9 @@ def main():
     args = ap.parse_args()
 
     src = Path(args.lecture_json).resolve()
-    lec = json.loads(src.read_text(encoding="utf-8"))
-    cfg = load_config()
+    lec, cfg, sub, vcfg, beats = prepare(src)
+    S.set_theme(lec.get("theme") or sub["theme"])
     meta = dict(subject=lec["subject"], lecture=lec["lecture"], channel=cfg.get("channel_name", ""))
-    voice = lec.get("voice", cfg.get("voice", V.DEFAULT_VOICE))
-    rate = lec.get("rate", cfg.get("rate", "-4%"))
     name = lecture_name(lec)
     out = Path(args.out) if args.out else src.parent.parent / "out"
     work = ROOT / ".work" / name
@@ -167,9 +284,7 @@ def main():
     (work / "img").mkdir(parents=True)
     (work / "aud").mkdir(parents=True)
     out.mkdir(parents=True, exist_ok=True)
-
-    beats = build_beats(lec)
-    print(f"{name}: {len(beats)} beats", flush=True)
+    print(f"{name}: {len(beats)} beats, theme {S.T['name']}, voice {vcfg}", flush=True)
 
     if args.frames_only:
         for i, b in enumerate(beats):
@@ -178,27 +293,47 @@ def main():
         return
 
     # 1) narration
-    durs = []
+    durs, problems = [], []
     for i, b in enumerate(beats):
         wav = work / "aud" / f"{i:04d}.wav"
         if b.get("silent"):
             d = V.silence(wav, b["silent"])
         elif not b["say"].strip():
-            d = V.silence(wav, 1.2)
+            d = V.silence(wav, 1.0)
         else:
-            d = V.synth(b["say"], wav, voice=voice, rate=rate)
+            d = V.synth(b["say"], wav, vcfg)
+            speech, exp = d - 0.45, V.est_seconds(b["say"], vcfg["speed"])
+            if not V.preview_mode() and (speech < 0.4 * exp or speech > 2.6 * exp):
+                problems.append(f"beat {i}: {speech:.1f}s spoken vs ~{exp:.1f}s expected: {b['say'][:50]}")
         durs.append(d)
-        if i % 10 == 0:
-            print(f"  voice {i + 1}/{len(beats)}", flush=True)
     total = sum(durs)
     starts, acc = [], 0.0
     for d in durs:
         starts.append(acc)
         acc += d
 
-    # 2) slides
-    for i, b in enumerate(beats):
-        draw(meta, lec, b, (starts[i] + durs[i]) / total).save(work / "img" / f"{i:04d}.png")
+    # 2) slides + transitions (0.2 s fade when a point appears, theme transition 0.4 s between slides)
+    imgs = [draw(meta, lec, b, (starts[i] + durs[i]) / total) for i, b in enumerate(beats)]
+    entries, k = [], 0
+    style = S.T.get("transition", "fade")
+    for i, im in enumerate(imgs):
+        n_tr = 0
+        if i + 1 < len(imgs):
+            same = beats[i + 1]["slide"] == beats[i]["slide"]
+            n_tr = 5 if same else 10
+        p = f"img/{k:05d}.png"
+        im.save(work / p, compress_level=1)
+        entries.append((p, max(0.2, durs[i] - n_tr / FPS)))
+        k += 1
+        for f in range(1, n_tr + 1):
+            st = "fade" if beats[i + 1]["slide"] == beats[i]["slide"] else style
+            p = f"img/{k:05d}.png"
+            transition_frame(im, imgs[i + 1], f / (n_tr + 1), st).save(work / p, compress_level=1)
+            entries.append((p, 1 / FPS))
+            k += 1
+    vid_total = sum(s for _, s in entries)
+    if vid_total < total:
+        entries[-1] = (entries[-1][0], entries[-1][1] + total - vid_total)
 
     # 3) audio track
     with open(work / "aud.txt", "w") as f:
@@ -209,21 +344,32 @@ def main():
 
     # 4) video
     with open(work / "img.txt", "w") as f:
-        for i, d in enumerate(durs):
-            f.write(f"file 'img/{i:04d}.png'\nduration {d:.3f}\n")
-        f.write(f"file 'img/{len(durs) - 1:04d}.png'\n")
+        for p, s in entries:
+            f.write(f"file '{p}'\nduration {s:.4f}\n")
+        f.write(f"file '{entries[-1][0]}'\n")
     mp4 = out / f"{name}.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "img.txt",
-                    "-i", "voice.wav", "-vf", "fps=24,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
+                    "-i", "voice.wav", "-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
                     "-tune", "stillimage", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-af",
                     "loudnorm=I=-16:TP=-1.5:LRA=11", "-shortest", "-movflags", "+faststart", str(mp4.resolve())],
                    cwd=work, check=True)
 
-    # 5) thumbnail + youtube text
+    # 5) thumbnail + youtube text + QA report
     S.thumbnail(meta, lec.get("thumb_title") or lec["title"]).save(out / f"{name}-thumbnail.jpg", quality=92)
-    chaps = chapters(beats, starts, total)
-    (out / f"{name}-youtube.md").write_text(youtube_text(lec, meta, chaps, total), encoding="utf-8")
-    print(f"done: {mp4}  ({fmt_ts(total)})")
+    chaps = chapters(beats, starts)
+    (out / f"{name}-youtube.md").write_text(youtube_text(lec, sub, chaps, total, cfg), encoding="utf-8")
+    real = V.duration(mp4)
+    if abs(real - total) > 2:
+        problems.append(f"video length {real:.1f}s != audio {total:.1f}s")
+    if total > 30 * 60:
+        problems.append("longer than 30 minutes")
+    print("===== VIDEO QA =====")
+    print(f"length {fmt_ts(real)}, beats {len(beats)}, theme {S.T['name']}, problems {len(problems)}")
+    for p in problems:
+        print("PROBLEM:", p)
+    print("===== END QA =====")
+    (out / f"{name}-qa.txt").write_text("\n".join(problems) or "OK", encoding="utf-8")
+    print(f"done: {mp4}  ({fmt_ts(real)})")
 
 
 if __name__ == "__main__":
