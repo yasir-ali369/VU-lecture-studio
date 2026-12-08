@@ -23,7 +23,7 @@ NUM_WORDS = ("शून्य एक दो तीन चार पाँच छ
              "इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस "
              "पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस "
              "सैंतालीस अड़तालीस उनचास पचास").split()
-SKIP_IN_TOPICS = {"introduction", "quick quiz", "quick revision", "thanks for watching!", "mcqs"}
+SKIP_IN_TOPICS = {"introduction", "quick quiz", "quick revision", "thanks for watching!", "mcqs", "wrap-up"}
 
 
 def load_config():
@@ -128,6 +128,8 @@ def build_beats(lec, sub=None):
                 chap = s.get("chapter") or f"What is {s['term']}?"
             if t == "title":
                 chap = None if sub is not None else (s.get("chapter") or "Introduction")
+            if t == "outro":
+                chap = "Wrap-up"
         if len(beats) > first and chap:
             beats[first]["chapter"] = chap
     return beats
