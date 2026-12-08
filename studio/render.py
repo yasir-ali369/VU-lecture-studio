@@ -314,26 +314,28 @@ def main():
 
     # 2) slides + transitions (0.2 s fade when a point appears, theme transition 0.4 s between slides)
     imgs = [draw(meta, lec, b, (starts[i] + durs[i]) / total) for i, b in enumerate(beats)]
-    entries, k = [], 0
-    style = S.T.get("transition", "fade")
-    for i, im in enumerate(imgs):
-        n_tr = 0
-        if i + 1 < len(imgs):
-            same = beats[i + 1]["slide"] == beats[i]["slide"]
-            n_tr = 5 if same else 10
+    # every image gets a whole number of frames, placed on the audio timeline (no drift)
+    entries, k, cur = [], 0, 0
+
+    def put(im, end_time):
+        nonlocal k, cur
+        frames = max(1, round(end_time * FPS) - cur)
         p = f"img/{k:05d}.png"
         im.save(work / p, compress_level=1)
-        entries.append((p, max(0.2, durs[i] - n_tr / FPS)))
+        entries.append((p, frames / FPS))
         k += 1
+        cur += frames
+
+    style = S.T.get("transition", "fade")
+    for i, im in enumerate(imgs):
+        end = starts[i] + durs[i]
+        n_tr = 0
+        if i + 1 < len(imgs):
+            n_tr = 5 if beats[i + 1]["slide"] == beats[i]["slide"] else 10
+        put(im, end - n_tr / FPS)
         for f in range(1, n_tr + 1):
             st = "fade" if beats[i + 1]["slide"] == beats[i]["slide"] else style
-            p = f"img/{k:05d}.png"
-            transition_frame(im, imgs[i + 1], f / (n_tr + 1), st).save(work / p, compress_level=1)
-            entries.append((p, 1 / FPS))
-            k += 1
-    vid_total = sum(s for _, s in entries)
-    if vid_total < total:
-        entries[-1] = (entries[-1][0], entries[-1][1] + total - vid_total)
+            put(transition_frame(im, imgs[i + 1], f / (n_tr + 1), st), end - (n_tr - f) / FPS)
 
     # 3) audio track
     with open(work / "aud.txt", "w") as f:

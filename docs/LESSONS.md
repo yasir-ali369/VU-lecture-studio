@@ -24,3 +24,7 @@
 11. Releases are no longer used for videos: the `videos` branch holds `<CODE>/` folders (owner's wish, like
    the Jungle engine). Link to give: `https://github.com/yasir-ali369/VU-lecture-studio/blob/videos/<CODE>/<NAME>.mp4`.
 12. Chapters closer than 10 s: the shorter earlier chapter is dropped (YouTube rule).
+13. Video drifted 3.5 s behind the voice (each tiny transition frame got rounded). Fixed: every image gets a
+   whole number of frames placed on the audio timeline. VIDEO QA flags any length difference > 2 s.
+14. Parler speed: ~3 min of narration takes ~12 min with 8 parallel jobs (no garbled-line retries in the
+   first test). A 15-20 min lecture ≈ 45-60 min.
