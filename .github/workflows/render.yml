@@ -50,7 +50,11 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             list="${{ github.event.inputs.lecture }}"
           else
-            list=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'subjects/*/lectures/*.json' | tr '\n' ' ')
+            if git rev-parse -q --verify HEAD~1 >/dev/null; then
+              list=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'subjects/*/lectures/*.json' | tr '\n' ' ')
+            else
+              list=$(git ls-files 'subjects/*/lectures/*.json' | tr '\n' ' ')
+            fi
           fi
           echo "Lectures: $list"
           echo "list=$list" >> "$GITHUB_OUTPUT"
