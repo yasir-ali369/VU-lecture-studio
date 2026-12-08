@@ -1,0 +1,161 @@
+Lecture No. 33 
+ 
+ Error Control 
+ 
+Reading Material 
+ 
+William Stallings 6th edition                                                         
+Computer Organization and Architecture                                                
+ 
+Summary 
+ Operating System Interface 
+ Error Control 
+ RAID 
+ 
+Operating System Interface 
+The Operating system interface plays an important role for disk operation. Operating 
+system would define a logic block telling the controller about the track, sector, etc. There 
+are different ways to define logic blocks. For example, we can define 5 bytes containing 
+this  information such that: the first 4 bits contain disk number(in case of a system having 
+more than one disk), the next 4 bits contain the address of a particular track followed by a 
+sector number and at the end, the number of  bytes to transferred. So this defines a logical 
+block transferred by the controller. Along this, we have additional information about 
+control and status of the controller. The operating system essentially insulates the users 
+from the hardware details of the disk. 
+ 
+Error Control 
+There are two main issues in   error control: 
+1. Detection of Error 
+2. Correction of Error 
+For detection of error, we just need to know that there exists an error. When the error is 
+detected then the next step is to ask the source to resend that information. This process is 
+called automatic request for repeat. In some cases there is also possibility that redundancy 
+is enough and we reconstruct and find out exactly which particular bits are in error. This 
+is called error correction. 
+There are three schemes commonly used for error control. 
+1. Parity code 
+2. Hamming code 
+3. CRC mechanism 
+Advanced Computer Architecture   
+________________________________________________________________________ 
+364 
+ 
+ 
+1. Parity code 
+Along with the information bits, we add up another bit, which is called the parity bit. The 
+objective is the total number of 1‟s as even or odd. If the parity at the receiving end is 
+different, an error is indicated. Once error is found, CPU may request to repeat that data. 
+The concept of parity bit could be enhanced. In such a case, we would like to increase the 
+distance between different code words. Consider a code word consists of four bits, 0000, 
+and second code word consists of 1111. The distance between two codes is four. So the 
+distance between the two codes would be the number of bits in which they differ from 
+each other. So the concept of introducing redundancy is increase this distance. Larger the 
+distance, higher will be the capacity of the code. For single parity, the distance is two, we 
+can only detect the parity. But if the distance is three, we could also correct these single 
+errors.  
+If D= minimum distance between two code words then D-1 errors could be detected and 
+D/2 errors could be corrected. 
+ 
+2. Hamming code 
+Hamming code is an example of block code. We have an encoder which could be a 
+program or a hardware device. We feed k inputs to it. These are k information input bits. 
+We also feed some extra bits. Let r be the number of redundant bits. So at output we have 
+r+k = m bits. As an example, for parity bit, we have k=7 and r=1 and m=8. So for 7 bits 
+we get eight output bits. 
+For any positive integer m<=3, a Hamming code with following parameters exists: 
+ 
+• Code Length:                 
+           n=2m-1 
+• Number of information symbols: 
+           k = 2m-1-m 
+• Number of parity-check symbols: 
+           n – k = m 
+ 
+3. CRC 
+The basic principle for CRC is very simple. We divide a particular code word and make it 
+divisible by a prime number, and if it is divisible by a prime number then it is a valid 
+code word. 
+CRC does not support error correction but the CRC bits generated can be used to detect 
+multi-bit errors. At the transmitter, we generate  extra CRC bits, which are appended to 
+the data word and sent along. The receiving entity can check for errors by re computing 
+the CRC and comparing it with the one that was transmitted. 
+CRC has lesser overhead as compared to Hamming code. It is practically quite simple to 
+implement and easy to use. 
+ 
+RAID 
+The main advantage of having an array of disks is that we could have a simultaneous I/O 
+Advanced Computer Architecture   
+________________________________________________________________________ 
+365 
+ 
+request. Latency could also be reduced.. 
+ 
+RAID Level 0 
+ 
+• Not a true member of the RAID family. 
+• Does not include redundancy to improve performance. 
+• In few applications, capacity and performance are primary concerns than 
+improved reliability. So RAID level 0 is used in such applications. 
+• The user and system data are distributed across all the disks in the array. 
+• Notable advantage over the use of a single large disk. 
+• Two requests can be issued in parallel, reducing the I/O queuing time. 
+ 
+Performance of RAID Levels 
+Performance of RAID Levels depends upon two factors: 
+ 
+•   Request pattern of the host system 
+•   Layout of the data 
+ 
+Similarities between RAID Levels 2 and 3 
+ 
+• Make use of parallel access techniques. 
+• All member disks participate in execution of every request. 
+• Spindles of the individual drives are synchronized  
+• Data striping is used. 
+• Strips are as small as a single byte or word. 
+
+Advanced Computer Architecture   
+________________________________________________________________________ 
+366 
+ 
+ 
+ 
+Differences between RAID2 and RAID 3 
+ 
+• In RAID 2, error-correcting code is calculated across corresponding bits on each 
+data disk.  
+• RAID 3 requires only a single redundant disk. 
+• Instead of an error-correcting code, a simple parity bit is computed for the set of 
+individual bits in RAID 3 
+ 
+ 
+RAID Level 4  
+ 
+• Make use of independent access technique. 
+• Data striping is used. 
+• A bit-by-bit parity strip is calculated across corresponding strip on each data disk. 
+• Involves a write penalty when an I/O write request of small size is performed. 
+• To calculate the new parity, the array management software must read the old 
+user parity strip.  
+ 
+ 
+ 
+
+Advanced Computer Architecture   
+________________________________________________________________________ 
+367 
+ 
+ 
+ 
+RAID Level 5 
+ 
+• Organized in a similar fashion to RAID 4  
+• The only difference is that RAID 5 distributes the parity strips across all disks. 
+ 
+ 
+ 
+  
+
+Advanced Computer Architecture   
+________________________________________________________________________ 
+368
