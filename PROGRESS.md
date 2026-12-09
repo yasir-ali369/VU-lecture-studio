@@ -59,7 +59,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Theme: plum — colours: orange + pink on purple
 - Made lecture by lecture
 - Lectures made: **2 / 45** — next: Lecture 3
-- Midterm prep: not started | Final prep: not started
+- Midterm prep: done 2026-12-09 (26:03) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/MGT502
 
 | Lecture | Status |
