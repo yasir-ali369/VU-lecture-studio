@@ -77,3 +77,5 @@
 28. (2026-12-09) Owner: never say "blank" (ब्लैंक) when reading a question. check_lecture.py now blocks it.
    Fill-in questions: stop at the blank with "?" or use "what/which". CS621-MID and CS506-MID videos were made
    before this rule and still say it; MGT502 generator fixed (video not re-rendered, owner's choice).
+29. (2026-12-09) Owner: after the English question say the Urdu directly — no "यानी उर्दू में / मतलब ये पूछ रहे हैं"
+   or any announcing phrase. check_lecture.py blocks these bot phrases.

@@ -461,10 +461,9 @@ slides = [
  {"type": "title", "heading": "MGT502 Midterm Preparation", "sub": "50 Most Important MCQs • Lectures 1 to 18 • Explained in Urdu",
   "say": "मिडटर्म सर पर है, तो सीधा काम की बात करते हैं। लेक्चर एक से अठारह तक, हैंडआउट से पचास ऐसे सवाल जो बार बार पेपर्स में नज़र आते हैं, और हर एक के पीछे का कॉन्सेप्ट भी, ताकि रटना न पड़े।"},
 ]
-# varied, natural ways to start a question / explain its meaning / give the answer
+# varied, natural ways to start a question / give the answer (Urdu follows the English directly)
 INTRO = ["सवाल नंबर {n}।", "अगला सवाल।", "नंबर {n}।", "ये वाला ध्यान से सुनिए।", "सवाल नंबर {n}, और ये काफ़ी आता है।",
          "चलिए अगला।", "नंबर {n} देखिए।", "अब ये सवाल।", "सवाल {n}।", "ये बहुत लोग ग़लत करते हैं, सवाल नंबर {n}।"]
-MEANING = ["मतलब ये पूछ रहे हैं कि", "आसान अल्फ़ाज़ में,", "सीधी बात ये है कि", "यानी", "दूसरे लफ़्ज़ों में,"]
 REVEAL = ["सही जवाब है {l}, {o}।", "जवाब {l}, यानी {o}।", "यहाँ {o} सही है, ऑप्शन {l}।", "{o}, ऑप्शन {l}।",
           "इसका जवाब है {o}।", "ऑप्शन {l}, {o}।"]
 for a, b, label, head, sub, spoken in SECTIONS:
@@ -478,8 +477,7 @@ for a, b, label, head, sub, spoken in SECTIONS:
         (lec, tag, question, opts, ans, en, sq, sopts, expl, why, twist, _keep) = q
         n = i + 1
         intro = "पहला सवाल।" if n == 1 else INTRO[(n * 7) % len(INTRO)].format(n=NUM[n - 1])
-        meaning = MEANING[(n * 5) % len(MEANING)]
-        say = f"{intro} {en}। {meaning} {sq}".replace("?।", "?")
+        say = f"{intro} {en}। {sq}".replace("?।", "?")   # owner: Urdu directly, nothing announced in between
         reveal = REVEAL[(n * 3) % len(REVEAL)].format(l=LET[ans], o=sopts[ans])
         item = {"type": "mcq", "n": n, "total": 50, "handout": f"Lecture {lec} › {tag}", "question": question,
                 "options": opts, "answer": ans, "why": why, "say": say,

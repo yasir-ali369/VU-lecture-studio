@@ -136,6 +136,9 @@ Write narration the way a smart, friendly senior/teacher really talks to student
   time on the CONCEPT; sometimes say why the other options are wrong; where possible add an **EXAM TWIST**
   (how the same question can come in another form). Answer letters spread over A/B/C/D.
 - A section slide before each week's/lecture-group's MCQs; handout tag (week › topic) on every MCQ.
+- (owner 2026-12-09) After the English question, say the Urdu version **directly** — never announce it
+  ("यानी उर्दू में", "मतलब ये पूछ रहे हैं कि", "आसान अल्फ़ाज़ में", "दूसरे लफ़्ज़ों में" are all forbidden). No bot-like
+  narration of what is happening: English question → short pause → the same question in Urdu, nothing in between.
 - (owner 2026-12-09) When reading a question, **never say "blank" (ब्लैंक)** — not at the end, not in the middle.
   Read a fill-in question naturally: just stop where the blank is ("...द फ़ोर मैनेजमेंट फ़ंक्शन्स आर?"), or turn it
   into a "which/what" question ("...इज़ अ कॉन्शियसली कोऑर्डिनेटेड व्हाट?"). QA blocks "ब्लैंक" in narration.

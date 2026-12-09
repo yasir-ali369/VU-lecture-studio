@@ -168,6 +168,10 @@ def check(path):
             for bad, good in BOOKISH.items():
                 if re.search(rf"(?<![ऀ-ॿ]){re.escape(bad)}(?![ऀ-ॿ])", tx):
                     errs.append(f"{where}: bookish word '{bad}' -> use '{good}'")
+            for bot in ("उर्दू में", "पूछ रहे हैं", "पूछ रहा है", "आसान अल्फ़ाज़ में", "दूसरे लफ़्ज़ों में", "ये वीडियो ऐसे",
+                        "इस वीडियो में हम"):
+                if bot in tx:
+                    errs.append(f"{where}: bot-like phrase '{bot}' - owner rule: just say it, don't announce it")
             if "ब्लैंक" in tx:
                 errs.append(f"{where}: says 'blank' (ब्लैंक) - owner rule: never say blank, read the question naturally")
             if re.search(r"अस्सलाम|सलाम अलैकुम|السلام", tx):
