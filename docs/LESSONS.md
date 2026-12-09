@@ -44,3 +44,8 @@
    3 days): `gh api -X POST repos/yasir-ali369/VU-lecture-studio/actions/runs/<run_id>/rerun-failed-jobs`.
 20. (2026-12-09) Owner made the repo PUBLIC → Actions minutes are free now; the L02 render re-run (rerun-failed-jobs,
    voice reused from artifacts) took ~6 min. L02: 17:03, 114 beats, VIDEO QA 0 problems.
+21. (2026-12-09) Theme check: the THUMBNAIL uses accent (panel) + accent2. "forest" (yellow + green) looked like
+   CS501 "midnight" (yellow + teal) → MGT502 got "plum" (orange + pink). Before giving a new subject a theme,
+   render its thumbnail next to the other subjects' and make sure the main colour is clearly different
+   (in use: midnight=yellow CS501, ocean=blue CS506, plum=orange MGT502). Free: graphite(red), teal(pink), royal(indigo+yellow ⚠), sunrise(light).
+   Non-coding subjects (MGT...): no code slides; use definition/points/flow/compare.
