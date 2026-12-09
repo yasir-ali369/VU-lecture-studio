@@ -31,7 +31,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Theme: ocean — colours: blue + lime
 - Made lecture by lecture
 - Lectures made: **2 / 45** — next: Lecture 3
-- Midterm prep: not started | Final prep: not started
+- Midterm prep: done 2026-12-09 (26:15) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS506
 
 | Lecture | Status |
@@ -69,4 +69,4 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 
 ## Storage
 
-- Repo size: 0.21 GB (GitHub limit ~5 GB)
+- Repo size: 0.34 GB (GitHub limit ~5 GB)
