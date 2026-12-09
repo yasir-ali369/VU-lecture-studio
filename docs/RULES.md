@@ -116,7 +116,8 @@ university's own logo).
   CS621 = weeks 1-6. Final prep: whole course.
 - Prep video = **50 most important MCQs** from the handout's midterm syllabus, spread over all weeks/lectures
   (most exam-likely: definitions, examples, numbers, lists, differences). Keep it under 1 hour (≈20-30 min is fine).
-- Per MCQ: read ONLY the question (explain in Urdu what it asks) — do NOT read the options (they are on screen),
+- Per MCQ: first read the WHOLE question in English (as in the paper, English words in Devanagari letters),
+  then explain in Urdu what it asks ("यानी उर्दू में, ...") — do NOT read the options (they are on screen),
   NO countdown / guessing timer (students come to prepare, not to guess). Then the correct answer and spend the
   time on the CONCEPT; sometimes say why the other options are wrong; where possible add an **EXAM TWIST**
   (how the same question can come in another form). Answer letters spread over A/B/C/D.
