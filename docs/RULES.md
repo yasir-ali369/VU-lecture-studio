@@ -86,3 +86,8 @@ university's own logo).
   chapter-wise, chapter timestamps, hashtags `#VirtualUniversity #VUShortLectures #<CODE>` + 1–3 relevant.
   In the JSON, `youtube.description` is just 1–2 lines about the lecture.
 - Tags: auto base tags + 5–10 topic tags from the JSON.
+
+## Playlist text (owner rule 2026-12-09)
+- For every new subject also give a **playlist title + description** in chat (code boxes) and save it as
+  `subjects/<CODE>/out/<CODE>-playlist.md`: subject, lecture-by-lecture in Urdu, what each video has, course parts
+  from the handout, hashtags.
