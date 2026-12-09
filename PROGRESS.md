@@ -27,6 +27,18 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 |---|---|
 | L01 | done 2026-12-09 (9:16) |
 
+## MGT502 — Organizational Behaviour
+
+- Handout: https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf
+- Theme: plum
+- Lectures made: **1 / 45** — next: Lecture 2
+- Midterm prep: not started | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/MGT502
+
+| Lecture | Status |
+|---|---|
+| L01 | done 2026-12-09 (11:33) |
+
 ## Storage
 
 - Repo size: 0.07 GB (GitHub limit ~5 GB)
