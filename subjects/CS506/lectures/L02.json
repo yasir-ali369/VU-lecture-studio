@@ -1,0 +1,537 @@
+{
+  "subject": "CS506",
+  "lecture": 2,
+  "title": "Java Virtual Machine & Runtime Environment",
+  "thumb_title": "JVM, JRE, Bytecode & First Java Program",
+  "slides": [
+    {
+      "type": "title",
+      "heading": "Java Virtual Machine & Runtime Environment",
+      "sub": "Bytecode • JVM • JRE • 5 Phases • Path Setting • First Program • main() Explained",
+      "say": "आज हम समझेंगे कि जावा राइट वन्स, रन एनीव्हेयर कैसे करती है। बाइट कोड, जे वी एम और जे आर ई क्या हैं, जावा प्रोग्राम किन पाँच फ़ेज़ेज़ से गुज़रता है, जावा इंस्टॉल करके पाथ कैसे सेट करते हैं, और पहला जावा प्रोग्राम लाइन बाय लाइन। आख़िर में क्विज़ भी है, तो एंड तक ज़रूर देखें।"
+    },
+    {
+      "type": "points",
+      "heading": "Your Handout: Lecture 2 Topics",
+      "chapter": "Lecture 2 Topics in Your Handout",
+      "handout": "Lecture 2 • 5 topics",
+      "points": [
+        {
+          "text": "2.1 Basic Concept",
+          "detail": "Bytecode, JVM, JRE",
+          "say": "पहले हैंडआउट खोल लें। लेक्चर टू में पाँच टॉपिक्स हैं। टू पॉइंट वन, बेसिक कॉन्सेप्ट, जिसमें बाइट कोड, जे वी एम और जे आर ई हैं।"
+        },
+        {
+          "text": "2.2 Java Program Development & Execution Steps",
+          "say": "टू पॉइंट टू, जावा प्रोग्राम के डेवलपमेंट और एग्ज़ीक्यूशन के स्टेप्स।"
+        },
+        {
+          "text": "2.3 Installation and Environment Setting",
+          "say": "टू पॉइंट थ्री, इंस्टॉलेशन और एनवायरनमेंट सेटिंग।"
+        },
+        {
+          "text": "2.4 First Program in Java",
+          "say": "टू पॉइंट फ़ोर, जावा का पहला प्रोग्राम।"
+        },
+        {
+          "text": "2.5 An Idiom Explained",
+          "detail": "public static void main(String args[])",
+          "say": "और टू पॉइंट फ़ाइव, एन इडियम एक्सप्लेन्ड, यानी पब्लिक स्टैटिक वॉइड मेन का मतलब। स्क्रीन के ऊपर हैंडआउट वाले टैग पर हर वक़्त सेक्शन नंबर लिखा होगा।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "wora",
+      "heading": "Basic Concept: C++ vs Java",
+      "chapter": "Basic Concept: WORA",
+      "handout": "Lecture 2 › 2.1 Basic Concept",
+      "steps": [
+        {
+          "stage": 0,
+          "say": "पहले सी प्लस प्लस को देखें। आप सी प्लस प्लस में प्रोग्राम लिखते हैं, ये सोर्स कोड है। सी प्लस प्लस कम्पाइलर इसे सीधा अंडरलाइंग सिस्टम, जैसे विंडोज़, के मशीन कोड में बदल देता है। अब यही प्रोग्राम लिनक्स पर चलाना हो, तो लिनक्स वाले कम्पाइलर से दोबारा कम्पाइल करना पड़ेगा, और कम्पाइलर्स के फ़र्क़ की वजह से कभी कोड भी बदलना पड़ता है।"
+        },
+        {
+          "stage": 1,
+          "say": "अब जावा। जावा ने वोरा का कॉन्सेप्ट दिया, यानी राइट वन्स, रन एनीव्हेयर। जावा कम्पाइलर सोर्स कोड को किसी हार्डवेयर के लिए नहीं, बल्कि एक सॉफ़्टवेयर सिस्टम, जे वी एम के लिए कम्पाइल करता है। इस कम्पाइल्ड कोड को बाइट कोड कहते हैं। हर सिस्टम का अपना जे वी एम है, विंडोज़ का अलग, लिनक्स का अलग। चलाते वक़्त जे वी एम बाइट कोड को उस सिस्टम की ज़बान में ट्रांसलेट करता है। यानी कोड एक बार लिखा, और जे वी एम ने हर जगह चला दिया।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "2.1.1 Bytecode",
+      "chapter": "Bytecode, JVM & JRE",
+      "handout": "Lecture 2 › 2.1.1 Byte code",
+      "points": [
+        {
+          "text": "Java source code is compiled into Java bytecodes",
+          "say": "अब टू पॉइंट वन पॉइंट वन, बाइट कोड। जावा प्रोग्राम्स, यानी सोर्स कोड, एक ख़ास फ़ॉर्म में कम्पाइल होते हैं जिसे जावा बाइट कोड्स कहते हैं।"
+        },
+        {
+          "text": "Compiler: .java file → bytecodes → .class file",
+          "say": "जावा कम्पाइलर डॉट जावा फ़ाइल्स पढ़ता है, उन्हें बाइट कोड्स में बदलता है, और ये बाइट कोड्स डॉट क्लास फ़ाइल्स में रख देता है।"
+        },
+        {
+          "text": "One .class file for each class in the source file",
+          "say": "और सोर्स फ़ाइल में जितनी क्लासेज़ हों, कम्पाइलर हर क्लास के लिए एक अलग डॉट क्लास फ़ाइल बनाता है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "2.1.2 Java Virtual Machine (JVM)",
+      "handout": "Lecture 2 › 2.1.2 Java Virtual Machine",
+      "points": [
+        {
+          "text": "Central part of the Java platform",
+          "say": "टू पॉइंट वन पॉइंट टू, जावा वर्चुअल मशीन। जे वी एम जावा प्लेटफ़ॉर्म का सेंट्रल हिस्सा है।"
+        },
+        {
+          "text": "Bytecode is executed by special software: a 'virtual machine'",
+          "say": "जावा बाइट कोड एक ख़ास सॉफ़्टवेयर चलाता है, जिसे वर्चुअल मशीन कहते हैं।"
+        },
+        {
+          "text": "Most languages compile directly into machine code",
+          "detail": "Java uses bytecode: a special type of machine code",
+          "say": "ज़्यादातर लैंग्वेजेज़ सोर्स कोड को सीधा मशीन कोड में कम्पाइल करती हैं। जावा का फ़र्क़ ये है कि वो बाइट कोड इस्तेमाल करती है, जो एक ख़ास क़िस्म का मशीन कोड है।"
+        },
+        {
+          "text": "Bytecode = the machine language of the JVM",
+          "say": "जे वी एम बाइट कोड्स को एग्ज़ीक्यूट करता है, इसलिए बाइट कोड्स को जे वी एम की मशीन लैंग्वेज समझ सकते हैं। ये लाइन एग्ज़ाम में अक्सर आती है।"
+        },
+        {
+          "text": "JVMs exist for almost all OSs → portability",
+          "say": "और जे वी एम लगभग हर ऑपरेटिंग सिस्टम के लिए मौजूद है। बाइट कोड किसी भी ऑपरेटिंग सिस्टम के जे वी एम पर चल जाता है, और इसी से जावा पोर्टेबल बनती है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "2.1.3 Java Runtime Environment (JRE)",
+      "handout": "Lecture 2 › 2.1.3 Java Runtime Environment",
+      "points": [
+        {
+          "text": "JVM is part of a larger system: the JRE",
+          "say": "टू पॉइंट वन पॉइंट थ्री, जावा रन टाइम एनवायरनमेंट, यानी जे आर ई। जे वी एम एक बड़े सिस्टम का हिस्सा है, जिसे जे आर ई कहते हैं।"
+        },
+        {
+          "text": "Each OS and CPU architecture needs a different JRE",
+          "say": "हर ऑपरेटिंग सिस्टम और सी पी यू आर्किटेक्चर के लिए अलग जे आर ई चाहिए।"
+        },
+        {
+          "text": "JRE = set of built-in classes + a JVM",
+          "say": "जे आर ई में बिल्ट इन क्लासेज़ का एक सेट होता है, और साथ में एक जे वी एम। यानी जे आर ई बराबर क्लासेज़ प्लस जे वी एम।"
+        },
+        {
+          "text": "No JRE → impossible to run Java software",
+          "say": "और अगर किसी सिस्टम पर जे आर ई न हो, तो वहाँ जावा सॉफ़्टवेयर चलाना नामुमकिन है।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "layers",
+      "heading": "The Java Platform: Layers",
+      "handout": "Lecture 2 › 2.2 figure: Java platform",
+      "items": [
+        {
+          "label": "Hardware",
+          "sub": "Intel, Alpha, Motorola, etc."
+        },
+        {
+          "label": "Operating System",
+          "sub": "Windows, UNIX, etc."
+        },
+        {
+          "label": "Java Virtual Machine (JVM)"
+        },
+        {
+          "label": "Java Runtime Environment (JRE)"
+        },
+        {
+          "label": "Java API classes"
+        }
+      ],
+      "steps": [
+        {
+          "stage": 0,
+          "say": "हैंडआउट की फ़िगर को एनिमेशन में बनाते हैं। सबसे नीचे है हार्डवेयर, जैसे इंटेल, अल्फ़ा, मोटोरोला।"
+        },
+        {
+          "stage": 1,
+          "say": "उसके ऊपर ऑपरेटिंग सिस्टम, जैसे विंडोज़ या यूनिक्स।"
+        },
+        {
+          "stage": 2,
+          "say": "ऑपरेटिंग सिस्टम के ऊपर जावा वर्चुअल मशीन बैठी है, जो बाइट कोड चलाती है।"
+        },
+        {
+          "stage": 3,
+          "say": "जे वी एम जावा रन टाइम एनवायरनमेंट का हिस्सा है।"
+        },
+        {
+          "stage": 4,
+          "say": "और सबसे ऊपर जावा ए पी आई क्लासेज़, यानी रेडीमेड क्लासेज़ जिन्हें हमारे प्रोग्राम्स इस्तेमाल करते हैं। आपका जावा प्रोग्राम कभी सीधा हार्डवेयर से बात नहीं करता, बीच में जे वी एम होता है।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "timeline",
+      "heading": "5 Phases of a Java Program",
+      "chapter": "5 Phases: Edit to Execute",
+      "handout": "Lecture 2 › 2.2 Development & Execution Steps",
+      "items": [
+        {
+          "label": "Edit",
+          "sub": "type code, save as .java"
+        },
+        {
+          "label": "Compile",
+          "sub": "javac → bytecodes (.class)"
+        },
+        {
+          "label": "Load",
+          "sub": "class loader → memory"
+        },
+        {
+          "label": "Verify",
+          "sub": "bytecode verifier: valid & secure"
+        },
+        {
+          "label": "Execute",
+          "sub": "interpreted one bytecode at a time"
+        }
+      ],
+      "steps": [
+        {
+          "stage": 0,
+          "say": "अब टू पॉइंट टू। जावा प्रोग्राम आम तौर पर पाँच फ़ेज़ेज़ से गुज़रता है। फ़ेज़ वन, एडिट। प्रोग्रामर एडिटर, जैसे नोटपैड, में प्रोग्राम टाइप करता है और सेव करता है। फ़ाइल का एक्सटेंशन डॉट जावा होता है। नेटबीन्स, जे बिल्डर, जे क्रिएटर और एक्लिप्स जैसे आई डी ईज़ भी इस्तेमाल होते हैं।"
+        },
+        {
+          "stage": 1,
+          "say": "फ़ेज़ टू, कम्पाइल। प्रोग्रामर जावा सी कमांड देता है। जैसे जावा सी वेलकम डॉट जावा। कम्पाइलर प्रोग्राम को बाइट कोड्स में बदलता है, और वेलकम डॉट क्लास फ़ाइल बनती है।"
+        },
+        {
+          "stage": 2,
+          "say": "फ़ेज़ थ्री, लोड। चलने से पहले प्रोग्राम को मेमोरी में आना होता है। ये काम क्लास लोडर करता है, जो डॉट क्लास फ़ाइल को डिस्क से, या नेटवर्क और इंटरनेट से भी, मेमोरी में लाता है। कमांड है जावा वेलकम।"
+        },
+        {
+          "stage": 3,
+          "say": "फ़ेज़ फ़ोर, वेरिफ़ाई। बाइट कोड वेरिफ़ायर चेक करता है कि बाइट कोड्स, ख़ास तौर पर इंटरनेट से आई क्लासेज़, सही हैं और जावा की सिक्योरिटी नहीं तोड़तीं, ताकि वो आपकी फ़ाइल्स और सिस्टम को वायरस की तरह नुक़सान न पहुँचा सकें।"
+        },
+        {
+          "stage": 4,
+          "say": "और फ़ेज़ फ़ाइव, एग्ज़ीक्यूट। सी पी यू के कंट्रोल में प्रोग्राम एक एक बाइट कोड करके इंटरप्रेट होता है। अगर किसी भी फ़ेज़ में एरर आए, तो प्रोग्रामर वापस एडिट फ़ेज़ में जा कर ग़लती ठीक करता है और बाक़ी फ़ेज़ेज़ दोबारा करता है। ये पाँच फ़ेज़ेज़ ऑर्डर में याद रखें, एडिट, कम्पाइल, लोड, वेरिफ़ाई, एग्ज़ीक्यूट।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "2.3.1 Installation",
+      "chapter": "Installation & Path Setting",
+      "handout": "Lecture 2 › 2.3.1 Installation",
+      "points": [
+        {
+          "text": "Download the latest J2SE 5.0 (Java 2 Standard Edition)",
+          "detail": "From the Oracle website or a CD",
+          "say": "अब टू पॉइंट थ्री, इंस्टॉलेशन। हैंडआउट के मुताबिक़ जे टू एस ई फ़ाइव पॉइंट ज़ीरो, यानी जावा टू स्टैंडर्ड एडिशन, ओरेकल की वेबसाइट या किसी सी डी से डाउनलोड करें। आज कल आप नया जे डी के वर्ज़न भी ले सकते हैं।"
+        },
+        {
+          "text": "J2SE is also called JDK (Java Development Kit)",
+          "detail": "Recommended: jdk1.4 or jdk5.0",
+          "say": "जे टू एस ई को जे डी के भी कहते हैं, यानी जावा डेवलपमेंट किट। ये एम सी क्यू में आ सकता है।"
+        },
+        {
+          "text": "Install it; assumed path:",
+          "detail": "C:\\Program Files\\Java\\jdk1.5.0",
+          "say": "फिर इसे इंस्टॉल करें। हैंडआउट मान कर चलता है कि जावा सी ड्राइव में प्रोग्राम फ़ाइल्स, जावा, जे डी के वन पॉइंट फ़ाइव पॉइंट ज़ीरो में इंस्टॉल है।"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "2.3.2 Path Setting: 2 Ways",
+      "handout": "Lecture 2 › 2.3.2 Environment Setting",
+      "left": {
+        "title": "Temporary Path",
+        "items": [
+          "Open Command Prompt",
+          "path = <java dir>\\bin",
+          "Test: type javac → options list",
+          "Must repeat in every new window"
+        ]
+      },
+      "right": {
+        "title": "Permanent Path",
+        "items": [
+          "My Computer → Properties",
+          "Advanced → Environment Variables",
+          "Edit Path: add ;<java dir>\\bin",
+          "Set once, works in every window"
+        ]
+      },
+      "say": [
+        "इंस्टॉल करने के बाद पाथ सेट करना होता है, ताकि कमांड प्रॉम्प्ट में जावा सी कमांड चले। इसके दो तरीक़े हैं। पहला, टेम्पररी पाथ सेटिंग। कमांड प्रॉम्प्ट खोलें और लिखें, पाथ बराबर जावा की डायरेक्टरी, बैक स्लैश बिन। चेक करने के लिए जावा सी लिख कर एंटर दबाएँ। ऑप्शन्स की लिस्ट आ जाए तो पाथ सेट है। इसका मसला ये है कि हर नई कमांड विंडो में ये दोबारा करना पड़ता है।",
+        "दूसरा, परमानेंट पाथ सेटिंग। माय कंप्यूटर पर राइट क्लिक करके प्रॉपर्टीज़, फिर एडवांस्ड टैब और एनवायरनमेंट वेरिएबल्स। पाथ वेरिएबल चुन कर एडिट करें, और आख़िर में सेमी कोलन लगा कर जावा का बिन फ़ोल्डर लिख दें। सेमी कोलन भूलना नहीं। अगर पाथ वेरिएबल न हो तो न्यू दबा कर बना लें। इसके बाद हर नई विंडो में पाथ अपने आप सेट रहता है।"
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "2.4 First Program: HelloWorldApp",
+      "chapter": "First Program in Java",
+      "handout": "Lecture 2 › 2.4 First Program in Java",
+      "lang": "java",
+      "code": "/* The HelloWorldApp class simply\n   displays \"Hello World!\" */\npublic class HelloWorldApp {\n    public static void main(String[] args) {\n        // Display the string\n        System.out.println(\"Hello World\");\n    }\n}",
+      "steps": [
+        {
+          "lines": [
+            [
+              1,
+              2
+            ]
+          ],
+          "note": "Multi-line comment, like C++. Ignored by the compiler",
+          "say": "अब टू पॉइंट फ़ोर, पहला प्रोग्राम, हेलो वर्ल्ड ऐप। शुरू की लाइन्स मल्टी लाइन कमेंट हैं, बिल्कुल सी प्लस प्लस की तरह। कम्पाइलर इन्हें इग्नोर करता है।"
+        },
+        {
+          "lines": [
+            3
+          ],
+          "note": "Every line of code must be inside a class. File name = HelloWorldApp.java (case sensitive!)",
+          "say": "फिर क्लास हेलो वर्ल्ड ऐप। जावा में हर लाइन किसी क्लास के अंदर होनी चाहिए। फ़ाइल का नाम पब्लिक क्लास के नाम जैसा ही होना चाहिए, हेलो वर्ल्ड ऐप डॉट जावा, और ये केस सेंसिटिव है। नाम ग़लत हुआ तो कम्पाइलर कम्पाइल ही नहीं करेगा। एग्ज़ाम का पक्का पॉइंट।"
+        },
+        {
+          "lines": [
+            4
+          ],
+          "note": "Execution starts here. Parameter name can change (argv), the rest must be exact",
+          "say": "अगली लाइन में मेन मेथड है, जहाँ से प्रोग्राम चलना शुरू होता है। इसे बिल्कुल इसी तरह लिखना ज़रूरी है, सिर्फ़ पैरामीटर का नाम, आर्ग्स की जगह ए आर जी वी, बदल सकते हैं। सी प्लस प्लस में मेन ग्लोबल होता है और क्लास से बाहर, लेकिन जावा में मेन क्लास के अंदर होता है, क्योंकि जावा में कोई ग्लोबल वेरिएबल या फ़ंक्शन नहीं।"
+        },
+        {
+          "lines": [
+            5,
+            6
+          ],
+          "note": "Single-line comment, then println() writes the string to the console",
+          "output": "Hello World",
+          "say": "फिर सिंगल लाइन कमेंट, और उसके बाद मेथड कॉल, सिस्टम डॉट आउट डॉट प्रिंटलाइन। ये स्ट्रिंग को कंसोल, यानी स्क्रीन, पर प्रिंट करता है। आउटपुट आएगा हेलो वर्ल्ड।"
+        },
+        {
+          "lines": [
+            [
+              7,
+              8
+            ]
+          ],
+          "note": "Two braces close main() and the class",
+          "say": "और आख़िर की दो ब्रेसेज़ पहले मेन मेथड को, फिर क्लास को बंद करती हैं।"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "2.4.3 Compile & Run (Command Prompt)",
+      "handout": "Lecture 2 › 2.4.3 Compiling and Running",
+      "lang": "text",
+      "compile": false,
+      "code": "C:\\> D:\nD:\\> cd examples\nD:\\examples> javac HelloWorldApp.java\nD:\\examples> java HelloWorldApp\nHello World",
+      "steps": [
+        {
+          "lines": [
+            [
+              1,
+              2
+            ]
+          ],
+          "note": "cd.. = come out of a folder, cd name = go inside, D: = change drive",
+          "say": "अब कम्पाइल और रन करें। कमांड प्रॉम्प्ट खोलें। सी डी डॉट डॉट से फ़ोल्डर से बाहर, और सी डी फ़ोल्डर का नाम लिख कर अंदर जाते हैं। ड्राइव बदलनी हो तो डी कोलन लिखें। हम डी ड्राइव के एग्ज़ाम्पल्स फ़ोल्डर में जाते हैं।"
+        },
+        {
+          "lines": [
+            3
+          ],
+          "note": "Compile. If no error → HelloWorldApp.class (bytecode) is created",
+          "say": "फिर जावा सी हेलो वर्ल्ड ऐप डॉट जावा लिख कर कम्पाइल करें। अगर कोई एरर न हो, तो उसी फ़ोल्डर में हेलो वर्ल्ड ऐप डॉट क्लास फ़ाइल बन जाती है, जिसमें बाइट कोड है।"
+        },
+        {
+          "lines": [
+            4
+          ],
+          "note": "Run with java. Do NOT write .class at the end",
+          "say": "अब जावा हेलो वर्ल्ड ऐप लिख कर चलाएँ। ध्यान रहे, यहाँ डॉट क्लास नहीं लिखना।"
+        },
+        {
+          "lines": [
+            5
+          ],
+          "note": "Output on the console",
+          "say": "और कंसोल पर हेलो वर्ल्ड प्रिंट हो जाएगा। मुबारक हो, आपका पहला जावा प्रोग्राम चल गया।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "2.4.4 Points to Remember",
+      "handout": "Lecture 2 › 2.4.4 Points to Remember",
+      "points": [
+        {
+          "text": "Recompile the class after making any changes",
+          "say": "टू पॉइंट फ़ोर पॉइंट फ़ोर, याद रखने वाली बातें। कोई भी तब्दीली करने के बाद क्लास को दोबारा कम्पाइल करें।"
+        },
+        {
+          "text": "Save your program before compilation",
+          "say": "कम्पाइल करने से पहले प्रोग्राम सेव करें।"
+        },
+        {
+          "text": "Run only the class that contains main()",
+          "detail": "Execution always starts from main",
+          "say": "और जावा कमांड से सिर्फ़ वो क्लास चलाएँ जिसमें मेन मेथड है, क्योंकि प्रोग्राम हमेशा मेन से शुरू होता है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "2.5 An Idiom: public static void main",
+      "chapter": "public static void main Explained",
+      "handout": "Lecture 2 › 2.5 An Idiom Explained",
+      "points": [
+        {
+          "text": "public",
+          "detail": "JVM calls main from outside the class",
+          "say": "अब टू पॉइंट फ़ाइव, ये लाइन जो आप बार बार देखेंगे, पब्लिक स्टैटिक वॉइड मेन। मेन वो फ़ंक्शन है जहाँ से प्रोग्राम शुरू होता है। पब्लिक क्यों? क्योंकि मेन को जे वी एम क्लास के बाहर से कॉल करता है, इसलिए इसका पब्लिक होना ज़रूरी है। प्राइवेट मेथड्स सिर्फ़ क्लास के अंदर से एक्सेस हो सकते हैं।"
+        },
+        {
+          "text": "static",
+          "detail": "JRE calls it without creating an object; one copy per class",
+          "say": "स्टैटिक क्यों? हर जावा प्रोग्राम तब शुरू होता है जब जे आर ई उसका मेन मेथड कॉल करता है। अगर मेन स्टैटिक न हो तो जे आर ई को पहले उस क्लास का ऑब्जेक्ट बनाना पड़ेगा। स्टैटिक होने से जे आर ई इसे ऑब्जेक्ट बनाए बग़ैर कॉल कर सकता है। और इससे हर क्लास में मेन की सिर्फ़ एक कॉपी रहती है।"
+        },
+        {
+          "text": "void",
+          "detail": "main() does not return anything",
+          "say": "वॉइड क्यों? क्योंकि मेन कुछ रिटर्न नहीं करता।"
+        },
+        {
+          "text": "String args[]",
+          "detail": "Input at startup: command-line arguments",
+          "say": "और स्ट्रिंग आर्ग्स, ये एप्लिकेशन शुरू करते वक़्त इनपुट देने का तरीक़ा है, जिसे कमांड लाइन आर्ग्युमेंट्स कहते हैं। इसकी डिटेल आगे आएगी।"
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "question": "Java source code is compiled into:",
+      "options": [
+        "Machine code of Windows",
+        "Bytecode",
+        "Assembly code",
+        "HTML"
+      ],
+      "answer": 1,
+      "say": "चलें अब क्विज़ टाइम। पहला सवाल। जावा सोर्स कोड किस चीज़ में कम्पाइल होता है?",
+      "reveal_say": "सही जवाब है बी, बाइट कोड, जो डॉट क्लास फ़ाइल में रखा जाता है।"
+    },
+    {
+      "type": "mcq",
+      "question": "The JRE consists of:",
+      "options": [
+        "Only a compiler",
+        "An editor and a compiler",
+        "Built-in classes and a JVM",
+        "Only the operating system"
+      ],
+      "answer": 2,
+      "say": "दूसरा सवाल। जे आर ई किन चीज़ों से मिल कर बनता है?",
+      "reveal_say": "सही जवाब है सी, बिल्ट इन क्लासेज़ का सेट और एक जे वी एम।"
+    },
+    {
+      "type": "mcq",
+      "question": "Which is the correct order of phases of a Java program?",
+      "options": [
+        "Edit, Compile, Load, Verify, Execute",
+        "Edit, Load, Compile, Execute, Verify",
+        "Compile, Edit, Verify, Load, Execute",
+        "Edit, Verify, Compile, Load, Execute"
+      ],
+      "answer": 0,
+      "say": "तीसरा सवाल। जावा प्रोग्राम के फ़ेज़ेज़ का सही ऑर्डर कौन सा है?",
+      "reveal_say": "सही जवाब है ए। एडिट, कम्पाइल, लोड, वेरिफ़ाई, एग्ज़ीक्यूट।"
+    },
+    {
+      "type": "mcq",
+      "question": "Which component places the .class file into memory?",
+      "options": [
+        "Bytecode verifier",
+        "javac",
+        "Editor",
+        "Class loader"
+      ],
+      "answer": 3,
+      "say": "चौथा सवाल। डॉट क्लास फ़ाइल को मेमोरी में कौन लाता है?",
+      "reveal_say": "सही जवाब है डी, क्लास लोडर। ये फ़ेज़ थ्री, लोडिंग में होता है।"
+    },
+    {
+      "type": "mcq",
+      "question": "Why is main() declared static?",
+      "options": [
+        "So it returns nothing",
+        "So the JRE can call it without creating an object",
+        "So it is private",
+        "So it can take arguments"
+      ],
+      "answer": 1,
+      "say": "और आख़िरी सवाल। मेन मेथड को स्टैटिक क्यों बनाया जाता है?",
+      "reveal_say": "सही जवाब है बी, ताकि जे आर ई इसे ऑब्जेक्ट बनाए बग़ैर कॉल कर सके।"
+    },
+    {
+      "type": "summary",
+      "heading": "Quick Revision",
+      "points": [
+        "WORA: javac → bytecode → JVM of each OS runs it",
+        "Bytecode = machine language of the JVM (.class files)",
+        "JRE = built-in classes + JVM; no JRE, no Java",
+        "5 phases: Edit, Compile, Load, Verify, Execute",
+        "Path: temporary (each window) or permanent (env. variable)",
+        "File name = public class name; main is public static void"
+      ],
+      "say": [
+        "चलें जल्दी से रिवाइज़ करते हैं। वोरा, यानी जावा सी बाइट कोड बनाता है और हर ऑपरेटिंग सिस्टम का जे वी एम उसे चलाता है।",
+        "बाइट कोड जे वी एम की मशीन लैंग्वेज है, जो डॉट क्लास फ़ाइल्स में होता है।",
+        "जे आर ई बराबर बिल्ट इन क्लासेज़ प्लस जे वी एम। जे आर ई नहीं, तो जावा नहीं।",
+        "पाँच फ़ेज़ेज़, एडिट, कम्पाइल, लोड, वेरिफ़ाई, एग्ज़ीक्यूट।",
+        "पाथ सेटिंग, टेम्पररी जो हर विंडो में दोबारा करनी पड़ती है, या परमानेंट एनवायरनमेंट वेरिएबल से।",
+        "और फ़ाइल का नाम पब्लिक क्लास जैसा, और मेन मेथड पब्लिक स्टैटिक वॉइड।"
+      ]
+    },
+    {
+      "type": "outro",
+      "heading": "Lecture 2 Complete!",
+      "next": "Lecture 3: Learning Basics (Strings and more)",
+      "say": "तो ये था सी एस फ़ाइव ज़ीरो सिक्स का दूसरा लेक्चर। अगर समझ आया हो तो चैनल सब्सक्राइब करें, और अपने वी यू क्लास ग्रुप में शेयर करें। कोई सवाल हो तो कमेंट में पूछें। अगले लेक्चर में हम जावा की बेसिक्स सीखेंगे, स्ट्रिंग्स से शुरू करके। मिलते हैं अगले लेक्चर में।"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "CS506 Lecture 2 in Urdu | JVM, JRE, Bytecode & First Java Program | VU",
+      "CS506 Web Design and Development Lecture 2 | Easy Urdu Explanation | Virtual University",
+      "CS506 Short Lecture 2: How Java Runs Anywhere? JVM & 5 Phases with Animations in Urdu | VU"
+    ],
+    "description": "Easy and detailed Urdu explanation of CS506 Lecture 2 with animations: write once run anywhere (C++ vs Java), bytecode, Java Virtual Machine (JVM), Java Runtime Environment (JRE), the Java platform layers, the 5 phases of a Java program, JDK installation, temporary and permanent path setting, the first Java program line by line, compiling and running, and public static void main explained.",
+    "tags": [
+      "cs506 lecture 2",
+      "jvm in urdu",
+      "java virtual machine",
+      "jre vs jvm",
+      "java bytecode",
+      "java path setting",
+      "first java program urdu",
+      "public static void main explained",
+      "cs506 handouts",
+      "cs506 midterm preparation"
+    ],
+    "hashtags": [
+      "#Java",
+      "#WebDevelopment"
+    ]
+  }
+}

@@ -59,6 +59,8 @@ title slide. Start the title `say` with what we learn today.
 | `timeline` | `items: [{label, sub}]`; stage i = item i appears (eras, history, steps) |
 | `load_balance` | 0 unequal work (idle CPUs), 1 work moves until equal; `loads` ([9,2,6,3]) |
 | `distributed_system` | 0 separate computers (own memory), 1 message passing, 2 "user sees ONE system", 3 one computer fails, rest keep working; `nodes` (names) |
+| `wora` | 0 C++ compiled per OS (Linux needs recompile), 1 Java: .java → javac → bytecode → JVM for Windows/Linux/Mac |
+| `layers` | stack that builds bottom-up; `items: [{label, sub}]` bottom first; stage i = item i drops in (e.g. Java platform) |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

@@ -12,6 +12,8 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
   load_balance        stage 0 unbalanced (idle CPUs), 1 work moves until all bars are equal (opts: loads)
   distributed_system  0 separate computers (own memory), 1 message passing, 2 looks like ONE system to the user,
                       3 one computer fails, the rest keep working (opts: nodes [names])
+  wora                0 C++: compiled per OS (Linux needs recompile), 1 Java: .java -> javac -> bytecode -> any JVM
+  layers              stack builds from the bottom; stage i = item i drops in (opts: items [{label, sub}] bottom first)
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -20,7 +22,7 @@ from PIL import ImageDraw
 from studio import slides as S
 
 PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_balance", "distributed_system",
-           "parallel_vs_distributed"}
+           "parallel_vs_distributed", "wora", "layers"}
 
 
 # ---------- helpers ----------
@@ -521,9 +523,90 @@ def parallel_vs_distributed(d, area, s, stage, t):
     d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
 
 
+def wora(d, area, s, stage, t):
+    x0, y0, x1, y1 = area
+    f_small = S.font("medium", 28)
+    if stage == 0:
+        ys = y0 + 150
+        a1, a2, a3, a4 = seg(t, 0, .15), seg(t, .15, .35), seg(t, .35, .55), seg(t, .6, .9)
+        if a1 > 0:
+            box(d, scaled(x0 + 190, ys, 300, 110, pop(a1)), "program.cpp", sub="C++ source", fill=S.CARD_2,
+                outline=S.ACCENT, size=36)
+        if a2 > 0:
+            arrow(d, x0 + 345, ys, x0 + 345 + 120 * a2, ys, S.LINE)
+            box(d, scaled(x0 + 640, ys, 330, 110, pop(a2)), "Windows compiler", fill=S.CARD_2, size=34)
+        if a3 > 0:
+            arrow(d, x0 + 810, ys, x0 + 810 + 120 * a3, ys, S.LINE)
+            box(d, scaled(x0 + 1150, ys, 330, 110, pop(a3)), "Windows machine code", fill=S.CARD_2,
+                outline=S.GOOD, size=32)
+            if a3 >= 1:
+                ctext(d, x0 + 1150, ys + 70, "runs on Windows ✓".replace("✓", ""), f_small, S.GOOD)
+        if a4 > 0:
+            yl = ys + 300
+            arrow(d, x0 + 1150, ys + 110, x0 + 1150, ys + 110 + 110 * a4, S.BAD)
+            box(d, scaled(x0 + 1150, yl, 330, 110, pop(a4)), "Linux?", fill=S.CARD_2, outline=S.BAD, size=40)
+            if a4 > 0.6:
+                d.line((x0 + 1010, yl - 40, x0 + 1290, yl + 40), fill=S.BAD, width=8)
+                d.text((x0 + 20, yl - 30), "Does not run → recompile with a Linux compiler", font=S.font("bold", 38),
+                       fill=S.BAD)
+                d.text((x0 + 20, yl + 24), "(and sometimes you must change the code)", font=f_small, fill=S.MUTED)
+    else:
+        ys = y0 + 110
+        a1, a2, a3, a4 = seg(t, 0, .15), seg(t, .15, .3), seg(t, .3, .5), seg(t, .5, .9)
+        if a1 > 0:
+            box(d, scaled(x0 + 170, ys, 290, 110, pop(a1)), "Hello.java", sub="source code", fill=S.CARD_2,
+                outline=S.ACCENT, size=36)
+        if a2 > 0:
+            arrow(d, x0 + 320, ys, x0 + 320 + 110 * a2, ys, S.LINE)
+            box(d, scaled(x0 + 590, ys, 260, 110, pop(a2)), "javac", sub="compiler", fill=S.CARD_2, size=40)
+        if a3 > 0:
+            arrow(d, x0 + 725, ys, x0 + 725 + 110 * a3, ys, S.LINE)
+            box(d, scaled(x0 + 1010, ys, 300, 110, pop(a3)), "Hello.class", sub="bytecode", fill=S.CARD_2,
+                outline=S.ACCENT_2, size=36)
+        oss = ["Windows", "Linux", "Mac"]
+        for i, osn in enumerate(oss):
+            k = seg(a4, i * 0.2, i * 0.2 + 0.5)
+            if k <= 0:
+                continue
+            xj = x0 + 230 + i * ((x1 - x0 - 460) / 2)
+            yj = ys + 310
+            arrow(d, x0 + 1010, ys + 58, x0 + 1010 + (xj - x0 - 1010) * k, ys + 58 + (yj - 60 - ys - 58) * k,
+                  S.ACCENT_2, width=5)
+            box(d, scaled(xj, yj, 300, 100, pop(k)), f"JVM for {osn}", fill=S.CARD_2, outline=S.ACCENT_2, size=34)
+            if k >= 1:
+                box(d, (xj - 150, yj + 80, xj + 150, yj + 150), f"{osn} ✓".replace(" ✓", ""), sub="runs ✓".replace(" ✓", ""),
+                    fill=mix(S.CARD, S.GOOD, 0.35), size=30)
+        if a4 >= 1:
+            ctext(d, (x0 + x1) / 2, y1 - 60, "Write Once, Run Anywhere: the SAME bytecode runs on every JVM",
+                  S.font("bold", 36), S.GOOD)
+
+
+def layers(d, area, s, stage, t):
+    x0, y0, x1, y1 = area
+    items = s.get("items", [])
+    n = max(1, len(items))
+    gap = 14
+    lh = min(120, (y1 - y0 - 40 - gap * (n - 1)) / n)
+    w0 = min(1300, x1 - x0 - 100)
+    cx = (x0 + x1) / 2
+    for i, it in enumerate(items):
+        if i > stage:
+            break
+        yb = y1 - 20 - i * (lh + gap)
+        k = 1.0 if i < stage else seg(t, 0, 0.5)
+        drop = (1 - k) * 220
+        w = w0 - i * 90
+        on = i == stage
+        lab = it.get("label", "") if isinstance(it, dict) else str(it)
+        sub = it.get("sub") if isinstance(it, dict) else None
+        col = [S.ACCENT, S.ACCENT_2, S.GOOD][i % 3]
+        box(d, (cx - w / 2, yb - lh - drop, cx + w / 2, yb - drop), lab, sub=sub,
+            fill=mix(S.CARD, col, 0.35 if on else 0.15), outline=col if on else S.LINE, size=36)
+
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
-             parallel_vs_distributed=parallel_vs_distributed)
+             parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers)
 
 
 def draw(img, s, stage, t, top):

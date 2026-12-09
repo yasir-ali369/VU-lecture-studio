@@ -55,3 +55,6 @@
    Fonts (Inter) have no "∝" glyph → write it in words. CS621 handout came as an upload (VUBuddy PDF):
    text split by "Week N" headings; the PDF is kept in subjects/CS621/handout/.
 23. Compare cards with 5 long items wrap to 2 lines and touch the SUBSCRIBE pill: keep compare items ≤ ~35 chars.
+24. Code slides: one long line (e.g. a 60-char comment) shrinks the whole code font → keep lines ≤ ~45 chars.
+   Command-prompt sessions: use a `code` slide with `"lang": "text", "compile": false` (looks like the console)
+   instead of a `flow` with long commands (flow boxes overflow with 5 long labels).
