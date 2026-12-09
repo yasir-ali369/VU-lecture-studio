@@ -60,3 +60,5 @@
    instead of a `flow` with long commands (flow boxes overflow with 5 long labels).
 25. (2026-12-09) CS621-MID: 50 MCQs ≈ 20-23 min with "question only + answer + concept + twist". Narration for a
    long prep video → narrate in 16 shards (render.yml matrix) so Parler finishes in time.
+26. (2026-12-09) Owner: prep videos must NOT have a "How This Video Works" slide (feels AI). When copying a prep
+   generator (CS621/MGT502 `prep/MID_generator.py`) for a new subject, delete that `points` slide.

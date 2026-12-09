@@ -122,6 +122,10 @@ university's own logo).
   time on the CONCEPT; sometimes say why the other options are wrong; where possible add an **EXAM TWIST**
   (how the same question can come in another form). Answer letters spread over A/B/C/D.
 - A section slide before each week's/lecture-group's MCQs; handout tag (week › topic) on every MCQ.
+- (owner 2026-12-09) **No "How This Video Works" slide** and no explaining how the video will run — it feels
+  AI-made. Start like the lecture videos: auto intro line, then the title slide says in 1-2 natural sentences what
+  today's video covers, then straight into the first section/MCQ. (CS621-MID and MGT502-MID were made before this
+  rule and still have it.)
 - Thumbnail: its own design (thumbnail_prep): huge bold subject code, MIDTERM PREPARATION ribbon, the range in bold
   ("WEEKS 1-6" / "LECTURES 1-18"), and a "50 MOST IMPORTANT MCQs" stamp; subject colours.
 - The owner may sometimes send an MCQ file: then use / repeat those MCQs.
