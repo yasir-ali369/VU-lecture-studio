@@ -61,6 +61,8 @@ title slide. Start the title `say` with what we learn today.
 | `distributed_system` | 0 separate computers (own memory), 1 message passing, 2 "user sees ONE system", 3 one computer fails, rest keep working; `nodes` (names) |
 | `wora` | 0 C++ compiled per OS (Linux needs recompile), 1 Java: .java → javac → bytecode → JVM for Windows/Linux/Mac |
 | `layers` | stack that builds bottom-up; `items: [{label, sub}]` bottom first; stage i = item i drops in (e.g. Java platform) |
+| `cycle` | items around an oval with a moving dotted arrow; `items: [{label, sub}]`, `center`; stage i = item i (management functions, 4-P cycle, any cycle) |
+| `categories` | columns of cards; `groups: [{title, items: [label or {label, sub}]}]`; stage i = column i fills (roles, course parts, types) |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

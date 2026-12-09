@@ -14,6 +14,9 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
                       3 one computer fails, the rest keep working (opts: nodes [names])
   wora                0 C++: compiled per OS (Linux needs recompile), 1 Java: .java -> javac -> bytecode -> any JVM
   layers              stack builds from the bottom; stage i = item i drops in (opts: items [{label, sub}] bottom first)
+  cycle               items around a circle with a moving arrow; stage i = item i lights up (opts: items
+                      [{label, sub}], center)
+  categories          columns of cards; stage i = column i fills in (opts: groups [{title, items: [..]}])
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -22,7 +25,7 @@ from PIL import ImageDraw
 from studio import slides as S
 
 PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_balance", "distributed_system",
-           "parallel_vs_distributed", "wora", "layers"}
+           "parallel_vs_distributed", "wora", "layers", "cycle", "categories"}
 
 
 # ---------- helpers ----------
@@ -604,9 +607,79 @@ def layers(d, area, s, stage, t):
             fill=mix(S.CARD, col, 0.35 if on else 0.15), outline=col if on else S.LINE, size=36)
 
 
+def cycle(d, area, s, stage, t):
+    import math
+    x0, y0, x1, y1 = area
+    items = s.get("items", [])
+    n = max(1, len(items))
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2 + 10
+    R = min((y1 - y0) / 2 - 90, 330)
+    bw, bh = 360, 150
+    rx = (x1 - x0) / 2 - bw / 2 - 20
+    d.ellipse((cx - rx, cy - R, cx + rx, cy + R), outline=S.LINE, width=6)
+    # moving arc dot from previous item to current
+    def pos(i):
+        a = -math.pi / 2 + 2 * math.pi * i / n
+        return cx + rx * math.cos(a), cy + R * math.sin(a)
+    if stage > 0:
+        u = seg(t, 0, 0.45)
+        a0 = -math.pi / 2 + 2 * math.pi * (stage - 1) / n
+        a1 = -math.pi / 2 + 2 * math.pi * stage / n
+        for j in range(0, 21):
+            aa = a0 + (a1 - a0) * u * j / 20
+            px, py = cx + rx * math.cos(aa), cy + R * math.sin(aa)
+            d.ellipse((px - 7, py - 7, px + 7, py + 7), fill=S.ACCENT)
+    if s.get("center"):
+        box(d, (cx - 200, cy - 70, cx + 200, cy + 70), s["center"], fill=S.CARD_2, outline=S.ACCENT_2, size=36)
+    for i, it in enumerate(items):
+        px, py = pos(i)
+        lab = it.get("label", "") if isinstance(it, dict) else str(it)
+        sub = it.get("sub") if isinstance(it, dict) else None
+        if i < stage or (i == stage and seg(t, 0.35, 0.8) > 0):
+            k = 1.0 if i < stage else pop(seg(t, 0.35, 0.85))
+            on = i == stage
+            box(d, scaled(px, py, bw, bh, k), lab, sub=sub if k > 0.9 else None,
+                fill=mix(S.CARD, S.ACCENT, 0.3) if on else S.CARD_2, outline=S.ACCENT if on else S.LINE, size=38)
+        else:
+            d.ellipse((px - 16, py - 16, px + 16, py + 16), outline=S.LINE, width=4, fill=S.BG_BOTTOM)
+
+
+def categories(d, area, s, stage, t):
+    x0, y0, x1, y1 = area
+    groups = s.get("groups", [])
+    n = max(1, len(groups))
+    gap = 30
+    cw = (x1 - x0 - gap * (n - 1)) / n
+    for gi, g in enumerate(groups):
+        if gi > stage:
+            continue
+        xa = x0 + gi * (cw + gap)
+        on = gi == stage
+        col = [S.ACCENT, S.ACCENT_2, S.GOOD][gi % 3]
+        hk = 1.0 if gi < stage else seg(t, 0, 0.25)
+        d.rounded_rectangle((xa, y0 + 10, xa + cw, y1 - 10), 24, fill=S.CARD, outline=col if on else S.LINE,
+                            width=4 if on else 2)
+        box(d, (xa + 16, y0 + 26, xa + cw - 16, y0 + 116), g.get("title", ""), fill=mix(S.CARD, col, 0.35 * hk + 0.05),
+            size=36, radius=16)
+        its = g.get("items", [])
+        m = max(1, len(its))
+        ih = min(130, (y1 - y0 - 170 - 16 * (m - 1)) / m)
+        for ii, it in enumerate(its):
+            st_ = 0.15 + ii * (0.6 / m)
+            k = 1.0 if gi < stage else seg(t, st_, st_ + 0.22)
+            if k <= 0:
+                continue
+            lab = it.get("label", "") if isinstance(it, dict) else str(it)
+            sub = it.get("sub") if isinstance(it, dict) else None
+            yy = y0 + 140 + ii * (ih + 16) + (1 - k) * 40
+            box(d, (xa + 16, yy, xa + cw - 16, yy + ih), lab, sub=sub, fill=mix(S.CARD, S.CARD_2, k),
+                text=mix(S.CARD, S.TEXT, k), size=34, radius=14)
+
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
-             parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers)
+             parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
+             categories=categories)
 
 
 def draw(img, s, stage, t, top):
