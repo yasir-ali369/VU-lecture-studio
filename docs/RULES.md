@@ -74,6 +74,9 @@ university's own logo).
   (= playlist)**; only the lecture number and topic text change. Midterm / final prep thumbnails use a
   different look (colours swapped, "EXAM PREP", "MIDTERM/FINAL TERM PREPARATION").
 - Video style/animation: same for all lectures of one subject, different for every subject.
+- (owner 2026-12-09) The thumbnail **layout/style stays the same for ALL subjects** (owner likes it); only the
+  **colour combination** changes per subject (from the subject theme), plus the slide colours, background and
+  animation. Change per subject, never per lecture.
 - Focus: big subject code, subject name, big lecture number, "EASY & DETAILED" + "URDU", short topic line
   (`thumb_title`). Built by `slides.thumbnail()` from the subject theme. Give the thumbnail link with every video.
 
