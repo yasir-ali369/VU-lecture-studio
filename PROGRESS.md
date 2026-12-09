@@ -45,7 +45,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Theme: graphite — colours: red + blue on dark grey
 - Made week by week
 - Weeks made: **2 / 15** — next: Week 3
-- Midterm prep: not started | Final prep: not started
+- Midterm prep: done 2026-12-09 (26:45) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS621
 
 | Week | Status |
@@ -69,4 +69,4 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 
 ## Storage
 
-- Repo size: 0.18 GB (GitHub limit ~5 GB)
+- Repo size: 0.21 GB (GitHub limit ~5 GB)
