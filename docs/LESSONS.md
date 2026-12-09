@@ -42,3 +42,5 @@
    download artifacts (blob.core.windows.net blocked), so it cannot render locally. Fix = owner makes the repo
    public (free minutes) or fixes billing; then re-run only the failed job (voice is kept as tts-* artifacts for
    3 days): `gh api -X POST repos/yasir-ali369/VU-lecture-studio/actions/runs/<run_id>/rerun-failed-jobs`.
+20. (2026-12-09) Owner made the repo PUBLIC → Actions minutes are free now; the L02 render re-run (rerun-failed-jobs,
+   voice reused from artifacts) took ~6 min. L02: 17:03, 114 beats, VIDEO QA 0 problems.
