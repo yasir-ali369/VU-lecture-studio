@@ -136,6 +136,9 @@ Write narration the way a smart, friendly senior/teacher really talks to student
   time on the CONCEPT; sometimes say why the other options are wrong; where possible add an **EXAM TWIST**
   (how the same question can come in another form). Answer letters spread over A/B/C/D.
 - A section slide before each week's/lecture-group's MCQs; handout tag (week › topic) on every MCQ.
+- (owner 2026-12-09) When reading a question, **never say "blank" (ब्लैंक)** — not at the end, not in the middle.
+  Read a fill-in question naturally: just stop where the blank is ("...द फ़ोर मैनेजमेंट फ़ंक्शन्स आर?"), or turn it
+  into a "which/what" question ("...इज़ अ कॉन्शियसली कोऑर्डिनेटेड व्हाट?"). QA blocks "ब्लैंक" in narration.
 - (owner 2026-12-09) **No "How This Video Works" slide** and no explaining how the video will run — it feels
   AI-made. Start like the lecture videos: auto intro line, then the title slide says in 1-2 natural sentences what
   today's video covers, then straight into the first section/MCQ. (CS621-MID and MGT502-MID were made before this

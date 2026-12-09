@@ -168,6 +168,8 @@ def check(path):
             for bad, good in BOOKISH.items():
                 if re.search(rf"(?<![ऀ-ॿ]){re.escape(bad)}(?![ऀ-ॿ])", tx):
                     errs.append(f"{where}: bookish word '{bad}' -> use '{good}'")
+            if "ब्लैंक" in tx:
+                errs.append(f"{where}: says 'blank' (ब्लैंक) - owner rule: never say blank, read the question naturally")
             if re.search(r"अस्सलाम|सलाम अलैकुम|السلام", tx):
                 errs.append(f"{where}: no salam (owner rule) - the intro line is added automatically")
         if t == "mcq":

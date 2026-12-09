@@ -74,3 +74,6 @@
    fix it and re-render first. Owner then said: don't remake MGT502-MID now (remake run cancelled) — the
    JSON/generator in the repo is the NEW human version, but the video on the videos branch is still the OLD one.
    Re-render it only if the owner asks.
+28. (2026-12-09) Owner: never say "blank" (ब्लैंक) when reading a question. check_lecture.py now blocks it.
+   Fill-in questions: stop at the blank with "?" or use "what/which". CS621-MID and CS506-MID videos were made
+   before this rule and still say it; MGT502 generator fixed (video not re-rendered, owner's choice).
