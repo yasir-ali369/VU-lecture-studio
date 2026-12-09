@@ -58,3 +58,5 @@
 24. Code slides: one long line (e.g. a 60-char comment) shrinks the whole code font → keep lines ≤ ~45 chars.
    Command-prompt sessions: use a `code` slide with `"lang": "text", "compile": false` (looks like the console)
    instead of a `flow` with long commands (flow boxes overflow with 5 long labels).
+25. (2026-12-09) CS621-MID: 50 MCQs ≈ 20-23 min with "question only + answer + concept + twist". Narration for a
+   long prep video → narrate in 16 shards (render.yml matrix) so Parler finishes in time.

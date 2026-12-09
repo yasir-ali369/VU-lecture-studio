@@ -88,3 +88,14 @@ video name `CS621-W01`, labels/thumbnail "WEEK 1", intro line "... का वी
 
 ## On-screen text sizes
 - heading ≤ ~45 chars, point text ≤ ~60 chars, detail ≤ ~70 chars, code ≤ 22 lines and ≤ ~70 chars wide.
+
+
+## Exam-prep MCQ videos (`"lecture": "MID"` / `"FINAL"`)
+Extra top-level keys: `"prep_range": "WEEKS 1-6"` or `"LECTURES 1-18"` (thumbnail), `"mcq_count": 50`.
+- `section`: `{label: "WEEK 3", heading, sub, chapter, say}` divider slide.
+- prep `mcq`: `{n, total, handout, question, options[4], answer, why, twist?, say, reveal_say}`.
+  `n` switches on the prep design: "MCQ n/total" + progress bar, options slide in during `say`, answer beat shows
+  green option + WHY box (+ EXAM TWIST box). `say` = only the question (Urdu); `reveal_say` = answer + concept
+  (+ why others are wrong) (+ twist). Optional `think` seconds adds a countdown beat (owner: OFF by default).
+- Write prep JSONs with a small generator (e.g. `subjects/CS621/prep/MID_generator.py`) so answers can be
+  rebalanced and text kept consistent.

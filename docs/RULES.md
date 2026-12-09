@@ -110,3 +110,17 @@ university's own logo).
   `videos` branch; keep subject.json, the YouTube text and thumbnails, and list the deleted names in
   subject.json `"deleted"` (shown in PROGRESS.md). Note: deleted files stay in git history — to really free space
   the `videos` branch must be rewritten (orphan commit with the remaining files) and force-pushed, only with approval.
+
+## Exam-prep videos (owner rules 2026-12-09)
+- During midterms, prep videos come FIRST (more views). Midterm syllabus: lectures 1-18 for every subject,
+  CS621 = weeks 1-6. Final prep: whole course.
+- Prep video = **50 most important MCQs** from the handout's midterm syllabus, spread over all weeks/lectures
+  (most exam-likely: definitions, examples, numbers, lists, differences). Keep it under 1 hour (≈20-30 min is fine).
+- Per MCQ: read ONLY the question (explain in Urdu what it asks) — do NOT read the options (they are on screen),
+  NO countdown / guessing timer (students come to prepare, not to guess). Then the correct answer and spend the
+  time on the CONCEPT; sometimes say why the other options are wrong; where possible add an **EXAM TWIST**
+  (how the same question can come in another form). Answer letters spread over A/B/C/D.
+- A section slide before each week's/lecture-group's MCQs; handout tag (week › topic) on every MCQ.
+- Thumbnail: its own design (thumbnail_prep): huge bold subject code, MIDTERM PREPARATION ribbon, the range in bold
+  ("WEEKS 1-6" / "LECTURES 1-18"), and a "50 MOST IMPORTANT MCQs" stamp; subject colours.
+- The owner may sometimes send an MCQ file: then use / repeat those MCQs.

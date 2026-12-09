@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from studio.voice import est_seconds  # noqa: E402
 
-TYPES = {"title", "points", "flow", "definition", "code", "compare", "mcq", "summary", "outro", "anim"}
+TYPES = {"title", "points", "flow", "definition", "code", "compare", "mcq", "summary", "outro", "anim", "section"}
 
 # Owner rule: modern everyday Urdu (written in Devanagari for the Parler voice). Bookish/Sanskrit Hindi
 # words sound wrong to VU students -> use the Urdu/English word instead.

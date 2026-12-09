@@ -19,6 +19,7 @@ from studio import voice as V
 
 ROOT = Path(__file__).resolve().parent.parent
 FPS = 24
+ANIMATED = ("anim", "mcqp")    # beat kinds that move (mcqp answer beats are still)
 ANIM_MAX_SEC = 9          # an animation plays over at most this many seconds of its narration, then holds
 NUM_WORDS = ("शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस "
              "इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस "
@@ -124,6 +125,13 @@ def build_beats(lec, sub=None):
             steps = s.get("steps") or [{"say": s.get("say", "")}]
             for i, st in enumerate(steps):
                 beats.append(dict(slide=si, draw=("code", i), say=st.get("say", "")))
+        elif t == "mcq" and s.get("n"):          # exam-prep MCQ: animated options, countdown, WHY box
+            beats.append(dict(slide=si, draw=("mcqp", "q"), say=s["say"]))
+            if s.get("think"):                    # owner: prep videos teach, no guessing timer by default
+                beats.append(dict(slide=si, draw=("mcqp", "think"), say="", silent=float(s["think"])))
+            beats.append(dict(slide=si, draw=("mcqp", "a"), say=s["reveal_say"]))
+        elif t == "section":
+            beats.append(dict(slide=si, draw=("section",), say=s.get("say", "")))
         elif t == "mcq":
             beats.append(dict(slide=si, draw=("mcq", False), say=s["say"]))
             beats.append(dict(slide=si, draw=("mcq", False), say="", silent=float(s.get("think", 3))))
@@ -159,6 +167,10 @@ def draw(meta, lec, beat, progress, t=1.0):
     meta = dict(meta, handout=s.get("handout"))
     if kind == "anim":
         return S.slide_anim(meta, s, progress, a[0], t)
+    if kind == "mcqp":
+        return S.slide_mcq_prep(meta, s, progress, a[0], t)
+    if kind == "section":
+        return S.slide_section(meta, s, progress)
     if kind == "title":
         return S.slide_title(meta, s, progress)
     if kind == "points":
@@ -313,7 +325,7 @@ def main():
     if args.frames_only:
         for i, b in enumerate(beats):
             draw(meta, lec, b, i / max(1, len(beats) - 1)).save(work / "img" / f"{i:04d}.png")
-            if b["draw"][0] == "anim":       # also a few in-between animation frames for checking
+            if b["draw"][0] in ANIMATED and b["draw"][1] != "a":   # also in-between animation frames to check
                 for tt in (0.15, 0.4, 0.7):
                     draw(meta, lec, b, i / max(1, len(beats) - 1), tt).save(
                         work / "img" / f"{i:04d}-anim{int(tt * 100):02d}.png")
@@ -364,7 +376,10 @@ def main():
         """Animated beat: the picture moves during the first part of the narration, then holds."""
         nonlocal k, cur
         frames = max(1, round(end_time * FPS) - cur)
-        anim_frames = max(1, min(frames, ANIM_MAX_SEC * FPS, int(frames * 0.85)))
+        if beats[i]["draw"][0] == "mcqp":      # options appear in step with the whole question narration
+            anim_frames = max(1, int(frames * 0.9))
+        else:
+            anim_frames = max(1, min(frames, ANIM_MAX_SEC * FPS, int(frames * 0.85)))
         prog = (starts[i] + durs[i]) / total
         last_p = None
         for f in range(frames):
@@ -384,7 +399,7 @@ def main():
         n_tr = 0
         if i + 1 < len(imgs):
             n_tr = 5 if beats[i + 1]["slide"] == beats[i]["slide"] else 10
-        if beats[i]["draw"][0] == "anim":
+        if beats[i]["draw"][0] in ANIMATED and beats[i]["draw"][1] != "a":
             put_anim(i, end - n_tr / FPS)
         else:
             put(im, end - n_tr / FPS)
@@ -411,7 +426,9 @@ def main():
                     "-shortest", "-movflags", "+faststart", str(mp4.resolve())], cwd=work, check=True)
 
     # 5) thumbnail + youtube text + QA report
-    S.thumbnail(meta, lec.get("thumb_title") or lec["title"], sub.get("name", "")).save(
+    (S.thumbnail_prep(meta, sub.get("name", ""), lec.get("prep_range", ""), lec.get("mcq_count", 50))
+     if not is_num(lec["lecture"]) else
+     S.thumbnail(meta, lec.get("thumb_title") or lec["title"], sub.get("name", ""))).save(
         out / f"{name}-thumbnail.jpg", quality=95)
     chaps = chapters(beats, starts)
     (out / f"{name}-youtube.md").write_text(youtube_text(lec, sub, chaps, total, cfg), encoding="utf-8")

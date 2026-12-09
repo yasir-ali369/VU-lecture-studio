@@ -60,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -80,7 +80,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           bash tools/install_parler.sh
       - name: Narrate shard
-        run: python tools/narrate_shard.py ${{ matrix.shard }} 8 ${{ needs.pick.outputs.list }}
+        run: python tools/narrate_shard.py ${{ matrix.shard }} 16 ${{ needs.pick.outputs.list }}
       - uses: actions/upload-artifact@v4
         with:
           name: tts-${{ matrix.shard }}

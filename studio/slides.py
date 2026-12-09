@@ -679,3 +679,160 @@ def slide_anim(meta, s, progress, stage, t=1.0):
     if s.get("caption"):
         d.text((90, H - 150), s["caption"], font=font("medium", 32), fill=MUTED)
     return chrome(img, meta, progress)
+
+
+# ---------------- exam-prep MCQs (owner rule 2026-12-09) ----------------
+def slide_section(meta, s, progress):
+    """Divider before a group of prep MCQs: big label (e.g. WEEK 3) + what it covers."""
+    img = background()
+    d = ImageDraw.Draw(img)
+    lab = s.get("label", "")
+    lf = font("display", 150)
+    _shadow_text(img, ((W - lf.getlength(lab)) / 2, 300), lab, lf, ACCENT, blur=12, offset=(0, 8), alpha=170)
+    d = ImageDraw.Draw(img)
+    hf = fit_font(s.get("heading", ""), "bold", 60, 40, W - 300, 2)
+    y = 520
+    for ln in wrap(s.get("heading", ""), hf, W - 300):
+        d.text(((W - hf.getlength(ln)) / 2, y), ln, font=hf, fill=TEXT)
+        y += int(hf.size * 1.2)
+    if s.get("sub"):
+        sf = font("medium", 38)
+        for ln in wrap(s["sub"], sf, W - 360):
+            d.text(((W - sf.getlength(ln)) / 2, y + 20), ln, font=sf, fill=MUTED)
+            y += 52
+    return chrome(img, meta, progress)
+
+
+def slide_mcq_prep(meta, s, progress, phase, t=1.0):
+    """phase 'q': question, options slide in one by one (t); 'think': 3-2-1 ring; 'a': answer + WHY box."""
+    import math
+    img = background()
+    d = ImageDraw.Draw(img)
+    n, total = s.get("n"), s.get("total")
+    tag = f"MCQ {n}/{total}" if n else "MCQ"
+    tf = font("display", 40)
+    d.rounded_rectangle((80, 140, 80 + tf.getlength(tag) + 40, 200), 16, fill=ACCENT)
+    d.text((100, 147), tag, font=tf, fill=on_accent())
+    if total and n:      # progress dots through the 50 questions
+        bx0, bx1 = 80 + tf.getlength(tag) + 70, W - 90
+        d.rounded_rectangle((bx0, 164, bx1, 176), 6, fill=CARD)
+        d.rounded_rectangle((bx0, 164, bx0 + (bx1 - bx0) * n / total, 176), 6, fill=ACCENT_2)
+    qf = fit_font(s["question"], "bold", 50, 34, W - 160, 3)
+    y = text_block(d, (80, 225), s["question"], qf, TEXT, W - 160, gap=8) + 30
+    letters = "ABCD"
+    ow = (W - 160 - 40) // 2
+    oh = 120
+    of = fit_font(max(s["options"], key=len), "medium", 38, 26, ow - 130, 2)
+    reveal = phase == "a"
+    for i, opt in enumerate(s["options"]):
+        k = 1.0
+        if phase == "q":
+            k = max(0.0, min(1.0, (t - 0.12 - i * 0.16) / 0.12))
+        if k <= 0:
+            continue
+        x = 80 + (i % 2) * (ow + 40) + (1 - k) * 60
+        oy = y + (i // 2) * (oh + 22)
+        right = reveal and i == s["answer"]
+        wrong = reveal and i != s["answer"]
+        fill = ((210, 245, 220) if light() else (20, 70, 45)) if right else CARD
+        d.rounded_rectangle((x, oy, x + ow, oy + oh), 22, fill=fill, outline=GOOD if right else LINE,
+                            width=5 if right else 2)
+        d.ellipse((x + 24, oy + 28, x + 88, oy + 92), fill=GOOD if right else CARD_2)
+        lf = font("bold", 34)
+        d.text((x + 56 - lf.getlength(letters[i]) / 2, oy + 39), letters[i], font=lf,
+               fill=(10, 20, 14) if right else TEXT)
+        lines = wrap(opt, of, ow - 130)
+        asc, desc = of.getmetrics()
+        ty = oy + oh / 2 - len(lines) * (asc + desc) / 2
+        for ln in lines:
+            d.text((x + 110, ty), ln, font=of, fill=DIM if wrong else TEXT)
+            ty += asc + desc
+    by = y + 2 * (oh + 22) + 10
+    if phase == "think":
+        cx, cy, r = W / 2, by + 95, 70
+        left = max(0.0, 1 - t)
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=CARD, width=14)
+        if left > 0:
+            d.arc((cx - r, cy - r, cx + r, cy + r), -90, -90 + 360 * left, fill=ACCENT, width=14)
+        num = str(max(1, math.ceil(left * 3))) if left > 0 else "?"
+        nf = font("display", 70)
+        d.text((cx - nf.getlength(num) / 2, cy - 44), num, font=nf, fill=TEXT)
+        hf = font("semibold", 32)
+        msg = "Think... pause the video if you need more time"
+        d.text(((W - hf.getlength(msg)) / 2, cy + r + 18), msg, font=hf, fill=MUTED)
+    elif reveal:
+        boxes = [("WHY", s.get("why"), ACCENT_2)]
+        if s.get("twist"):
+            boxes.append(("EXAM\nTWIST", s["twist"], ACCENT))
+        for lab, txt, col in boxes:
+            if not txt:
+                continue
+            wf = fit_font(txt, "medium", 32, 24, W - 340, 3)
+            lines = wrap(txt, wf, W - 340)
+            asc, desc = wf.getmetrics()
+            h = max(104, len(lines) * (asc + desc + 4) + 34)
+            d.rounded_rectangle((80, by, W - 80, by + h), 22, fill=CARD_2, outline=col, width=3)
+            d.rounded_rectangle((80, by, 230, by + h), 22, fill=col)
+            lf = font("display", 30 if "\n" in lab else 36)
+            parts = lab.split("\n")
+            ly = by + h / 2 - len(parts) * 19
+            for ptxt in parts:
+                d.text((155 - lf.getlength(ptxt) / 2, ly), ptxt, font=lf, fill=on_accent())
+                ly += 38
+            ty = by + h / 2 - len(lines) * (asc + desc + 4) / 2
+            for ln in lines:
+                d.text((258, ty), ln, font=wf, fill=TEXT)
+                ty += asc + desc + 4
+            by += h + 16
+    return chrome(img, meta, progress)
+
+
+def thumbnail_prep(meta, subject_name="", range_text="", count=50):
+    """Exam-prep thumbnail: a different design from lecture thumbnails (owner): huge bold subject code,
+    MIDTERM PREPARATION, the lecture/week range in bold, and an '50 MOST IMPORTANT MCQs' stamp."""
+    TW, TH = 1280, 720
+    img = background().resize((TW, TH), Image.LANCZOS).convert("RGB")
+    d = ImageDraw.Draw(img)
+    dark = (14, 18, 30)
+    mid = str(meta["lecture"]).upper() == "MID"
+    # top ribbon
+    rib = "MIDTERM PREPARATION" if mid else "FINAL TERM PREPARATION"
+    d.rectangle((0, 0, TW, 96), fill=ACCENT)
+    rf = font("display", 60)
+    d.text(((TW - rf.getlength(rib)) / 2, 12), rib, font=rf, fill=on_accent())
+    # huge code
+    code = meta["subject"]
+    cf = font("display", 250)
+    while cf.getlength(code) > 820 and cf.size > 120:
+        cf = font("display", cf.size - 10)
+    _shadow_text(img, (54, 120), code, cf, (255, 255, 255), shadow=(0, 0, 0), blur=14, offset=(0, 12), alpha=200,
+                 stroke=5, stroke_fill=dark)
+    d = ImageDraw.Draw(img)
+    y = 120 + int(cf.size * 1.02)
+    if subject_name:
+        nf = fit_font(subject_name, "bold", 44, 30, 780, 2)
+        for ln in wrap(subject_name, nf, 780):
+            _shadow_text(img, (62, y), ln, nf, ACCENT_2, blur=6, offset=(0, 4), alpha=170)
+            y += int(nf.size * 1.15)
+        d = ImageDraw.Draw(img)
+    # range in a bold block
+    if range_text:
+        gf = font("display", 64)
+        gw = gf.getlength(range_text) + 60
+        d.rounded_rectangle((54, 560, 54 + gw, 680), 20, fill=TEXT if not light() else dark)
+        d.text((84, 578), range_text, font=gf, fill=dark if not light() else (255, 255, 255))
+        ux = 54 + gw + 18
+        uf = font("display", 44)
+        d.rounded_rectangle((ux, 588, ux + uf.getlength("URDU") + 40, 652), 14, fill=RED)
+        d.text((ux + 20, 594), "URDU", font=uf, fill=(255, 255, 255))
+    # stamp: 50 MOST IMPORTANT MCQs
+    cx, cy, R = 1040, 400, 200
+    d.ellipse((cx - R, cy - R, cx + R, cy + R), fill=ACCENT_2, outline=TEXT if not light() else dark, width=10)
+    d.ellipse((cx - R + 22, cy - R + 22, cx + R - 22, cy + R - 22), outline=on_accent(), width=4)
+    big = str(count)
+    bf = font("display", 170)
+    d.text((cx - bf.getlength(big) / 2, cy - 165), big, font=bf, fill=on_accent())
+    for i, (txt, sz) in enumerate((("MOST IMPORTANT", 34), ("MCQs", 64))):
+        f = font("display", sz)
+        d.text((cx - f.getlength(txt) / 2, cy + 30 + (0 if i == 0 else 42)), txt, font=f, fill=on_accent())
+    return img
