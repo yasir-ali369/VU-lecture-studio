@@ -67,3 +67,8 @@
    `concurrency: cancel-in-progress: false`, so a second push WAITS for the running render (only one waiting run is
    kept: if a third push comes, the older waiting run is cancelled → check the runs list and re-run if needed).
    Prep narration varies openers (question intro, Urdu lead, answer phrase rotate) so it never sounds templated.
+27. (2026-12-09) MGT502-MID was first delivered with the "How This Video Works" slide and a fixed template for
+   every MCQ ("सवाल नंबर X ... यानी उर्दू में ... सही जवाब है") — owner was angry: it sounds like a bot. Remade with
+   no such slide and varied, natural intros/meaning/answer lines (INTRO / MEANING / REVEAL lists in the
+   generator). Never deliver a video that breaks a rule the owner gave, even if it was already rendering:
+   fix it and re-render first.

@@ -444,24 +444,29 @@ print("answers:", dict(sorted(cnt.items())))
 
 SECTIONS = [  # (first lecture, last lecture, label, heading, sub, spoken)
     (1, 4, "LECTURES 1-4", "OB Basics: Organizations & Managers", "OB, disciplines, management functions, roles, skills, structure, culture",
-     "चलें शुरू करते हैं, लेक्चर एक से चार, ओ बी की बेसिक्स और मैनेजर्स के सवाल।"),
+     "पहले लेक्चर एक से चार, ओ बी की बुनियाद और मैनेजर्स। यहाँ से आसान नंबर मिलते हैं, बस डेफ़िनिशन्स पक्की होनी चाहिएँ।"),
     (5, 9, "LECTURES 5-9", "The Individual", "abilities, learning, values, attitudes, personality, emotions",
-     "अब लेक्चर पाँच से नौ, इंडिविजुअल के बारे में सवाल, यानी एबिलिटीज़, वैल्यूज़, एटिट्यूड्स, पर्सनैलिटी और इमोशन्स।"),
+     "लेक्चर पाँच से नौ में बात इंसान की है, उसकी एबिलिटीज़, वैल्यूज़, एटिट्यूड्स, पर्सनैलिटी और इमोशन्स। यहाँ टर्म्स आपस में बहुत मिलती जुलती हैं, तो फ़र्क़ पर ध्यान दीजिए।"),
     (10, 12, "LECTURES 10-12", "Perception & Decision Making", "perception, attribution, biases, rational model",
-     "अब लेक्चर दस से बारह, परसेप्शन और डिसीज़न मेकिंग।"),
+     "अब परसेप्शन और डिसीज़न मेकिंग, लेक्चर दस से बारह। हम दूसरों को कैसे जज करते हैं, और फ़ैसले कैसे करते हैं।"),
     (13, 16, "LECTURES 13-16", "Motivation & Rewards", "motivation, need theories, equity, expectancy, reward systems",
-     "अब लेक्चर तेरह से सोलह, मोटिवेशन और रिवॉर्ड सिस्टम्स। ये पार्ट एग्ज़ाम में सबसे ज़्यादा आता है।"),
+     "लेक्चर तेरह से सोलह, मोटिवेशन और रिवॉर्ड्स। थ्योरीज़ के नाम और उनके बनाने वाले अक्सर आपस में मिक्स हो जाते हैं, तो इस हिस्से को ज़रा आराम से समझिए।"),
     (17, 18, "LECTURES 17-18", "Groups & Teams", "group development, types of groups, norms, teams",
-     "और आख़िर में लेक्चर सत्रह और अठारह, ग्रुप्स और टीम्स।"),
+     "और आख़िरी हिस्सा, ग्रुप्स और टीम्स, लेक्चर सत्रह और अठारह।"),
 ]
 
+# Owner rule 2026-12-09: no "how this video works" slide, nothing said about the video itself, and narration
+# must sound like a real teacher (varied, natural), never a repeated template.
 slides = [
- {"type": "title", "heading": "MGT502 Midterm Preparation", "sub": "50 Most Important MCQs • Lectures 1 to 18 • Answers explained in Urdu",
-  "say": "मिडटर्म्स चल रहे हैं, तो ये वीडियो आपकी पूरी तैयारी के लिए है। इसमें लेक्चर एक से अठारह तक के पचास सबसे इम्पॉर्टेंट एम सी क्यूज़ हैं, जो हैंडआउट से निकाले गए हैं। हर सवाल का मतलब उर्दू में, सही जवाब, और साथ में छोटा सा कॉन्सेप्ट भी।"},
- {"type": "points", "heading": "How This Video Works", "chapter": "How This Video Works", "points": [
-   {"text": "Question read in English, then explained in Urdu", "detail": "Lecture & handout topic shown at the top", "say": "ये वीडियो ऐसे चलेगी। पहले पूरा सवाल इंग्लिश में पढ़ा जाएगा, जैसे पेपर में आता है, फिर उर्दू में बताया जाएगा कि सवाल पूछ क्या रहा है। ऊपर हैंडआउट वाले टैग पर लेक्चर नंबर और टॉपिक लिखा होगा।"},
-   {"text": "Correct answer + WHY + exam twist", "detail": "The concept behind the answer, from the handout", "say": "फिर फ़ौरन सही जवाब, और नीचे वाई बॉक्स में उसके पीछे का कॉन्सेप्ट। कई सवालों के साथ एग्ज़ाम ट्विस्ट भी है, यानी यही सवाल पेपर में किस दूसरी शक्ल में आ सकता है। तो चलें शुरू करते हैं।"}]},
+ {"type": "title", "heading": "MGT502 Midterm Preparation", "sub": "50 Most Important MCQs • Lectures 1 to 18 • Explained in Urdu",
+  "say": "मिडटर्म सर पर है, तो सीधा काम की बात करते हैं। लेक्चर एक से अठारह तक, हैंडआउट से पचास ऐसे सवाल जो बार बार पेपर्स में नज़र आते हैं, और हर एक के पीछे का कॉन्सेप्ट भी, ताकि रटना न पड़े।"},
 ]
+# varied, natural ways to start a question / explain its meaning / give the answer
+INTRO = ["सवाल नंबर {n}।", "अगला सवाल।", "नंबर {n}।", "ये वाला ध्यान से सुनिए।", "सवाल नंबर {n}, और ये काफ़ी आता है।",
+         "चलिए अगला।", "नंबर {n} देखिए।", "अब ये सवाल।", "सवाल {n}।", "ये बहुत लोग ग़लत करते हैं, सवाल नंबर {n}।"]
+MEANING = ["मतलब ये पूछ रहे हैं कि", "आसान अल्फ़ाज़ में,", "सीधी बात ये है कि", "यानी", "दूसरे लफ़्ज़ों में,"]
+REVEAL = ["सही जवाब है {l}, {o}।", "जवाब {l}, यानी {o}।", "यहाँ {o} सही है, ऑप्शन {l}।", "{o}, ऑप्शन {l}।",
+          "इसका जवाब है {o}।", "ऑप्शन {l}, {o}।"]
 for a, b, label, head, sub, spoken in SECTIONS:
     qs = [(i, q) for i, q in enumerate(Q) if a <= q[0] <= b]
     if not qs:
@@ -472,10 +477,13 @@ for a, b, label, head, sub, spoken in SECTIONS:
     for i, q in qs:
         (lec, tag, question, opts, ans, en, sq, sopts, expl, why, twist, _keep) = q
         n = i + 1
-        say = f"सवाल नंबर {NUM[n - 1]}। {en}। यानी उर्दू में, {sq}".replace("?।", "?")
+        intro = "पहला सवाल।" if n == 1 else INTRO[(n * 7) % len(INTRO)].format(n=NUM[n - 1])
+        meaning = MEANING[(n * 5) % len(MEANING)]
+        say = f"{intro} {en}। {meaning} {sq}".replace("?।", "?")
+        reveal = REVEAL[(n * 3) % len(REVEAL)].format(l=LET[ans], o=sopts[ans])
         item = {"type": "mcq", "n": n, "total": 50, "handout": f"Lecture {lec} › {tag}", "question": question,
                 "options": opts, "answer": ans, "why": why, "say": say,
-                "reveal_say": f"सही जवाब है {LET[ans]}, {sopts[ans]}। {expl}"}
+                "reveal_say": f"{reveal} {expl}"}
         if twist:
             item["twist"] = twist[0]
             item["reveal_say"] += " " + twist[1]
@@ -488,14 +496,14 @@ slides += [
    "Perception: perceiver, target, situation • halo, attribution",
    "Maslow 5, ERG 3, McClelland 3 • equity, expectancy, Herzberg",
    "Groups: forming → adjourning • teams of 5-12"],
-  "say": ["आख़िर में, एग्ज़ाम से पहले की रिवीज़न। ओ बी के तीन डिटर्मिनेंट्स, इंडिविजुअल्स, ग्रुप्स और स्ट्रक्चर, और मैनेजमेंट के चार फ़ंक्शन्स, प्लानिंग, ऑर्गेनाइज़िंग, लीडिंग और कंट्रोलिंग।",
+  "say": ["पेपर से पहले बस इतना एक नज़र देख लीजिए। ओ बी के तीन डिटर्मिनेंट्स, इंडिविजुअल्स, ग्रुप्स और स्ट्रक्चर, और मैनेजमेंट के चार फ़ंक्शन्स, प्लानिंग, ऑर्गेनाइज़िंग, लीडिंग और कंट्रोलिंग।",
           "मैनेजर के दस रोल्स, इंटरपर्सनल, इनफ़ॉर्मेशनल और डिसीज़नल, और कैट्ज़ की तीन स्किल्स, टेक्निकल, ह्यूमन और कॉन्सेप्चुअल।",
           "एटिट्यूड के तीन कम्पोनेंट्स, अफ़ेक्टिव, कॉग्निटिव और बिहेवियरल, और बिग फ़ाइव पर्सनैलिटी ट्रेट्स।",
           "परसेप्शन के तीन कम्पोनेंट्स, परसीवर, टारगेट और सिचुएशन, साथ में हेलो इफ़ेक्ट और एट्रिब्यूशन।",
           "मोटिवेशन में मैस्लो की पाँच नीड्स, एल्डरफ़र की तीन, मैक्लीलैंड की तीन, और इक्विटी, एक्सपेक्टेंसी और हर्ज़बर्ग की थ्योरीज़।",
           "और ग्रुप्स के पाँच स्टेजेज़, फ़ॉर्मिंग से एडजर्निंग तक, और इफ़ेक्टिव टीम्स पाँच से बारह लोगों की।"]},
- {"type": "outro", "heading": "All the best for your Midterm!", "next": "Comment your score out of 50 • Full lecture-by-lecture playlist on the channel",
-  "say": "तो ये थे एम जी टी फ़ाइव ज़ीरो टू मिडटर्म के पचास इम्पॉर्टेंट एम सी क्यूज़। कमेंट में अपना स्कोर ज़रूर बताएँ, पचास में से कितने सही हुए। हर लेक्चर की डिटेल्ड वीडियोज़ प्लेलिस्ट में हैं। वीडियो को अपने वी यू क्लास ग्रुप में शेयर करें, और चैनल सब्सक्राइब करें। आपके मिडटर्म के लिए बहुत सी दुआएँ।"},
+ {"type": "outro", "heading": "All the best for your Midterm!", "next": "Comment your score out of 50 • Lecture-by-lecture videos in the playlist",
+  "say": "बस, यही थे वो पचास सवाल। अगर इनमें से चालीस से ऊपर आपको ख़ुद आ गए, तो आपकी तैयारी अच्छी है। जो ग़लत हुए, उनके लेक्चर एक बार प्लेलिस्ट से देख लीजिए। कमेंट में बताइए आपका स्कोर कितना रहा, और अपने क्लास फ़ेलोज़ के साथ भी शेयर कर दीजिए। पेपर के लिए बहुत सी दुआएँ।"},
 ]
 out = {"subject": "MGT502", "lecture": "MID", "title": "Midterm Preparation: 50 Most Important MCQs",
        "prep_range": "LECTURES 1-18", "mcq_count": 50, "slides": slides,
