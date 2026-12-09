@@ -10,12 +10,17 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
   cores               build a chip: 0 single core, 1 multiprocessor, 2 multi-core, 3 multi-core + shared cache
   timeline            items appear one by one along a line, stage i = item i (opts: items [{label, sub}])
   load_balance        stage 0 unbalanced (idle CPUs), 1 work moves until all bars are equal (opts: loads)
+  distributed_system  0 separate computers (own memory), 1 message passing, 2 looks like ONE system to the user,
+                      3 one computer fails, the rest keep working (opts: nodes [names])
+  parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
+                      messages, 2 both
 """
 from PIL import ImageDraw
 
 from studio import slides as S
 
-PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_balance"}
+PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_balance", "distributed_system",
+           "parallel_vs_distributed"}
 
 
 # ---------- helpers ----------
@@ -366,8 +371,159 @@ def load_balance(d, area, s, stage, t):
     d.text((x0 + 10, y0 + 10), msg, font=S.font("medium", 36), fill=S.GOOD if a >= 1 else S.MUTED)
 
 
+def computer(d, cx, cy, k=1.0, label=None, sub=None, failed=False, on=False):
+    """Simple PC icon (monitor + stand), scale k (0..1.08)."""
+    if k <= 0:
+        return
+    w, h = 170 * k, 112 * k
+    col = S.BAD if failed else (S.ACCENT if on else S.LINE)
+    d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), int(14 * k), fill=S.CARD_2, outline=col,
+                        width=4)
+    d.rounded_rectangle((cx - w / 2 + 10 * k, cy - h / 2 + 10 * k, cx + w / 2 - 10 * k, cy + h / 2 - 10 * k),
+                        int(8 * k), fill=mix(S.CARD, S.BAD, 0.35) if failed else mix(S.CARD, S.ACCENT_2, 0.25))
+    d.rectangle((cx - 10 * k, cy + h / 2, cx + 10 * k, cy + h / 2 + 22 * k), fill=S.LINE)
+    d.rounded_rectangle((cx - 50 * k, cy + h / 2 + 20 * k, cx + 50 * k, cy + h / 2 + 32 * k), 5, fill=S.LINE)
+    if failed and k > 0.5:
+        d.line((cx - 34, cy - 34, cx + 34, cy + 34), fill=S.BAD, width=12)
+        d.line((cx - 34, cy + 34, cx + 34, cy - 34), fill=S.BAD, width=12)
+    if label and k > 0.6:
+        ctext(d, cx, cy + h / 2 + 44 * k, label, S.font("bold", 30), S.TEXT)
+    if sub and k > 0.6:
+        ctext(d, cx, cy + h / 2 + 82 * k, sub, S.font("regular", 24), S.MUTED)
+
+
+def envelope(d, x, y, col):
+    d.rounded_rectangle((x - 22, y - 15, x + 22, y + 15), 4, fill=col)
+    d.line((x - 22, y - 15, x, y + 2, x + 22, y - 15), fill=S.BG_BOTTOM, width=3)
+
+
+def dashed_round_rect(d, box_, col, dash=24, gap=14, width=5, frac=1.0):
+    x1, y1, x2, y2 = box_
+    per = 2 * ((x2 - x1) + (y2 - y1))
+    pts = [(x1, y1), (x2, y1), (x2, y2), (x1, y2), (x1, y1)]
+    limit = per * frac
+    pos = 0.0
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        L = abs(bx - ax) + abs(by - ay)
+        u = 0.0
+        while u < L and pos + u < limit:
+            v = min(L, u + dash)
+            f1, f2 = u / L, v / L
+            d.line((ax + (bx - ax) * f1, ay + (by - ay) * f1, ax + (bx - ax) * f2, ay + (by - ay) * f2), fill=col,
+                   width=width)
+            u = v + gap
+        pos += L
+
+
+def distributed_system(d, area, s, stage, t):
+    x0, y0, x1, y1 = area
+    names = s.get("nodes") or ["Computer 1", "Computer 2", "Computer 3", "Computer 4"]
+    n = len(names)
+    cy = y0 + 290
+    xs = [x0 + (x1 - x0) * (i + 0.5) / n for i in range(n)]
+    failed = n - 2 if stage >= 3 and seg(t, 0.1, 0.3) > 0 else -1
+    # network links
+    if stage >= 1 or seg(t, 0.6, 1.0) > 0:
+        lk = 1.0 if stage >= 1 else seg(t, 0.6, 1.0)
+        for i in range(n - 1):
+            col = S.BAD if failed in (i, i + 1) else S.ACCENT_2
+            xa, xb = xs[i] + 100, xs[i + 1] - 100
+            d.line((xa, cy, xa + (xb - xa) * lk, cy), fill=mix(S.BG_BOTTOM, col, 0.8), width=6)
+        if n > 2 and lk >= 1:      # an extra path so traffic can go around a failed computer
+            d.line((xs[0], cy + 175, xs[0], cy + 215, xs[-1], cy + 215, xs[-1], cy + 175), fill=S.LINE, width=4)
+    for i, name in enumerate(names):
+        k = 1.0 if stage > 0 else pop(seg(t, i * 0.12, i * 0.12 + 0.35))
+        computer(d, xs[i], cy, k, name, "own memory", failed=(i == failed))
+    # message passing
+    if stage >= 1:
+        for j in range(n - 1):
+            if failed in (j, j + 1):
+                continue
+            ph = (t * 2.5 + j * 0.37) % 1.0
+            fwd = j % 2 == 0
+            xa, xb = xs[j] + 110, xs[j + 1] - 110
+            x = xa + (xb - xa) * (ph if fwd else 1 - ph)
+            envelope(d, x, cy - 46, S.ACCENT)
+        if failed >= 0:     # rerouted message on the extra path
+            ph = (t * 1.6) % 1.0
+            envelope(d, xs[0] + (xs[-1] - xs[0]) * ph, cy + 215, S.GOOD)
+    # one coherent system
+    if stage >= 2:
+        k = seg(t, 0.0, 0.6) if stage == 2 else 1.0
+        dashed_round_rect(d, (x0 + 10, cy - 150, x1 - 10, cy + 250), S.GOOD, frac=k)
+        if k > 0.5:
+            ux, uy = (x0 + x1) / 2, y0 + 30
+            d.ellipse((ux - 22, uy - 22, ux + 22, uy + 22), fill=S.TEXT)
+            d.pieslice((ux - 42, uy + 24, ux + 42, uy + 100), 180, 360, fill=S.TEXT)
+            ctext(d, ux + 330, uy - 6, "User sees ONE system", S.font("bold", 36), S.GOOD)
+    msg = ["Independent computers, each with its OWN memory (no shared memory)",
+           "They talk by MESSAGE PASSING over the network",
+           "To the user it looks like a single coherent system",
+           "One computer fails -> the system keeps working (resiliency)"][max(0, min(3, stage))]
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
+
+def parallel_vs_distributed(d, area, s, stage, t):
+    x0, y0, x1, y1 = area
+    mid = (x0 + x1) // 2
+    L = (x0, y0, mid - 20, y1 - 70)
+    R = (mid + 20, y0, x1, y1 - 70)
+    for pi, (a, b, c, e) in enumerate((L, R)):
+        show = stage >= 2 or stage == pi
+        k = 1.0 if (stage >= 2 or stage != pi) else seg(t, 0.0, 0.5)
+        d.rounded_rectangle((a, b, c, e), 26, fill=S.CARD, outline=S.LINE, width=2)
+        ctext(d, (a + c) / 2, b + 20, "PARALLEL: one computer" if pi == 0 else "DISTRIBUTED: many computers",
+              S.font("bold", 34), S.ACCENT if pi == 0 else S.ACCENT_2)
+        if not show and stage < pi:
+            ctext(d, (a + c) / 2, (b + e) / 2 - 50, "?", S.font("display", 120), S.LINE)
+            continue
+        cx = (a + c) / 2
+        if pi == 0:
+            d.rounded_rectangle((a + 40, b + 90, c - 40, e - 30), 22, outline=mix(S.CARD, S.ACCENT, k), width=4)
+            by = b + 330
+            d.line((a + 80, by, c - 80, by), fill=mix(S.CARD, S.TEXT, k), width=8)
+            d.text((c - 140, by + 12), "BUS", font=S.font("bold", 26), fill=S.MUTED)
+            pw = (c - a - 160 - 3 * 24) / 4
+            for i in range(4):
+                px = a + 80 + i * (pw + 24)
+                kk = 1.0 if k >= 1 else seg(k, i * 0.15, i * 0.15 + 0.4)
+                if kk > 0:
+                    box(d, (px, b + 150, px + pw, b + 270), f"P{i + 1}", fill=S.CARD_2, outline=S.ACCENT, size=36)
+                    d.line((px + pw / 2, b + 270, px + pw / 2, by), fill=S.LINE, width=4)
+            if k > 0.6:
+                box(d, (cx - 200, by + 60, cx + 200, by + 150), "Shared Memory", fill=S.CARD_2, outline=S.ACCENT_2,
+                    size=34)
+                d.line((cx, by, cx, by + 60), fill=S.LINE, width=4)
+                if stage == 0:
+                    ph = (t * 3) % 1.0
+                    d.ellipse((a + 80 + (c - a - 160) * ph - 12, by - 12, a + 80 + (c - a - 160) * ph + 12, by + 12),
+                              fill=S.ACCENT)
+        else:
+            pts = [(a + 140, b + 170), (c - 140, b + 170), (a + 140, e - 150), (c - 140, e - 150)]
+            (ax_, ay_), (bx_, _), (_, cy_) = pts[0], pts[1], pts[2]
+            segs = [((ax_ + 80, ay_ - 20), (bx_ - 80, ay_ - 20)),          # top
+                    ((ax_ + 80, cy_ - 20), (bx_ - 80, cy_ - 20)),          # bottom
+                    ((ax_, ay_ + 90), (ax_, cy_ - 80)),                    # left
+                    ((bx_, ay_ + 90), (bx_, cy_ - 80))]                    # right
+            if k > 0.5:
+                for (p1, p2) in segs:
+                    d.line((*p1, *p2), fill=mix(S.CARD, S.ACCENT_2, k), width=5)
+            for i, (px, py) in enumerate(pts):
+                kk = 1.0 if k >= 1 else pop(seg(k, i * 0.15, i * 0.15 + 0.4))
+                computer(d, px, py - 20, kk * 0.8, f"PC {i + 1}")
+            if stage >= 1 and k > 0.5:
+                for li, (p1, p2) in enumerate(segs):
+                    ph = (t * 2 + li * 0.25) % 1.0
+                    envelope(d, p1[0] + (p2[0] - p1[0]) * ph, p1[1] + (p2[1] - p1[1]) * ph, S.ACCENT)
+            ctext(d, cx, (b + e) / 2 - 10, "network", S.font("semibold", 28), S.MUTED)
+    msg = ["Processors talk through a BUS and share memory", "Computers talk by MESSAGE PASSING, no shared memory",
+           "Parallel = speed  •  Distributed = scalability, fault tolerance, sharing"][max(0, min(2, stage))]
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
-             load_balance=load_balance)
+             load_balance=load_balance, distributed_system=distributed_system,
+             parallel_vs_distributed=parallel_vs_distributed)
 
 
 def draw(img, s, stage, t, top):

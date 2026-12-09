@@ -1,0 +1,507 @@
+{
+  "subject": "CS621",
+  "lecture": 2,
+  "unit": "week",
+  "title": "Introduction to Distributed Computing",
+  "thumb_title": "Distributed Computing & Parallel vs Distributed",
+  "slides": [
+    {
+      "type": "title",
+      "heading": "Introduction to Distributed Computing",
+      "sub": "Distributed Systems • Why Use Them • Parallel vs Distributed • Applications • Issues • Design",
+      "say": "पिछले वीक में हमने पैरेलल कंप्यूटिंग पढ़ी, आज डिस्ट्रीब्यूटेड कंप्यूटिंग की बारी है। हम देखेंगे कि डिस्ट्रीब्यूटेड सिस्टम क्या है, इसे क्यों इस्तेमाल करते हैं, पैरेलल और डिस्ट्रीब्यूटेड में क्या फ़र्क़ है, इनकी एप्लिकेशन्स, इशूज़, और ऐसे सिस्टम डिज़ाइन करने के तीन मसले। आख़िर में क्विज़ भी है, तो एंड तक ज़रूर देखें।"
+    },
+    {
+      "type": "points",
+      "heading": "Your Handout: Week 2 Topics",
+      "chapter": "Week 2 Topics in Your Handout",
+      "handout": "Week 2 • 6 topics",
+      "points": [
+        {
+          "text": "Introduction to Distributed Computing",
+          "say": "पहले हैंडआउट खोल लें। वीक टू में छह टॉपिक्स हैं। पहला, इंट्रोडक्शन टू डिस्ट्रीब्यूटेड कंप्यूटिंग।"
+        },
+        {
+          "text": "Why Use Distributed Computing?",
+          "say": "दूसरा, व्हाई यूज़ डिस्ट्रीब्यूटेड कंप्यूटिंग।"
+        },
+        {
+          "text": "Difference between Parallel and Distributed",
+          "say": "तीसरा, पैरेलल और डिस्ट्रीब्यूटेड कंप्यूटिंग का डिफ़रेंस।"
+        },
+        {
+          "text": "Applications of Parallel and Distributed",
+          "say": "चौथा, पैरेलल और डिस्ट्रीब्यूटेड कंप्यूटिंग की एप्लिकेशन्स।"
+        },
+        {
+          "text": "Issues in Parallel and Distributed",
+          "say": "पाँचवाँ, इनके इशूज़।"
+        },
+        {
+          "text": "Parallel and Distributed Computing Efforts",
+          "detail": "Design: decomposition, communication, synchronization",
+          "say": "और छठा, पैरेलल एंड डिस्ट्रीब्यूटेड कंप्यूटिंग एफ़र्ट्स, यानी ऐसे प्रोग्राम्स डिज़ाइन करने के तीन इशूज़। ऊपर हैंडआउट वाले टैग पर हर वक़्त टॉपिक का नाम दिखेगा।"
+        }
+      ]
+    },
+    {
+      "type": "definition",
+      "heading": "What is a Distributed System?",
+      "chapter": "Introduction to Distributed Computing",
+      "handout": "Week 2 › Introduction to Distributed Computing",
+      "term": "Distributed System",
+      "meaning": "A collection of independent computers that appears to its users as a single coherent system.",
+      "example": "Real life: Google, WhatsApp, online banking run on many computers but feel like one service",
+      "say": [
+        "डिस्ट्रीब्यूटेड सिस्टम की डेफ़िनिशन इस वीक की सबसे इम्पॉर्टेंट लाइन है। डिस्ट्रीब्यूटेड सिस्टम इंडिपेंडेंट कंप्यूटर्स का ऐसा कलेक्शन है जो अपने यूज़र्स को एक ही सिंगल कोहेरेंट सिस्टम नज़र आता है। सिंगल कोहेरेंट सिस्टम के अल्फ़ाज़ ज़रूर याद रखें।",
+        "रोज़ की मिसाल लें। जब आप गूगल पर सर्च करते हैं या व्हाट्सऐप पर मैसेज भेजते हैं, तो पीछे हज़ारों कंप्यूटर्स काम कर रहे होते हैं, लेकिन आपको बस एक ही सर्विस नज़र आती है। यही डिस्ट्रीब्यूटेड सिस्टम है।"
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "distributed_system",
+      "heading": "How a Distributed System Works",
+      "handout": "Week 2 › Introduction to Distributed Computing",
+      "nodes": [
+        "Lahore",
+        "Karachi",
+        "Dubai",
+        "London"
+      ],
+      "steps": [
+        {
+          "stage": 0,
+          "say": "एनिमेशन देखें। ये चार ऑटोनॉमस, यानी अपने आप में आज़ाद कंप्यूटर्स हैं, जो अलग अलग शहरों में भी हो सकते हैं। हर एक की अपनी मेमोरी है। डिस्ट्रीब्यूटेड कंप्यूटिंग में कोई शेयर्ड मेमोरी नहीं होती।"
+        },
+        {
+          "stage": 1,
+          "say": "तो ये आपस में बात कैसे करते हैं? मैसेज पासिंग से। एक कंप्यूटर नेटवर्क पर मैसेज भेजता है और दूसरा उसे रिसीव करता है। और एक ही टास्क इन अलग अलग कंप्यूटर्स में बाँट दिया जाता है।"
+        },
+        {
+          "stage": 2,
+          "say": "और सबसे ख़ास बात। यूज़र को ये चार अलग कंप्यूटर्स नज़र नहीं आते, उसे बस एक ही सिस्टम दिखता है। यही है सिंगल कोहेरेंट सिस्टम।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Distributed Computing: Key Points",
+      "handout": "Week 2 › Introduction to Distributed Computing",
+      "points": [
+        {
+          "text": "Multiple autonomous computers → seen as one system",
+          "say": "हैंडआउट के पॉइंट्स एक बार फिर। डिस्ट्रीब्यूटेड कंप्यूटिंग में बहुत से ऑटोनॉमस कंप्यूटर्स होते हैं, जो यूज़र को एक ही सिस्टम लगते हैं।"
+        },
+        {
+          "text": "No shared memory; communicate by message passing",
+          "say": "कोई शेयर्ड मेमोरी नहीं, और कंप्यूटर्स मैसेज पासिंग से बात करते हैं।"
+        },
+        {
+          "text": "A single task is divided among different computers",
+          "say": "एक ही टास्क अलग अलग कंप्यूटर्स में बाँटा जाता है।"
+        },
+        {
+          "text": "Uses physically separate resources",
+          "detail": "Grid computing • Cloud computing",
+          "say": "और ये फ़िज़िकली अलग अलग जगह पर पड़े कंप्यूटिंग रिसोर्सेज़ को इस्तेमाल और कोऑर्डिनेट करती है। इसकी दो मिसालें हैं, ग्रिड कंप्यूटिंग और क्लाउड कंप्यूटिंग।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Why Use Distributed Computing? (1)",
+      "chapter": "Why Use Distributed Computing?",
+      "handout": "Week 2 › Why Use Distributed Computing?",
+      "points": [
+        {
+          "text": "Heterogeneity",
+          "detail": "Services run over many different computers & networks",
+          "say": "अब दूसरा टॉपिक, डिस्ट्रीब्यूटेड कंप्यूटिंग क्यों इस्तेमाल करें। हैंडआउट में आठ वजहें हैं। पहली, हेटेरोजेनिटी। इंटरनेट की वजह से यूज़र्स अलग अलग क़िस्म के कंप्यूटर्स और नेटवर्क्स पर सर्विसेज़ और एप्लिकेशन्स चला सकते हैं।"
+        },
+        {
+          "text": "Distribution transparency",
+          "detail": "Presents itself as if it were a single computer",
+          "say": "दूसरी, डिस्ट्रीब्यूशन ट्रांसपेरेंसी। जो डिस्ट्रीब्यूटेड सिस्टम यूज़र्स और एप्लिकेशन्स को ऐसे दिखे जैसे वो एक ही कंप्यूटर हो, उसे ट्रांसपेरेंट कहते हैं। एनिमेशन में यही देखा था।"
+        },
+        {
+          "text": "Openness",
+          "detail": "Services offered by standard rules (syntax & semantics)",
+          "say": "तीसरी, ओपननेस। ओपन डिस्ट्रीब्यूटेड सिस्टम अपनी सर्विसेज़ स्टैंडर्ड रूल्स के मुताबिक़ देता है, जो उन सर्विसेज़ का सिंटैक्स और सिमैंटिक्स बताते हैं।"
+        },
+        {
+          "text": "Resiliency",
+          "detail": "Redundancy: one failure ≠ whole system failure",
+          "say": "चौथी, रेज़िलिएंसी। बहुत से कंप्यूटर्स होने की वजह से रिडंडेंसी रखी जाती है, ताकि एक कंप्यूटर के फ़ेल होने से पूरा सिस्टम फ़ेल न हो। ये एनिमेशन में देखें।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "distributed_system",
+      "heading": "Resiliency: One Computer Fails",
+      "handout": "Week 2 › Why Use › Resiliency",
+      "nodes": [
+        "Lahore",
+        "Karachi",
+        "Dubai",
+        "London"
+      ],
+      "steps": [
+        {
+          "stage": 3,
+          "say": "देखें, दुबई वाला कंप्यूटर फ़ेल हो गया। लेकिन सिस्टम बंद नहीं हुआ। मैसेजेज़ दूसरे रास्ते से चले गए और बाक़ी कंप्यूटर्स काम करते रहे। यूज़र को शायद पता भी न चले। यही रेज़िलिएंसी और फ़ॉल्ट टॉलरेंस है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Why Use Distributed Computing? (2)",
+      "handout": "Week 2 › Why Use Distributed Computing?",
+      "points": [
+        {
+          "text": "Scalability: 3 dimensions",
+          "detail": "Size • geographically • administratively",
+          "say": "पाँचवीं वजह, स्केलेबिलिटी। डिस्ट्रीब्यूटेड सिस्टम की स्केलेबिलिटी कम से कम तीन डाइमेंशन्स में मापी जाती है। साइज़ के लिहाज़ से, जिओग्राफ़िकली, यानी जगह के लिहाज़ से, और एडमिनिस्ट्रेटिवली। ये तीन डाइमेंशन्स एग्ज़ाम में ज़रूर आते हैं।"
+        },
+        {
+          "text": "Resources accessibility",
+          "detail": "Main goal: easy, controlled & efficient sharing of remote resources",
+          "say": "छठी, रिसोर्सेज़ एक्सेसिबिलिटी। डिस्ट्रीब्यूटेड सिस्टम का मेन गोल यही है कि यूज़र्स दूर पड़े रिसोर्सेज़ तक आसानी से पहुँच सकें, और उन्हें कंट्रोल्ड और एफ़िशिएंट तरीक़े से शेयर कर सकें।"
+        },
+        {
+          "text": "Concurrency",
+          "detail": "Controlled by synchronization: mutual exclusion & transactions",
+          "say": "सातवीं, कंकरेंसी। जब कई प्रोग्राम्स एक ही डेटा शेयर करें, तो सिंक्रोनाइज़ेशन मैकेनिज़्म्स से इसे कंट्रोल में रखा जाता है, जैसे म्यूचुअल एक्सक्लूज़न और ट्रांज़ैक्शन्स।"
+        },
+        {
+          "text": "Fault tolerance, error recovery",
+          "detail": "Keeps operating in the presence of failures",
+          "say": "और आठवीं, फ़ॉल्ट टॉलरेंस और एरर रिकवरी। जो सिस्टम फ़ेलियर्स के बावजूद चलता रहे, वो फ़ॉल्ट टॉलरेंट है। ये डिस्ट्रीब्यूटेड सिस्टम डिज़ाइन का बहुत इम्पॉर्टेंट पहलू है।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "parallel_vs_distributed",
+      "heading": "Parallel vs Distributed: Watch",
+      "chapter": "Parallel vs Distributed Computing",
+      "handout": "Week 2 › Difference between Parallel and Distributed",
+      "steps": [
+        {
+          "stage": 0,
+          "say": "अब तीसरा टॉपिक, पैरेलल और डिस्ट्रीब्यूटेड का फ़र्क़। बाईं तरफ़ पैरेलल कंप्यूटिंग है। एक ही कंप्यूटर के अंदर बहुत से प्रोसेसर्स हैं, जो एक बस के ज़रिए आपस में जुड़े हैं और शेयर्ड मेमोरी इस्तेमाल करते हैं।"
+        },
+        {
+          "stage": 1,
+          "say": "दाईं तरफ़ डिस्ट्रीब्यूटेड कंप्यूटिंग है। अलग अलग कंप्यूटर्स, अलग अलग जगहों पर, जो नेटवर्क पर मैसेज पासिंग से बात करते हैं।"
+        },
+        {
+          "stage": 2,
+          "say": "दोनों अक्सर साथ साथ इस्तेमाल होती हैं। एक कंप्यूटर पर पैरेलल कंप्यूटिंग बहुत से प्रोसेसर्स से टास्क्स पैरेलल में करती है, जबकि डिस्ट्रीब्यूटेड पैरेलल कंप्यूटिंग वही टास्क्स बहुत सी कंप्यूटिंग डिवाइसेज़ पर करती है।"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Difference: Parallel vs Distributed",
+      "handout": "Week 2 › Difference between Parallel and Distributed",
+      "left": {
+        "title": "Parallel Computing",
+        "items": [
+          "Many operations at the same time",
+          "Single computer is required",
+          "Many processors, many operations",
+          "Processors talk through a bus",
+          "Improves system performance"
+        ]
+      },
+      "right": {
+        "title": "Distributed Computing",
+        "items": [
+          "Components at different locations",
+          "Uses multiple computers",
+          "Many computers, many operations",
+          "Computers talk by message passing",
+          "Scalability, fault tolerance, sharing"
+        ]
+      },
+      "say": [
+        "अब हैंडआउट का डिफ़रेंस टेबल, जो एग्ज़ाम में सीधा आता है। पैरेलल में बहुत से ऑपरेशन्स एक साथ होते हैं, जबकि डिस्ट्रीब्यूटेड में सिस्टम के कंपोनेंट्स अलग अलग जगहों पर होते हैं। पैरेलल को एक कंप्यूटर चाहिए, डिस्ट्रीब्यूटेड बहुत से कंप्यूटर्स इस्तेमाल करता है।",
+        "पैरेलल में बहुत से प्रोसेसर्स बहुत से ऑपरेशन्स करते हैं, और डिस्ट्रीब्यूटेड में बहुत से कंप्यूटर्स। पैरेलल में प्रोसेसर्स बस से बात करते हैं, और डिस्ट्रीब्यूटेड में कंप्यूटर्स मैसेज पासिंग से। और आख़िरी फ़र्क़, पैरेलल सिस्टम की परफ़ॉर्मेंस बढ़ाती है, जबकि डिस्ट्रीब्यूटेड स्केलेबिलिटी, फ़ॉल्ट टॉलरेंस और रिसोर्स शेयरिंग बेहतर करती है।"
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Applications of Parallel & Distributed",
+      "chapter": "Applications",
+      "handout": "Week 2 › Applications of Parallel and Distributed",
+      "points": [
+        {
+          "text": "Science",
+          "detail": "Climate modeling, genomics, protein folding, drug design, chemistry",
+          "say": "अब चौथा टॉपिक, एप्लिकेशन्स। पहला फ़ील्ड, साइंस। ग्लोबल क्लाइमेट मॉडलिंग, बायोलॉजी में जीनोमिक्स, प्रोटीन फ़ोल्डिंग और ड्रग डिज़ाइन, एस्ट्रोफ़िज़िकल मॉडलिंग, कम्प्यूटेशनल केमिस्ट्री, और मटीरियल और नैनो साइंसेज़।"
+        },
+        {
+          "text": "Engineering",
+          "detail": "Semiconductor design, earthquake modeling, CFD, engine, crash simulation",
+          "say": "दूसरा, इंजीनियरिंग। सेमी कंडक्टर डिज़ाइन, ज़लज़ले और स्ट्रक्चर की मॉडलिंग, एयरप्लेन डिज़ाइन के लिए कम्प्यूटेशनल फ़्लूइड डायनामिक्स, इंजन डिज़ाइन, और क्रैश सिमुलेशन।"
+        },
+        {
+          "text": "Business",
+          "detail": "Financial & economic modeling, transactions, web services, search engines",
+          "say": "तीसरा, बिज़नेस। फ़ाइनेंशियल और इकोनॉमिक मॉडलिंग, ट्रांज़ैक्शन प्रोसेसिंग, वेब सर्विसेज़ और सर्च इंजन्स।"
+        },
+        {
+          "text": "Defense",
+          "detail": "Weapons tested by simulation, cryptography",
+          "say": "चौथा, डिफ़ेंस। हथियारों की टेस्टिंग सिमुलेशन से, और क्रिप्टोग्राफ़ी।"
+        },
+        {
+          "text": "P2P networks",
+          "detail": "eDonkey, BitTorrent, Skype",
+          "say": "पाँचवाँ, पी टू पी नेटवर्क्स, जैसे ई डॉन्की, बिट टॉरेंट और स्काइप।"
+        },
+        {
+          "text": "Google",
+          "detail": "1500+ Linux machines behind the search engine",
+          "say": "और छठा, गूगल। हैंडआउट के मुताबिक़ गूगल सर्च इंजन के पीछे पंद्रह सौ से ज़्यादा लिनक्स मशीन्स हैं। ये नंबर एम सी क्यू में आ सकता है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Issues in Parallel & Distributed",
+      "chapter": "Issues",
+      "handout": "Week 2 › Issues in Parallel and Distributed",
+      "points": [
+        {
+          "text": "Failure handling",
+          "detail": "Many processes & users → failures have bigger effects",
+          "say": "अब पाँचवाँ टॉपिक, इशूज़, यानी मुश्किलें। पहला, फ़ेलियर हैंडलिंग। इतने ज़्यादा प्रोसेसेज़ और यूज़र्स की वजह से किसी फ़ेलियर का असर बहुत बढ़ जाता है।"
+        },
+        {
+          "text": "Scalability",
+          "detail": "Size, geography, administration → overloading, control, reliability",
+          "say": "दूसरा, स्केलेबिलिटी। सिस्टम बड़ा करते वक़्त साइज़, जिओग्राफ़ी और एडमिनिस्ट्रेशन का ख़याल रखना पड़ता है, और ओवरलोडिंग, कंट्रोल और रिलायबिलिटी जैसी प्रॉब्लम्स आती हैं।"
+        },
+        {
+          "text": "Security",
+          "detail": "More connectivity → unwanted communication (spam)",
+          "say": "तीसरा, सिक्योरिटी। कनेक्टिविटी और शेयरिंग बढ़ने से सिक्योरिटी और इम्पॉर्टेंट हो गई है। ज़्यादा कनेक्टिविटी से फ़ालतू कम्युनिकेशन भी आती है, जैसे स्पैम ईमेल्स।"
+        },
+        {
+          "text": "Process synchronization",
+          "detail": "Semaphores, monitors, barriers, RPC... don't scale well",
+          "say": "चौथा, प्रोसेस सिंक्रोनाइज़ेशन, जो सबसे बड़ा इशू है। हज़ारों कंपोनेंट्स की कैलकुलेशन्स को सिंक करना पड़ता है, और सेमाफ़ोर्स, मॉनिटर्स, बैरियर्स, रिमोट प्रोसीजर कॉल और मैसेज पासिंग जैसे मौजूदा तरीक़े अच्छी तरह स्केल नहीं होते।"
+        },
+        {
+          "text": "Resource management",
+          "detail": "Resources in different places; routing issues",
+          "say": "पाँचवाँ, रिसोर्स मैनेजमेंट। रिसोर्सेज़ अलग अलग जगहों पर होते हैं, नेटवर्क लेयर और एप्लिकेशन लेयर पर राउटिंग का मसला होता है, और सिस्टम की हेटेरोजेनियस नेचर भी असर डालती है।"
+        },
+        {
+          "text": "Communication and latency",
+          "detail": "Needs effective communication for performance & reliability",
+          "say": "और छठा, कम्युनिकेशन और लेटेंसी। इंटरनेट से डिस्ट्रीब्यूटेड सिस्टम्स ज़्यादा इफ़ेक्टिव हुए, लेकिन परफ़ॉर्मेंस और रिलायबिलिटी के लिए कम्युनिकेशन के अच्छे तरीक़े ज़रूरी हैं।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "timeline",
+      "heading": "Design Process: 3 Issues",
+      "chapter": "Parallel and Distributed Computing Efforts",
+      "handout": "Week 2 › Parallel and Distributed Computing Efforts",
+      "items": [
+        {
+          "label": "Decomposition",
+          "sub": "divide problem & solution into parts (WBS)"
+        },
+        {
+          "label": "Communication",
+          "sub": "how will the parts talk to each other?"
+        },
+        {
+          "label": "Synchronization",
+          "sub": "who does what, and in which order?"
+        }
+      ],
+      "steps": [
+        {
+          "stage": 0,
+          "say": "अब आख़िरी टॉपिक। कोई भी प्रोग्राम लिखने से पहले उसका डिज़ाइन प्रोसेस होता है। पैरेलल और डिस्ट्रीब्यूटेड प्रोग्राम्स के डिज़ाइन में तीन इशूज़ हैं। पहला, डीकम्पोज़िशन, यानी प्रॉब्लम और सॉल्यूशन को लॉजिकल हिस्सों में बाँटना। कंकरेंट प्रोग्रामिंग का एक बड़ा इशू है सॉल्यूशन का नैचुरल डब्ल्यू बी एस ढूँढना, यानी वर्क ब्रेकडाउन स्ट्रक्चर।"
+        },
+        {
+          "stage": 1,
+          "say": "दूसरा, कम्युनिकेशन। जब हिस्से अलग अलग प्रोसेसेज़ या कंप्यूटर्स में हों, तो वो आपस में कैसे बात करेंगे? इसके सवाल अगली स्लाइड पर।"
+        },
+        {
+          "stage": 2,
+          "say": "और तीसरा, सिंक्रोनाइज़ेशन। डब्ल्यू बी एस बताता है कि कौन क्या करेगा, और जब बहुत से कंपोनेंट्स एक ही प्रॉब्लम पर काम करें, तो उन्हें कोऑर्डिनेट करना पड़ता है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Communication: Important Questions",
+      "handout": "Week 2 › Efforts › Communication",
+      "points": [
+        {
+          "text": "How will parts in different processes/computers communicate?",
+          "say": "कम्युनिकेशन डिज़ाइन करते वक़्त ये सवाल सोचने पड़ते हैं। पहला, अगर हिस्से अलग प्रोसेसेज़ या अलग कंप्यूटर्स में हों तो कम्युनिकेशन कैसे होगी?"
+        },
+        {
+          "text": "Do the parts need to share any memory?",
+          "say": "दूसरा, क्या हिस्सों को कोई मेमोरी शेयर करनी है?"
+        },
+        {
+          "text": "How will one part know the other is done?",
+          "say": "तीसरा, एक हिस्से को कैसे पता चलेगा कि दूसरे ने अपना काम ख़त्म कर लिया?"
+        },
+        {
+          "text": "Which part starts first?",
+          "say": "चौथा, कौन सा हिस्सा पहले शुरू होगा?"
+        },
+        {
+          "text": "How will one component know another has failed?",
+          "say": "और पाँचवाँ, एक कंपोनेंट को कैसे पता चलेगा कि दूसरा फ़ेल हो गया?"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Synchronization: Questions",
+      "handout": "Week 2 › Efforts › Synchronization",
+      "points": [
+        {
+          "text": "Order of execution must be coordinated",
+          "detail": "All start together, or some work while others wait?",
+          "say": "सिंक्रोनाइज़ेशन के सवाल। पहला, कंपोनेंट्स के चलने का ऑर्डर कोऑर्डिनेट करना पड़ता है। क्या सब एक साथ शुरू होंगे, या कुछ काम करेंगे और बाक़ी इंतज़ार?"
+        },
+        {
+          "text": "Which components need the same resource?",
+          "detail": "Who gets it first?",
+          "say": "दूसरा, किन दो या ज़्यादा कंपोनेंट्स को एक ही रिसोर्स चाहिए, और वो पहले किसे मिलेगा?"
+        },
+        {
+          "text": "Parts that finish early: give them new work?",
+          "detail": "And who assigns the new work?",
+          "say": "और तीसरा, अगर कुछ हिस्से बाक़ियों से बहुत पहले काम ख़त्म कर लें, तो क्या उन्हें नया काम दिया जाए, और वो नया काम कौन देगा? याद रखें, ये वही लोड बैलेंसिंग वाला आइडिया है जो वीक वन में देखा था।"
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "question": "A distributed system is a collection of independent computers that appears to users as:",
+      "options": [
+        "Many separate systems",
+        "A single coherent system",
+        "A shared memory machine",
+        "A uniprocessor"
+      ],
+      "answer": 1,
+      "say": "चलें अब क्विज़ टाइम। पहला सवाल। डिस्ट्रीब्यूटेड सिस्टम इंडिपेंडेंट कंप्यूटर्स का कलेक्शन है जो यूज़र्स को क्या नज़र आता है?",
+      "reveal_say": "सही जवाब है बी, एक सिंगल कोहेरेंट सिस्टम।"
+    },
+    {
+      "type": "mcq",
+      "question": "In distributed computing, computers communicate with each other through:",
+      "options": [
+        "Shared memory",
+        "A system bus",
+        "Message passing",
+        "Cache"
+      ],
+      "answer": 2,
+      "say": "दूसरा सवाल। डिस्ट्रीब्यूटेड कंप्यूटिंग में कंप्यूटर्स आपस में किस तरह बात करते हैं?",
+      "reveal_say": "सही जवाब है सी, मैसेज पासिंग। बस पैरेलल कंप्यूटिंग में इस्तेमाल होती है।"
+    },
+    {
+      "type": "mcq",
+      "question": "A system that presents itself to users as if it were a single computer is called:",
+      "options": [
+        "Open",
+        "Heterogeneous",
+        "Resilient",
+        "Transparent"
+      ],
+      "answer": 3,
+      "say": "तीसरा सवाल। जो सिस्टम यूज़र्स को ऐसे दिखे जैसे वो एक ही कंप्यूटर हो, उसे क्या कहते हैं?",
+      "reveal_say": "सही जवाब है डी, ट्रांसपेरेंट। इसे डिस्ट्रीब्यूशन ट्रांसपेरेंसी कहते हैं।"
+    },
+    {
+      "type": "mcq",
+      "question": "Scalability of a distributed system is measured along at least how many dimensions?",
+      "options": [
+        "Three",
+        "Two",
+        "Five",
+        "One"
+      ],
+      "answer": 0,
+      "say": "चौथा सवाल। डिस्ट्रीब्यूटेड सिस्टम की स्केलेबिलिटी कम से कम कितने डाइमेंशन्स में मापी जाती है?",
+      "reveal_say": "सही जवाब है ए, तीन। साइज़, जिओग्राफ़िकल और एडमिनिस्ट्रेटिव।"
+    },
+    {
+      "type": "mcq",
+      "question": "Dividing the problem and solution into parts is called:",
+      "options": [
+        "Synchronization",
+        "Decomposition",
+        "Communication",
+        "Replication"
+      ],
+      "answer": 1,
+      "say": "और आख़िरी सवाल। प्रॉब्लम और सॉल्यूशन को हिस्सों में बाँटने को क्या कहते हैं?",
+      "reveal_say": "सही जवाब है बी, डीकम्पोज़िशन।"
+    },
+    {
+      "type": "summary",
+      "heading": "Quick Revision: Week 2",
+      "points": [
+        "Distributed system = independent computers, one coherent system",
+        "No shared memory; message passing; grid & cloud computing",
+        "8 reasons: heterogeneity, transparency, openness, resiliency...",
+        "Parallel: 1 computer, bus | Distributed: many computers, messages",
+        "Issues: failures, scalability, security, sync, resources, latency",
+        "Design: decomposition (WBS), communication, synchronization"
+      ],
+      "say": [
+        "चलें जल्दी से वीक टू रिवाइज़ करते हैं। डिस्ट्रीब्यूटेड सिस्टम, इंडिपेंडेंट कंप्यूटर्स जो यूज़र को एक सिंगल कोहेरेंट सिस्टम लगें।",
+        "शेयर्ड मेमोरी नहीं, मैसेज पासिंग, और मिसालें ग्रिड और क्लाउड कंप्यूटिंग।",
+        "इस्तेमाल की आठ वजहें, हेटेरोजेनिटी, ट्रांसपेरेंसी, ओपननेस, रेज़िलिएंसी, स्केलेबिलिटी, रिसोर्सेज़ एक्सेसिबिलिटी, कंकरेंसी और फ़ॉल्ट टॉलरेंस।",
+        "पैरेलल में एक कंप्यूटर और बस, डिस्ट्रीब्यूटेड में बहुत से कंप्यूटर्स और मैसेजेज़।",
+        "छह इशूज़, फ़ेलियर्स, स्केलेबिलिटी, सिक्योरिटी, सिंक्रोनाइज़ेशन, रिसोर्स मैनेजमेंट और लेटेंसी।",
+        "और डिज़ाइन के तीन इशूज़, डीकम्पोज़िशन, कम्युनिकेशन और सिंक्रोनाइज़ेशन।"
+      ]
+    },
+    {
+      "type": "outro",
+      "heading": "Week 2 Complete!",
+      "next": "Week 3: Shared memory & Flynn's classification (SISD, SIMD, MISD, MIMD)",
+      "say": "तो ये था सी एस सिक्स टू वन का वीक टू। अगर समझ आया हो तो चैनल सब्सक्राइब करें, और अपने वी यू क्लास ग्रुप में शेयर करें। कोई सवाल हो तो कमेंट में पूछें। अगले वीक में हम शेयर्ड मेमोरी और फ़्लिन्स क्लासिफ़िकेशन, यानी सिस्ड, सिम्ड, मिस्ड और मिम्ड पढ़ेंगे। मिलते हैं वीक थ्री में।"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "CS621 Week 2 in Urdu | Distributed Computing, Parallel vs Distributed & Issues | VU",
+      "CS621 Parallel and Distributed Computing Week 2 | Easy Urdu Explanation | Virtual University",
+      "CS621 Short Lecture Week 2: What is a Distributed System? With Animations in Urdu | VU"
+    ],
+    "description": "Easy and detailed Urdu explanation of CS621 Week 2 with animations: what a distributed system is, message passing, why we use distributed computing (heterogeneity, transparency, openness, resiliency, scalability...), parallel vs distributed computing, applications, issues and the 3 design issues (decomposition, communication, synchronization).",
+    "tags": [
+      "cs621 week 2",
+      "distributed computing in urdu",
+      "what is distributed system",
+      "parallel vs distributed computing",
+      "issues in distributed systems",
+      "applications of parallel computing",
+      "cs621 handouts",
+      "cs621 midterm preparation"
+    ],
+    "hashtags": [
+      "#DistributedSystems",
+      "#ParallelComputing"
+    ]
+  }
+}

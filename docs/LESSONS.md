@@ -54,3 +54,4 @@
    VIDEO QA was clean; animated beats save a new picture every 2 frames for the first ≤9 s, then hold.
    Fonts (Inter) have no "∝" glyph → write it in words. CS621 handout came as an upload (VUBuddy PDF):
    text split by "Week N" headings; the PDF is kept in subjects/CS621/handout/.
+23. Compare cards with 5 long items wrap to 2 lines and touch the SUBSCRIBE pill: keep compare items ≤ ~35 chars.
