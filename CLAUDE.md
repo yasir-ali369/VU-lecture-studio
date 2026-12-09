@@ -15,7 +15,8 @@ fluent Parler voice at 1.25x) → `videos` branch, one folder per subject (= pla
 **Owner rules in short:** whole subject PDF is given once → keep it in the repo; make **one lecture at a time,
 only when he asks**; quality first, render time doesn't matter; no salam (auto intro line); Parler voice 1.25x,
 Devanagari letters with everyday Urdu words; every subject its own theme; QA before and after render;
-YouTube titles/description/tags in chat in separate code boxes.
+YouTube titles/description/tags in chat in separate code boxes. **Narration must sound like a real human teacher,
+never AI/bot-like** (see RULES "Sound human").
 
 ## Start of a chat
 1. Read the 3 docs above, `PROGRESS.md` (what is made, what's next, storage) and every

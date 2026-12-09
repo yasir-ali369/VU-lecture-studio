@@ -57,6 +57,20 @@ university's own logo).
   (यानी, मतलब, असल में, फ़र्क़, ज़रूरी, आसान). Never traditional/bookish Hindi or Urdu.
 - Short, clear sentences; easy wording; warm, confident tone. Never read the handout word by word.
 
+## Sound human, never like AI / a bot (owner rule 2026-12-09 — applies to EVERY video: lectures and prep)
+Write narration the way a smart, friendly senior/teacher really talks to students, not like a template:
+- **No fixed formulas repeated** in every video or every slide ("चलें शुरू करते हैं", "तो ये था आज का टॉपिक",
+  "अब देखते हैं", "सही जवाब है ..., यानी ..."). Vary openings, transitions and endings; each video sounds fresh.
+- **No talking about the video itself** ("ये वीडियो ऐसे चलेगी", "इस स्लाइड में", "ऊपर टैग पर लिखा है") — just teach.
+- Talk like a person: small natural reactions and asides ("ये वाला सवाल बहुत लोग ग़लत करते हैं", "मुझे पता है ये
+  टर्म्स थोड़ी मिलती जुलती लगती हैं", "सोचिए आप किसी बैंक में काम कर रहे हैं..."), rhetorical questions,
+  examples from everyday Pakistani life (office, university, bazaar, cricket, family business).
+- Explain WHY and connect ideas ("इसी वजह से...", "अब यहाँ से ये बात निकलती है कि..."), don't just list facts.
+- Mix sentence lengths; no robotic lists read word by word. Not every point starts the same way.
+- Confident and warm, never over-excited, no fake praise, no filler.
+- Before pushing, read the whole narration once ONLY asking "would a real teacher say it like this?" and rewrite
+  every line that sounds generated.
+
 ## On screen
 - Short English notes/keywords, diagrams (flow), comparisons, code with highlights, MCQs. Showing the
   lecture's key notes is fine (owner), as our own short points — no page screenshots, no VU logo/clips.
