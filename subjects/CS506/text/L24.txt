@@ -1,0 +1,569 @@
+Lecture 24: More on Multithreading 
+In this handout, we’ll cover different aspects of multithreading. Some examples are given to make 
+you understand the topic of multithreading. First we will start with an example that reads data 
+from two text files simultaneously.  
+ 
+Example Code: Reading Two Files Simultaneously 
+ 
+The task is to read data from file “first.txt” & “second.txt” simultaneously. Suppose that files 
+contain the following data as shown below: 
+ 
+first 1 
+first 2 
+first 3 
+first 4 
+first 5 
+first 6 
+first 7 
+first 8 
+first 9 
+first 10 
+ 
+ 
+second 1 
+second 2 
+second 3 
+second 4 
+second 5 
+second 6 
+second 7 
+second 8 
+second 9 
+second 10 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+first.txt 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+second.txt 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 221 
+Following is the code of ReadFile.java that implements Runnable interface. The file reading code 
+will be written inside run ( ) method 
+// File ReadFile.java  
+import java.io.*; 
+public class ReadFile implements Runnable{ 
+//attribute used for name of file 
+String fileName; 
+// param constructor 
+public ReadFile(String fn){ 
+fileName = fn; 
+} 
+// overriding run method 
+// this method contains the code for file reading 
+public void run ( ){ 
+try 
+{ 
+// connecting FileReader with attribute fileName 
+FileReader fr = new FileReader(fileName);  
+BufferedReader br = new BufferedReader(fr); 
+ 
+String line = ""; 
+// reading line by line data from file 
+// and displaying it on console  
+line = br.readLine(); 
+while(line != null) {  
+System.out.println(line); 
+line = br.readLine(); 
+}  
+fr.close(); 
+br.close(); 
+} 
+catch (Exception e){  
+System.out.println(e); 
+} 
+} // end run() method 
+} 
+ 
+Next, look at the Test.java class that contains the main() method. 
+ 
+// File Test.java 
+ public class Test { 
+public static void main (String args[]){ 
+ 
+// creating ReadFile objects by passing file names to them 
+ReadFile first = new ReadFile("first.txt");  
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 222 
+ReadFile second = new ReadFile("second.txt"); 
+// Instantiating thread objects and passing 
+// runnable (ReadFile) objects to them 
+Thread t1 = new Thread(first); 
+Thread t2 = new Thread(second); 
+// starting threads that cause threads to read data from 
+// two different files simultaneously 
+ t1.start(); 
+t2.start(); 
+} 
+} 
+ 
+ 
+Output 
+On executing Test class, following kind output would be generated: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+24.1  Useful Thread Methods 
+ 
+ 
+Now let’s discuss some useful thread class methods.   
+ 
+D:\ReadFileSimul> java Test
+first 1 
+first 2 
+first 3 
+first 4 
+first 5 
+second 1 
+second 2 
+second 3 
+second 4 
+second 5 
+second 6 
+second 7 
+second 8 
+second 9 
+second 10 
+first 6 
+first 7 
+first 8 
+first 9 
+first 10 
+‐ XC:\ WINDOWS\system32\cmd.exe
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 223 
+24.1.1 sleep(int time) method 
+ 
+• Causes the currently executing thread to wait for the time (milliseconds) specified 
+•   Waiting  is  efficient  equivalent  to  non-busy.  The  waiting  thread  will  not  occupy the 
+processor 
+•   Threads  come  out  of  the  sleep  when  the  specified  time  interval  expires  or  when 
+interrupted by some other thread 
+•   Thread  coming  out  of  sleep  may  go  to  the  running  or  ready  state  depending  upon the  
+availability  of  the  processor.  The  different  states  of  threads  will  be  discussed later 
+•   High  priority  threads  should  execute  sleep  method  after  some  time  to  give  low 
+priority threads a chance to run otherwise starvation may occur 
+• sleep()  method  can  be  used  for  delay  purpose  i.e.  anyone  can  call 
+Thread.sleep()method 
+• Note  that  sleep() method  can  throw  InterruptedException.  So,  you 
+need try-catch block   
+Example Code: Demonstrating sleep ( ) usage 
+ 
+Below  the modified  code of Worker.java is given that we used in the 
+previous handout. 
+ 
+ 
+// File Worker.java 
+public class Worker implements Runnable { 
+private String job ; 
+//Constructor of Worker class  
+public Worker (String j ){ 
+job = j; 
+} 
+//Implement run() method of Runnable interface  
+public void run ( ) { 
+for(int i=1; i<= 10; i++) { 
+try { 
+Thread.sleep(100); 
+// go to sleep for 100 ms 
+}catch (Exception ex){ 
+System.out.println(ex); 
+} 
+System.out.println(job + " = " + i);  
+} // end for 
+} // end run 
+} // end class 
+Below is the code of SleepEx.java that contains the main() method. It will use the 
+Worker class created above. 
+// File SleepEx.java  
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 224 
+public class SleepEx { 
+public static void main (String args[ ]){ 
+// Creating Worker objects 
+Worker first = new Worker (“first job”); 
+Worker second = new Worker (“second job”); 
+// Instantiating thread class objects 
+Thread t1 = new Thread (first );  
+Thread t2 = new Thread (second); 
+// starting thread 
+t1.start(); 
+t2.start(); 
+} 
+} // end class 
+Output  
+On executing SleepEx.java, the output will be produced with exact alternations between first thread 
+& second thread. On starting threads, first thread will go to sleep for 100 ms. It gives a chance to 
+second thread to execute. Later this thread will also go to sleep for 100 ms. In the mean time 
+the first thread will come out of sleep and got a chance on processor. It will print job on console and 
+again enters into sleep state and this cycle goes on until both threads finished the run() method. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Example Code: Using sleep ( ) for delay purpose 
+ 
+Before jumping on to example code, lets reveal another aspect about main() method. When you   
+run   a   Java   program,  the   VM   creates    a   new   thread    and   then   sends   the 
+main(String[] args) message to the class to be run! Therefore, there is always at least one running 
+ 
+D:\examples\multithreading> java SleepEx
+first job=1 
+second job=1 
+first job=2 
+second job=2 
+first job=3 
+second job=3 
+first job=4 
+second job=4 
+first job=5 
+second job=5 
+first job=6 
+second job=6 
+first job=7 
+second job=7 
+first job=8 
+second job=8 
+first job=9 
+second job=9 
+first job=10 
+second job=10 
+‐ XC:\ WINDOWS\system32\cmd.exe
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 225 
+thread in existence. However, we can create more threads which can run concurrently with the 
+existing default thread. 
+ 
+sleep()method  can   be   used   for   delay   purpose.  This   is   demonstrated  in   the 
+DelayEx.java given below: 
+ 
+ 
+// File DelayEx.java 
+public class DelayEx { 
+public static void main (String args[ ]){ 
+System.out.println(“main thread going to sleep”); 
+try { 
+// the main thread will go to sleep causing delay 
+Thread.sleep(100); 
+}catch (Exception ex){ 
+System.out.println(ex); 
+} 
+System.out.println(“main thread coming out of sleep”);  
+} 
+// end main() 
+} // end class 
+ 
+Output  
+On  executing   DelayEx class,  you  will  experience   a  delay  after  the  first  statement 
+displayed. The second statement will print when the time interval expired. This has been show below 
+in the following two diagrams: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+  
+ 
+ 
+ 
+ 
+24.1.2 yield( ) method 
+ 
+• Allows  any  other  threads  of  the  same  priority  to  execute  (moves  itself  to  the  end of 
+the priority queue) 
+• If   all   waiting   threads   have   a   lower   priority,   then   the   yielding   thread   resumes 
+execution on the CPU 
+• Generally used in cooperative scheduling schemes 
+  ‐ XC:\ WINDOWS\system32\cmd.exe
+D:\examples\multithreading> java DelayEx
+main thread going to sleep 
+‐ XC:\ WINDOWS\system32\cmd.exe
+D:\examples\multithreading> java DelayEx
+main thread going to sleep 
+main thread coming out of sleep 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 226 
+ 
+Example Code: Demonstrating yield ( ) usage  
+Below the modified code of Worker.java is given 
+ 
+// File Worker.java 
+public class Worker implements Runnable { 
+private String job ; 
+//Constructor of Worker class  
+public Worker (String j ){ 
+job = j; 
+} 
+//Implement run() method of Runnable interface  
+public void run ( ) 
+{ 
+for(int i=1; i<= 10; i++) { 
+// giving chance to a thread to execute of same priority 
+ 
+ 
+Thread.yield( ); 
+System.out.println(job + " = " + i); 
+} // end for 
+} // end run 
+} // end class 
+ 
+ 
+Below is the code of YieldEx.java that contains the main () method. It will use the 
+Worker class created above. 
+ 
+// File YieldEx.java public class YieldEx { 
+public static void main (String args[ ]){ 
+// Creating Worker objects 
+Worker first = new Worker (“first job”);  
+Worker second = new Worker (“second job”); 
+// Instantiating thread class objects  
+Thread t1 = new Thread (first );  
+Thread t2 = new Thread (second); 
+// starting thread  
+t1.start();  
+t2.start(); 
+} 
+} // end class 
+ 
+ 
+Output 
+ 
+Since both threads have the same priority (until we change the priority of some thread explicitly). 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 227 
+Therefore both  threads  will  execute  on  alternate  basis.  This  can  be  confirmed from the 
+output given below: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+24.2  Thread States: Life Cycle of a Thread 
+ 
+A thread can be in different states during its lifecycle as shown in the figure. 
+D:\examples\multithreading> java YieldEx
+first job=1 
+second job=1 
+first job=2 
+second job=2 
+first job=3 
+second job=3 
+first job=4 
+second job=4 
+first job=5 
+second job=5 
+first job=6 
+second job=6 
+first job=7 
+second job=7 
+first job=8 
+second job=8 
+first job=9 
+second job=9 
+first job=10 
+second job=10 
+‐ XC:\ WINDOWS\system32\cmd.exe
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 228 
+ 
+ 
+Some Important states are: 
+24.2.1 New state 
+ 
+• When a thread is just created  
+24.2.2 Ready state 
+ 
+• Thread’s start() method invoked 
+• Thread can now execute 
+• Put it into the Ready Queue of the scheduler   
+24.2.3 Running state 
+ 
+• Thread is assigned a processor and now is running 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 229 
+24.2.4 Dead state 
+ 
+• Thread has completed or exited 
+• Eventually disposed of by system 
+24.3  Thread’s Joining 
+ 
+• Used when a thread wants to wait for another thread to complete its run() method 
+• For example, if thread2 sent the thread2.join() message, it causes the currently executing 
+thread to block efficiently until thread2 finishes its run() method 
+• Calling join method can throw InterruptedException,  so you must use try-catch block to 
+handle it 
+Example Code: Demonstrating join( ) usage 
+Below the modified code of Worker.java is given. It only prints the job of the worker 
+ 
+ 
+// File Worker.java 
+public class Worker implements Runnable { 
+private String job ; 
+public Worker (String j ){ 
+job = j; 
+} 
+public void run ( ) { 
+for(int i=1; i<= 10; i++) { 
+System.out.println(job + " = " + i); } // end for 
+} // end run 
+} // end class 
+ 
+The class JoinEx will demonstrate how current running (main) blocks until the remaining 
+threads finished their run () 
+ 
+// File JoinEx.java 
+public class JoinEx { 
+public static void main (String args[ ]){ 
+ Worker first = new Worker ("first job");  
+Worker second = new Worker ("second job");  
+Thread t1 = new Thread (first ); 
+Thread t2 = new Thread (second); 
+System.out.println("Starting..."); 
+// starting threads 
+ t1.start(); 
+ t2.start(); 
+// The current running thread (main) blocks until both 
+//workers have finished 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 230 
+try { 
+ t1.join(); 
+ t2.join(); 
+} 
+catch (Exception ex) { 
+System.out.println(ex); 
+} 
+System.out.println("All done "); 
+} // end main 
+} 
+ 
+Output 
+On executing JoinEx, notice that “Starting” is printed first followed by printing workers jobs. 
+Since main thread does not finish until both threads have finished their run (). Therefore “All 
+done” will be print on last. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+24.4  References: 
+• Java, A Practical Guide by Umair Javed 
+• Java tutorial by Sun: http://java.sun.com/docs/books/tutorial/ 
+• CS193j handouts on Stanford 
+Note: Coding exercises in working condition for this lecture are also available on “Downloads” 
+section of LMS. 
+D:\examples\multithreading> java joinEx
+starting…. 
+first job=1 
+first job=2 
+first job=3 
+first job=4 
+first job=5 
+first job=6 
+first job=7 
+first job=8 
+second job=1 
+second job=2 
+second job=3 
+second job=4 
+second job=5 
+second job=6 
+second job=7 
+second job=8 
+second job=9 
+second job=10 
+first job=9 
+first job=10 
+All done 
+‐ XC:\ WINDOWS\system32\cmd.exe
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 231

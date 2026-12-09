@@ -1,0 +1,299 @@
+Lecture 3: Learning Basics 
+3.1 Strings 
+A string is commonly considered to be a sequence of characters stored in memory and accessible 
+as a unit. Strings in java are represented as objects. 
+ 
+3.1.1  String Concatenation 
+ 
+• “+” operator is used to concatenate strings 
+ 
+o System.out.println(“Hello” + “World”) will print Hello World on console 
+ 
+•   String  concatenated with  any  other  data  type  such  as  int  will  also  convert  that 
+datatype to String and the result will be a concatenated String displayed on console. 
+For example, 
+ 
+o int i = 4; 
+o int j = 5; 
+ 
+ System.out.println (“Hello” + i);// will print Hello 4 on screen   
+o However 
+ 
+ System.out.println(i+j);//will print 9 on the console because both i and j 
+are of type int.   
+3.1.2  Comparing Strings 
+ 
+For comparing Strings never use == operator, use equals method of String class. 
+ 
+•   == operator compares addresses (shallow comparison) while equals compares values (deep 
+comparison) 
+ 
+• E.g. string1.equals(string2) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 20 
+Example Code: String concatenation and comparison  
+public class StringTest { 
+public static void main(String[] args) { 
+int i = 4; 
+int j = 5; 
+System.out.println("Hello" + i); // will print Hello4 
+System.out.println(i + j); // will print 9 
+String s1 = new String (“pakistan”); 
+ 
+ 
+String s2 = “pakistan”; 
+if (s1 == s2) { 
+System.out.println(“comparing string using == operator”); 
+} 
+if (s1.equals( s2) ) { 
+System.out.println(“comparing string using equal method”); 
+} 
+} 
+} 
+ 
+ 
+On execution of the above program, following output will produce 
+ 
+  
+3.2 Taking in Command Line Arguments 
+ 
+In Java, the program can be written to accept command-line-arguments. 
+ 
+Example Code: command-line arguments 
+ 
+ 
+/* This Java application illustrates the use of Java command-line arguments. */ 
+public class CmdLineArgsApp { 
+D:\examples> javac StringTest.java 
+D:\examples> java StringTest 
+Hello4 
+9 
+Comparing string using equal method 
+‐ XC:\ WINDOWS\system32\cmd.exe 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 21 
+public static void main(String[] args){ //main method 
+System.out.println(”First argument ” + args[0]);  
+System.out.println(”Second argument ” +args[1]); 
+}//end main 
+}//End class. 
+ 
+ 
+To execute this program, we pass two arguments as shown below: 
+C:\java CmdLineArgsApp Hello World 
+First argument Hello 
+Second argument World 
+ 
+• These parameters should be separated by space. 
+• The parameters that we pass from the command line are stored as Strings inside the “args” 
+array. You can see that the type of “args” array is String. 
+ 
+Example Code: Passing any number of arguments 
+ 
+In java, array knows their size by using the length property.  By using, length property we can 
+determine  how many arguments  were passed. The following code example can accept any 
+number of arguments. 
+/* This Java application illustrates the use of Java command-line arguments. */ 
+public class AnyArgsApp { 
+public static void main(String[] args){ //main method  
+for(int i=0; i < args.length; i++)  
+System.out.println(“Argument:” + i + “ value ” +args[i]); 
+}//end main 
+}//End class. 
+ 
+Output 
+ 
+C:\java AnyArgsApp  
+i can pass any number of arguments 
+Argument:0 value i 
+Argument:1 value can  
+Argument:2 value pass  
+Argument:3 value any  
+Argument:4 value number  
+Argument:5 value of  
+Argument:6 value arguments 
+3.3 Primitives vs. Objects 
+ 
+Everything in Java is an “Object”, as every class by default inherits from class “Object”, 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 22 
+except a few primitive data types, which are there for efficiency reasons. 
+ 
+• Primitive Data Types 
+ 
+o Primitive Data types of java 
+ 
+ boolean, byte  1 byte 
+ char, short  2 bytes
+ int, float  4 bytes
+ long, double  8 bytes
+ 
+• Primitive data types are generally used for local variables, parameters and instance variables 
+(properties of an object) 
+• Primitive  data  types  are  located  on  the  stack  and  we  can  only  access  their  value, 
+while objects are located on heap and we have a reference to these objects   
+• Also  primitive  data  types  are  always  passed  by  value  while  objects  are  always 
+passed by reference in java. There is no C++ like methods 
+ 
+o void someMethod(int &a, int & b ) // not available in java 
+ 
+3.4    Stack vs. Heap 
+ 
+Stack and heap are two important memory areas. Primitives are created on the stack while 
+objects are created on heap. This will be further clarified  by looking at the following diagram 
+that is taken from Java Lab Course.  
+   
+3.5    Wrapper Classes 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 23 
+Each  primitive   data  type  has  a  corresponding   object  (wrapper   class).  These  wrapper 
+classes provides additional functionality (conversion, size checking  etc.),  which  a primitive 
+data type cannot provide. 
+ 
+Primitive Data Type Corresponding 
+Object Class 
+byte Byte 
+short Short 
+int Integer 
+long Long 
+float Float 
+double Double 
+char Character 
+boolean Boolean 
+ 
+3.5.1  Wrapper Use 
+ 
+You can create an object of Wrapper class using a String or a primitive data type 
+ 
+•   Integer num = new Integer(4);  or 
+•   Integer num = new Integer(“4”); 
+ 
+Note: num is an object over here not a primitive data type 
+ 
+You can get a primitive data type from a Wrapper using the corresponding value function 
+ 
+•   int primNum = num.intValue();   
+3.5.2  Converting Strings to Numeric Primitive Data Types 
+ 
+To convert a string containing digits to a primitive data type, wrapper classes can help. 
+parseXxx  method  can  be  used  to  convert  a  String  to  the  corresponding  primitive  data 
+type. 
+ 
+•   String value = “532”; 
+int d = Integer.parseInt(value); 
+•   String value = “3.14e6”; 
+double d = Double.parseDouble(value); 
+ 
+The following table summarizes the parser methods available to a java programmer. 
+ 
+ 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 24 
+Data Type Convert String using either… 
+byte Byte.parseByte(string) 
+new Byte(string).byteValue() 
+short Short.parseShort(string) 
+new Short(string).shortValue() 
+int Integer.parseInteger(string) 
+new Integer(string).intValue() 
+long Long.parseLong(String) 
+new Long(string).longValue() 
+float Float.parseFloat(string) 
+new Float(string).floatValue() 
+double Double.parseDouble(string) 
+new Double(string).doubleValue()  
+ 
+Example Code: Taking Input / Output 
+ 
+So far, we learned how to print something on console. Now the time has come to learn how to 
+print on the GUI. Taking input from console is not as straightforward as in C++. Initially we’ll 
+study how to take input through GUI (by using JOPtionPane class).   
+The following program will take input (a number) through GUI and prints its square on the 
+console as well on GUI. 
+ 
+1. import javax.swing.*; 
+2. public class InputOutputTest { 
+3. public static void main(String[] args) { 
+4. //takes input through GUI 
+5. String input = JOptionPane.showInputDialog("Enter number"); 
+6. int number = Integer.parseInt(input); 
+7. int square = number * number; 
+8. //Display square on console 
+9. System.out.println("square:" + square); 
+10. //Display square on GUI 
+11. JOptionPane.showMessageDialog(null, "square:"+ square); 
+12. System.exit(0); 
+13. } 
+14. } 
+ 
+ 
+On line 1, swing package was imported because it contains the JOptionPane class that will be used 
+for taking input from GUI and displaying output to GUI. It is similar to header classes of C++. 
+ 
+On  line  5,  showInputDialog  method  is  called  of  JOptionPane  class  by  passing  string 
+argument  that  will  be  displayed  on  GUI  (dialog  box).  This  method  always  returns  back  a 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 25 
+String regardless of whatever you entered (int, float, double, char) in the input filed. 
+ 
+Our  task  is  to print  square  of  a number  on console,  so we  first  convert  a string  into  a 
+number by calling parseInt method of Integer wrapper  class. This is what we done on line 
+number 6. 
+ 
+Line 11 will display square on GUI (dialog box) by using showMessageDialog method of 
+JOptionPane class. The first argument passed to this method is null and the second argument 
+must be a String. Here we use string concatenation. 
+ 
+Line  12  is  needed  to  return  the  control  back  to  command   prompt  whenever  we  use 
+JoptionPane class. 
+ 
+Compile & Execute 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 26 
+ 
+ 
+3.6    Selection & Control Structure 
+ 
+The  if-else  and  switch  selection  structures  are  exactly  similar  to  we  have  in  C++.  All 
+relational  operators  that  we  use  in  C++  to  perform  comparisons  are  also  available  in  java 
+with same behavior. Likewise for, while and do-while control structures are alike to C++. 
+ 
+3.7    Reference: 
+• Java tutorial:   http://www.dickbaldwin.com/java 
+•   Example code, their explanations and corresponding figures for this handout are taken from 
+D:\examples> javac InputOutputTest.java 
+D:\examples> java InputOutputTest 
+Square:144 
+D:\examples>_ 
+‐ XC:\ WINDOWS\system32\cmd.exe
+ 12 
+      OK  
+           Cancel
+  ? 
+Enter the number
+XInput 
+      OK  
+           Cancel
+Square:144 
+XMessage 
+i
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 27 
+the book JAVA A Lab Course by Umair Javed. This material is available just for the use of 
+VU students of the course Web Design and Development and not for any other commercial 
+purpose without the consent of author. 
+ 
+Note: Coding exercises in working condition for this lecture are also available on“Downloads” 
+section of LMS. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 28

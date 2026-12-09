@@ -1,0 +1,269 @@
+Lecture 9: Abstract Classes and Interfaces 
+ 
+9.1    Problem and Requirements 
+ 
+Before  moving  on  to  abstract  classes,  first  examine  the  following  class  hierarchy  shown 
+below:                                   
+  
+• Suppose that in order to exploit polymorphism, we specify that 2-D objects must be able to 
+compute their area. 
+ 
+o All 2-D classes must respond to area() message. 
+ 
+• How do we ensure that? 
+ 
+o Define area method in class Shape 
+o Force the subclasses of Shape to respond area() message 
+ 
+• Java’s provides us two solutions to handle such problem 
+ 
+o Abstract Classes 
+o Interfaces 
+9.2    Abstract Classes 
+ 
+Abstract classes are used to define only part of an implementation. Because, information is not 
+complete therefore an abstract class cannot be instantiate. However, like regular classes, they can 
+also contain instance variables and methods that are fully implemented. The class that inherits 
+from abstract class is responsible to provide details. 
+ 
+Any class with an abstract method (a method has no implementation  similar to pure virtual 
+function in C++) must be declared abstract, yet you can declare a class abstract that has no 
+abstract method. 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 83 
+If subclass overrides all abstract methods of the superclass, than it becomes a concrete (a class 
+whose object can be instantiate) class otherwise we have to declare it as abstract or we cannot 
+compile it.   
+The most important aspect of abstract class is that reference of an abstract class can point to 
+the object of concrete classes. 
+ 
+Code Example of Abstract Classes 
+ 
+The Shape class contains an abstract method calculateArea() with no definition. 
+ 
+ 
+public abstract class Shape{ 
+public abstract void calculateArea(); 
+} 
+ 
+ 
+Class Circle extends from abstract Shape class, therefore to become concrete class it 
+must provides the definition of calculateArea() method.   
+public class Circle extends Shape { 
+private int x, y;  
+private int radius;  
+ 
+public Circle() { 
+x = 5; 
+y = 5; 
+radius = 10; 
+} 
+ 
+// providing definition of abstract method  
+public void calculateArea () { 
+double area = 3.14 * (radius * radius);  
+System.out.println(“Area: ” + area); 
+} 
+}//end of class 
+The Test class contains main method. Inside main, a reference s of abstract Shape class is created. 
+This reference can point to Circle (subclass of abstract class Shape) class object as it is a 
+concrete class. With the help of reference,  method  calculateArea() can be invoked of Circle 
+class. This is all shown in the form of code below: 
+ 
+public class Test { 
+public static void main(String args[]){ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 84 
+//can only create references of A.C.  
+ 
+Shape s = null; 
+ 
+//Shape s1 = new Shape(); //cannot instantiate 
+//abstract class reference can point to concrete subclass 
+s = new Circle(); 
+s.calculateArea(); 
+} 
+}//end of class 
+ 
+The compilation and execution of the above program is shown below: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+9.3    Interfaces 
+ 
+As we seen one possible java’s solution to problem discussed in start of the tutorial. The second 
+possible java’s solution is Interfaces. 
+ 
+Interfaces are special java type which contains only a set of method prototypes, but does not provide 
+the implementation for these prototypes. All the methods inside an interface are abstract by default 
+thus an interface is tantamount to a pure abstract class - a class with zero implementation. Interface 
+can also contains static final constants   
+9.3.1  Defining an Interface 
+ 
+Keyword interface is used instead of class as shown below: 
+ 
+ 
+D:\examples\abstract> javac Shape.java 
+D:\examples\abstract> javac Circle.java 
+D:\examples\abstract> javac Test.java 
+D:\examples\abstract> java Test 
+Area:314.0 
+D:\examples\abstract> 
+‐ XC:\WINDOWS\system32\cmd.exe
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 85 
+public interface Speaker{ 
+public void speak(); 
+} 
+ 
+9.3.2  Implementing (using) Interface 
+ 
+Classes  implement  interfaces.  Implementing  an  interface  is  like  signing  a  contract.  A 
+class  that  implements  an  interface  will  have  to  provide  the  definition  of  all  the  methods 
+that  are  present   inside   an  interface.   If  the  class  does  not  provide   definitions   of  all 
+methods,  the  class  would  not  compile.  We  have  to  declare  it  as  an  abstract  class  in  order 
+to get it compiled. 
+ 
+Relationship between a class and interface is equivalent to “responds to” while “is a” 
+relationship exists in inheritance. 
+ 
+Code Example of Defining & Implementing an Interface The interface Printable contains print() 
+method.  
+public interface Printable{ 
+public void print(); 
+} 
+ 
+ 
+ 
+Class Student is implementing the interface  Printable.  Note the use of keyword 
+implements after the class name. Student class has to provide the definition of print method 
+or we are unable to compile.  
+ 
+The code snippet of student class is given below: 
+ 
+public class Student implements Printable { 
+private String name; 
+private String address; 
+public String toString () { 
+return "name:"+name +" address:"+address; 
+} 
+//providing definition of interface’s print method 
+public void print() { 
+System.out.println("Name:" +name+" address"+address); 
+} 
+}//end of class 
+ 
+9.4    Interface Characteristics 
+ 
+Similar  to  abstract  class,  interfaces  imposes  a  design  structure  on  any  class  that  uses  the 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 86 
+interface.  Contrary  to  inheritance,  a  class  can  implement  more  than  one  interfaces.  To  
+do this separate the interface names with comma. This is java’s way of multiple inheritance. 
+ 
+class Circle implements Drawable , Printable { ………. } 
+ 
+Objects of interfaces also cannot be 
+instantiated. 
+ 
+Speaker s = new Speaker(); // not compile 
+ 
+However, a reference of interface can be created to point any of its implementation class. This 
+is interface based polymorphism. 
+ 
+Code Example: Interface based polymorphism 
+ 
+Interface Speaker is implemented by three classes Politician, Coach and Lecturer. Code snippets 
+of all these three classes are show below:   
+public class Politician implements Speaker{ 
+public void speak(){  
+System.out.println(“Politics Talks”); 
+} 
+} 
+ 
+public class Coach implements Speaker{  
+public void speak(){  
+System.out.println(“Sports Talks”); 
+} 
+} 
+ 
+ 
+public class Lecturer implements Speaker{ 
+public void speak(){ 
+System.out.println(“Web Design and Development Talks”); 
+} 
+} 
+As usual, Test class contains main method. Inside main, a reference sp is created of Speaker 
+class. Later, this reference is used to point to the objects of Politician, Coach and Lecturer class. 
+On calling speak method with the help of sp, will invoke the method of a class to which sp is 
+pointing.  
+public class Test{ 
+public static void main (String args[ ]) {  
+Speaker sp = null; 
+System.out.println("sp pointing to Politician"); 
+sp = new Politician(); 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 87 
+sp.speak(); 
+System.out.println("sp pointing to Coach"); 
+sp = new Coach(); 
+sp.speak(); 
+System.out.println("sp pointing to Lecturer"); 
+sp = new Lecturer(); 
+sp.speak(); 
+} 
+} 
+The compilation and execution of the above program is shown below: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+9.5 References 
+•   Example code, their explanations and corresponding figures for this handout are taken 
+from the book JAVA A Lab Course by Umair Javed. This material is available just for 
+the use of VU students of the course Web Design and Development and not for any other 
+commercial purpose without the consent of author. 
+ 
+Note: Coding exercises in working condition for this lecture are also available on “Downloads” 
+section of LMS. 
+D:\examples\interface\polymorphism> javac Speaker.java 
+D:\examples\interface\polymorphism> javac Politician.java 
+D:\examples\interface\polymorphism> javac Coach.java 
+D:\examples\interface\polymorphism> javac Lecturer.java 
+D:\examples\interface\polymorphism> javac Test.java 
+D:\examples\interface\polymorphism> java Test 
+sp pointing to Politician 
+Politics Talk 
+sp pointing to Coach 
+Sports Talk 
+sp pointing to Lecturer 
+Web design and Development Talks 
+‐ XC:\WINDOWS\system32\cmd.exe 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 88

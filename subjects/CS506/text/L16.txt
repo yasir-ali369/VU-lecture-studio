@@ -1,0 +1,485 @@
+Lecture 16: Result Set 
+ 
+This handout  will familiarize you with another  technique  of inserting,  updating  & deleting 
+rows. Before moving on, first we look at ResultSet. 
+ 
+16.1  ResultSet 
+ 
+• A ResultSet contains the results of the SQL query 
+ 
+o Represented by a table with rows and columns 
+o Maintains a cursor pointing to its current row of data. 
+o Initially the cursor positioned before the row (0). 
+o First row has index 1 
+ 
+ 
+16.1.1 Default ResultSet 
+ 
+• A  default   ResultSet object   is  not  updatable   and  has  a  cursor   that  moves 
+forward only. 
+• You can iterate over through it only once and only from the first row to last row. 
+• Until now, we have worked & used it in various examples. 
+• For a quick overview, here how we create a default ResultSet object. 
+String sql = “SELECT * FROM Person”; PreparedStatement pStmt = 
+con.prepareStatement(sql); ResultSet rs = pStmt.executeQuery( ); 
+16.1.2 Useful ResultSet’s Methods 
+ 
+Following methods are used often to work with default ResultSet object. We already seen and 
+used some of them in code examples. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 144 
+16.1.2.1  next( ) 
+ 
+• Attempts to move to the next row in the ResultSet, if available 
+• The  next() method  returns  true or  false depending  upon  whether  the  next row is 
+available (exist) or not. 
+• Before  retrieving  any  data  from  ResultSet,  always  remember  to  call  next()at 
+least once because initially cursor is positioned before first row.   
+16.1.2.2  getters 
+ 
+• To retrieve the data of the column of the current row you need to use the various getters 
+provided by the ResultSet 
+• These getters return the value from the column by specifying column name or column index. 
+• For example, if the column name is “Name” and this column has index 3 in the  ResultSet 
+object, then we can retrieve the values by using one of the following methods: 
+• String name = rs.getString(“Name”); 
+• String name = rs.getString(3); 
+• These getter methods are also available for other types like getInt( ), getDouble( ) etc. 
+Consult the Java API documentation for more references.  
+Note: Remember that first column has an index 1, NOT zero (0).   
+16.1.2.3  close( ) 
+ 
+• Used to release the JDBC and database resources 
+• The ResultSet is implicitly closed when the associated Statement object executes a new 
+query or closed by method call. 
+ 
+ 
+16.1.2.4  Updatable and/or Scrollable ResultSet 
+ 
+• It is possible to produce ResultSet objects that are scrollable and/or updatable (since JDK 
+1.2) 
+• With the help of such ResultSet, it is possible to move forward as well as backward with in 
+ResultSet object. 
+• Another  advantage  is,  rows  can  be  inserted,  updated  or  deleted  by  using  updatable 
+ResultSet object. 
+ 
+ 
+16.1.2.5  Creating Updatable & Scrollable ResultSet 
+ 
+The following code fragment, illustrates how to make a ResultSet object that is scrollable and 
+updatable. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 145 
+ 
+String sql = “SELECT * FROM Person”; PreparedStatement pStmt = 
+con.prepareStatement(sql, ResultSet.TYPE_SCROLL_INSENSITIVE, 
+ResultSet.CONCUR_UPDATABLE); 
+ResultSet rs = pStmt.executeQuery( );   
+Two  constants  have  been  used  of  ResultSet  class  for  producing  a  ResultSet  rs that  is 
+scrollable, will not show changes made by others and will be updatable 
+ 
+16.1.2.6  previous( ) 
+ 
+• Moves the cursor to the previous row in the ResultSet object, if available 
+• Returns true if cursor is on a valid row, false it is off the result set. 
+• Throws exception if result type is TYPE_FORWARD_ONLY.  
+Example Code 16.1: Use of previous ( ), next( ) & various getters methods 
+ 
+The ResultSetEx.java shows the use of previous, next and getters methods. We are using the 
+same Person table of PersonInfo database, the one we had created earlier in this example and 
+later on. 
+ 
+1. // File ResultSetEx.java 
+2. import java.sql.*; 
+3. public class ResultSetEx { 
+4. public static void main (String args[ ]) { 
+5. try { 
+6. //Step 2: load driver 
+7. Class.forName(“sun.jdbc.odbc.JdbcOdbcDriver”); 
+8. //Step 3: define the connection URL 
+9. String url = “jdbc:odbc:personDSN”; 
+10. //Step 4: establish the connection 
+11. Connection con = DriverManager.getConnection(url); 
+12.//Step 5: creating PrepareStatement by passing sql and 
+13.//ResultSet’s constants so that the ResultSet that will 
+14.//produce as a result of executing query will be 
+15.//scrollable & updatable 
+16.String sql = “SELECT * FROM Person”; 
+17.PreparedStatement pStmt = con.prepareStatement(sql, ResultSet.TYPE_SCROLL_INSENSITIVE, 
+ResultSet.CONCUR_UPDATABLE); 
+20 //Step 6: execute the query 
+21 ResultSet rs = pStmt.executeQuery(); 
+22 // moving cursor forward i.e. first row 
+23 rs.next( ); 
+24 // printing column “name” value of current row (first) 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 146 
+25 System.out.println(“moving cursor forward”); 
+26 String name = rs.getString(“Name”); 
+27 System.out.println(name); 
+28 // moving cursor forward i.e. on to second row 
+29 rs.next( ); 
+     30 // moving cursor backward i.e to first row 
+31 rs.previous( ); 
+32.// printing column “name” value of current row (first) 
+33.System.out.println(“moving cursor forward”); 
+34.name = rs.getString(“Name”); 
+35.System.out.println(name); 
+36.//Step 8: close the connection 
+37.con.close(); 
+38.}catch(Exception sqlEx){ 
+39.System.out.println(sqlEx); 
+40.} 
+41.} // end main  
+42.} // end class 
+ 
+ 
+Compile & Execute:  
+The sample output is given below: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+16.1.2.7  absolute(int) 
+ 
+• Moves the cursor to the given row number in the ResultSet object. 
+• If given row number is positive, moves the cursor forward with respect to beginning of the 
+result set. 
+• If the given row number is negative, the cursor moves to the absolute row position with 
+respect to the end of the result set. 
+• For example, calling absolute(-1) positions the cursor on the last row; calling absolute(-2) 
+moves the cursor to next-to-last row, and so on. 
+• Throws Exception if ResultSet type is TYPE_FORWARD_ONLY   
+D:\examples\jdbc> javac ResultSetEx.java 
+D:\examples\jdbc> java ResultSetEx 
+moving curson forward 
+ali 
+moving cursor backward 
+ali 
+‐ XC:\WINDOWS\system32\cmd.exe
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 147 
+16.1.2.8  updaters (for primitives, String and Object) 
+ 
+• Used to update the column values in the current row or in insert row (discuss later) 
+• Do not update the underlying database  
+ 
+• Each update method is overloaded; one that takes column name while other takes column 
+index. For example String updater are available as: 
+ 
+updateString(String columnName, String value) 
+updateString(String columnIndex, String value) 
+16.1.2.9  updateRow( ) 
+ 
+• Updates the underlying database with new contents of the current row of this ResultSet 
+object  
+Example Code 16.2: Updating values in existing rows 
+ 
+The  following  code   example  updates  the  Name column  in  the  second  row  of  the 
+ResultSet object  rs and  then  uses  the  method  updateRow to  update  the  Person  table  in 
+database. 
+ 
+This code is the modification of the last one. Changes made are shown in bold face. 
+ 
+1. // File ResultSetEx.java 
+2. import java.sql.*; 
+3. public class ResultSetEx { 
+4. public static void main (String args[ ]) { 
+5. try { 
+6. //Step 2: load driver 
+7. Class.forName(“sun.jdbc.odbc.JdbcOdbcDriver”); 
+8. //Step 3: define the connection URL 
+9. String url = “jdbc:odbc:personDSN”; 
+10.//Step 4: establish the connection 
+11.Connection con = DriverManager.getConnection(url); 
+12.//Step 5: create PrepareStatement by passing sql and 
+13.// ResultSet appropriate fields 
+14.String sql =       “SELECT * FROM Person”; 
+15.PreparedStatement pStmt = con.prepareStatement(sql, 
+16.ResultSet.TYPE_SCROLL_INSENSITIVE, 
+17.ResultSet.CONCUR_UPDATABLE); 
+18.//Step 6: execute the query 
+19.ResultSet rs = pStmt.executeQuery(); 
+20.// moving cursor to second row 
+21.rs.absolute(2); 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 148 
+22.// update address column of 2nd row in rs 
+23.rs.updateString(“Address”, “model town”); 
+24.// update the row in database 
+25.rs.updateRow( ); 
+26.//Step 8: close the connection 
+27.con.close(); 
+28.}catch(Exception sqlEx){ 
+29.System.out.println(sqlEx); 
+30.} 
+31.} // end main  
+32.} // end class 
+ 
+ 
+Compile & Execute 
+ 
+Given below are two states of Person table. Notice that address of 2nd row is updated. 
+ 
+Person table: Before execution                        
+ 
+Person table: After execution 
+                                
+ 
+ 
+ 
+16.1.2.10moveToInsertRow(int) 
+ 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 149 
+• An updatable resultset object has a special row associate with it i.e. insert row 
+• Insert row - a buffer, where a new row may be constructed by calling updater methods. 
+• Doesn’t insert the row into a result set or into a database. 
+• For example, initially cursor is positioned on the first row as shown in the diagram: 
+ 
+ 
+ 
+ 
+ 
+• By calling moveToInsertRow( ), the cursor is moved to insert row as shown below: 
+ 
+ 
+ 
+ 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 150 
+• Now, by calling various updaters, we can insert values into the columns of insert row as 
+shown below. 
+ 
+ 
+16.1.2.11   insertRow( ) 
+ 
+• Inserts the contents of the current row into this ResultSet object and into the database too. 
+• Moves the cursor back to the position where it was before calling 
+moveToInsertRow() 
+• This is shown in the given below diagram 
+ 
+Note:  The  cursor  must  be  on  the  insert  row  before  calling   this  method or  exception 
+would be raised.  
+Example Code 16. 3: Inserting new row 
+ 
+The following code example illustrates how to add/insert new row into the 
+ResultSet as well into the database. 
+ 
+This code is the modification of the last one. Changes made are shown in bold face. 
+ 
+1. // File ResultSetEx.java 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 151 
+2. import java.sql.*; 
+3. public class ResultSetEx { 
+4. public static void main (String args[ ]) { 
+5. try { 
+6. //Step 2: load driver 
+7. Class.forName(“sun.jdbc.odbc.JdbcOdbcDriver”); 
+ 
+8. //Step 3: define the connection URL 
+9. String url = “jdbc:odbc:personDSN”; 
+ 
+10.//Step 4: establish the connection 
+11.Connection con = DriverManager.getConnection(url); 
+ 
+12.//Step 5: create PrepareStatement by passing sql and 
+13.// ResultSet appropriate fields 
+14.String sql = “SELECT * FROM Person”; 
+15.PreparedStatement pStmt = con.prepareStatement(sql, ResultSet.TYPE_SCROLL_INSENSITIVE, 
+ResultSet.CONCUR_UPDATABLE); 
+18.//Step 6: execute the query 
+ 
+19.ResultSet rs = pStmt.executeQuery(); 
+20.// moving cursor to insert row 
+21.rs.moveToInsertRow(); 
+22.// updating values in insert row 
+23.rs.updateString( “Name” , “imitiaz” ); 
+24.rs.updateString( “Address” , “cantt” ); 
+25.rs.updateString( “phoneNum” , “9201211” ); 
+26.// inserting row in resultset & into database 
+27.rs.insertRow( ); 
+28.//Step 8: close the connection 
+29.con.close(); 
+30.}catch(Exception sqlEx){ 
+31.System.out.println(sqlEx); 
+32.} 
+33.} // end main 
+34.} // end class 
+ 
+Compile & Execute 
+ 
+Given below are two states of Person table. Note that after executing program, a newly added row 
+is present. 
+ 
+ 
+ 
+ 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 152 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Person table: Before execution 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Person table: After execution 
+ 
+ 
+16.1.2.12 last( ) & first( ) 
+ 
+• Moves the cursor to the last & first row of the ResultSet object respectively. 
+• Throws exception if the ResultSet is TYPE_FORWARD_ONLY 
+16.1.2.13 getRow( ) 
+• Returns the current row number 
+• As mentioned earlier, the first row has index 1 and so on.   
+16.1.2.14 deleteRow( ) 
+• Deletes the current row from this ResultSet object and from the underlying database. 
+• Throws exception if the cursor is on the insert row. 
+Example Code 16. 4: Deleting existing row 
+The given below example  code shows the usage of last(  ), getRow( )and 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 153 
+deleteRow( ) method. 
+ 
+This code is also the modification of the last one. Changes made are shown in bold face.  
+1. // File ResultSetEx.java 
+2. import java.sql.*; 
+3. public class ResultSetEx { 
+4. public static void main (String args[ ]) { 
+5. try { 
+ 
+6. //Step 2: load driver 
+7. Class.forName(“sun.jdbc.odbc.JdbcOdbcDriver”); 
+ 
+8. //Step 3: define the connection URL 
+9. String url = “jdbc:odbc:personDSN”; 
+ 
+10. //Step 4: establish the connection 
+11. Connection con = DriverManager.getConnection(url); 
+ 
+12. //Step 5: create PrepareStatement by passing sql and 
+ 
+13. // ResultSet appropriate fields 
+14. String sql = “SELECT * FROM Person”; 
+ 
+15. PreparedStatement pStmt = con.prepareStatement(sql, 
+ 
+16. ResultSet.TYPE_SCROLL_INSENSITIVE, 
+17. ResultSet.CONCUR_UPDATABLE); 
+ 
+18. //Step 6: execute the query 
+19. ResultSet rs = pStmt.executeQuery(); 
+ 
+20. // moves to last row of the resultset 
+21. rs.last(); 
+ 
+22. // retrieving the current row number 
+23. int rNo = rs.getRow(); 
+ 
+24. System.out.println(“current row number” + rNo); 
+ 
+25. // delete current row from rs & db i.e. 4 because 
+26. // previously we have called last() method 
+27. rs.deleteRow( ); 
+28. //Step 8: close the connection 
+29. con.close(); 
+30. }catch(Exception sqlEx){ 
+31. System.out.println(sqlEx); 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 154 
+32. } 
+ 
+33. } // end main 
+34. } // end class  
+Compile & Execute 
+The first diagram shows the Person table before execution. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Person table: Before execution 
+Execution  program  from  command  prompt  will  result  in  displaying  current  row  number  on 
+console. This can be confirmed from following diagram. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Executing Program from Command Prompt 
+ 
+After execution, the last row (4) is deleted from ResultSet as well as from 
+database. The Person table is shown after execution 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+                    Person table: After execution 
+D:\examples\jdbc> javac JdbcEx.java 
+D:\examples\jdbc> java JdbcEx 
+curr ro no: 4 
+‐ XC:\WINDOWS\system32\cmd.exe
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 155 
+16.2  References: 
+•   Entire material for this handout is taken from the book JAVA A Lab Course by Umair 
+Javed. This material  is available  just for the use of VU students  of the course  Web 
+Design and Development and not for any other commercial purpose without the consent 
+of author.   
+ 
+Note: Coding exercises in working condition for this lecture are also available on “Downloads” 
+section of LMS. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 156

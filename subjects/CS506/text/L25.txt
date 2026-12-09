@@ -1,0 +1,342 @@
+Lecture 25: Web Application Development 
+25.1  Introduction 
+ 
+Because of the wide spread use of internet, web based applications are becoming vital part of 
+IT infrastructure of large  organizations. For example  web  based  employee performance 
+management   systems   are  used   by  organizations   for  weekly   or  monthly   reviews   of 
+employees.  On the other hand online course registration  and examination  systems can allow 
+students to study while staying at their homes.   
+25.2  Web Applications 
+ 
+In  general  a  web  application  is  a  piece  of  code  running  at  the  server  which  facilitates  a 
+remote  user  connected  to  web  server  through  HTTP  protocol.  HTTP  protocol  follows 
+stateless Request-Response communication model. Client (usually a web-browser) sends a request 
+to Server, which sends back appropriate response or error message. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+A
+ Typical Web 
+Application 
+ 
+A  web  server  is  software  which  provides  users,  access  to  the  services  that  are  present  on 
+the  internet.  These  servers  can  provide  support  for  many  protocols  used  over  internet  or 
+intranet like HTTP, FTP, telnet etc   
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 232 
+25.3  HTTP Basics 
+ 
+A protocol defines the method and way of communication between two parties. For example 
+when we talk to our teacher we use a certain way which is different from the way that we adopt 
+with our friends or parents. Similarly there are many different protocols used by computers to 
+communicate with each other depending on applications. 
+ 
+For example an Echo Server only listens to incoming name messages and sends back hello 
+message, while HTTP protocol uses various types of request-response messages. 
+ 
+HTTP Communication 
+Model 
+ 
+25.3.1 Parts of an HTTP request 
+ 
+• Request Method: It tells the server the type of action that a client wants to perform 
+• URI: Uniform Resource Indicator specifies the address of required document or resource 
+•  Header   Fields:   Optional   headers   can  be  used   by  client   to  tell  server   extra 
+information about request e.g. client software and content type that it understands. 
+ 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 233 
+ 
+HTTP Request 
+Example 
+ 
+• Body: Contains data sent by client to the server 
+•   Other request headers like FROM (email of the person responsible for request) and VIA 
+(used by gateways and proxies to show intermediate sites the request passes) can also be 
+used. 
+• Request Parameters 
+o Request can also contain addition information in form of request parameters 
+ In URL as query string e.g. 
+ http://www.gmail.com/register?name=ali&state=punjab 
+ As part of request body (see Figure 3) 
+ 
+ 
+ 
+25.3.2 Parts of HTTP response 
+ 
+• Result Code: A numeric status code and its description. 
+•  Header Fields: Servers use these fields to tell client about server information like 
+configurations and software etc. 
+• Body: Data sent by server as part of response that is finally seen by the user. 
+ 
+   
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 234 
+ 
+Figure 4: HTTP Response 
+Example   
+25.3.3 HTTP Response Codes 
+ 
+•   An HTTP Response code tell the client about the state of the response i.e. whether it’s a 
+valid response or some error has occurred etc. HTTP Response codes fall  into five general 
+categories 
+ 
+o 100-199 
+ Codes in the 100s are informational, indicating that the client should 
+respond with some other action. 
+ 100: Continue with partial request.   
+o 200-299 
+ Values in the 200s signify that the request was successful. 
+ 200: Means everything is fine.   
+o 300-399 
+ Values in the 300s are used for files that have moved and usually include 
+a Location header indicating the new address. 
+ 300: Document requested can be found several places; they'll be listed in 
+the returned document. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 235 
+o 400-499 
+ Values in the 400s indicate an error by the client. 
+ 404: Indicates that the requested resource is not available. 
+ 401: Indicates that the request requires HTTP authentication. 
+ 403: Indicates that access to the requested resource has been denied.   
+o 500-599 
+ Codes in the 500s signify an error by the server. 
+ 503: Indicates that the HTTP server is temporarily overloaded and unable 
+to handle the request. 
+ 
+ 
+ 
+404: Indicates That The Requested Resource Is Not Available 
+ 
+ 
+ 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 236 
+ 
+ 
+401: Indicates That Request Requires HTTP Authentication 
+ 
+ 
+25.4  Server Side Programming 
+ 
+Web server pages can be either static pages or dynamic pages. A static web page is a simple 
+HTML (Hyper Text Transfer Language) file. When a client requests an HTML page the server 
+simple sends back response with the required page. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+   
+ 
+ 
+ 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 237 
+ 
+Static Web Page Request And Response 
+ 
+An example of static web page is given below 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+While in case of dynamic web page s server executes an application which generates HTML 
+web pages according to specific requests coming from client. These dynamically generated web 
+pages are sent back to client with the response. 
+ 
+ 
+ 
+ 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 238 
+25.4.1 Why build Pages Dynamically? 
+ 
+We need to create dynamic web pages when the content of site changes frequently and client specific 
+response is required. Some of the scenarios are listed below 
+ 
+• The web page is based on data submitted by the user e.g. results page from search engines 
+and order confirmation pages at on line stores. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 239 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+•   The Web page is derived from data that changes frequently e.g. a weather report or news 
+headlines page. 
+ 
+ 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 240 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+•   The Web page uses information from databases or other server-side resources e.g. an e- 
+commerce  site could use a servlet to build a Web page that lists the current price and 
+availability of each item that is for sale. 
+ 
+ 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 241 
+ 
+ 
+Server side programming involves 
+ 
+• Using technologies for developing web pages that include dynamic content. 
+• Developing   web  based  applications   which  can  produce  web  pages  that  contain 
+information that is connection-dependent or time-dependent.   
+25.4.2 Dynamic Web Content Technologies Evolution 
+  
+Dynamic web content development technologies have evolved through time in speed, security, 
+ease of use and complexity. Initially C based CGI programs were on the server. Then template 
+based technologies like ASP and PHP were then introduced which allowed ease of use for 
+designing complex web pages. Sun Java introduced Servlets and JSP that provided more speed and 
+security as well as better tools for web page creation. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 242 
+ 
+ 
+ 
+ 
+Dynamic Web Content Technologies 
+Evolution 
+ 
+25.5  Layers & Web Application 
+  
+Normally web applications are partitioned into logical layers. Each layer performs a specific 
+functionality which should not be mixed with other layers. Layers are isolated from each other to 
+reduce coupling between them but they provide interfaces to communicate with each other. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 243 
+ 
+ 
+ 
+Simplified View Of A Web Application And 
+Its Layers   
+25.5.1 Presentation Layer: 
+ 
+•   Provides a user interface for client to interact with application. This is the only part of 
+application visible to client.  
+ 
+25.5.2 Business Layer 
+ 
+•   The business or service layer implements the actual business logic or functionality of the 
+application. For example in case of online shopping systems this layer handles transaction 
+management.   
+25.5.3 Data Layer 
+ 
+•   This layer consists of objects that represent real-world business objects such as an Order, 
+OrderLineItem, Product, and so on.   
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 244 
+25.6  Java - Web Application Technologies 
+ 
+There are several Java technologies available for web application development which includes Java 
+Servlets, JavaServer Pages, and JavaServer Faces etc.  
+ 
+ 
+Java Web Application Technologies 
+(Presentation/Web Tier)   
+ 
+25.7  References: 
+ 
+• Java, A Practical Guide by Umair Javed. 
+• Java tutorial by Sun: http://java.sun.com/docs/books/tutorial/ . 
+ 
+Note: Coding exercises in working condition for this lecture are also available on “Downloads” 
+section of LMS. 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 245

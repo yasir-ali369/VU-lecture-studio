@@ -1,0 +1,419 @@
+Lecture 6: Collections 
+  
+A collection represents group of objects know as its elements. Java has a built-in support for 
+collections. Collection classes  are similar  to STL in C++. An advantage of a collection over 
+an array is that you don’t need to know the eventual size of the collection in order to add objects to 
+it. The java.util package provides a set of collection classes that helps a programmer in number of 
+ways. 
+ 
+6.1    Collections Design 
+  
+All classes almost provides same methods like get (), size (), isEmpty() etc. These methods will 
+return  the object  stored  in it, number  of objects  stored  and whether  collection  contains an 
+object or not respectively. 
+ 
+ 
+Java  collections  are  capable  of  storing  any  kind  of  objects.  Collections  store  references  to 
+objects.  This  is  similar  to  using  a  void*  in  C.  therefore  down  casting  is  required  to  get  the 
+actual type. For example, if string in stored in a collection then to get it back, we write   
+String element = (String)arraylist.get(i); 
+ 
+6.2    Collection messages 
+ 
+Some basic messages (methods) are: 
+ 
+• Constructor 
+o creates a collection with no elements. 
+• int size() 
+o returns the number of elements in a collection. 
+• boolean add(Object) 
+o adds a new element in the collection. 
+o returns true if the element is added successfully false otherwise. 
+• boolean isEmpty() 
+o returns true if this collection contains no element false otherwise. 
+• boolean contains(Object) 
+o returns true if this collection contains the specified element by using iterative 
+search. 
+• boolean remove(Object) 
+o removes a single instance of the specified element from this collection, if it is 
+present . 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 46 
+6.3    Array List 
+ 
+It’s  like  a  resizable  array.  Array  List  actually  comes  as  a  replacement  the  old  “Vector” 
+collection. As we add or remove elements into or from it, it grows or shrinks over time. 
+6.3.1   Useful Methods 
+ 
+• add (Object) 
+o With the help of this method, any object can be added into Array List because 
+Object is the superclass of all classes. 
+o Objects going to add will implicitly up cast. 
+• Object get(int index) 
+ 
+o Returns the element at the specified position in the list 
+o Index ranges from 0 to size()-1 
+o Must cast to appropriate type 
+• remove (int index) 
+ 
+o Removes the element at the specified position in this list. 
+o Shifts any subsequent elements to the left (subtracts one from their indices). 
+• int size( ) 
+ 
+ 
+Example Code: Using Array List class 
+ 
+We’ll store Student objects in the Array List. We are using the same student class which we built in 
+previous lectures/handouts.  
+We’ll add three student objects and later prints all the student objects after retrieving them from 
+Array List. Let’s look at the code: 
+ 
+ 
+import java.util.*; 
+public class ArrayListTest { 
+public static void main(String[] args) { 
+ 
+// creating arrayList object by calling constructor 
+ArrayList<Student> al= new ArrayList<Student>(); 
+ 
+// creating three Student objects  
+Student s1 = new Student (“ali” , 1);  
+Student s2 = new Student (“saad” , 2);  
+Student s3 = new Student (“raza” , 3); 
+// adding elements (Student objects) into arralylist 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 47 
+ al.add(s1); 
+al.add(s2); 
+al.add(s3); 
+ 
+// checking whether arraylist is empty or not Boolean 
+b = al.isEmpty ();  
+if (b == true) {  
+System.out.println(“arraylist is empty”); 
+}  
+else { 
+int size = al.size(); 
+System.out.println(“arraylist size: ” + size); 
+} 
+ 
+// using loop to iterate. Loops starts from 0 to one 
+// less than size 
+for (int i=0; i<al.size(); i++ ){ 
+// retrieving object from arraylist 
+Student s = (Student) al.get(i); 
+// calling student class print method  
+s.print(); 
+} // end for loop 
+} // end main 
+} // end class 
+ 
+Output 
+   
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+6.4 HashMap 
+  
+Store elements in the form of key- value pair form. A key is associated with each object that is stored. 
+This allows fast retrieval of that object. Keys are unique. 
+D:\examples\collections> javac TestArrayList.java 
+D:\examples\collections> java TestArrayList 
+arraylist size: 3 
+Student name:ali, roll no:1 
+Student name:saad, roll no:2 
+Student name:raza, roll no:3
+‐ XC:\ WINDOWS\system32\cmd.exe
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 48 
+ 
+6.4.1  Useful Methods 
+• put(Object key, Object Value) 
+ 
+o Keys  &  Values  are  stored  in  the  form  of  objects  (implicit up  casting  is 
+performed). 
+o Associates the specified value with the specified key in this map. 
+o If the  map  previously contained a mapping  for  this  key,  the  old  value  is 
+replaced. 
+• Object get(Object key) 
+o Returns  the value to which the specified  key is mapped  in this identity  hash 
+map, or null if the map contains no mapping for this key. 
+o Must downcast to appropriate type when used 
+• int size( ) 
+ 
+Example Code: using HashMap class  
+In this example code, we’ll store Student objects as values and their rollnos in the form of strings as 
+keys. Same Student class is used. The code is: 
+ 
+import java.util.*; 
+public class HashMapTest { 
+public static void main(String[] args) { 
+// creating HashMap object 
+HashMap <String, Student> h =new HashMap<String, Student>(); 
+// creating Student objects 
+Student s1 = new Student ("ali" , 1); 
+Student s2 = new Student ("saad" , 2);  
+Student s3 = new Student ("raza" , 6); 
+ 
+// adding elements (Student objects) where roll nos 
+// are stored as keys and student objects as values 
+h.put("one",s1); 
+h.put("two",S2); 
+h.put("three", S3); 
+// checking whether hashmap is empty or not  
+boolean b = h.isEmpty (); 
+if (b == true) { 
+System.out.println(“hashmap is empty”);  
+}  
+else { 
+int size = h.size();  
+System.out.println(“hashmap size: ” + size); 
+} 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 49 
+// retrieving student object against rollno two and 
+// performing downcasting 
+Student s = (Student) h.get(“two”); 
+// calling student’s class print method s.print(); 
+ 
+} // end main 
+} // end class 
+ 
+ 
+Output 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+6.5 References: 
+ 
+• J2SE 5.0 new features: http://java.sun.com/j2se/1.5.0/docs/relnotes/features.html 
+• Technical Article: http://java.sun.com/developer/technicalArticles/releases/j2se15/ 
+• Beginning Java2 by Ivor Horton 
+•   Example code, their explainations and corresponding figures for this handout are taken 
+from the book JAVA A Lab Course by Umair Javed. This material is available just for 
+the use of VU students of the course Web Design and Development and not for any other 
+commercial purpose without the consent of author. 
+ 
+Note: Coding exercises in working condition for this lecture are also available on “Downloads” 
+section of LMS. 
+6.6 Address Book 
+ 
+Warning: It is strongly advised that you have to type the code given in this example by yourself. 
+Do not copy/paste it; most probably you will get unexpected errors that you have never 
+seen. Some bugs are deliberately introduced as well to avoid copy-pasting. TAs will not 
+cooperate with you in debugging such errors.   
+D:\examples\collections> javac TestHashMap.java 
+D:\examples\collections> java TestHashMap 
+hashmap size: 3 
+Student name:saad, roll no:2 
+D:\examples\collections>_ 
+ 
+‐ XC:\ WINDOWS\system32\cmd.exe
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 50 
+6.6.1  Problem 
+ 
+•   We want to build an address book that is capable of storing name, address & phone 
+number of a person. 
+•   Address book provides functionality  in the form of a JOptionPane  based menu. The 
+feature list includes 
+ 
+o Add - to add a new person record 
+o Delete - to delete an existing person record by name 
+o Search - to search a person record by name 
+o Exit - to exit from application 
+• The Address book should also support persistence for person records   
+6.6.2  Approach for Solving Problem 
+ 
+Building a small address book generally involves 3 steps. Let us briefly discuss each step and write 
+a solution code for each step 
+ 
+ 
+6.6.2.1 Step1 - Make PersonInfo class 
+ 
+•   First of all you need to store your desired information for each person. For this you 
+can create a user-defined data type (i.e. a class).  Make a class PersonInfo with name, 
+address and phone number as its attributes. 
+• Write a parameterized constructor for this class. 
+•   Write  print  method  in  Person  class  that  displays  one  person  record  on  a  message 
+dialog box. 
+ 
+The code for PersonInfo class is given below. 
+ 
+import javax.swing.*; 
+class PersonInfo { 
+ 
+String name;  
+String address;  
+String phoneNum; 
+//parameterized constructor 
+public PersonInfo(String n, String a, String p) { 
+name = n; address = a; phoneNum = p; 
+} 
+ 
+//method for displaying person record on GUI  
+public void print( ) {  
+JOptionPane.showMessageDialog(null, “name: ” + name + “address:” +address + “phone no:” + 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 51 
+phoneNum); 
+} 
+} 
+ 
+Note:  Not  declaring  attributes  as  private is  a  bad  approach  but  we  have  done  it  to keep 
+things simple here. 
+6.6.2.2 Step2 - Make Address Book class 
+  
+•   Take the example of daily life; generally address book is used to store more than one 
+person records and we don’t know in advance how many records are going to be added 
+into it. 
+• So,  we  need  some   data  structure that  can  help  us  in  storing more   than  one 
+PersonInfo objects without concerning about its size. 
+• Array List can be used to achieve the above functionality 
+• Create a class Address Book with an ArrayList as its attribute. This arraylist will be used to 
+store   the   information   of   different   persons   in   the   form   of   PersonInfo   Objects. 
+This  class  will  also  provide  addPerson,   deletePerson   &  searchPerson   methods. 
+These  methods  are  used  for  adding  new  person  records,  deleting  an  existing  person 
+record by name and searching among existing person records by name respectively. 
+• Input/Output will be performed through JOptionPane. 
+The code for AddressBook class is 
+import javax.swing.*; 
+import java.util.*; 
+ 
+class AddressBook {  
+ArrayList<PersonInfo> persons; 
+//constructor 
+public AddressBook ( ) { 
+persons = new ArrayList()<PersonInfo>(); 
+} 
+ 
+//add new person record to arraylist after taking input  
+public void addPerson( ) { 
+String name = JOptionPane.showInputDialog(“Enter name”); 
+String add = JOptionPane.showInputDialog(“Enter address”); String pNum = 
+JOptionPane.showInputDialog(“Enter phone no”); 
+//construct new person object 
+PersonInfo p = new PersonInfo(name, add, pNum); 
+//add the above PersonInfo object to arraylist  
+persons.add(p); 
+} 
+//search person record by name by iterating over arraylist  
+public void searchPerson (String n) { 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 52 
+for (int i=0; i< persons.size(); i++) {  
+PersonInfo p = (PersonInfo)persons.get(i);  
+if ( n.equals(p.name) ) { 
+p.print(); 
+} 
+} // end for 
+} // end searchPerson 
+//delete person record by name by iterating over arraylist  
+public void deletePerson (String n) { 
+for (int i=0; i< persons.size(); i++) {  
+PersonInfo p = (PersonInfo)persons.get(i); 
+ if ( n.equals(p.name)) 
+{ 
+persons.remove(i); 
+} 
+} 
+}  
+} // end class 
+The  addperson  method  first  takes  input  for  name,  address  and  phone  number  and  than 
+construct a PersonInfo object by using the recently taken input values. Then the newly 
+constructed object is added to the arraylist - persons. 
+ 
+The searchPerson & deletePerson methods are using the same methodology i.e. first they search 
+the required record by name and then prints his/her detail or delete the record permanently 
+from the ArrayList. 
+ 
+Both the methods are taking string argument, by using this they can perform their search or 
+delete operation. We used for loop for iterating the whole ArrayList. By using the size method 
+of ArrayList, we can control our loop as ArrayList indexes range starts from 0 to one less than 
+size. 
+ 
+Notice  that,  inside  loop  we  retrieve  each  PersonInfo object  by  using  down  casting 
+operation.  After  that  we  compare  each  PersonInfo object’s  name  by  the  one  passed  to these  
+methods  using  equal method  since  Strings are  always  being  compared  using equal method. 
+ 
+Inside if block of searchPerson, print method is called using PersonInfo object that will display  
+person  information on GUI.  On the other  hand,  inside  if block  of deletePerson method,  
+remove  method  of ArrayList class is called  that is used to delete record from persons i.e. 
+ArrayList. 
+6.6.2.3 Step3 - Make Test class (driver program) 
+• This class will contain a main method and an object of AddressBook class. 
+• Build GUI based menu by using switch selection structure 
+• Call appropriate methods of AddressBook class  
+The code for Test class is 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 53 
+ 
+import javax.swing.*; 
+class Test { 
+public static void main (String args[]) {  
+AddressBook ab = new AddressBook(); 
+String input, s; 
+int ch; 
+while (true) { 
+input = JOptionPane.showInputDialog(“Enter 1 to add ” + “\n Enter 2 to Search \n Enter 3 to 
+Delete“ + 
+“\n Enter 4 to Exit”); 
+ch = Integer.parseInt(input); 
+switch (ch) { 
+case 1:  
+ab.addPerson();  
+break; 
+case 2: 
+s = JOptionPane.showInputDialog( “Enter name to search ”);  
+ab.searchPerson(s); 
+break; 
+case 3: 
+s = JOptionPane.showInputDialog( “Enter name to delete ”);  
+ab.deletePerson(s); 
+break; 
+case 4: System.exit(0); 
+} 
+}//end while 
+}//end main 
+} 
+Note that we use infinite while loop that would never end or stop given that our program should 
+only exit when user enters 4 i.e. exit option. 
+ 
+Compile & Execute 
+Compile all three classes and run Test class. Bravo, you successfully completed the all basic 
+three steps. Enjoy!  
+6.7 Reference 
+Entire content for this handout are taken from the book JAVA A Lab Course by Umair Javed. 
+This  material  is  available  just  for  the  use  of  VU  students  of  the  course  Web  Design  and 
+Development and not for any other commercial purpose. 
+ 
+Note: Coding exercises in working condition for this lecture are also available on “Downloads” 
+section of LMS. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 54

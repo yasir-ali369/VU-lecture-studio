@@ -1,0 +1,497 @@
+Lecture 23: Multithreading 
+23.1 Introduction 
+Multithreading is the ability to do multiple things at once within the same application. It provides 
+finer granularity of concurrency. A thread — sometimes called an execution context  or  a 
+lightweight process — is a single sequential  flow of control within a program. 
+  
+Threads are light weight as compared to processes because they take fewer resources then a process. 
+A thread is easy to create and destroy. Threads share the same address space i.e. multiple threads 
+can share the memory variables directly, and therefore may require more complex synchronization 
+logic to avoid deadlocks and starvation. 
+ 
+23.2  Sequential Execution vs. Multithreading 
+ 
+Every   program   has   atleast   one   thread.   Programs   without   multithreading    executes 
+sequentially. That is, after executing one instruction the next instruction in sequence is executed. 
+If a function  is called  then until the completion  of the function  the next instruction is not 
+executed. Similarly if there is a loop then instructions after loop only gets executed when the loop 
+gets completed. Consider the following java program having three loops in it. 
+// File ThreeLoopTest.java  
+public class ThreeLoopTest { 
+public static void main (String args[ ]) { 
+//first loop 
+for (int i=1; i<= 5; i++) 
+System.out.println(“first ” +i); 
+// second loop 
+for (int j=1; j<= 5; j++) 
+System.out.println(“second ” + j); 
+// third loop 
+for (int k=1; k<= 5; k++)  
+System.out.println(“third ” + k); 
+} // end main  
+} // end class 
+ 
+When the program executes, the loops are executed sequentially, one after the other. It generates the 
+following output. 
+ 
+ 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 210 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+‐C:\ WINDOWS\system32\cmd.exe X 
+D:\examples\multithreading> javac ThreeLoopTest.java 
+D:\examples\multithreading> java ThreeLoopTest 
+first job 1 
+first job 2 
+first job 3 
+first job 4 
+first job 5 
+second job 1 
+second job 2 
+second job 3 
+second job 4 
+second job 5 
+third job 1 
+third job 2 
+third job 3 
+third job 4 
+third job 5 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 211 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Note: Each loop has 5 iterations in the ThreeLoopTest program. 
+ 
+However, if we use multithreading — with one thread per loop — the program may generate 
+the following output.   
+Note: Each loop has 10 iterations in the ThreadTest program. Your output can be different from the 
+one given above. 
+ 
+‐C:\WINDOWS\system32\cmd.e X 
+D:\examples\multithreading> java ThreeLoopTest
+first job =1 
+first job =2 
+first job =3 
+first job =4 
+first job =5 
+first job=6 
+first job=7 
+first job=8 
+second job =1 
+third job=1 
+second job =2 
+third job=2 
+second job =3 
+third job=3 
+second job =4 
+third job=4 
+second job =5 
+third job=5 
+second job=6 
+third job=6 
+first job=9 
+second job=7 
+first job=10 
+second job=8 
+second job=9 
+second job=10 
+third job=7 
+third job=8 
+third job=9 
+third job=10  
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 212 
+Notice the difference between the outputs of the two programs. In ThreeLoopTest each loop 
+generated  a sequential  output while in ThreadTest  the output of the loops got intermingled 
+i.e. concurrency took place and loops executed simultaneously. 
+ 
+Let  us  code   our  first   multithreaded  program  and  try  to  learn   how   Java   supports 
+multithreading.   
+23.3  Java Threads 
+ 
+Java includes built-in support for threading. While other languages have threads bolted on to an 
+existing structure i.e. threads were not the part of the original language but latter came into existence 
+as the need arose. 
+ 
+All well known operating systems these days support multithreading. JVM transparently maps Java 
+Threads to their counter-parts in the operating system i.e. OS Threads. JVM allows  threads  in 
+Java to take advantage  of hardware  and operating  system  level advancements. It keeps track 
+of threads and schedules them to get CPU time. Scheduling may be pre-emptive or cooperative. So 
+it is the job of JVM to manage different tasks of thread. Let’s see how we can create threads? 
+ 
+ 
+23.3.1 Creating Threads in Java 
+ 
+There are two approaches to create threads in Java. 
+ 
+• Using Interface 
+• Using Inheritance 
+ 
+Following are the steps to create threads by using Interface: 
+ 
+• Create a class where you want to put some code that can run in parallel with some other 
+code and let that class implement the Runnable interface. 
+• Runnable interface has the run() method therefore provide the implementation for the 
+run() method and put your code that you want to run in parallel here. 
+• Instantiate Thread class object by passing Runnable object in constructor 
+• Start thread by calling start() method 
+ 
+Following are the steps to create threads by using Inheritance: 
+ 
+• Inherit a class from java.lang.Thread class 
+• Override the run() method in the subclass 
+• Instantiate the object of the subclass 
+• Start thread by calling start() method   
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 213 
+23.3.1.1  Threads Creation Steps Using Interface 
+ 
+To write a multithreaded program using Runnable interface, follow these steps: 
+ 
+• Step 1 - Implement the Runnable Interface 
+class Worker implements Runnable   
+• Step 2 - Provide an Implementation of run() method 
+public void run( ){  
+// write thread behavior  
+// code that will be executed by the thread   
+• Step   3   - Instantiate Thread class object by passing Runnable object in the 
+constructor 
+Worker w = new Worker (“first”); Thread t = 
+new Thread (w); 
+ 
+• Step 4 - Start thread by calling start() method 
+t.start();   
+ 
+23.3.1.2  Threads Creation Steps Using Inheritance 
+ 
+ 
+To write a multithreaded program using inheritance from Thread class, follow these steps: 
+ 
+ 
+• Step 1 - Inherit from Thread Class 
+class Worker extends Thread   
+• Step 2 - Override run() method 
+public void run( ){  
+// write thread behavior  
+// code that will execute by thread   
+• Step 3 - Instantiate subclass object 
+Worker w = new Worker(“first”);   
+• Step 4 - Start thread by calling start() method 
+w.start();  
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 214 
+23.4  Three Loops: Multi-Threaded Execution 
+ 
+So far we have explored: 
+ 
+• What is multithreading? 
+• What are Java Threads? 
+• Two ways to write multithreaded Java programs 
+ 
+Now we will re-write the ThreeLoopTest program by using Java Threads. At first we will use the 
+Interface approach and then we will use Inheritance. 
+ 
+Code Example using Interface 
+ 
+// File Worker.java 
+public class Worker implements Runnable { 
+private String job ; 
+//Constructor of Worker class 
+ public Worker (String j ){ 
+job = j; 
+} 
+//Implement run() method of Runnable interface 
+public void run ( ) { 
+for(int i=1; i<= 10; i++)  
+System.out.println(job + " = " + i); 
+} 
+} // end class 
+ 
+ 
+ 
+// File ThreadTest.java  
+public class ThreadTest{ 
+public static void main (String args[ ]){ 
+//instantiate three objects 
+Worker first = new Worker (“first job”);  
+Worker second = new Worker (“second job”);  
+Worker third = new Worker (“third job”); 
+//create three objects of Thread class & passing worker 
+//(runnable) to them 
+Thread t1 = new Thread (first );  
+Thread t2 = new Thread (second);  
+Thread t3 = new Thread (third); 
+//start threads to execute 
+t1.start();  
+t2.start(); 
+ t3.start(); 
+}//end main 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 215 
+} // end class 
+ 
+ 
+ 
+Code Example using Inheritance 
+ 
+Following   code  is  similar  to  the  code  given  above,  but  uses  Inheritance  instead   of 
+interface: 
+ 
+// File Worker.java 
+public class Worker extends Thread{ 
+private String job ; 
+//Constructor of Worker class 
+ public Worker (String j ){ 
+job = j; 
+} 
+//Override run() method of Thread class  
+public void run ( ) { 
+for(int i=1; i<= 10; i++)  
+System.out.println(job + " = " + i); 
+} 
+} // end class 
+ 
+// File ThreadTest.java 
+ 
+public class ThreadTest{ 
+public static void main (String args[ ]) { 
+//instantiate three objects of Worker (Worker class is now 
+//becomes a Thread because it is inheriting from it)class 
+ 
+Worker first = new Worker (“first job”);  
+Worker second = new Worker (“second job”);  
+Worker third = new Worker (“third job”); 
+//start threads to execute  
+first.start();  
+second.start();  
+third.start(); 
+}//end main 
+} // end class 
+ 
+23.5  Thread Priorities 
+ 
+Threads provide a way to write concurrent programs. But on a single CPU, all the threads do not run 
+simultaneously. JVM assigns threads to the CPU based on thread priorities. Threads with higher 
+priority are executed in preference to threads with lower priority. A thread’s default priority is same 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 216 
+as that of the creating thread i.e. parent thread. 
+ 
+A Thread’s priority can be any integer between 1 and 10. We can also use the following predefined 
+constants to assign priorities. 
+Thread.MAX_PRIORITY  (typically 10) 
+Thread.NORM_PRIORITY (typically 5) 
+Thread.MIN_PRIORITY             (typically        1) 
+ 
+ 
+To change the priority of a thread, we can use the following method 
+ 
+setPriority(int priority) 
+ 
+It changes the priority of this thread  to integer value  that is passed. It throws  an 
+IllegalArgumentException if the priority  is not in the range MIN_PRIORITY to 
+MAX_PRIORITY i.e. (1-10). 
+ 
+For example, we can write the following code to change a thread’s priority. 
+ 
+Thread t = new Thread (RunnableObject); 
+// by using predefined constant 
+t.setPriority (Thread.MAX_PRIORITY); 
+// by using integer constant 
+t.setPriority (7);   
+23.5.1 Thread Priority Scheduling 
+ 
+The Java runtime environment supports a very simple, deterministic scheduling algorithm called 
+fixed-priority scheduling. This algorithm schedules threads on the basis of their priority relative to 
+other Runnable threads. 
+ 
+At any given time, when multiple threads are ready to be executed, the runtime system chooses 
+for execution the Runnable thread that has the highest priority. Only when that thread stops, 
+yields (will be explained  later), or becomes  Not Runnable  will a lowerpriority  thread start 
+executing. If two threads of the same priority are waiting for the CPU, the scheduler arbitrarily 
+chooses one of them to run. The chosen thread runs until one of the following conditions becomes 
+true: 
+ 
+• A higher priority thread becomes Runnable. 
+• It yields, or its run() method exits. 
+• On systems that support time-slicing, its time allotment has expired. 
+ 
+Then the second thread is given a chance to run, and so on, until the interpreter exits. 
+ 
+Consider the following figure in which threads of various priorities are represented by capital 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 217 
+alphabets A, B, …, K. A and B have same priority (highest in this case). J and K have same 
+priority (lowest in this case). JVM start executing with A and B, and divides CPU time between 
+these two threads arbitrarily. When both A and B comes to an end, it chooses the next thread C to 
+execute. 
+ 
+ 
+ 
+ 
+Code Example: Thread Priorities 
+Try following example to understand how JVM executes threads based on their priorities. 
+ 
+ 
+// File PriorityEx.java  
+public class PriorityEx{ 
+public static void main (String args[ ]){ 
+//instantiate two objects 
+Worker first = new Worker (“first job”);  
+Worker second = new Worker (“second job”); 
+//create two objects 
+Thread t1 = new Thread (first ); 
+Thread t2 = new Thread (second); 
+//set thread priorities 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 218 
+t1.setPriority (Thread.MIN_PRIORITY); 
+t2.setPriority (Thread.MAX_PRIORITY); 
+//start threads to execute 
+t1.start(); 
+t2.start(); 
+}//end main 
+} // end class 
+ 
+ 
+Output                                     
+23.5.2 Problems with Thread Priorities 
+ 
+However, when using priorities with Java Threads, remember the following two issues: 
+ 
+First  a  Java  thread  priority  may  map  differently  to  the  thread  priorities  of  the  underlying 
+OS. It is because of difference in priority levels of JVM and underlying OS. 
+For example 
+ 
+• Solaris has 232-1 priority levels 
+• Windows NT has only 7 user priority levels  
+Second, starvation can occur for lower-priority threads if the higher-priority threads 
+never terminate, sleep, or wait for I/O indefinitely. 
+  ‐C:\ WINDOWS\system32\cmd.exe X 
+D:\examples\multithreading> java priorityEx
+second job =1 
+second job =2 
+second job =3 
+second job =4 
+second job =5 
+second job=6 
+second job=7 
+second job=8 
+second job=9 
+second job=10 
+first job =1 
+first job =2 
+first job =3 
+first job =4 
+first job =5 
+first job=6 
+first job=7 
+first job=8 
+first job=9 
+first job=10 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 219 
+  
+23.6  References: 
+ 
+• Java, A Practical Guide by Umair Javed. 
+• Java How to Program by Deitel and Deitel. 
+• CS193j handouts on Stanford. 
+ 
+Note: Coding exercises in working condition for this lecture are also available on “Downloads” 
+section of LMS. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 220

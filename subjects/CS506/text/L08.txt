@@ -1,0 +1,503 @@
+Lecture 8: Streams 
+  
+I/O libraries often use the abstraction of a stream, which represents any data source or sink as an 
+object capable of producing or receiving pieces of data. 
+ 
+The Java library classes for I/O are divided by input and output. You need to import 
+java.io package to use streams. There is no need to learn all the streams just do it on the need basis.   
+8.1 The concept of "streams" 
+ 
+• It is an abstraction of a data source/sink 
+•   We need abstraction because there are lots of different devices (files, consoles, network, 
+memory,  etc.).   We need to talk to the devices  in different  ways (sequential, random 
+access, by lines, etc.)    Streams make the task easy by acting in the same way for every 
+device. Though inside handling of devices may be quite different,  yet  on  the  surface 
+everything is similar. You might read from a file, the keyboard,  memory  or network 
+connection, different devices may require specialization of the basic stream, but you can 
+treat them all as just "streams". When you read from a network, you do nothing different 
+than when you read from a local file or from users typing 
+ 
+ 
+//Reading from console 
+BufferedReader stdin = new BufferedReader(new InputStreamReader( 
+System.in )); 
+-------- ( your console) 
+// Reading from file 
+BufferedReader br=new BufferedReader(new 
+FileReader(“input.txt”)); 
+ 
+//Reading from network 
+BufferedReader br = new BufferedReader(new InputStreamReader 
+(s.getInputStream())); 
+---- “s” is the socket 
+ 
+ 
+• So you can consider stream as a data path. Data can flow through this path in one 
+direction between specified terminal points (your program and file, console, Socket etc.) 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 69 
+ 
+8.2    Stream classification based on Functionality 
+ 
+Based on functionality  streams can be categorized  as Node Stream and Filter Stream. Node 
+Streams  are  those  which  connect  directly  with  the  data  source/sick   and  provide  basic 
+functionality to read/write data from that source/sink 
+ 
+FileReader fr = new FileReader(“input.txt”); 
+ 
+You can see that FileReader is taking a data/source “input.txt” as its argument and hence it is a node 
+stream. 
+ 
+FilterStreams sit on top of a node stream or chain with other filter stream and provide some 
+additional functionality e.g. compression, security etc. FilterStreams take other stream as their 
+input.   
+BufferedReader bt = new BufferedReader(fr);   
+BufferedReader makes the IO efficient (enhances the functionality) by buffering the input before 
+delivering. And as you can see that BufferedReader is sitting on top of a node stream which is 
+FileReader. 
+ 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 70 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 71 
+ 
+ 
+ 
+ 
+8.3 Stream classification based on data 
+ 
+Two types of classes exist: 
+ 
+Classes which contain the word stream in their name are byte oriented and are here since JDK1.0. 
+These streams can be used to read/write data in the form of bytes. Hence classes with the word 
+stream in their name are byte-oriented in nature. Examples of byte oriented streams are 
+FileInputStream, ObjectOutputStream etc. 
+ 
+Classes which contain the word Reader/Writer are character oriented and read and write data in the 
+form of characters. Readers and Writers came with JDK1.1. Examples of Reader/Writers are 
+FileReader, PrintWriter etc 
+ 
+ 
+ 
+ 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 72 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 73 
+ 
+ 
+ 
+ 
+
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 74 
+ 
+Example Code 8.1: Reading from File 
+  
+The ReadFileEx.java reads text file line by line and prints them on console. Before we move on to 
+the code, first create  a text file (input.txt) using notepad  and write following text lines inside 
+it. 
+   
+Hello World 
+Pakistan is our homeland 
+Text File: input.txt 
+Web Design and Development 
+ 
+ 
+// File ReadFileEx. 
+java import java.io.*; 
+public class ReadFileEx { 
+public static void main (String args[ ]) { 
+FileReader fr = null; 
+BufferedReader br = null; 
+try { 
+// attaching node stream with data source 
+fr = new FileReader(“input.txt”); 
+ 
+// attatching filter stream over node stream 
+br = new BufferedReader(fr); 
+ 
+// reading first line from file 
+String line = br.readLine(); 
+ 
+// printing and reading remaining lines  
+while (line != null){  
+System.out.println(line); 
+line = br.readLine(); 
+} 
+// closing streams  
+br.close(); 
+fr.close(); 
+ 
+}catch(IOException ioex){  
+System.out.println(ioex); 
+} 
+} // end main 
+} // end class
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 75 
+ 
+Example Code 8.2: Writing to File 
+  
+The WriteFileEx.java writes the strings into the text file named “output.txt”. If “output.txt” 
+file does not exist, the java will create it for you. 
+ 
+ 
+// File WriteFileEx.java 
+ 
+ import java.io.*; 
+public class WriteFileEx { 
+public static void main (String args[ ]) { 
+FileWriter fw = null; 
+PrintWriter pw = null; 
+ 
+try { 
+// attaching node stream with data source 
+// if file does not exist, it automatically creates it 
+fw = new FileWriter (“output.txt”); 
+ 
+// attatching filter stream over node stream 
+pw = new PrintWriter(fw); 
+ 
+String s1 = “Hello World”; 
+String s2 = “Web Design and Development”; 
+// writing first string to file  
+pw.println(s1); 
+// writing second string to file  
+pw.println(s2); 
+// flushing stream  
+pw.flush(); 
+// closing streams  
+pw.close();  
+fw.close(); 
+ 
+}catch(IOException ioex){  
+System.out.println(ioex); 
+} 
+} // end main 
+} // end class 
+ 
+After executing the program, check the output.txt file. Two lines will be written there. 
+8.4 Reference 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 76 
+•   Example code, their explanations and corresponding figures for this handout are taken 
+from the book JAVA A Lab Course by Umair Javed. This material is available just for 
+the use of VU students of the course Web Design and Development and not for any other 
+commercial purpose without the consent of author. 
+ 
+8.5     Modification of Address Book Code 
+  
+8.5.1  Adding Persistence Functionality 
+ 
+Hopefully,  your address book you built previously  is giving you the required results except 
+one i.e. persistence. You might have noticed that after adding some person records in the address 
+book; if you exit from the program next time on re-executing address book all the previous records 
+are no more available. 
+ 
+To overcome the above problem, we will modify our program so that on exiting/starting of 
+address book, all the previously added records are available each time. To achieve this, we have to 
+provide the persistence functionality. Currently, we will accomplish this task by saving person 
+records in some text file. 
+ 
+Supporting simple persistence by any application requires handling of two scenarios. These are 
+ 
+• On start up of application - data (person records) must be read from file 
+• On end/finish up of application - data (person records) must be saved in file 
+ 
+To support persistence, we have to handle the above mentioned scenarios   
+8.5.1.1 Scenario 1 - Start Up 
+ 
+• Establish a data channel with a file by using streams 
+• Start reading data (person records) from file line by line 
+• Construct PersonInfo objects from each line you have read 
+• Add those PersonInfo objects in arraylist persons. 
+• Close the stream with the file 
+• Perform these steps while application is loading up 
+ 
+ 
+We will read records from a text file named persons.txt. The person records will be present in the 
+file in the following format. 
+Ali, defence, 9201211 
+Usman, gulberg, 5173940 
+Salman, LUMS, 5272670 
+persons.txt 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 77 
+ 
+As you have seen, each person record is on a separate line. Person’s name, address & phone 
+number is separated using comma (,). 
+ 
+We will modify our AddressBook.java by adding a new method loadPersons into it. This 
+method will provide the implementation of all the steps. The method is shown below: 
+ 
+public void loadPersons ( ){ 
+ 
+String tokens[] = null;  
+String name, add, ph; 
+ 
+try { 
+ 
+FileReader fr = new FileReader("persons.txt");  
+BufferedReader br = new BufferedReader(fr); 
+ 
+String line = br.readLine();  
+while ( line != null ) {  
+tokens = line.split(",");  
+name = tokens[0]; 
+add = tokens[1]; 
+ph = tokens[2]; 
+PersonInfo p = new PersonInfo(name, add, ph); 
+persons.add(p); 
+line = br.readLine(); 
+} 
+ 
+br.close(); 
+fr.close(); 
+ 
+}catch(IOException ioEx){  
+System.out.println(ioEx); 
+} 
+} 
+• First, we have to connect with the text file in order to read line by line person records 
+from it. This task is accomplished with the following lines of code:   
+FileReader fr = new FileReader(“persons.txt”); 
+ BufferedReader br = new BufferedReader(fr); 
+FileReader is a character based (node) stream that helps us in reading data in the form of 
+characters. As we are using streams, so we have to import the java.io package in the 
+AddressBook class. 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 78 
+• We passed the file name persons.txt to the constructor of the FileReader. 
+Next we add BufferedReader (filter stream)  on top of the FileReader because 
+BufferedReader facilitates reading data line by line. (As you can recall 
+from  the  lecture  that  filter  streams  are  attached  on  top  of  node  streams).  That’s  why 
+the   constructor   of   BufferedReader is   receiving   the   fr -   the   FileReader 
+object. 
+• The  next  line  of  code  will  read  line  from  file  by  using  readLine() method  of 
+BufferedReader and save it in a string variable called line.  
+String line = br.readLine(); 
+ 
+•   After that while loop starts. The condition of while loop is used to check whether the file is 
+reached to end (returns null) or not. This loop is used to read whole file till the end. When 
+end comes (null), this loop will finish. 
+ 
+while (line != null) 
+ 
+•   Inside loop, the first step we performed is tokenizing the string. For this purpose, we have 
+used split method of String class. This method returns substrings (tokens) according to the 
+regular expression or delimiter passed to it. 
+ 
+tokens = line.split(“,”); 
+ 
+The return type of this method is array of strings that’s why we have declared tokens as a String 
+array in the beginning of this method as 
+ 
+String tokens[];  
+For example, the line contains the following string 
+ 
+Ali,defence,9201211  
+Now by calling split(“,”) method on this string, this method will return back three substrings 
+ali defence and 9201211 because the delimiter we have passed to it is comma. The delimiter 
+itself is not included in the substrings or tokens. 
+ 
+•   The next three lines of code are simple assignments statements. The tokens[0]contains the 
+name of the person because the name is always in the beginning of the line, tokens[1] 
+contains  address  of  the  person  and  tokens[2] contains  the  phone number of the person.  
+name = tokens[0]; add= 
+tokens[1]; ph= tokens[2]; 
+ 
+The name, add and ph are of type String and are declared in the beginning of this method. 
+ 
+• After that we have constructed the object of PersonInfo class by using parameterized 
+constructor and passed all these strings to it. 
+ 
+PersonInfo p = new PersonInfo(name, add, ph); 
+ 
+• Afterward the PersonInfo object’s p is added to the arraylist i.e. persons. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 79 
+persons.add(p);   
+ 
+• The last step we have done inside loop is that we have again read a line from the file by 
+using the readLine() method. 
+• By summarizing the task of while loop we can conclude that it reads the line from a 
+file,tokenize  that  line  into  three  substrings  followed  by  constructing  the PersonInfo 
+object by using these tokens. And adding these objects to the arraylist. This process 
+continues till the file reaches its end. 
+The  last  step  for  reading  information  from  the  file  is  ordinary  one  -  closing  the 
+streams, because files are external resources, so it’s better to close them as soon as possible. 
+Also observe that we used try/catch block because using streams can result in raising 
+exceptions  that  falls  under  the  checked  exceptions  category  -  that  needs  mandatory 
+handling. 
+• The last important step you have to perform is to call this method while loading up. 
+•  The most appropriate place to call this method is from inside the constructor of 
+AddressBook.java.  So the constructor will now look like similar to the one given below: 
+ 
+ 
+…………
+…… 
+public AddressBook () { Persons = new 
+ArrayList(); loadPersons(); 
+} 
+…………
+…… 
+ 
+ 
+AddressBook.java   
+8.5.1.2 Scenario 2 - End/Finish Up 
+ 
+• Establish a datachanel(stream) with a file by using streams 
+• Take out PersonInfo objects from ArrayList (persons) 
+• Build a string for each PersonInfo object by inserting commas (,) between name 
+& address and address & phone number. 
+• Write the constructed string to the file 
+• Close the connection with file 
+• Perform these steps while exiting from address book. 
+ 
+ 
+Add   another   method   savePersons into    AddressBook.java. This   method   will provide  the  
+implementation   of  all  the  above  mentioned   steps.  The  method  is  shown below: 
+public void savePersons ( ){ 
+try {  
+PersonInfo p;  
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 80 
+String line; 
+FileWriter fw = new FileWriter("persons.txt");  
+PrintWriter pw = new PrintWriter(fw); 
+for(int i=0; i<persons.size(); i++) 
+{ 
+p = (PersonInfo)persons.get(i); 
+line = p.name +","+ p.address +","+ p.phoneNum; 
+ 
+// writes line to file (persons.txt) 
+pw.println(line); 
+} pw.flush();  
+pw.close();  
+fw.close(); 
+} 
+catch(IOException ioEx){ 
+System.out.println(ioEx); 
+} 
+} 
+•   As you can see, that we have opened the same file (persons.txt) again by using a set of 
+streams. 
+• After   that  we  have   started for loop   to  iterate over   arraylist as  we  did  in 
+searchPerson and deletePerson methods. 
+• Inside for loop body, we have taken out PersonInfo object and after type casting it we 
+have assigned its reference to a PersonInfo type local variable p. This is achieved by 
+the help of following line of code 
+ 
+p = (PersonInfo)persons.get(i); 
+ 
+•   Next we build a string and insert commas between the PersonInfo attributes and assign the 
+newly constructed string to string’s local variable line as shown in the following line of code.  
+line = p.name +","+ p.address +","+ p.phoneNum;  
+Note: Since,  we  haven’t  declare  PersonInfo attributes  private,  therefore  we  are able to 
+directly access them inside AddressBook.java. 
+ 
+•   The next step is to write the line representing one PersonInfo object’s information, to 
+the file. This is done by using println method of PrintWriter as shown below   
+pw.println(line);   
+After writing line to the file, the println method will move the cursor/control to the next line. 
+That’s why each line is going to be written on separate line. 
+ 
+•   The last step for saving information to the file is ordinary one - closing the streams but 
+before that notice the code line that you have not seen/performed while loading persons 
+records from file. That is 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 81 
+ 
+pw.flush( ); 
+ 
+The above line immediately flushes data by writing any buffered output/data to file. This step is 
+necessary to perform or otherwise you will most probably lose some data for the reason that 
+PrintWriter is a Buffered Stream and they have their own internal memory/storage capacity 
+for efficiency reasons. Buffered Streams do not send the data until their memory is full. 
+ 
+•   Also we have written this code inside try-catch block. 
+•   The last important step you have to perform is to call this method before exiting from 
+the address book. The most appropriate place to call this method is under case4(exit 
+scenario) in Test.java. So the case   4 will now look like similar to the one given below:   
+…………… 
+case 4: 
+ab.savePersons(); 
+System.exit(0); 
+……………… 
+ 
+ 
+ 
+ 
+ 
+Compile & Execute 
+Test.java 
+ 
+Now  again  after  compiling  all  the  classes,  run  the  Test class.  Initially  we  are  assuming 
+that  out  persons.txt file  is  empty,  so  our  arraylist  persons will  be  empty  on  the first  start  
+up  of  address  book.  Now  add  some  records  into  it,  perform  search  or  delete operations.   
+Exit from the address book by choosing option 4.  Check out the persons.txt file. Don’t get 
+surprised by seeing that it contains all the person records in the format exactly we have seen above. 
+ 
+Next time you will run the address book; all the records will be available to you. Perform the search or 
+delete operation to verify that. Finally you have done it!!!  
+8.6    References 
+ 
+•   Example code, their explanations and corresponding figures for this handout are taken 
+from the book JAVA A Lab Course by Umair Javed. This material is available just for 
+the use of VU students of the course Web Design and Development and not for any other 
+commercial purpose without the consent of author. 
+ 
+Note: Coding exercises in working condition for this lecture are also available on “Downloads” 
+section of LMS. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 82

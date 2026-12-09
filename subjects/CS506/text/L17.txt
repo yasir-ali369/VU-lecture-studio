@@ -1,0 +1,341 @@
+Lecture 17: Meta Data 
+  
+ 
+In simple terms, Meta Data is data (information) about data. The actual data has no meaning 
+without existence of Meta data. To clarify this, let’s look at an example. Given below are listed 
+some numeric values 
+1000 
+ 
+2000  
+4000 
+ 
+ 
+What   this   information  about?   We   cannot   state   accurately.  These   values   might   be 
+representing some one’s salaries, price, tax payable & utility bill etc. But if we specify Meta data 
+about this data like shown below: 
+ 
+Salary 
+1000 
+2000 
+4000 
+ 
+Now, just casting a glance on these values, you can conclude that it’s all about  some ones 
+salaries.   
+17.1  ResultSet Meta data 
+ 
+ResultSet Meta Data will help you in answering such questions 
+ 
+• How many columns are in the ResultSet? 
+• What is the name of given column? 
+• Are the column name case sensitive? 
+• What is the data type of a specific column? 
+• What is the maximum character size of a column? 
+• Can you search on a given column?   
+17.1.1 Creating ResultSetMetaData object 
+ 
+From     a      ResultSet (the     return     type     of    executeQuery()),  derive      a 
+ResultSetMetaData object by calling getMetaData() method as shown in the given code snippet 
+(here rs is a valid ResultSet object):   
+ResultSetMetaData rsmd = rs.getMetaData(); 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 157 
+ 
+Now, rsmd can be used to look up number, names & types of columns.   
+17.1.2 Useful ResultSetMetaData methods 
+ 
+ 
+17.1.2.1  getColumnCount ( ) 
+ 
+• Returns the number of columns in the result set   
+17.1.2.2  getColumnDisplaySize (int) 
+ 
+• Returns the maximum width of the specified column in characters   
+17.1.2.3  getColumnName(int) / getColumnLabel (int) 
+ 
+• The getColumnName() method returns the database name of the column 
+• The getColumnLabel() method returns the suggested column label for printouts   
+17.1.2.4  getColumnType (int) 
+ 
+• Returns the SQL type for the column to compare against types in java.sql.Types 
+ 
+ 
+Example Code 17.1: Using ResultSetMetaData 
+ 
+The MetaDataEx.java will     print     the     column     names     by     using ResultSetMetaData 
+object and column values on console. This is an excellent example of the scenario where we 
+have no idea about the column names in advance. 
+ 
+ 
+Note: For this example code and for the coming ones, we are using the same database 
+(PersonInfo)  the  one  we  created  earlier  and  repeatedly  used.  Changes  are  shown  in  bold 
+face 
+ 
+ 
+44. // File MetaDataEx.java 
+45. import java.sql.*; 
+46. public class MetaDataEx { 
+47. public static void main (String args[ ]) { 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 158 
+48. try { 
+49. //Step 2: load driver 
+50. Class.forName(“sun.jdbc.odbc.JdbcOdbcDriver”); 
+51. //Step 3: define the connection URL 
+52. String url = “jdbc:odbc:personDSN”; 
+53. //Step 4: establish the connection 
+54. Connection con = null; 
+55. con = DriverManager.getConnection(url, “”, “”); 
+56. //Step 5: create PrepareStatement by passing sql and 
+57. // ResultSet appropriate fields 
+58. String sql = “SELECT * FROM Person”; 
+59. PreparedStatement pStmt = con.prepareStatement(sql, 
+60. ResultSet.TYPE_SCROLL_INSENSITIVE, 
+61. ResultSet.CONCUR_UPDATABLE); 
+62. //Step 6: execute the query 
+63. ResultSet rs = pStmt.executeQuery(); 
+64. // get ResultSetMetaData object from rs 
+65. ResultSetMetaData rsmd = rs.getMetaData( ); 
+66. // printing no. of column contained by rs 
+67. int numColumns = rsmd.getColumnCount(); 
+68. System.out.println(“Number of Columns:” + numColumns); 
+69. // printing all column names by using for loop 
+70. String cName; 
+71. for(int i=1; i<= numColumns; i++) { 
+72. cName = rsmd.getColumnName(i); 
+73. System.out.println(cName); 
+74. System.out.println(“\t”); 
+75. } 
+76. // changing line or printing an empty string 
+77. System.out.println(“ ”); 
+78. // printing all values of ResultSet by iterating over it 
+79. String id, name, add, ph; 
+80. while( rs.next() ) 
+81. { 
+82. id= rs.getString(1); 
+83. name = rs.getString(2); 
+84. add= rs.getString(3); 
+85. ph= rs.getString(4); 
+86. System.out.println(id); 
+87. System.out.println(“\t”); 
+88. System.out.println(name); 
+89. System.out.println(“\t”); 
+90. System.out.println(add); 
+91. System.out.println(“\t”); 
+92. System.out.println(ph); 
+93. System.out.println(“ ”); 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 159 
+94. } 
+95. //Step 8: close the connection 
+96. con.close(); 
+97. }catch(Exception sqlEx){ 
+98. System.out.println(sqlEx); } 
+99. } // end main 
+100.} // end class 
+ 
+ 
+Compile & Execute:  
+The database contains the following values at the time of execution of this program. The database 
+and the output are shown below: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+7.2  DatabaseMetaData 
+ 
+Database Meta Data will help you in answering such questions 
+ 
+• What SQL types are supported by DBMS to create table? 
+• What is the name of a database product? 
+• What is the version number of this database product? 
+• What is the name of the JDBC driver that is used? 
+• Is the database in a read-only mode? 
+D:\examples\jdbc> javac MetaDataEx.java 
+D:\examples\jdbc> java MetaDatEx 
+Number of columns:4 
+id name  address phoneNum 
+1 ali  new  9203256 
+2 usman  gulberg 8219065 
+3 raza  defence 5173946 
+4 imtiaz  cantt  9201211 
+ 
+‐    XC:\WINDOWS\system32\cmd.exe 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 160 
+  
+17.2.1 Creating DatabaseMetaData object 
+ 
+From   a  Connection  object,   a  DatabaseMetaData object   can   be  derived.   The 
+following code snippet demonstrates how to get DataBaseMetaData object. 
+ 
+Connection con= DriverManager.getConnection(url, usr, pwd);  
+DatabaseMetaData dbMetaData = con.getMeataData();   
+Now, you can use the dbMetaData to gain information about the database. 
+ 
+17.2.2 Useful ResultSetMetaData methods 
+17.2.2.1  getDatabaseProductName( ) 
+ 
+• Returns the name of the database’s product name 
+17.2.2.2  getDatabaseProductVersion( ) 
+ 
+• Returns the version number of this database product 
+17.2.2.3  getDriverName( ) 
+ 
+• Returns the name of the JDBC driver used to established the connection 
+17.2.2.4  isReadOnly( ) 
+ 
+• Retrieves whether this database is in read-only mode 
+• Returns true if so, false otherwise  
+ 
+Example Code 17.2: using DatabaseMetaData 
+ 
+This  code  is  modification  of  the  example  code  17.1.  Changes  made  are  shown  in  bold 
+face. 
+ 
+102. // File MetaDataEx.java 
+103. import java.sql.*; 
+104. public class MetaDataEx { 
+105. public static void main (String args[ ]) { 
+106. try { 
+107. //Step 2: load driver 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 161 
+108. Class.forName(“sun.jdbc.odbc.JdbcOdbcDriver”); 
+109. //Step 3: define the connection URL 
+110. String url = “jdbc:odbc:personDSN”; 
+111. //Step 4: establish the connection 
+112. Connection con = null; 
+113. con = DriverManager.getConnection(url, “”, “”); 
+114. // getting DatabaseMetaDat object 
+115. DatabaseMetaData dbMetaData = con.getMetaData(); 
+116. // printing database product name 
+117. String pName = dbMetaData.getDatabaseProductName(); 
+118. System.out.println(“DataBase: ” + pName); 
+119. // printing database product version 
+120. String pVer = dbMetaData.getDatabaseProductVersion(); 
+121. System.out.println(“Version: ” + pVer); 
+122. // printing driver name used to establish connection & 
+123. // to retrieve data 
+124. String dName = dbMetaData.getDriverName(); 
+125. System.out.println(“Driver: ” + dName); 
+126. // printing whether database is read-only or not 
+127. boolean rOnly = dbMetaData.isReadOnly(); 
+128. System.out.println(“Read-Only: ” + rOnly); 
+129. // you can create & execute statements and can 
+130. // process results over here if needed 
+131. //Step 8: close the connection 
+132. con.close(); 
+133. }catch(Exception sqlEx){ 
+134. System.out.println(sqlEx); 
+135. } 
+136. } // end main 
+137.} // end class 
+ 
+Compile & Execute 
+On executing the above program, the following output will produce: 
+  
+ 
+ 
+ 
+            
+ D:\examples\jdbc> javac MetaDataEx.java 
+D:\examples\jdbc> java MetaDataEx 
+Database:  ACCESS 
+Version:    04.00.0000 
+Driver:     JDBC-ODBC Bridge   (odbcjt32.dll) 
+Read-only: false 
+‐ XC:\WINDOWS\system32\cmd.exe
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 162 
+17.3  JDBC Driver Types 
+ 
+• JDBC Driver Types are divided into four types or levels. 
+• Each  type  defines  a  JDBC  driver  implementation  with  increasingly  higher  level  of 
+platform independence, performance, deployment and administration. 
+• The four types are: 
+o Type - 1: JDBC - ODBC Bridge 
+o Type 2: Native - API/partly Java driver 
+o Type 3: Net - protocol/all-Java driver 
+o Type 4: Native - protocol/all-Java driver  
+Now, let’s look at each type in more detail  
+17.3.1 Type - 1: JDBC - ODBC Bridge 
+ 
+• Translates   all  JDBC   calls   into  ODBC   (Open  Database   Connectivity)   calls  and 
+send them to the ODBC Driver 
+• Generally used for Microsoft database. 
+• Performance is degraded  
+ 
+ 
+ 
+   
+17.3.2 Type - 2: Native - API/partly Java driver 
+ 
+• Converts  JDBC  calls  into  database-specific  calls  such  as  SQL  Server,  Informix, 
+Oracle or Sybase. 
+• Partly-Java   drivers   communicate   with   database-specific   API   (which   may   be   in 
+C/C++) using the Java Native Interface. 
+• Significantly better Performance than the JDBC-ODBC bridge. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 163 
+ 
+ 
+17.3.3 Type - 3: Net - protocol/all-Java driver4 
+ 
+• Follows a three-tiered approach whereby the JDBC database requests () are  passed 
+through the network to the middle-tier server 
+• Pure   Java   client   to  server   drivers   which   send   requests   that  are  not  database- 
+specific to a server that translates them into a database-specific protocol. 
+• If the middle-tier server is written in java, it can use a type 1or type 2JDBC  driver to do 
+this 
+ 
+ 
+ 
+17.3.4 Type - 4: Native - protocol / all - java driver 
+ 
+• Converts   JDBC   calls   into   the   vendor-specific   DBMS   protocol   so   that   client 
+application can communicate directly with the database server 
+• Completely  implemented  in  Java  to  achieve  platform  independence  and  eliminate 
+deployment issues. 
+• Performance is typically very good 
+ 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 164 
+  
+17.4  Online Resources 
+• Sun’s JDBC Site 
+http://java.sun.com/products/jdbc/ 
+• JDBC Tutorial 
+http://java.sun.com/docs/books/tutorial/jdbc/ 
+• List of available JDBC Drivers 
+http://industry.java.sun.com/products/jdbc/drivers/ 
+• RowSet Tutorial 
+http://java.sun.com/developer/Books/JDBCTutorial/chapter5.html 
+• JDBC RowSets Implementation Tutorial 
+http://java.sun.com/developer/onlineTraining/ 
+Database/jdbcrowsets.pdf 
+17.5  References: 
+ 
+• Java API documentation 5.0 
+• Java - A Lab Course by Umair Javed 
+• JDBC drivers in the wild 
+• http://www.javaworld.com/javaworld/jw-07-2000/jw-0707-jdbc_p.html   
+ 
+Note: Coding exercises in working condition for this lecture are also available on “Downloads” 
+section of LMS. 
+Web Design and Development (CS506) 
+© Copyright Virtual University of Pakistan   Page 165
