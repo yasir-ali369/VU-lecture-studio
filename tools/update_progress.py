@@ -66,7 +66,7 @@ def build():
         nums = sorted(int(k[1:]) for k in done if k[1:].isdigit())
         nxt = next((i for i in range(1, (total if isinstance(total, int) else 99) + 1) if i not in nums), None)
         lines += [f"## {code} — {sub.get('name', '')}", "",
-                  f"- Handout: {sub.get('handout_url', '-')}",
+                  f"- Handout: {sub.get('handout_url') or sub.get('handout_file') or '-'}",
                   f"- Theme: {sub.get('theme', '(picked on first render)')}"
                   + (f" — colours: {sub['colours']}" if sub.get("colours") else ""),
                   f"- Made {'week by week' if week else 'lecture by lecture'}",

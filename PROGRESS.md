@@ -40,7 +40,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 
 ## CS621 — Parallel and Distributed Computing
 
-- Handout: -
+- Handout: subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link)
 - Theme: graphite — colours: red + blue on dark grey
 - Made week by week
 - Weeks made: **1 / 15** — next: Week 2
@@ -63,7 +63,3 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | Lecture | Status |
 |---|---|
 | L01 | done 2026-12-09 (11:33) |
-
-## Storage
-
-- Repo size: 0.12 GB (GitHub limit ~5 GB)
