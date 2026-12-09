@@ -17,7 +17,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Theme: midnight — colours: yellow + teal
 - Made lecture by lecture
 - Lectures made: **2 / 45** — next: Lecture 3
-- Midterm prep: not started | Final prep: not started
+- Midterm prep: done 2026-12-09 (20:09) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS501
 
 | Lecture | Status |
