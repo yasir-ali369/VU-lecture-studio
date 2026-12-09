@@ -62,3 +62,8 @@
    long prep video → narrate in 16 shards (render.yml matrix) so Parler finishes in time.
 26. (2026-12-09) Owner: prep videos must NOT have a "How This Video Works" slide (feels AI). When copying a prep
    generator (CS621/MGT502 `prep/MID_generator.py`) for a new subject, delete that `points` slide.
+27. (2026-12-09) Two Claude accounts can work in this repo at the same time (MGT502-MID in one chat, CS506-MID in
+   another): always `git pull --rebase` right before committing; the render workflow has
+   `concurrency: cancel-in-progress: false`, so a second push WAITS for the running render (only one waiting run is
+   kept: if a third push comes, the older waiting run is cancelled → check the runs list and re-run if needed).
+   Prep narration varies openers (question intro, Urdu lead, answer phrase rotate) so it never sounds templated.

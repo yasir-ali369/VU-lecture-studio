@@ -803,7 +803,7 @@ def thumbnail_prep(meta, subject_name="", range_text="", count=50):
     # huge code
     code = meta["subject"]
     cf = font("display", 250)
-    while cf.getlength(code) > 820 and cf.size > 120:
+    while cf.getlength(code) > 760 and cf.size > 120:
         cf = font("display", cf.size - 10)
     _shadow_text(img, (54, 120), code, cf, (255, 255, 255), shadow=(0, 0, 0), blur=14, offset=(0, 12), alpha=200,
                  stroke=5, stroke_fill=dark)
