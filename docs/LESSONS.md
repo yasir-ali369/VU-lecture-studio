@@ -71,4 +71,6 @@
    every MCQ ("सवाल नंबर X ... यानी उर्दू में ... सही जवाब है") — owner was angry: it sounds like a bot. Remade with
    no such slide and varied, natural intros/meaning/answer lines (INTRO / MEANING / REVEAL lists in the
    generator). Never deliver a video that breaks a rule the owner gave, even if it was already rendering:
-   fix it and re-render first.
+   fix it and re-render first. Owner then said: don't remake MGT502-MID now (remake run cancelled) — the
+   JSON/generator in the repo is the NEW human version, but the video on the videos branch is still the OLD one.
+   Re-render it only if the owner asks.
