@@ -1,0 +1,340 @@
+Introduction to Parallel I/O
+Objectives
+• Introduction of parallel I/O.
+• Why Parallel I/O?
+• I/O bottleneck
+• I/O Performance
+What is parallel Input/Output (I/O)?
+“A Parallel I/O is the concurrent access to I/O devices by multiple processes or threads.”
+Why is Parallel I/O important?
+• Parallel I/O can significantly improve the performance of parallel applications that are I/O-bound
+• This is because I/O operations can often be the bottleneck in parallel applications..
+How Parallel I/O Work?
+
+• Parallel I/O uses multiple I/O devices to read or write data in parallel.
+• This can be done by using multiple disks, multiple network interfaces, or a combination of both
+I/O bottleneck
+There are three main reason for I/O bottleneck:
+• Increasing CPU Speed as compared to I/O
+• Increase in number of CPUs
+• New application domains that increasing I/O demand
+The I/O Challenge
+• Problems are increasingly computationally challenging
+• Large parallel machines needed to perform calculations
+•  Critical to leverage parallelism in all phases
+• Data access is a huge challenge
+• Using parallelism to obtain performance
+• Finding usable, efficient, portable interfaces
+• Understanding and tuning I/O
+• Data stored in a single simulation for some projects
+• 100 TB !!
+Scalability Limitation of I/O
+The most common I/O subsystems are typically very slow compared to other parts of a supercomputer
+• – You can easily saturate the bandwidth:
+Once the bandwidth is saturated scaling in I/O stops
+• – Adding more compute nodes increases aggregate memory bandwidth and flops/s, but not I/O
+Factors which affect I/O
+• I/O is simply data migration.
+• – Memory→Disk
+• I/O is a very expensive operation:
+ – Interactions with data in memory and on disk.
+• How is I/O performed?:
+  – I/O Pattern
+        -- Number of processes and files
+        -- Characteristics of file access
+• Where is I/O performed?:
+– Characteristics of the computational system.
+– Characteristics of the file system.
+I/O Performance
+• There is no “One Size Fits All” solution to the I/O problem.
+• Many I/O patterns work well for some range of parameters
+
+• Bottlenecks in performance can occur in many locations (Application and/or File system)
+• Going to extremes with an I/O pattern will typically lead to problems
+• Increase performance by decreasing number of I/O operations (latency) and increasing size (bandwidth).
+Path from Application to File System
+Objectives
+• Data and Performance.
+• – I/O Patterns
+• Lustre File System.
+• I/O Performance Results
+Data Performance
+
+I/O Patterns: Serial I/O
+• One process performs I/O.
+• Data Aggregation or Duplication
+• Limited by single I/O process.
+• Simple solution, easy to manage, but
+• Pattern does not scale.
+• Time increases linearly with amount of data.
+• Time increases with number of processes.
+
+I/O Patterns: Parallel I/O
+• All processes perform I/O to individual files.
+o Limited by file system.
+• Pattern does not scale at large process counts.
+o Number of files creates bottleneck with metadata operations.
+o Number of simultaneous disk accesses creates contention for file system resources.
+
+
+Parallel I/O: Shared File
+• Each process performs I/O to a single file which is shared.
+• Performance
+• Data layout within the shared file is very important.
+• At large process counts contention can build for file system resources.
+
+Pattern Combinations
+• Subset of processes which perform I/O.
+• Aggregation of a group of processes data.
+• Serializes I/O in group.
+• I/O process may access independent files.
+• Limits the number of files accessed.
+• Group of processes perform parallel I/O to a shared file.
+
+• Increases the number of shared files
+• Increase file system usage.
+• Decreases number of processes which access a shared file
+• Decrease file system contention.
+
+Performance Mitigation Strategies
+• File-per-process I/O
+• Restrict the number of processes/files written simultaneously.
+    - Limits file system limitation.
+• Buffer output to increase the I/O operation size.
+• Shared file I/O
+• Restrict the number of processes accessing file simultaneously.
+    - Limits file system limitation.
+• Aggregate data to a subset of processes to increase the I/O operation size.
+• Decrease the number of I/O operations by writing/reading strided data.
+Parallel I/O Tools
+Objectives
+• Which tools can be used for Parallel I/O?
+• Understanding of Parallel I/O Tools
+Parallel I/O Tools
+Collections of system software and libraries have grownup to address I/O issues:
+• At Parallel file systems
+• MPI-IO
+• High level libraries
+• Relationships between these are not always clear.
+• Choosing between tools can be difficult.
+Parallel I/O Tools: Break up
+· Break up support into multiple layers:
+• High level I/O library maps app. abstractions to a structured, portable file format (e.g. HDF5, Parallel
+netCDF, ADIOS)
+• Middleware layer deals with organizing access by many processes (e.g. MPI-IO)
+• Parallel file system maintains logical space, provides efficient access to data (e.g. Lustre)
+• Application
+
+• High level I/O library
+• MPI-IO Implementation
+• Parallel file system
+•     Storage Hardware
+Parallel File System
+Manage storage hardware
+• Present single view
+• Focus on concurrent, independent access
+• Transparent: files accessed over the network can be treated the same as files on local disk by
+programs and users
+• Scalable
+Parallel I/O Tools: Overview of Kraken Lustre
+
+File I/O: Lustre File System
+• Metadata Server (MDS) makes metadata stored in the MDT(Metadata Target ) available to Lustre clients.
+• Object Storage Server(OSS) provides file service, and network request handling for one or more local OSTs.
+• Object Storage Target (OST) stores file data (chunks of files).
+File I/O: Lustre File System
+
+
+Lustre
+Once a file is created, write operations take place directly between compute node processes (P0, P1, ...) and Lustre
+object storage targets (OSTs), going through the OSSs and bypassing the MDS.
+For read operations, file data flows     from the OSTs to memory.
+Each OST and MDT maps to a distinct subset of the RAID devices
+
+
+Striping: Storing a single file across multiple OSTs
+• A single file may be stripped across one or more OSTs (chunks of
+• the file will exist on more than one OST).
+• Advantages:
+• - an increase in the bandwidth available when accessing the file
+• - an increase in the available disk space for storing the file
+• Disadvantage:
+- increased overhead due to network operations and server contention
+
+File Striping: Physical and Logical Views
+• Four application processes write a variable amount of data sequentially within a shared file.
+• This shared file is striped over 4 OSTs with 1 MB stripe sizes.
+
+
+• This write operation is not stripe aligned therefore some processes write their data to stripes used by other
+processes.
+• Some stripes are accessed by more than one process
+•  May cause contention !
+
+Single writer performance and Lustre
+
+
+Single writer performance and Lustre
+• 32 MB per OST (32 MB – 5 GB) and 32 MB Transfer Size
+▪  Unable to take advantage of file system parallelism
+▪  Access to multiple disks adds overhead which hurts performance
+• Using more OSTs does not increase write performance. (Parallelism in Lustre cannot be exploit )
+Stripe size and I/O Operation size
+
+Single OST, 256 MB File Size
+• Single OST , 256 MB File Size
+• Performance can be limited by the process (transfer size) or file system (stripe size).
+• Either can become a limiting factor in write performance.
+• Observations:
+
+• The best performance is obtained in each case when the I/O operation and stripe sizes are similar.
+• Larger I/O operations and matching Lustre stripe setting may improve performance (reduces the
+latency of I/O op.)
+Single Shared Files and Lustre Stripes
+Layout #1:
+Keeps data from a process in a contiguous block
+
+Layout #2:
+strides this data throughout the file
+
+
+
+
+File Layout and Lustre Stripe Pattern
+
+File Layout and Lustre Stripe Pattern
+• A 1 MB stripe size on Layout #1 results in the lowest performance due to OST contention. Each OST is
+accessed by every process. ( 31.18 MB/s)
+• The highest performance is seen from a 32 MB stripe size on Layout #1. Each OST is accessed by only one
+process. (1788,98 MB/s
+A 1 MB stripe size gives better performance with Layout #2. Each OST is accessed by only one process. However, the
+overall performance is lower due to the increased latency in the write (smaller I/O operations). (442.63MB/s)
+
+Scalability: File Per Process
+The 128 MB per file and a 32 MB Transfer size
+
+Scalability: File Per Process
+• Performance increases as the number of processes/files increases until OST and metadata contention hinder
+performance improvements.
+• At large process counts (large number of files) metadata operations may hinder overall performance due to
+OSS and OST contention.
+Case Study: Parallel I/O
+
+• A particular code both reads and writes a 377 GB file. Runs on 6000 cores.
+
+• – Total I/O volume (reads and writes) is 850 GB.
+• – Utilizes parallel HDF5
+• Default Stripe settings: count 4, size 1M, index -1.
+•     – 1800 s run time (~ 30 minutes)
+• Stripe settings: count -1, size 1M, index -1.
+•     – 625 s run time (~ 10 minutes)
+Results
+   – 66% decrease in run time
+I/O Scalabity
+• Lostre
+• Minimize contention for file system resources.
+• A process should not access more than one or two OSTs.
+• Decrease the number of I/O operations (latency).
+• Increase the size of I/O operations (bandwidth).
+Scalability: Summary
+• Serial I/O
+• Is not scalable.
+• Limited by single process which performs I/O
+• File per Process
+• Limited at large process/file counts by:
+   Metadata Operations
+   File System Contention
+• Single Shared File
+• Limited at large process counts by file system contention
+High Level Libraries
+Objectives
+• Understanding of High Level Libraries.
+• POSIX Interface.
+High Level Libraries
+• Provide an appropriate
+• abstraction for domain
+• Block Multidimensional datasets
+• Typed variables
+• Attributes
+• Self-describing, structured file Format
+• Provide optimizations that middleware cannot
+• Map to middleware interface
+
+• – Encourage collective I/O
+POSIX:
+• POSIX interface is a useful, ubiquitous interface for building basic I/O tools.
+• Standard I/O interface across many platforms.
+• open, read/write, close functions in C/C++/Fortran
+• Mechanism almost all serial applications use to perform I/O
+• No way of describing collective access
+• No constructs useful for parallel I/O.
+• Should not be used in parallel applications if performance is desired !.
+I/O Libraries
+• One of the most used libraries on Jaguar and Kraken.
+• Many I/O libraries such as HDF5 , Parallel NetCDF and ADIOS are built atop MPI-IO
+• Such libraries are abstractions from MPI-IO
+• Such implementations allow for higher information propagation to MPI-IO (without user intervention).
+MPI-IO
+Objectives
+• Understanding of MPI-IO basics
+• MPI-IO Interfaces
+MPI-I/O Basics
+• The sending MPI-IO provides a low-level interface to carrying out parallel I/O
+• The MPI-IO API has a large number of routines.
+• As MPI-IO is part of MPI, you simply compile and link as you would any normal MPI program.
+• Facilitate concurrent access by groups of processes
+  – Collective I/O
+  – Atomicity rules
+I/O Interfaces: MPI-IO can be done in 2 basic ways
+• Independent MPI-IO
+• For independent I/O each MPI task is handling the I/O independently using non collective calls like
+MPI_File_write() and MPI_File_read().
+• Similar to POSIX I/O, but supports derived datatypes and thus noncontiguous data and non-uniform
+strides and can take advantages of MPI_Hints
+• Collective MPI-IO
+• When doing collective I/O all MPI tasks participating in I/O has to call the same routines. Basic
+routines are MPI_File_write_all() andMPI_File_read_all()
+• This allows the MPI library to do IO optimization
+File MPI Collective Writes and Optimizations
+When writing in collective mode, the MPI library carries out a number of optimizations
+
+• It uses fewer processes to actually do the writing
+• Typically one per node
+• It aggregates data in appropriate chunks before writing
+
+MPI-IO Interaction with Lustre
+Included in the Cray MPT library.
+Environmental variable used to help MPI-IO optimize I/O performance:
+• BackwarMPICH_MPIIO_CB_ALIGN Environmental Variable. (Default 2)
+• MPICH_MPIIO_HINTS Environmental
+• Can set striping_factor and striping_unit for files created with MPI-IO.
+• If writes and/or reads utilize collective calls, collective buffering can be utilized
+(romio_cb_read/write) to approximately stripe align I/O within Lustre.
+• man mpi for more information
+• Buffered I/O
+Advantages:
+• Aggregates smaller read/write operations into larger operations.
+• Examples: OS Kernel Buffer and MPI-IO Collective Buffering.
+• Disadvantage:
+Requires additional memory for the buffer.
+• Can tend to serialize I/O.
+• Caution:
+
+•
+Frequent buffer flushes can adversely affect performance.
+Case Study: Buffered I/O
+
+A post processing application writes a 1GB file
+• This occurs from one writer, but occurs in many small write operations.
+• – Takes 1080 s (~ 18 minutes) to complete
+• IO buffers were utilized to intercept these writes with 4 64 MB buffers.
+• – Takes 4.5 s to complete. A 99.6% reduction in time
+I/O Best Practices
+• Read small, shared files from a single task
+• Small files (< 1 MB to 1 GB) accessed by a single process
+• Medium sized files (> 1 GB) accessed by a single process
+• Large files (>> 1 GB)
+• Limit the number of files within a single directory
+• Place small files on single OSTs
+• Place directories containing many small files on single OSTs
+• Avoid opening and closing files frequently

@@ -1,0 +1,441 @@
+{
+  "subject": "CS621",
+  "lecture": 1,
+  "unit": "week",
+  "title": "Introduction to Parallel Computing",
+  "thumb_title": "Serial vs Parallel, Multi-core & Principles",
+  "slides": [
+    {
+      "type": "title",
+      "heading": "Introduction to Parallel Computing",
+      "sub": "Computing • Serial vs Parallel • Multi-core • Principles • Why Parallel?",
+      "say": "आज इस कोर्स का पहला वीक है। हम कंप्यूटिंग से शुरू करेंगे, फिर सीरियल और पैरेलल कंप्यूटिंग का फ़र्क़ एनिमेशन के साथ देखेंगे, मल्टी प्रोसेसर और मल्टी कोर कैसे बनते हैं, पैरेलल कंप्यूटिंग के प्रिंसिपल्स, और ये क्यों इस्तेमाल होती है। आख़िर में क्विज़ भी है, तो एंड तक ज़रूर देखें।"
+    },
+    {
+      "type": "points",
+      "heading": "Your Handout: Week 1 Topics",
+      "chapter": "Week 1 Topics in Your Handout",
+      "handout": "Week 1 • 5 topics",
+      "points": [
+        {
+          "text": "What is Computing?",
+          "detail": "Introduction + history of computing",
+          "say": "सबसे पहले ये देख लें कि आपके हैंडआउट में वीक वन में कौन से टॉपिक्स हैं, ताकि आप साथ साथ हैंडआउट खोल कर पढ़ सकें। पहला टॉपिक है, व्हाट इज़ कंप्यूटिंग, यानी कंप्यूटिंग और उसकी हिस्ट्री।"
+        },
+        {
+          "text": "Serial Vs. Parallel Computing",
+          "say": "दूसरा, सीरियल वर्सेज़ पैरेलल कंप्यूटिंग।"
+        },
+        {
+          "text": "Introduction to Parallel Computing",
+          "detail": "Multi-processor & multi-core",
+          "say": "तीसरा, इंट्रोडक्शन टू पैरेलल कंप्यूटिंग, जिसमें मल्टी प्रोसेसर और मल्टी कोर भी हैं।"
+        },
+        {
+          "text": "Principles of Parallel Computing",
+          "say": "चौथा, प्रिंसिपल्स ऑफ़ पैरेलल कंप्यूटिंग।"
+        },
+        {
+          "text": "Why Use Parallel Computing?",
+          "say": "और पाँचवाँ, व्हाई यूज़ पैरेलल कंप्यूटिंग। स्क्रीन के ऊपर हैंडआउट वाले टैग पर हर वक़्त लिखा होगा कि हम हैंडआउट का कौन सा टॉपिक पढ़ रहे हैं।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Why Study Parallel Computing?",
+      "chapter": "Why Study Parallel Computing?",
+      "handout": "About the Course",
+      "points": [
+        {
+          "text": "Today, serial computers do not exist",
+          "say": "हैंडआउट के शुरू में अबाउट द कोर्स में बताया गया है कि ये कोर्स क्यों ज़रूरी है। पहली बात, आज सिर्फ़ एक प्रोसेसर वाले सीरियल कंप्यूटर्स रहे ही नहीं।"
+        },
+        {
+          "text": "Even your mobile phone is a parallel machine",
+          "say": "आपका मोबाइल फ़ोन भी एक पैरेलल मशीन है, उसके अंदर भी कई कोर्स होते हैं।"
+        },
+        {
+          "text": "CPU clock frequencies are getting lower",
+          "say": "सी पी यू की क्लॉक फ़्रीक्वेंसी अब और नहीं बढ़ रही, बल्कि कम हो रही है।"
+        },
+        {
+          "text": "Number of processors is increasing",
+          "say": "जबकि प्रोसेसर्स की गिनती बढ़ती जा रही है।"
+        },
+        {
+          "text": "Apps get slower if we can't write parallel programs",
+          "say": "इसलिए अगर हमने पैरेलल प्रोग्राम्स लिखना नहीं सीखा, तो हमारी एप्लिकेशन्स स्लो रहेंगी। पूरे कोर्स में पंद्रह टॉपिक्स हैं, जैसे इंटरकनेक्शन नेटवर्क्स, फ़ॉल्ट टॉलरेंस, जी पी यू, एम पी आई, मल्टी थ्रेडिंग और ओपन एम पी। हम इन्हें वीक बाय वीक पढ़ेंगे।"
+        }
+      ]
+    },
+    {
+      "type": "definition",
+      "heading": "What is Computing?",
+      "chapter": "What is Computing?",
+      "handout": "Week 1 › What is Computing?",
+      "term": "Computing",
+      "meaning": "The process to complete a given goal-oriented task by using computer technology.",
+      "example": "Includes designing software & hardware; used to structure, process and manage information",
+      "say": [
+        "अब पहला टॉपिक। कंप्यूटिंग वो प्रोसेस है जिसमें कंप्यूटर टेक्नोलॉजी इस्तेमाल करके कोई गोल वाला काम पूरा किया जाता है। जैसे आप कैलकुलेटर ऐप से हिसाब लगाएँ, या गूगल पर कुछ सर्च करें, ये सब कंप्यूटिंग है।",
+        "कंप्यूटिंग में अलग अलग मक़सद के लिए सॉफ़्टवेयर और हार्डवेयर सिस्टम्स का डिज़ाइन और डेवलपमेंट भी आता है। और इसे हर तरह की इनफ़ॉर्मेशन को स्ट्रक्चर, प्रोसेस और मैनेज करने के लिए इस्तेमाल किया जाता है, ताकि साइंटिफ़िक स्टडीज़ हो सकें और इंटेलिजेंट सिस्टम्स बन सकें।"
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "timeline",
+      "heading": "History of Computing: 4 Eras",
+      "chapter": "History of Computing",
+      "handout": "Week 1 › History of Computing",
+      "items": [
+        {"label": "Batch Era", "sub": "programs run one after another, no manual help"},
+        {"label": "Time Sharing", "sub": "many users share one computer"},
+        {"label": "Desktop Era", "sub": "a personal computer for one user"},
+        {"label": "Network Era", "sub": "shared & distributed memory systems"}
+      ],
+      "steps": [
+        {
+          "stage": 0,
+          "say": "कंप्यूटिंग की हिस्ट्री को चार एराज़, यानी दौर में बाँटा गया है। पहला है बैच एरा। इसमें कंप्यूटर पर प्रोग्राम्स की एक सीरीज़ बिना किसी इंसान के दख़ल के एक के बाद एक चलती थी।"
+        },
+        {
+          "stage": 1,
+          "say": "दूसरा है टाइम शेयरिंग एरा। इसमें एक ही कंप्यूटर के रिसोर्सेज़ बहुत से यूज़र्स में शेयर होते थे, मल्टी प्रोग्रामिंग और मल्टी टास्किंग के ज़रिए।"
+        },
+        {
+          "stage": 2,
+          "say": "तीसरा है डेस्कटॉप एरा, जब पर्सनल कंप्यूटर आया, और एक यूज़र को अपनी पूरी कंप्यूटिंग पावर मिल गई।"
+        },
+        {
+          "stage": 3,
+          "say": "और चौथा है नेटवर्क एरा, जिसमें शेयर्ड मेमोरी और डिस्ट्रीब्यूटेड मेमोरी वाले सिस्टम्स आए। यहीं से पैरेलल और डिस्ट्रीब्यूटेड कंप्यूटिंग की कहानी शुरू होती है। ये चार एराज़ ऑर्डर के साथ याद रखें, एम सी क्यू में आते हैं।"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Serial vs Parallel: Definitions",
+      "chapter": "Serial vs Parallel Computing",
+      "handout": "Week 1 › Serial Vs. Parallel Computing",
+      "left": {
+        "title": "Serial Computing",
+        "items": [
+          "One task is completed at a time",
+          "All tasks run in a sequence on one processor"
+        ]
+      },
+      "right": {
+        "title": "Parallel Computing",
+        "items": [
+          "Several processors work at the same time",
+          "Large complex problem broken into smaller calculations"
+        ]
+      },
+      "say": [
+        "अब दूसरा टॉपिक, सीरियल और पैरेलल कंप्यूटिंग। सीरियल कंप्यूटिंग वो प्रोसेसिंग है जिसमें एक वक़्त में सिर्फ़ एक टास्क पूरा होता है, और प्रोसेसर सारे टास्क्स एक सीक्वेंस में, एक के बाद एक करता है।",
+        "जबकि पैरेलल कंप्यूटिंग वो आर्किटेक्चर है जिसमें कई प्रोसेसर्स एक ही वक़्त में बहुत सी छोटी कैलकुलेशन्स करते हैं, जो एक बड़े और कॉम्प्लेक्स प्रॉब्लम को तोड़ कर बनाई गई हों। अब इसे एनिमेशन में देखते हैं।"
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "serial_vs_parallel",
+      "heading": "Watch it: Serial vs Parallel",
+      "handout": "Week 1 › Serial Vs. Parallel Computing",
+      "tasks": 8,
+      "cores": 4,
+      "steps": [
+        {
+          "stage": 0,
+          "say": "बाएँ तरफ़ सीरियल कंप्यूटिंग है। एक ही सी पी यू है और आठ टास्क्स हैं। देखें, सी पी यू एक टास्क उठाता है, पूरा करता है, फिर अगला। जैसे बैंक में एक ही काउंटर हो और लंबी लाइन लगी हो। आठ टास्क्स, आठ यूनिट्स का टाइम।"
+        },
+        {
+          "stage": 1,
+          "say": "अब दाएँ तरफ़ पैरेलल कंप्यूटिंग। चार सी पी यूज़ हैं, और वही आठ टास्क्स उनमें बँट गए। चारों एक साथ काम कर रहे हैं, जैसे बैंक में चार काउंटर्स खुल गए हों। काम सिर्फ़ दो यूनिट्स में ख़त्म।"
+        },
+        {
+          "stage": 2,
+          "say": "अब दोनों की रेस एक साथ देखें। पैरेलल वाला दो यूनिट्स में फ़िनिश हो गया, जबकि सीरियल अभी भी एक एक करके काम कर रहा है, और आठ यूनिट्स में पूरा करेगा। यही पैरेलल कंप्यूटिंग की असल ताक़त है।"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Difference: Serial vs Parallel",
+      "handout": "Week 1 › Difference between Serial and Parallel",
+      "left": {
+        "title": "Serial Computing",
+        "items": [
+          "Uniprocessor systems",
+          "One instruction at a time",
+          "Speed is limited",
+          "Lower performance",
+          "e.g. EDVAC, BINAC, LGP-30"
+        ]
+      },
+      "right": {
+        "title": "Parallel Computing",
+        "items": [
+          "Multiprocessor systems",
+          "Multiple instructions at a time",
+          "No limitation on speed",
+          "Higher performance",
+          "e.g. Windows 7, 8 and 10"
+        ]
+      },
+      "say": [
+        "अब हैंडआउट वाला डिफ़रेंस टेबल, जो एग्ज़ाम में सीधा आता है। सीरियल कंप्यूटिंग यूनी प्रोसेसर सिस्टम्स हैं, जबकि पैरेलल मल्टी प्रोसेसर सिस्टम्स। सीरियल एक वक़्त में एक इंस्ट्रक्शन चलाता है, और पैरेलल एक वक़्त में बहुत सी।",
+        "सीरियल में स्पीड लिमिटेड है और परफ़ॉर्मेंस कम, जबकि पैरेलल में स्पीड की लिमिट नहीं और परफ़ॉर्मेंस ज़्यादा। हैंडआउट की मिसालें भी याद कर लें। सीरियल के लिए एडवैक, बिनैक और एल जी पी थर्टी, और पैरेलल के लिए विंडोज़ सेवन, एट और टेन।"
+      ]
+    },
+    {
+      "type": "definition",
+      "heading": "Introduction to Parallel Computing",
+      "chapter": "Introduction to Parallel Computing",
+      "handout": "Week 1 › Introduction to Parallel Computing",
+      "term": "Parallel Computing",
+      "meaning": "The simultaneous execution of the same task (split up and adapted) on multiple processors in order to obtain faster results.",
+      "example": "Large problem → independent, smaller, similar parts → processed in one go",
+      "say": "अब तीसरा टॉपिक। पैरेलल कंप्यूटिंग की दूसरी डेफ़िनिशन, जो हैंडआउट में दी गई है। एक ही टास्क को तोड़ कर और एडजस्ट करके, बहुत से प्रोसेसर्स पर एक साथ चलाना, ताकि रिज़ल्ट जल्दी मिले। ये डेफ़िनिशन लफ़्ज़ ब लफ़्ज़ याद करें।"
+    },
+    {
+      "type": "anim",
+      "preset": "split_problem",
+      "heading": "How Parallel Computing Works",
+      "handout": "Week 1 › Introduction to Parallel Computing",
+      "parts": 4,
+      "steps": [
+        {
+          "stage": 0,
+          "say": "एनिमेशन देखें। पहले एक बड़ा प्रॉब्लम है। उसे इंडिपेंडेंट, छोटे और मिलते जुलते हिस्सों में तोड़ा जाता है। हर हिस्सा एक अलग सी पी यू को मिलता है, और सारे सी पी यूज़ एक ही वक़्त में काम करते हैं। ये सी पी यूज़ शेयर्ड मेमोरी के ज़रिए आपस में बात करते हैं, और काम पूरा होने पर सबके रिज़ल्ट्स मिला कर एक फ़ाइनल रिज़ल्ट बन जाता है। इस तरह बड़ी कैलकुलेशन्स आसानी से हो जाती हैं।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Related Terms",
+      "handout": "Week 1 › Introduction to Parallel Computing",
+      "points": [
+        {
+          "text": "HPC: High Performance / Productivity Computing",
+          "say": "पैरेलल कंप्यूटिंग के साथ हैंडआउट में तीन टर्म्स और हैं। पहली, एच पी सी, यानी हाई परफ़ॉर्मेंस या हाई प्रोडक्टिविटी कंप्यूटिंग।"
+        },
+        {
+          "text": "Technical computing",
+          "say": "दूसरी, टेक्निकल कंप्यूटिंग।"
+        },
+        {
+          "text": "Cluster computing",
+          "say": "और तीसरी, क्लस्टर कंप्यूटिंग।"
+        },
+        {
+          "text": "Parallel architecture = computer with 2+ processors",
+          "detail": "Multicore chips brought parallel computing to the desktop",
+          "say": "पैरेलल कंप्यूटिंग आर्किटेक्चर का टर्म कभी कभी ऐसे कंप्यूटर के लिए भी बोला जाता है जिसमें एक से ज़्यादा प्रोसेसर हों। और आज के मल्टी कोर प्रोसेसर्स, यानी एक चिप पर एक से ज़्यादा कोर, पैरेलल कंप्यूटिंग को आपके डेस्कटॉप तक ले आए हैं।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "cores",
+      "heading": "Single Core → Multiprocessor → Multi-core",
+      "chapter": "Multi-processor vs Multi-core",
+      "handout": "Week 1 › Multi-processor & Multi-core",
+      "steps": [
+        {
+          "stage": 0,
+          "say": "अब देखते हैं कि प्रोसेसर अंदर से कैसे बनता है। ये है सिंगल कोर। इसमें सी पी यू स्टेट है, फिर इंटरप्ट लॉजिक, फिर एग्ज़ीक्यूशन यूनिट्स जो असल काम करती हैं, और साथ में कैश मेमोरी। एक ही कोर सारा काम करता है।"
+        },
+        {
+          "stage": 1,
+          "say": "अब मल्टी प्रोसेसर। इसमें एक से ज़्यादा अलग अलग सी पी यू चिप्स मिल कर कंप्यूटर की इंस्ट्रक्शन्स या प्रोग्राम्स चलाते हैं। देखें, पूरा दूसरा प्रोसेसर अलग चिप के तौर पर जुड़ गया।"
+        },
+        {
+          "stage": 2,
+          "say": "अब मल्टी कोर। ये एक ही इंटीग्रेटेड सर्किट, यानी एक ही चिप पर बना माइक्रो प्रोसेसर है, जिसमें दो या ज़्यादा अलग प्रोसेसिंग यूनिट्स होती हैं, जिन्हें कोर्स कहते हैं। हर कोर ख़ुद इंस्ट्रक्शन्स पढ़ता और चलाता है। फ़र्क़ ये है कि मल्टी प्रोसेसर में अलग चिप्स हैं, और मल्टी कोर में एक ही चिप।"
+        },
+        {
+          "stage": 3,
+          "say": "और आख़िर में मल्टी कोर विद शेयर्ड कैश। यहाँ दोनों कोर्स की अपनी अलग कैश नहीं, बल्कि एक ही बड़ी कैश दोनों शेयर करते हैं। हैंडआउट के डायग्राम में ये चारों, ए, बी, सी और डी, इसी ऑर्डर में बने हैं।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Principles of Parallel Computing",
+      "chapter": "Principles of Parallel Computing",
+      "handout": "Week 1 › Principles of Parallel Computing",
+      "points": [
+        {
+          "text": "Finding enough parallelism",
+          "detail": "Processor, memory, data-path are bottlenecks",
+          "say": "अब चौथा टॉपिक, पैरेलल कंप्यूटिंग के छह प्रिंसिपल्स। पहला, फ़ाइंडिंग इनफ़ पैरेललिज़्म। आम आर्किटेक्चर में प्रोसेसर, मेमोरी सिस्टम और डेटा पाथ होते हैं, और तीनों परफ़ॉर्मेंस में रुकावट बनते हैं। पैरेललिज़्म इन तीनों को बेहतर करता है।"
+        },
+        {
+          "text": "Scale",
+          "detail": "Overhead: starting, data access, sync, extra work",
+          "say": "दूसरा, स्केल। पैरेललिज़्म का ओवरहेड भी होता है, जैसे शुरू करने का ख़र्च, डेटा एक्सेस, शेयर्ड डेटा की कम्युनिकेशन, सिंक्रोनाइज़ेशन और एक्स्ट्रा कैलकुलेशन। इसलिए पैरेलल में फ़ास्ट चलने के लिए काम के हिस्से काफ़ी बड़े होने चाहिएँ।"
+        },
+        {
+          "text": "Locality",
+          "detail": "Local memory is faster than other processors' memory",
+          "say": "तीसरा, लोकैलिटी। पैरेलल प्रोसेसर्स के पास मिला कर बड़ी और फ़ास्ट कैश होती है, और मेमोरी एड्रेसेज़ प्रोसेसर्स में बँटे होते हैं। हर प्रोसेसर अपनी लोकल मेमोरी तक, दूसरे प्रोसेसर्स की मेमोरी से ज़्यादा जल्दी पहुँचता है।"
+        },
+        {
+          "text": "Load balance",
+          "detail": "Static: divide evenly before start; dynamic: rebalance",
+          "say": "चौथा, लोड बैलेंस, जिसे अगली स्लाइड पर एनिमेशन में देखेंगे।"
+        },
+        {
+          "text": "Coordination and synchronization",
+          "say": "पाँचवाँ, कोऑर्डिनेशन और सिंक्रोनाइज़ेशन। जो प्रोसेसेज़ मिल कर कैलकुलेशन कर रहे हों, उनके बीच कई तरह की सिंक्रोनाइज़ेशन चाहिए।"
+        },
+        {
+          "text": "Performance modeling",
+          "detail": "Better models & tools for massively parallel supercomputers",
+          "say": "और छठा, परफ़ॉर्मेंस मॉडलिंग, यानी बहुत बड़े पैरेलल सुपर कंप्यूटर्स के लिए ज़्यादा एफ़िशिएंट प्रोग्रामिंग मॉडल्स और टूल्स बनाना।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "load_balance",
+      "heading": "Principle: Load Balance",
+      "handout": "Week 1 › Principles › Load Balance",
+      "loads": [9, 2, 6, 3],
+      "steps": [
+        {
+          "stage": 0,
+          "say": "देखें, चार सी पी यूज़ हैं लेकिन काम बराबर नहीं बँटा। सी पी यू वन के पास नौ यूनिट्स काम है और सी पी यू टू के पास सिर्फ़ दो। सी पी यू टू जल्दी फ़ारिग़ होकर बैठा रहेगा, यानी आइडल, और पूरा काम तब ख़त्म होगा जब सबसे ज़्यादा लोड वाला सी पी यू ख़त्म करे।"
+        },
+        {
+          "stage": 1,
+          "say": "लोड बैलेंसिंग में काम बराबर बाँटा जाता है, तो सबके पास पाँच पाँच यूनिट्स आ गए, और सब एक साथ फ़िनिश करेंगे। स्टैटिक लोड बैलेंसिंग में काम शुरू करने से पहले ही बराबर बाँट दिया जाता है। और डायनामिक लोड बैलेंसिंग में काम चलते चलते बदलता है, तो बार बार दोबारा बैलेंस करना पड़ता है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Why Use Parallel Computing?",
+      "chapter": "Why Use Parallel Computing?",
+      "handout": "Week 1 › Why Use Parallel Computing?",
+      "points": [
+        {
+          "text": "Computing power",
+          "detail": "Modern hardware has multiple CPUs and/or GPUs",
+          "say": "अब आख़िरी टॉपिक, पैरेलल कंप्यूटिंग क्यों इस्तेमाल करें? पहली वजह, कंप्यूटिंग पावर। आज के आम कंप्यूटर्स में भी कई सी पी यूज़ या जी पी यूज़ होते हैं, जो एक साथ बहुत सी इंस्ट्रक्शन्स चला सकते हैं।"
+        },
+        {
+          "text": "Performance",
+          "detail": "Performance grows with clock frequency × cores",
+          "say": "दूसरी, परफ़ॉर्मेंस। थ्योरी में परफ़ॉर्मेंस क्लॉक फ़्रीक्वेंसी और कोर्स की गिनती के गुणा के बराबर बढ़ती है। ये फ़ॉर्मूला याद रखें।"
+        },
+        {
+          "text": "Scalability",
+          "detail": "Bigger problems than a serial app could handle",
+          "say": "तीसरी, स्केलेबिलिटी। जो बड़े प्रॉब्लम्स सीरियल एप्लिकेशन की पहुँच से बाहर थे, ज़्यादा मेमोरी, डिस्क, नेटवर्क बैंडविड्थ और सी पी यूज़ की वजह से वो भी हल हो सकते हैं।"
+        },
+        {
+          "text": "Solve large problems",
+          "detail": "e.g. web search engines, millions of transactions/sec",
+          "say": "चौथी, बड़े प्रॉब्लम्स हल करना, उन्हें छोटे इंडिपेंडेंट हिस्सों में तोड़ कर। जैसे वेब सर्च इंजन्स, या हर सेकंड लाखों ट्रांज़ैक्शन्स प्रोसेस करना।"
+        },
+        {
+          "text": "Cost",
+          "detail": "Parallel computation costs less than sequential",
+          "say": "पाँचवीं, कॉस्ट। सीक्वेंशियल के मुक़ाबले पैरेलल कंप्यूटेशन का ख़र्च कम होता है।"
+        },
+        {
+          "text": "Provide concurrency",
+          "detail": "e.g. several processes printing on one printer",
+          "say": "और छठी, कंकरेंसी। पैरेललिज़्म से अपने आप कंकरेंसी आती है, जैसे कई प्रोसेसेज़ एक ही प्रिंटर पर फ़ाइल प्रिंट करने की कोशिश कर रहे हों।"
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "question": "Executing a series of programs without manual intervention belongs to which era?",
+      "options": ["Desktop era", "Network era", "Batch era", "Time sharing era"],
+      "answer": 2,
+      "say": "चलें अब क्विज़ टाइम। पहला सवाल। बिना किसी इंसानी दख़ल के प्रोग्राम्स की सीरीज़ चलाना, कंप्यूटिंग के किस एरा से है?",
+      "reveal_say": "सही जवाब है सी, बैच एरा।"
+    },
+    {
+      "type": "mcq",
+      "question": "Which is an example of serial computing (as per handout)?",
+      "options": ["Windows 10", "EDVAC", "Windows 7", "A multi-core phone"],
+      "answer": 1,
+      "say": "दूसरा सवाल। हैंडआउट के मुताबिक़ इनमें से सीरियल कंप्यूटिंग की मिसाल कौन सी है?",
+      "reveal_say": "सही जवाब है बी, एडवैक। बिनैक और एल जी पी थर्टी भी सीरियल की मिसालें हैं।"
+    },
+    {
+      "type": "mcq",
+      "question": "A single integrated circuit with two or more separate processing units is called:",
+      "options": ["Multi-processor", "Uniprocessor", "Cluster", "Multi-core"],
+      "answer": 3,
+      "say": "तीसरा सवाल। एक ही इंटीग्रेटेड सर्किट, जिसमें दो या ज़्यादा अलग प्रोसेसिंग यूनिट्स हों, उसे क्या कहते हैं?",
+      "reveal_say": "सही जवाब है डी, मल्टी कोर। मल्टी प्रोसेसर में अलग अलग सी पी यू चिप्स होते हैं।"
+    },
+    {
+      "type": "mcq",
+      "question": "Dividing the workload evenly BEFORE starting is:",
+      "options": ["Static load balancing", "Dynamic load balancing", "Locality", "Performance modeling"],
+      "answer": 0,
+      "say": "चौथा सवाल। काम शुरू करने से पहले ही वर्क लोड को बराबर बाँट देना क्या कहलाता है?",
+      "reveal_say": "सही जवाब है ए, स्टैटिक लोड बैलेंसिंग। डायनामिक में काम चलते चलते दोबारा बैलेंस होता है।"
+    },
+    {
+      "type": "mcq",
+      "question": "Theoretical performance is proportional to the product of:",
+      "options": ["Memory and disk size", "Clock frequency and number of cores", "Cache and bandwidth", "Users and programs"],
+      "answer": 1,
+      "say": "और आख़िरी सवाल। थ्योरी में परफ़ॉर्मेंस किन दो चीज़ों के गुणा के बराबर होती है?",
+      "reveal_say": "सही जवाब है बी, क्लॉक फ़्रीक्वेंसी और कोर्स की गिनती।"
+    },
+    {
+      "type": "summary",
+      "heading": "Quick Revision: Week 1",
+      "points": [
+        "Computing = goal-oriented task using computer technology",
+        "4 eras: Batch → Time sharing → Desktop → Network",
+        "Serial: 1 task at a time; Parallel: many processors at once",
+        "Multi-processor = many chips; Multi-core = many cores on 1 chip",
+        "6 principles: parallelism, scale, locality, load balance, sync, modeling",
+        "Why: power, performance, scalability, big problems, cost, concurrency"
+      ],
+      "say": [
+        "चलें जल्दी से वीक वन रिवाइज़ करते हैं। कंप्यूटिंग मतलब कंप्यूटर टेक्नोलॉजी से कोई गोल वाला काम पूरा करना।",
+        "चार एराज़, बैच, टाइम शेयरिंग, डेस्कटॉप और नेटवर्क।",
+        "सीरियल में एक वक़्त में एक टास्क, और पैरेलल में बहुत से प्रोसेसर्स एक साथ।",
+        "मल्टी प्रोसेसर में अलग चिप्स, और मल्टी कोर में एक चिप पर कई कोर्स।",
+        "छह प्रिंसिपल्स, इनफ़ पैरेललिज़्म, स्केल, लोकैलिटी, लोड बैलेंस, सिंक्रोनाइज़ेशन और परफ़ॉर्मेंस मॉडलिंग।",
+        "और पैरेलल कंप्यूटिंग की वजहें, कंप्यूटिंग पावर, परफ़ॉर्मेंस, स्केलेबिलिटी, बड़े प्रॉब्लम्स, कम कॉस्ट और कंकरेंसी।"
+      ]
+    },
+    {
+      "type": "outro",
+      "heading": "Week 1 Complete!",
+      "next": "Week 2: Distributed computing, parallel vs distributed, applications & issues",
+      "say": "तो ये था सी एस सिक्स टू वन का वीक वन। अगर समझ आया हो तो चैनल सब्सक्राइब करें, और अपने वी यू क्लास ग्रुप में शेयर करें। कोई सवाल हो तो कमेंट में पूछें। अगले वीक में हम डिस्ट्रीब्यूटेड कंप्यूटिंग, पैरेलल और डिस्ट्रीब्यूटेड का फ़र्क़, इनकी एप्लिकेशन्स और इशूज़ पढ़ेंगे। मिलते हैं वीक टू में।"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "CS621 Week 1 in Urdu | Serial vs Parallel Computing, Multi-core & Principles | VU",
+      "CS621 Parallel and Distributed Computing Week 1 | Easy Urdu Explanation | Virtual University",
+      "CS621 Short Lecture Week 1: What is Parallel Computing? With Animations in Urdu | VU"
+    ],
+    "description": "Easy and detailed Urdu explanation of CS621 Week 1 with animations: what computing is, history of computing (4 eras), serial vs parallel computing, introduction to parallel computing, multi-processor vs multi-core, principles of parallel computing (incl. load balance) and why we use parallel computing.",
+    "tags": [
+      "cs621 week 1",
+      "parallel computing in urdu",
+      "serial vs parallel computing",
+      "multi-core vs multiprocessor",
+      "principles of parallel computing",
+      "history of computing",
+      "cs621 handouts",
+      "cs621 midterm preparation"
+    ],
+    "hashtags": ["#ParallelComputing", "#DistributedSystems"]
+  }
+}

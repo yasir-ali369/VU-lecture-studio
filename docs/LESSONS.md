@@ -49,3 +49,8 @@
    render its thumbnail next to the other subjects' and make sure the main colour is clearly different
    (in use: midnight=yellow CS501, ocean=blue CS506, plum=orange MGT502). Free: graphite(red), teal(pink), royal(indigo+yellow ⚠), sunrise(light).
    Non-coding subjects (MGT...): no code slides; use definition/points/flow/compare.
+22. (2026-12-09) New: `anim` slides (studio/anims.py), HANDOUT chip (`handout` field), week-wise subjects
+   (`unit: week`, CS621-W01). Local PREVIEW=1 full render of CS621-W01 (71 beats, 4 anim slides) took ~3 min and
+   VIDEO QA was clean; animated beats save a new picture every 2 frames for the first ≤9 s, then hold.
+   Fonts (Inter) have no "∝" glyph → write it in words. CS621 handout came as an upload (VUBuddy PDF):
+   text split by "Week N" headings; the PDF is kept in subjects/CS621/handout/.

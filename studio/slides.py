@@ -133,10 +133,14 @@ def fit_font(text, name, start, min_size, max_w, max_lines):
     return font(name, size)
 
 
+def unit_word(meta):
+    return "Week" if meta.get("unit") == "week" else "Lecture"
+
+
 def lecture_label(meta):
     n = meta["lecture"]
     if isinstance(n, int) or str(n).isdigit():
-        return f"Lecture {int(n)}"
+        return f"{unit_word(meta)} {int(n)}"
     return {"MID": "Midterm Prep", "FINAL": "Final Term Prep"}.get(str(n).upper(), str(n))
 
 
@@ -231,6 +235,21 @@ def chrome(img, meta, progress):
     d.rounded_rectangle((60, 40, 60 + tw + 48, 96), 28, fill=CARD_2)
     d.ellipse((80, 60, 96, 76), fill=ACCENT)
     d.text((106, 49), tag, font=f, fill=TEXT)
+    if meta.get("handout"):            # owner: students should always know which handout topic this is
+        hx = 60 + tw + 48 + 16
+        hf = font("semibold", 26)
+        ht = "HANDOUT"
+        tt = meta["handout"]
+        while hf.getlength(tt) > 900 and len(tt) > 8:
+            tt = tt[:-2]
+        if tt != meta["handout"]:
+            tt = tt.rstrip() + "…"
+        w1 = hf.getlength(ht) + 28
+        w2 = hf.getlength(tt) + 32
+        d.rounded_rectangle((hx, 44, hx + w1 + w2, 92), 24, fill=CARD)
+        d.rounded_rectangle((hx, 44, hx + w1, 92), 24, fill=ACCENT_2)
+        d.text((hx + 14, 53), ht, font=hf, fill=on_accent())
+        d.text((hx + w1 + 14, 53), tt, font=hf, fill=TEXT)
     ch = meta.get("channel", "")
     if ch:
         f2 = font("medium", 28)
@@ -600,7 +619,7 @@ def thumbnail(meta, topic, subject_name=""):
     # lecture number block
     n = meta["lecture"]
     is_n = isinstance(n, int) or str(n).isdigit()
-    label = "LECTURE" if is_n else "EXAM PREP"
+    label = unit_word(meta).upper() if is_n else "EXAM PREP"
     big = f"{int(n)}" if is_n else {"MID": "MID", "FINAL": "FINAL"}.get(str(n).upper(), str(n))
     dark = (14, 18, 30)
     lf = font("display", 54)
@@ -648,3 +667,15 @@ def thumbnail(meta, topic, subject_name=""):
     vt = "Virtual University"
     d.text((cx - vf.getlength(vt) / 2, 620), vt, font=vf, fill=dark)
     return img
+
+
+def slide_anim(meta, s, progress, stage, t=1.0):
+    """Animated concept picture (studio/anims.py). t = 0..1 inside the narration piece."""
+    from studio import anims
+    img = background()
+    d = ImageDraw.Draw(img)
+    y = heading(d, s["heading"])
+    anims.draw(img, s, stage, t, y)
+    if s.get("caption"):
+        d.text((90, H - 150), s["caption"], font=font("medium", 32), fill=MUTED)
+    return chrome(img, meta, progress)

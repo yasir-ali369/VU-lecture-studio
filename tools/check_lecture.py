@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from studio.voice import est_seconds  # noqa: E402
 
-TYPES = {"title", "points", "flow", "definition", "code", "compare", "mcq", "summary", "outro"}
+TYPES = {"title", "points", "flow", "definition", "code", "compare", "mcq", "summary", "outro", "anim"}
 
 # Owner rule: modern everyday Urdu (written in Devanagari for the Parler voice). Bookish/Sanskrit Hindi
 # words sound wrong to VU students -> use the Urdu/English word instead.
@@ -110,7 +110,9 @@ def coverage(lec, path, warns):
     n = lec.get("lecture")
     if not (isinstance(n, int) or str(n).isdigit()):
         return
-    txt = ROOT / "subjects" / lec["subject"] / "text" / f"L{int(n):02d}.txt"
+    from studio.render import unit_of
+    pre = "W" if unit_of(lec) == "week" else "L"
+    txt = ROOT / "subjects" / lec["subject"] / "text" / f"{pre}{int(n):02d}.txt"
     if not txt.exists():
         return
     all_text = " ".join(slide_text(s) for s in lec["slides"]) + " " + " ".join(
@@ -121,7 +123,7 @@ def coverage(lec, path, warns):
         ln = line.strip()
         if not (4 <= len(ln) <= 60) or ln.endswith((".", ",", ";", ":")) or ln.lower().startswith(("lecture", "page")) \
                 or ln.lower().strip() in ("reading material", "summary", "references", "course outline", "introduction",
-                                          "example", "examples", "solution", "note"):
+                                          "example", "examples", "solution", "note", "objectives", "objective"):
             continue
         if not (re.match(r"^\d+(\.\d+)*\s+\S", ln) or (ln[:1].isupper() and len(ln.split()) <= 7
                                                       and sum(w[:1].isupper() for w in ln.split()) >= len(ln.split()) / 2)):
@@ -186,6 +188,12 @@ def check(path):
                     if any(x < 1 or x > n for x in nums):
                         errs.append(f"{where}: highlight line {a} outside 1..{n}")
             check_code(s, where, errs, warns)
+        if t == "anim":
+            from studio.anims import PRESETS
+            if s.get("preset") not in PRESETS:
+                errs.append(f"{where}: unknown anim preset '{s.get('preset')}' (have: {', '.join(sorted(PRESETS))})")
+            if not s.get("steps"):
+                errs.append(f"{where}: anim needs 'steps' [{{say, stage}}]")
         if t == "points" and len(s.get("points", [])) > 6:
             warns.append(f"{where}: more than 6 points - split into two slides")
         for p in s.get("points", []) or []:

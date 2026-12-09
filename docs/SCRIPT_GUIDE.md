@@ -48,6 +48,28 @@ title slide. Start the title `say` with what we learn today.
 | `mcq` | `question`, `options` (4), `answer` (0-3), `say`, `reveal_say`, `think?` (sec, default 4) | question → pause → answer turns green |
 | `summary` | `heading?`, `points`, `say` (list same length as points = one by one) | quick revision ticks |
 | `outro` | `heading?`, `next`, `say` | subscribe screen |
+| `anim` | `heading`, `preset`, `steps: [{stage, say}]`, preset options, `caption?` | **moving concept picture**: plays during the first ~9 s of each step's narration, then holds (see `studio/anims.py`) |
+
+### Animated concept slides (`anim`, owner rule: engaging animations when a concept is explained)
+| preset | stages / options |
+|---|---|
+| `serial_vs_parallel` | 0 serial runs, 1 parallel runs, 2 race of both; `tasks` (8), `cores` (4) |
+| `split_problem` | big problem → parts → processors work → combined result; `parts` (4), `labels: {problem, result}` |
+| `cores` | 0 single core, 1 multiprocessor, 2 multi-core, 3 multi-core + shared cache (how a processor is built) |
+| `timeline` | `items: [{label, sub}]`; stage i = item i appears (eras, history, steps) |
+| `load_balance` | 0 unequal work (idle CPUs), 1 work moves until equal; `loads` ([9,2,6,3]) |
+Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
+`--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.
+
+### Handout tag (`handout`, any slide)
+`"handout": "Week 1 › Serial Vs. Parallel Computing"` → a HANDOUT chip at the top of the slide, so students
+always know which handout topic is on screen. Use it on every topic slide. The 2nd slide of every video is a
+`points` slide "Your Handout: Week N / Lecture N Topics" listing the handout's topics for today.
+
+### Week-wise subjects
+`subject.json` `"unit": "week"` (e.g. CS621): JSON files `lectures/W01.json` with `"lecture": 1, "unit": "week"`,
+video name `CS621-W01`, labels/thumbnail "WEEK 1", intro line "... का वीक नंबर एक पढ़ेंगे", handout text
+`text/W01.txt` (split with `tools/split_handout_weeks.py`).
 
 `say` can be a list on `title`, `definition`, `compare`, `outro` → same slide stays while each piece plays.
 

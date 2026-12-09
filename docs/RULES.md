@@ -91,3 +91,22 @@ university's own logo).
 - For every new subject also give a **playlist title + description** in chat (code boxes) and save it as
   `subjects/<CODE>/out/<CODE>-playlist.md`: subject, lecture-by-lecture in Urdu, what each video has, course parts
   from the handout, hashtags.
+
+## Week-wise subjects, handout tags, animations (owner rule 2026-12-09)
+- Some subjects (CS621) follow the handout **week by week**: one video per week, thumbnails/labels "WEEK N",
+  playlist text lists the weeks. `subject.json` `"unit": "week"`.
+- Explain **only the handout's topics** for that lecture/week, all of them, in the handout's order.
+- Students must always know where they are in the handout: slide 2 = "Your Handout: ... Topics" (today's topics),
+  and every topic slide has the `handout` tag (HANDOUT chip on screen); narration says when a new handout topic starts.
+- **Engaging animations**: whenever a concept can be shown (how a processor is built, serial vs parallel, splitting
+  a problem, history timeline, load balance...), use an `anim` slide instead of plain text. Several per video.
+- If there is no handout link, the owner uploads the PDF: keep it in `subjects/<CODE>/handout/` and set
+  `handout_file` in subject.json.
+
+## Record & storage (owner rule 2026-12-09)
+- PROGRESS.md "All subjects" table is the permanent record: code, name, lecture/week, theme + colours, how many
+  made, handout. Never create a second folder for a code that already exists; check the table first.
+- When space gets full, ask the owner which videos to delete. After approval delete only the `.mp4` files on the
+  `videos` branch; keep subject.json, the YouTube text and thumbnails, and list the deleted names in
+  subject.json `"deleted"` (shown in PROGRESS.md). Note: deleted files stay in git history — to really free space
+  the `videos` branch must be rewritten (orphan commit with the remaining files) and force-pushed, only with approval.

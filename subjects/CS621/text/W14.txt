@@ -1,0 +1,315 @@
+Performance and Scalability
+Objectives
+• What is performance?
+• Introduction to Analytical Modeling
+What is Performance?
+“Computation performance is a measure of how well a computer system can execute a given set of instructions. It
+can be measured in terms of execution time, overhead, speedup, and cost among others.
+Analytical Modeling – Basics
+The parallel runtime of a program depends on the input size, the number of processors, and the communication
+parameters of the machine.
+A sequential algorithm is evaluated by its runtime (in general, asymptotic runtime as a function of input size).
+• An algorithm must therefore be analyzed in the context of the underlying platform.
+• The asymptotic runtime of a sequential program is identical on any serial platform.
+• The parallel runtime of a program depends on the input size, the number of processors, and the
+communication parameters of the machine.
+A number of performance measures are intuitive
+Wall clock time - the time from the start of the first processor to the stopping time of the last processor in a parallel
+
+ensemble. But how does this scale when the number of processors is changed of the program is ported to another
+machine altogether?
+How much faster is the parallel version?
+This begs the obvious follow up question –
+what's the baseline serial version with which we compare?
+Can we use a suboptimal serial program to make our parallel program look .
+Raw FLOP count - What good are FLOP counts when they don't solve a problem?
+Sources of Overhead in Parallel Programs
+Objectives
+• Introduction Execution Overhead.
+• Sources of Overhead in Parallel Programs
+Sources of Overhead in Parallel Programs
+• If I use two processors, should not my program run twice as fast?
+• No - a number of overheads, including wasted computation, communication, idling, and contention cause
+degradation in performance.
+• The execution profile of a hypothetical parallel program executing on eight processing elements.
+• Profile indicates times spent performing computation (both essential and excess), communication, and idling.
+
+• Inter-process interactions:
+• Processors working on any non-trivial parallel problem will need to talk to each other.
+• Idling:
+Processes may idle because of load imbalance, synchronization, or serial components.
+• Excess Computation:
+• The difference in computation performed by the parallel program and the best serial program is the
+excess computation overhead incurred by the parallel program.
+
+• This is computation not performed by the serial version.
+• This might be because the serial algorithm is difficult to parallelize, or that some computations are
+repeated across processors to minimize communication.
+Performance Metrics for Parallel Systems
+Objectives
+• Serial vs Parallel Performance
+• Performance Metrics
+Performance Metrics for Parallel Systems
+• It is important to study the performance of parallel programs with a view to determining the best algorithm,
+evaluating hardware platforms, and examining the benefits from parallelism.
+• A number of metrics have been used based on the desired outcome of performance analysis.
+Performance Metrics for Parallel Systems: Execution Time
+• Serial runtime of a program is the time elapsed between the beginning and the end of its execution on a
+sequential computer.
+• The parallel runtime is the time that elapses from the moment the first processor starts to the moment the
+last processor finishes execution.
+• We denote the serial runtime by TS and the parallel runtime by TP .
+
+Performance Metrics: Total Parallel Overhead/Overhead function
+• The total time collectively spent by all the processing elements over and above that required by the fastest
+known sequential algorithm for solving the same problem on a single processing element.
+• Let Tall be the total time collectively spent by all the processing elements and TS  is the serial time.
+• Tall  - TS is then the total time spend by all processors combined in non-useful work. This is called the total
+overhead.
+Performance Metrics: Total Parallel Overhead/Overhead function
+The total time collectively spent by all the processing elements
+Tall = p TP   (p is the number of processors).
+The overhead function (To) is therefore given by
+To = p TP - TS
+Performance Metrics for Parallel Systems: Speedup
+Objectives
+• Introduction to Speedup.
+• Speedup Example
+Performance Metrics for Parallel Systems: Speedup
+“Speedup (S) is the ratio of the time taken to solve a problem on a single processor to the time required to solve the
+same problem on a parallel computer with p identical processing elements”
+
+
+Performance Metrics: Example
+• Consider the problem of adding n numbers by using n processing elements.
+• If n is a power of two, we can perform this operation in log n steps by propagating partial sums up a logical
+binary tree of processors.
+• This figure illustrates the procedure for n = 16.
+• The processing elements are labeled from 0 to 15.
+• Similarly, the 16 numbers to be added are labeled from 0 to 15.
+• The sum of the numbers with consecutive labels from i to j is denoted by Σji .
+• Each step shown in Figure consists of one addition and the communication of a single word.
+
+If an addition takes constant time, say, tc and communication of a single word takes time ts + tw,
+we have the parallel time
+TP = Θ (log n)
+• We know that TS = Θ (n)
+Speedup S is given by S = Θ (n / log n)
+Performance Metrics: Speedup
+• For a given problem, there might be many serial algorithms available. These algorithms may have different
+asymptotic runtimes and may be parallelizable to different degrees.
+
+• For the purpose of computing speedup, we always consider the best sequential program as the baseline.
+Performance Metrics: Speedup Example
+• Consider the problem of parallel bubble sort.
+• The serial time for bubble sort is 150 seconds.
+• The parallel time for odd-even sort (efficient parallelization of bubble sort) is 40 seconds
+• The speedup would appear to be 150/40 = 3.75.
+• But is this really a fair assessment of the system?
+• What if serial quicksort only took 30 seconds? In this case, the speedup is 30/40 = 0.75. This is a more
+realistic assessment of the system. .
+Performance Metrics: Speedup Bounds
+• Speedup can be as low as 0 (the parallel program never terminates).
+• Speedup can never exceed the number of processing elements, p.
+A speedup greater than p is possible only if each processing element spends less than time TS  / p solving the problem
+In this case, a single processor could be time-slided to achieve a faster serial program, which contradicts our
+assumption of fastest serial program as basis for speedup.
+Performance Metrics: Super-linear Speedups
+• The phenomenon when the speedup become greater than p is known as superlinear speedup.
+• One reason for super linearity is that the parallel version does less work than corresponding serial algorithm.
+
+Performance Metrics: Super-linear Speedups
+Resource-based super-linearity:
+• The higher aggregate cache/memory bandwidth can result in better cache-hit ratios, and therefore super-
+linearity.
+Example:
+• A processor with 64KB of cache yields an 80% hit ratio. If two processors are used, since the problem
+size/processor is smaller, the hit ratio goes up to 90%. Of the remaining 10% access, 8% come from local
+memory and 2% from remote memory.
+
+If DRAM access time is 100 ns, cache access time is 2 ns, and remote memory access time is 400ns, this corresponds
+to a speedup of 2.43!
+Performance Metrics: Efficiency
+• Efficiency is a measure of the fraction of time for which a processing element is usefully employed
+• Mathematically, it is given by
+•  𝐸 =
+𝑆
+𝑇
+Following the bounds on speedup, efficiency can be as low as 0 and as high as 1.
+Performance Metrics: Super-linear Speedups
+
+Cost of a Parallel System
+• Cost is the product of parallel runtime and the number of processing elements used (p x TP ).
+• Cost reflects the sum of the time that each processing element spends solving the problem.
+• A parallel system is said to be cost-optimal if the cost of solving a problem on a parallel computer is
+asymptotically identical to serial cost.
+• Since E = TS / p TP, for cost optimal systems, E = O(1).
+• Cost is sometimes referred to as work or processor-time product
+Cost of a Parallel System: Example
+• Consider the problem of adding numbers on processors
+• We have, TP = log n (for p = n).
+• The cost of this system is given by p TP = n log n.
+• Since the serial runtime of this operation is Θ(n), the algorithm is not cost optimal.
+Impact of Non-Cost Optimality
+• Consider a sorting algorithm that uses n processing elements to sort the list in time (log n)2.
+• Since the serial runtime of a (comparison-based) sort is n log n, the speedup and efficiency of this algorithm
+are given by n / log n and 1 / log n, respectively.
+• The p TP product of this algorithm is n (log n)2.
+• This algorithm is not cost optimal but only by a factor of log n.
+Impact of Non-Cost Optimality
+• If p < n, assigning n tasks to p processors gives TP = n (log n)2 / p
+
+• The corresponding speedup of this formulation is
+ p / log n.
+• This speedup goes down as the problem size n is increased for a given p !.
+Scalability of Parallel Systems
+Objectives
+• The effect of Granularity on Performance
+• Introduction to Scalability of Parallel Systems
+Scaling Characteristics
+Effect of Granularity on Performance
+• Often, using fewer processors improves performance of parallel systems.
+• Using fewer than the maximum possible number of processing elements to execute a parallel algorithm is
+called scaling down a parallel system.
+• A naive way of scaling down is to think of each processor in the original case as a virtual processor and to
+assign virtual processors equally to scaled down processors.
+• Since the number of processing elements decreases by a factor of  n / p, the computation at each processing
+element increases by a factor of n / p
+• The communication cost should not increase by this factor since some of the virtual processors assigned to a
+physical processors might talk to each other.
+This is the basic reason for the improvement from building granularity.
+Scalability of Parallel Systems
+Can we build granularity in the previous example in a cost-optimal fashion?
+Each processing element locally adds its n / p numbers in time      Θ (n / p).
+The p partial sums on p processing elements can be added in time Θ(n /p).
+ A cost-optimal way of computing the sum of 16 numbers using four processing elements.
+
+Scaling Characteristics of Parallel Programs
+The efficiency of a parallel program can be written as:
+
+
+Scaling Characteristics of Parallel Programs: Example
+• Consider the problem of adding   numbers on processing elements.
+• We have seen that:
+
+• These expressions can be used to calculate the speedup and efficiency for any pair of n and p
+• Plotting the speedup for various input sizes gives us:
+• Speedup versus the number of processing elements for adding a list of numbers.
+• Speedup tends to saturate and efficiency drops as a consequence of Amdahl's law
+
+
+Scaling Characteristics of Parallel Programs
+• Total overhead function To is a function of both problem size Ts and the number of processing elements p.
+• In many cases, To grows sub-linearly with respect to Ts
+
+In such cases, the efficiency increases if the problem size is increased keeping the number of processing elements
+constant.
+For such systems, we can simultaneously increase the problem size and number of processors to keep efficiency
+constant.
+• We call such systems scalable parallel systems
+• Recall that cost-optimal parallel systems have an efficiency of Θ(1).
+• Scalability and cost-optimality are therefore related.
+A scalable parallel system can always be made cost-optimal if the number of processing elements and the
+size of the computation are chosen appropriately.
+
+Isoefficiency Metric of Scalability
+Objectives
+• Isoefficiency Metric
+• Isoefficiency Metric Example
+Isoefficiency Metric of Scalability
+• For a given problem size, as we increase the number of processing elements, the overall efficiency of the
+parallel system goes down for all systems.
+• For some systems, the efficiency of a parallel system increases if the problem size is increased while keeping
+the number of processing elements constant.
+Isoefficiency Metric of Scalability
+Variation of efficiency: (a) as the number of processing elements is increased for a given problem size; and (b) as the
+problem size is increased for a given number of processing elements.
+The phenomenon illustrated in graph (b) is not common to all parallel systems.
+
+• What is the rate at which the problem size must increase with respect to the number of processing elements
+to keep the efficiency fixed?
+This rate determines the scalability of the system. The slower this rate, the better.
+
+Before we formalize this rate, we define the problem size W as the asymptotic number of operations associated with
+the best serial algorithm to solve the problem.
+
+
+
+
+• The problem size W can usually be obtained as a function of p by algebraic manipulations to keep efficiency
+constant.
+• This function is called the isoefficiency function.
+• This function determines the ease with which a parallel system can maintain a constant efficiency and hence
+achieve speedups increasing in proportion to the number of processing elements
+Isoefficiency Metric: Example
+• The overhead function for the problem of adding n numbers on p processing elements is approximately 2p
+log p .
+Substituting To  by 2p log p , we get
+
+𝑊 = K 2p log p
+• Thus, the asymptotic isoefficiency function for this parallel system is: Θ(p log p )
+• If the number of processing elements is increased from p to p’, the problem size (in this case, n ) must be
+increased by a factor of        (p’ log p’) / (p log p) to get the same efficiency as on p processing elements.
+
+Isoefficiency Function and Performance metrics
+Objectives
+• Lower Bound and the Isoefficiency Function
+• Degree of Concurrency and Isoefficiency Function
+Cost-Optimality and the Isoefficiency Function
+
+Lower Bound on the Isoefficiency Function
+• For a problem consisting of W units of work, no more than W processing elements can be used cost-
+optimally.
+• The problem size must increase at least as fast as Θ(p) to maintain fixed efficiency; hence, Ω(p)  is the
+asymptotic lower bound on the isoefficiency function.
+Degree of Concurrency and the Isoefficiency Function
+• The maximum number of tasks that can be executed simultaneously at any time in a parallel algorithm is
+called its degree of concurrency
+
+• If C(W)  is the degree of concurrency of a parallel algorithm, then for a problem of size W, no more than C(W)
+processing elements can be employed effectively.
+Degree of Concurrency and the Isoefficiency Function: Example
+• Consider solving a system of n equations in n variables by using Gaussian elimination (W = Θ(n3))
+• The n variables must be eliminated one after the other, and eliminating each variable requires Θ(n2)
+computations.
+• At most Θ(n2) processing elements can be kept busy at any time.
+• Since W = Θ(n3) for this problem, the degree of concurrency C(W) is Θ(W2/3)
+• Given p  processing elements, the problem size should be at least Ω(p3/2) to use them all
+Minimum Execution Time and Minimum Cost-Optimal Execution Time
+• Often, we are interested in the minimum time to  solution.
+• We can determine the minimum parallel runtime TPmin  for a given W by differentiating the expression for TP
+w.r.t. p and equating it to zero.
+•
+𝑑
+𝑑𝑝TP    =  0
+• If p0 is the value of p as determined by this equation, TP(p0) is the minimum parallel time.
+Minimum Execution Time: Example
+• Consider the minimum execution time for  adding n  numbers.
+•  TP  =
+𝑛
+𝑝 + 2 log p    =  0
+• Setting the derivative w.r.t. p to zero, we have p = n/2
+•  𝑇𝑝𝑚𝑖𝑛 = 2 𝑙𝑜𝑔𝑛
+• (One may verify that this is indeed a min by verifying that the second derivative is positive).
+• Note: that at this point, the formulation is not cost-optimal.
+Minimum Cost-Optimal Parallel Time
+• Let  TPcost_opt be the minimum cost-optimal parallel time.
+• If the isoefficiency function of a parallel system is Θ(f(p)) , then a problem of size W can be solved cost-
+optimally if and only if   W= Ω(f(p)) .
+• In other words, for cost optimality,  p = O(f--1(W)) .
+• For cost-optimal systems, TP = Θ(W/p) , therefore,
+
+Minimum Cost-Optimal Parallel Time: Example
+
+
+Asymptotic Analysis of Parallel Programs
+Consider the problem of sorting a list of n  numbers. The fastest serial programs for this problem run in time Θ(n log
+n). Consider four parallel algorithms, A1, A2, A3, and A4.
+•  Comparison of four different algorithms for sorting a given list of numbers. The table shows number of
+processing elements, parallel runtime, speedup, efficiency and the pTP product.
+
+Asymptotic Analysis of Parallel Programs
+• If the metric is speed, algorithm A1 is the best, followed by A3, A4, and A2 (in order of increasing TP).
+• In terms of efficiency, A2 and A4 are the best, followed by A3 and A1.
+• In terms of cost, algorithms A2 and A4 are cost optimal, A1 and A3 are not
+• It is important to identify the objectives of analysis and to use appropriate metrics!

@@ -1,0 +1,199 @@
+What is Thread?
+Objectives
+• Introduction of Threading
+• Creating and Terminating Threads using POSIX API
+What is Thread?
+• In general
+•  “A long, thin strand of cotton, fibers etc.,”
+• In Computing
+•        “A sequence of linked instructions”
+• movl     $14,    %eax
+ movl     $10,     %ebx
+   add     %eax,    %ebx
+Threads in context of CPU Utilization:
+
+“A thread is a basic unit of CPU utilization having…”
+• Thread ID
+• CPU Context
+• Stack
+• Priority
+• Errno.
+Threads in context of process
+
+• A thread is a piece of code within the process
+•  Executes within the address space of a process
+• Lightweight process
+• Can be scheduled to run on a CPU as an independent unit and terminate
+• Multiple threads can run simultaneously .
+Single thread vs Multiple threads
+
+Threads Example
+
+Word Processor
+Background thread may check spelling and grammar
+Another thread does periodic automatic backups of the file being edited
+A third thread loads images from the hard drive, and
+Foreground thread processes user input  (keystrokes
+
+Thread Model?
+Objectives
+• Introduction of Thread Model..
+• Logical Machine Model of Threads
+Thread Models
+• Many to Many
+• One to One
+• Many to One
+
+What is Thread?
+• Thread Example
+
+What is Thread?
+All memory in the logical machine model of a thread is globally accessible to every thread
+
+
+Logical Machine Model of Threads
+Threads are invoked as function calls
+
+
+Thread API?
+Objectives
+• What Is Thread API?
+• Thread Creation
+The POSIX Thread API
+A number of vendors provide vendor-specific thread APIs (NT threads, Solaris threads, Java threads, etc.)
+The IEEE specifies a standard 1003.1c-1995, POSIX API, also referred to as Pthreads
+POSIX has emerged as the standard threads API, supported by most vendors.
+Thread Termination
+
+
+
+Thread Creation
+
+
+Why Thread?
+Objectives
+• Why Threads?
+
+• Characteristics of Threads
+Why Thread?
+Portability:
+The possibility to use the same software in different environments
+
+
+
+
+
+
+
+
+
+Latency hiding
+Multithreading enables latency reduction/hiding
+
+Window XP
+Window 7
+Window 10
+PC Game
+
+
+Ease of Programming
+Threaded programs are significantly easier to write than corresponding programs using
+message passing APIs.
+Widespread Use
+The widespread acceptance of the POSIX thread API, development tools for POSIX threads
+are more widely available and stable.
+Thread Synchronization
+Objectives
+• Introduction of Thread Synchronization
+• Logical Machine Model of Threads.
+What is the biggest challenge with using thread?
+Communication is implicit in shared-address-space programming.
+Much of the effort associated with writing correct threaded programs is spent on
+synchronizing concurrent threads with respect to their data accesses or scheduling.
+Synchronization
+What will happen when multiple threads attempt to manipulate the same data item, if proper care is not taken to
+synchronize?
+Can results incoherent
+
+Synchronization Primitives of threads
+Consider:
+if (my_cost < best_cost)
+best_cost = my_cost;
+best_cost = 100
+
+t1  = 50
+t2  = 75
+After time interval T, the best_cost =?
+Mutual Exclusion
+The code in the previous example corresponds to a critical segment; i.e.,
+
+“A segment that must be executed by only one thread at any time”.
+• Critical segments in Pthreads are implemented using mutex locks
+Mutex-locks have two states:.
+• locked and
+• Unlocked
+
+At any point of time, only one thread can lock a mutex lock.
+Synchronization Primitives of threads
+• A lock is an atomic operation
+• A thread entering a critical segment first tries to get a lock
+• It goes ahead when the lock is granted
+Mutex Locks
+Objectives
+• What are Mutex Locks?
+• Uses and types of mutex
+Mutual Exclusion
+The Pthreads API functions for handling mutex-locks:
+• int pthread_mutex_lock (pthread_mutex_t *mutex_lock);
+• int pthread_mutex_unlock (pthread_mutex_t *mutex_lock);
+• int pthread_mutex_init ( pthread_mutex_t  *mutex_lock, const pthread_mutexattr_t
+*lock_attr);
+Producer-Consumer Using Mutex Locks
+The producer-consumer scenario imposes the following constraints:
+
+The producer thread must not overwrite the shared buffer when the previous task has not been picked up by a
+consumer thread
+The consumer threads must not pick up tasks until there is something present in the shared data structure
+Individual consumer threads should pick up tasks one at a time.
+Types of mutex
+• A normal mutex
+• A recursive mutex
+• Error check mutex
+Conditional Variable
+Objectives
+• Problems with mutex
+• Introduction to conditional Variable
+Locking Overhead
+• Performance issue
+• Serialization issue
+Locking overhead: Idling overheads
+• It is often possible to reduce the idling overhead associated with locks using an alternate function,
+pthread_mutex_trylock
+• Int pthread_mutex_trylock ( pthread_mutex_t *mutex_lock);
+• pthread_mutex_trylock is typically much faster than pthread_mutex_lock on typical systems
+Conditional Variable in Synchronization
+Problem with trylock:
+trylock introduces the overhead of polling for availability of locks.
+Solution:
+            Condition Variable
+What is conditional variable?
+“A condition variable is a data object used for synchronizing threads. This variable allows a thread to block itself until
+specified data reaches a predefined state”,
+Conditional Variable in Synchronization
+A condition variable is associated with a predicate.
+• When the predicate becomes true, the condition variable is used to signal one or more threads
+waiting on the condition
+A single condition variable may be associated with more than one predicate
+A condition variable always has a mutex associated with it.
+A thread locks this mutex and tests the predicate defined on the shared variable.
+If the predicate is not true, the thread waits on the condition variable associated with the predicate using the
+function:
+
+ pthread_cond_wait.
+Pthreads functions for condition variables
+• int pthread_cond_wait(pthread_cond_t *cond, pthread_mutex_t *mutex);
+• int pthread_cond_signal(pthread_cond_t *cond);
+• int pthread_cond_init(pthread_cond_t *cond, const pthread_condattr_t *attr);
+
+• int pthread_cond_destroy(pthread_cond_t *cond);
+• int pthread_cond_broadcast(pthread_cond_t *cond);

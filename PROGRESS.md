@@ -2,10 +2,20 @@
 
 Auto-updated after every render. Har subject = ek playlist (videos branch par alag folder).
 
+## All subjects (permanent record — never delete a subject.json, even after its videos are deleted)
+
+| Code | Subject | Made by | Theme / colours | Made | Handout |
+|---|---|---|---|---|---|
+| CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 2/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
+| CS506 | Web Design and Development | lecture | ocean (blue + lime) | 1/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
+| CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 0/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
+| MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 1/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
+
 ## CS501 — Advanced Computer Architecture
 
 - Handout: https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf
-- Theme: midnight
+- Theme: midnight — colours: yellow + teal
+- Made lecture by lecture
 - Lectures made: **2 / 45** — next: Lecture 3
 - Midterm prep: not started | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS501
@@ -18,7 +28,8 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 ## CS506 — Web Design and Development
 
 - Handout: https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf
-- Theme: ocean
+- Theme: ocean — colours: blue + lime
+- Made lecture by lecture
 - Lectures made: **1 / 45** — next: Lecture 2
 - Midterm prep: not started | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS506
@@ -27,10 +38,20 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 |---|---|
 | L01 | done 2026-12-09 (9:16) |
 
+## CS621 — Parallel and Distributed Computing
+
+- Handout: -
+- Theme: graphite — colours: red + blue on dark grey
+- Made week by week
+- Weeks made: **0 / 15** — next: Week 1
+- Midterm prep: not started | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS621
+
 ## MGT502 — Organizational Behaviour
 
 - Handout: https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf
-- Theme: plum
+- Theme: plum — colours: orange + pink on purple
+- Made lecture by lecture
 - Lectures made: **1 / 45** — next: Lecture 2
 - Midterm prep: not started | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/MGT502
@@ -38,7 +59,3 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | Lecture | Status |
 |---|---|
 | L01 | done 2026-12-09 (11:33) |
-
-## Storage
-
-- Repo size: 0.07 GB (GitHub limit ~5 GB)

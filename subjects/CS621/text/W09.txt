@@ -1,0 +1,369 @@
+Introduction to GPU
+Objectives
+• Introduction of GPU
+• Applications of GPU
+Introduction to GPU
+“Graphics Processing Unit (GPU) is a chip or electronic circuit capable of rendering graphics for display on an
+electronic device. GPUs work by using a method called parallel processing, where multiple processors handle
+separate parts of the same task."
+
+• The world’s first GPU, the GeForce 256, was marketed by NVIDIA in 1999. These GPU chips can process a
+minimum of 10 million polygons per second and are used in nearly every computer on the market today.
+• Traditional CPUs are structured with only a few cores. However, modern GPU chip can be built with hundreds
+of processing cores. GPU parallelism is similar to multicore parallelism.
+• GPUs have a throughput architecture that exploits massive parallelism by executing many concurrent threads
+slowly, instead of executing a single long thread in a conventional microprocessor very quickly.
+• GPUs have evolved to the point where many real-world applications are easily implemented on them and run
+significantly faster than on multi-core systems. Future computing architectures will be hybrid systems with
+parallel-core GPUs working in tandem with multi-core CPUs
+
+NVIDIA CUDA (Compute Uniform Device Architecture) – 2007
+A way to run custom programs on the massively parallel architecture.
+GPU vs. CPU
+• GPU is designed for highly parallel operations while a CPU execute the programs serially.
+• GPUs have many parallel executing units while CPUs has a few execution units.
+• GPUs have significantly faster and more advance memory interfaces as they need to shift around a lot more
+data than CPUs
+• GPUs have much deeper pipelines several thousand stages vs 10 to 20 for CPUs
+Applications of GPU
+• Many applications have been developed to use GPUs for supercomputing in various fields:
+• Scientific Computing
+• CFD, Molecular Dynamics, Physical modeling, computational engineering, Genome
+Sequencing, Mechanical Simulation, Quantum Electrodynamics, Game effects (FX) physics.
+• Image Processing
+• Registration, interpolation, feature detection, recognition, filtering.
+• Data Analysis
+• Databases, matrix algebra, sorting and searching, data mining.
+
+Architecture of GPU
+Objective
+• Understanding of Architecture of GPU.
+• CUDA NVIDIA’s General Purpose Parallel Computing Architecture.
+Architecture of GPU
+• Parallel Coprocessor to conventional CPUs
+• Implement a SIMD structure, multiple threads running the same code.
+• Grid of Blocks of Threads
+• Thread local registers
+• Block local memory and control
+• Global memory
+• The CPU is the conventional multicore processor with limited parallelism to exploit.
+• The GPU has a many-core architecture that has hundreds of simple processing cores organized as
+multiprocessors. Each core can have one or more threads.
+• Essentially, the CPU’s floating-point kernel computation role is largely offloaded to the many-core GPU. The
+CPU instructs the GPU to perform massive data processing.
+
+• Scale code to hundreds of cores running thousands of threads.
+• The task runs on the GPU independently from the CPU.
+
+The use of a GPU along with a CPU for massively parallel execution in hundreds or thousands of processing cores.
+
+
+Conventional Storage Hierarchy
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Host + GPU Storage Hierarchy
+
+• Blocks map to cores on the GPU.
+(Device) Grid
+Constant
+Memory
+Texture
+Memory
+Global
+Memory
+Block (0, 0)
+Shared Memory
+Local
+Memory
+Thread (0, 0)
+Registers
+Local
+Memory
+Thread (1, 0)
+Registers
+Block (1, 0)
+Shared Memory
+Local
+Memory
+Thread (0, 0)
+Registers
+Local
+Memory
+Thread (1, 0)
+Registers
+Host
+
+• Allows for portability when changing hardware.
+
+CUDA is NVIDIA’s general purpose parallel computing architecture .
+
+• 8-series GPUs deliver 25 to 200+ GFLOPS on compiled parallel C applications
+• Available in laptops, desktops, and clusters.
+• GPU parallelism is doubling every year.
+• Programming model scales transparently.
+• Programmable in C with CUDA tools.
+• Multithreaded SPMD model uses application data parallelism and thread parallelism.
+GPU Programming Models
+Objectives
+• Understanding of GPU Programming Models
+• GPU Accelerated Libraries
+GPU Programming Models
+“GPU Programming is a method of running highly parallel general-purpose computations on GPU accelerators. While
+the past GPUs were designed exclusively for computer graphics, today they are being used extensively for general-
+purpose computing (GPGPU computing) as well.”
+GPU Programming Models: CUDA
+CUDA is NVIDIA’s general purpose parallel computing architecture .
+
+• Designed for calculation-intensive computation on GPU hardware.
+CUDA is not a language, it is an API
+
+GPU Programming Models: CUDA
+• General purpose programming model:
+• User kicks off batches of threads on the GPU.
+• GPU = dedicated super-threaded, massively data parallel co-processor.
+• CUDA compute device:
+• Is a coprocessor to the CPU or host
+• Has its own DRAM (device memory)
+• Runs many threads in parallel
+• Is typically a GPU but can also be another type of  parallel processing device
+GPU Programming Models: CUDA
+Figure shows the architecture of the Fermi GPU, a next-generation GPU from NVIDIA. This is a streaming
+multiprocessor (SM) module. Multiple SMs can be built on a single GPU chip. The Fermi chip has 16 SMs
+implemented with 3 billion transistors. Each SM comprises up to 512 streaming processors (SPs), known as CUDA
+cores. The Tesla GPUs used in the Tianhe-1a have a similar architecture, with 448 CUDA cores.
+
+
+NVIDIA Fermi GPU built with 16 streaming multiprocessors (SMs) of 32 CUDA cores each; only one SM Is shown.
+GPU Accelerated Libraries
+
+
+Power Efficiency of GPU
+Objectives
+• Performance of GPU
+
+• Power Efficiency of GPU
+Performance of GPU
+Bill Dally of Stanford University considers power and massive parallelism as the major benefits of GPUs over CPUs for
+the future. Two Aspects:
+• Data Access Rate Capability
+• Bandwidth
+• Data Processing Capability
+• How many ops per sec
+
+Performance of GPU: Data Access Capability
+• High-End CPU Today
+• 31.92 GB/sec  (nehalem) - 12.8 GB/sec (hapertown)
+• Bus width 64-bit
+• GPU / GTX280
+• 141.7 GB/sec
+• Bus width 512-bit
+• 4.39x – 11x
+• GFLOPS
+• Billion Floating-Point Operations per Second
+• Caveat: FOPs can be different
+• But today things are not as bad as before
+• High-End CPU today
+• 3.4Ghz x 8 FOPS/cycle = 27 GFLOPS
+• Assumes SSE
+• High-End GPU today / GTX280
+• 933.1 GFLOPS or 34x capability
+
+Power Efficiency of GPU: GPU vs. CPU
+
+
+
+Power Efficiency of GPU: GPU vs. CPU
+
+
+The GPU performance (middle line, measured 5 Gflops/W/core in 2011), compared with the lower CPU performance
+(lower line measured 0.8 Gflops/W/core in 2011) and the estimated 60 Gflops/W/core performance in 2011 for the
+Exascale (EF in upper curve) in the future.
+
+What is Heterogeneity?
+Objectives
+• Definition of Heterogeneity.
+• Heterogeneity and Mobile Code
+What is Heterogeneity?
+“Heterogeneity in distributed computing refers to the presence of diverse types of hardware, software, and
+networking technologies in a distributed system. The Internet enables users to access services and run applications
+over a heterogeneous collection of computers and networks.”
+Heterogeneity (mobile code and mobile agent)
+• Networks
+• Hardware
+• Operating systems and middleware
+• Program languages
+It calls for integration of components written using different programming languages, running on different operating
+systems, executing on different hardware platforms. In a distributed system, heterogeneity is almost unavoidable, as
+different components may require different implementation technologies.
+Heterogeneity and Mobile Code
+• The term mobile code is used to refer to program code that can be transferred from one computer to
+another and run at the destination -Java applets are example.
+• Code suitable for running on one computer is not necessarily suitable for running on another because
+executable programs are normally specific both to the instruction set and to the host operating system
+• The virtual machine approach provides a way of making code executable on a variety of host computers
+• Today, the most commonly used form of mobile code is the inclusion Javascript programs in some web pages
+loaded into client browsers.
+What is Code Migration?
+Objectives
+• Introduction of Code Migration.
+• Dynamically Configuring a Client
+What is Code Migration?
+“Code migration in distributed computing refers to the process of transferring software code from one computer or
+node in a network to another. This allows the code to be executed on the destination computer, which may have
+better processing power, network connectivity, or other resources that are needed to perform a particular task. ”
+
+• Traditionally, code migration in distributed systems took place in the form of process migration in which an
+entire process was moved from one machine to another.
+• Code migration is a form of mobile code, which is a general term that refers to any code that can be
+transferred from one system to another for execution. Code migration can be used in a variety of distributed
+computing scenarios, such as distributed processing, load balancing, fault tolerance, and resource
+optimization.
+Code Migration: Motivation
+• Performance
+• Move code on a faster machine.
+• Move code closer to data.
+• Flexibility
+• Allow to dynamically configure a distributed system.
+Dynamically Configuring a Client
+• The model of dynamically moving code from a remote site does require the protocol for downloading and
+initializing code is standardized. Also, it is necessary that the downloaded code can be executed on the
+client's machine. To allow remote clients to access the file system, the server makes use of a proprietary
+protocol
+• The server provide the client's implementation no sooner than is strictly necessary, that is, when the client
+binds to the server. At that point, the client dynamically downloads the implementation, goes through the
+necessary initialization steps, and subsequently invokes the server. This principle is shown in Figure.
+Dynamically Configuring a Client
+
+
+The principle of dynamically configuring a client to communicate to a server. The client first fetches the necessary
+software, and then invokes the server.
+Models for Code Migration
+Objectives
+• What are the Models for Code Migration?
+• Code Migration and Local Resources.
+Models for Code Migration
+• Process model for code migration (Fugetta et al., 98)
+• Code segment: set of instructions that make up the program
+• Resource segment: references to external resources
+• Execution segment: store current execution state
+• Type of mobility
+• Weak mobility: migrate only code segment
+• Strong mobility: migrate execution segment and resource segment
+
+
+Migration and Local Resources
+• Types of process-to-resource binding
+• Binding by identifier (e.g., URL, (IPaddr:Port))
+• Binding by value (e.g., standard libraries)
+• Binding by type (e.g., monitor, printer)
+• Type of resources
+• Unattached resources: can be easily moved (e.g., data files)
+• Fastened resources: can be used but at a high cost (e.g., local databases, web sites)
+• Fixed resources: cannot be moved (e.g., local devices
+
+
+
+Code Migration in Heterogeneous Systems
+Objectives
+• Code Migration in Heterogenous System.
+• Weak Mobility in D'Agents
+• Strong Mobility in D'Agents.
+Code Migration in Heterogeneous Systems
+• Maintain a migration stack in an independent format
+• Migrate only at certain points in the program (e.g., before/after calling a procedure)
+
+
+Weak Mobility in D'Agents
+A Tel agent in D'Agents submitting a script to a remote machine (adapted from [Gray ‘95])
+proc factorial n {
+    if ($n  1) { return 1; }  # fac(1) = 1
+   expr $n * [ factorial [expr $n – 1] ]    # fac(n) = n * fac(n – 1)
+}
+set number …  # tells which factorial to compute
+set machine …  # identify the target machine
+agent_submit $machine –procs factorial –vars number –script {factorial $number }
+agent_receive … # receive the results (left unspecified for simplicity)
+
+Strong Mobility in D'Agents
+A Tel agent in D'Agents migrating to different machines where it executes the UNIX who command
+(adapted from [Gray 95])
+all_users $machines
+
+proc all_users machines {
+    set list ""   # Create an initially empty list
+    foreach m $machines { # Consider all hosts in the set of given machines
+        agent_jump $m  # Jump to each host
+        set users [exec who] # Execute the who command
+        append list $users # Append the results to the list
+    }
+    return $list  # Return the complete list when done
+}
+set machines …  # Initialize the set of machines to jump to
+set this_machine  # Set to the host that starts the agent
+# Create a migrating agent by submitting the script to this machine, from where
+# it will jump to all the others in  $machines.
+agent_submit  $this_machine –procs all_users
+   -vars  machines
+   -script { all_users $machines }
+agent_receive …  #receive the results  (left unspecified for simplicity)
+
+
+Use of Virtual Machines to Handle the Heterogeneity
+Objectives
+• Virtual Machines to Handle the Heterogeneity.
+• Migrating the Entire Memory Image
+• Migrating Bindings to Local Resources
+Use of Virtual Machines to Handle the Heterogeneity
+“Virtual machines (VMs) can be a useful tool for handling heterogeneity in computing environments. VMs allow for
+the creation of multiple virtualized instances of operating systems and applications, which can be run on a single
+physical machine. This allows for the consolidation of multiple computing environments onto a single machine,
+reducing the need for multiple physical machines with different configurations.”
+Virtual machines (VMs) can be used to handle heterogeneity in distributed computing environments. In distributed
+computing, different nodes in the network may have different hardware configurations, operating systems, and
+software environments, which can make it challenging to develop and deploy applications that work consistently
+across all nodes.
+By using VMs, distributed computing systems can create virtualized instances of a consistent operating system and
+application environment that can be deployed on any node in the network. This allows applications to be developed
+
+and tested on a single virtualized environment and then deployed across multiple nodes in the network, without
+needing to worry about the heterogeneity of the underlying hardware and software configurations.
+In addition, VMs can be used to facilitate the migration of applications across different nodes in the network. For
+example, if a node fails or needs to be replaced, the VM can be easily migrated to a new node with minimal
+disruption to the application.
+Let us consider one specific example of migrating virtual machines, as discussed in Clark et al. (2005). In this case, the
+authors concentrated on real-time migration of a virtualized operating system, typically something that would be
+convenient in a cluster of servers where a tight coupling is achieved through a single, shared local-area network.
+Under these circumstances migration involves two major problems:
+• Migrating the entire memory image.
+• Migrating bindings to local resources
+Migrating the Entire Memory Image
+There are, in principle, three ways to handle migration:
+• Pushing memory pages to the new machine and resending the ones that are later modified during the
+migration process.
+• Stopping the current virtual machine; migrate memory and start the new virtual machine.
+• Letting the new virtual machine pull in new pages as needed, that is, let processes start on the new virtual
+machine immediately and copy memory pages on demand.
+Migrating Bindings to Local Resources
+• Concerning local resources, matters are simplified when dealing only with a cluster server. First, because
+there is a single network, the only thing that needs to be done is to announce the new network-to-MAC
+address binding, so that clients can contact the migrated processes at the correct network interface.
+• Finally, if it can be assumed that storage is provided as a separate tier, then migrating binding to files is
+similarly simple. The overall effect is that, instead of migrating processes, we now actually see that an entire
+operating system can be moved between machines.

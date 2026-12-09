@@ -19,6 +19,7 @@ from studio import voice as V
 
 ROOT = Path(__file__).resolve().parent.parent
 FPS = 24
+ANIM_MAX_SEC = 9          # an animation plays over at most this many seconds of its narration, then holds
 NUM_WORDS = ("शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस "
              "इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस "
              "पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस "
@@ -41,10 +42,21 @@ def is_num(n):
     return isinstance(n, int) or str(n).isdigit()
 
 
+def unit_of(lec):
+    """'lecture' (default) or 'week' (subjects whose handout is divided week by week, e.g. CS621)."""
+    if lec.get("unit"):
+        return lec["unit"]
+    p = ROOT / "subjects" / lec["subject"] / "subject.json"
+    if p.exists():
+        return json.loads(p.read_text(encoding="utf-8")).get("unit", "lecture")
+    return "lecture"
+
+
 def lecture_name(lec):
-    """CS506-L05 for normal lectures, CS506-MID / CS506-FINAL for prep videos."""
+    """CS506-L05 for lectures, CS621-W01 for week-wise subjects, CS506-MID / CS506-FINAL for prep videos."""
     n = lec["lecture"]
-    return f"{lec['subject']}-L{int(n):02d}" if is_num(n) else f"{lec['subject']}-{str(n).upper()}"
+    pre = "W" if unit_of(lec) == "week" else "L"
+    return f"{lec['subject']}-{pre}{int(n):02d}" if is_num(n) else f"{lec['subject']}-{str(n).upper()}"
 
 
 # ---------------- subject info + theme ----------------
@@ -76,6 +88,8 @@ def intro_text(lec, sub):
     n = lec["lecture"]
     if is_num(n):
         num = NUM_WORDS[int(n)] if int(n) < len(NUM_WORDS) else str(n)
+        if unit_of(lec) == "week":
+            return f"हाय स्टूडेंट्स! आज हम {code}, {name} का वीक नंबर {num} पढ़ेंगे।"
         return f"हाय स्टूडेंट्स! आज हम {code}, {name} का लेक्चर नंबर {num} देखेंगे।"
     what = {"MID": "मिडटर्म", "FINAL": "फ़ाइनल टर्म"}.get(str(n).upper(), str(n))
     return f"हाय स्टूडेंट्स! आज हम {code}, {name} के {what} की पूरी तैयारी करेंगे।"
@@ -103,6 +117,9 @@ def build_beats(lec, sub=None):
                 beats.append(dict(slide=si, draw=("flow", i + 1, i), say=say))
             for extra in as_list(s.get("say_after")):
                 beats.append(dict(slide=si, draw=("flow", len(s["steps"]), -1), say=extra))
+        elif t == "anim":
+            for i, st in enumerate(s["steps"]):
+                beats.append(dict(slide=si, draw=("anim", st.get("stage", i)), say=st.get("say", "")))
         elif t == "code":
             steps = s.get("steps") or [{"say": s.get("say", "")}]
             for i, st in enumerate(steps):
@@ -135,9 +152,13 @@ def build_beats(lec, sub=None):
     return beats
 
 
-def draw(meta, lec, beat, progress):
+def draw(meta, lec, beat, progress, t=1.0):
+    """t = animation time 0..1 inside the beat (only 'anim' slides move; t=1 is the finished picture)."""
     s = lec["slides"][beat["slide"]]
     kind, a = beat["draw"][0], beat["draw"][1:]
+    meta = dict(meta, handout=s.get("handout"))
+    if kind == "anim":
+        return S.slide_anim(meta, s, progress, a[0], t)
     if kind == "title":
         return S.slide_title(meta, s, progress)
     if kind == "points":
@@ -218,7 +239,7 @@ def youtube_text(lec, sub, chaps, total, cfg):
     yt = lec.get("youtube", {})
     code, name = lec["subject"], sub.get("name", "")
     n = lec["lecture"]
-    which = f"Lecture {int(n)}" if is_num(n) else {"MID": "Midterm Preparation", "FINAL": "Final Term Preparation"}.get(
+    which = f"{'Week' if unit_of(lec) == 'week' else 'Lecture'} {int(n)}" if is_num(n) else {"MID": "Midterm Preparation", "FINAL": "Final Term Preparation"}.get(
         str(n).upper(), str(n))
     topics = [c for _, c in chaps if c.lower() not in SKIP_IN_TOPICS] or [lec["title"]]
     desc = [f"{code} {name} | {which} in Urdu | Virtual University of Pakistan (VU)", ""]
@@ -277,7 +298,8 @@ def main():
     src = Path(args.lecture_json).resolve()
     lec, cfg, sub, vcfg, beats = prepare(src)
     S.set_theme(lec.get("theme") or sub["theme"])
-    meta = dict(subject=lec["subject"], lecture=lec["lecture"], channel=cfg.get("channel_name", ""))
+    meta = dict(subject=lec["subject"], lecture=lec["lecture"], channel=cfg.get("channel_name", ""),
+                unit=unit_of(lec))
     name = lecture_name(lec)
     out = Path(args.out) if args.out else src.parent.parent / "out"
     work = ROOT / ".work" / name
@@ -291,6 +313,10 @@ def main():
     if args.frames_only:
         for i, b in enumerate(beats):
             draw(meta, lec, b, i / max(1, len(beats) - 1)).save(work / "img" / f"{i:04d}.png")
+            if b["draw"][0] == "anim":       # also a few in-between animation frames for checking
+                for tt in (0.15, 0.4, 0.7):
+                    draw(meta, lec, b, i / max(1, len(beats) - 1), tt).save(
+                        work / "img" / f"{i:04d}-anim{int(tt * 100):02d}.png")
         print("frames ->", work / "img")
         return
 
@@ -334,13 +360,34 @@ def main():
         entries.append((p.name, frames / FPS))
         k += 1
 
+    def put_anim(i, end_time):
+        """Animated beat: the picture moves during the first part of the narration, then holds."""
+        nonlocal k, cur
+        frames = max(1, round(end_time * FPS) - cur)
+        anim_frames = max(1, min(frames, ANIM_MAX_SEC * FPS, int(frames * 0.85)))
+        prog = (starts[i] + durs[i]) / total
+        last_p = None
+        for f in range(frames):
+            if f % 2 == 0 and f <= anim_frames + 1:     # a new picture every 2 frames (12 per second)
+                tt = min(1.0, f / anim_frames)
+                p = work / f"img/{k:05d}.png"
+                draw(meta, lec, beats[i], prog, tt).save(p, compress_level=1)
+                entries.append((p.name, 2 / FPS))
+                k += 1
+                last_p = p
+            os.link(last_p, work / "seq" / f"{cur:06d}.png")
+            cur += 1
+
     style = S.T.get("transition", "fade")
     for i, im in enumerate(imgs):
         end = starts[i] + durs[i]
         n_tr = 0
         if i + 1 < len(imgs):
             n_tr = 5 if beats[i + 1]["slide"] == beats[i]["slide"] else 10
-        put(im, end - n_tr / FPS)
+        if beats[i]["draw"][0] == "anim":
+            put_anim(i, end - n_tr / FPS)
+        else:
+            put(im, end - n_tr / FPS)
         for f in range(1, n_tr + 1):
             st = "fade" if beats[i + 1]["slide"] == beats[i]["slide"] else style
             put(transition_frame(im, imgs[i + 1], f / (n_tr + 1), st), end - (n_tr - f) / FPS)

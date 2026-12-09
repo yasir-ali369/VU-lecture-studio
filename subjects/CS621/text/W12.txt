@@ -1,0 +1,248 @@
+Principles of Parallel Algorithm Design
+Objectives
+• Introduction to Parallel Algorithms.
+• Key steps and units in the design of parallel algorithms
+Parallel Algorithms
+Algorithm: “A prescribed set of well-defined rules or processes for the solution of a problem in a finite number of
+steps”
+Algorithms in which several operations may be executed simultaneously are referred to as parallel algorithms. In
+general, a parallel algorithm can be defined as a set of processes or tasks that may be executed simultaneously and
+may communicate with each other in order to solve a given problem.
+What are the key steps in design of Parallel Algorithms?
+• Assigning them to different processors for parallel execution
+• Dividing a computation into smaller computations
+What is decomposition?
+“The process of dividing a computation into smaller parts, some or all of which may potentially be executed in
+parallel, is called decomposition.”
+What are task?
+“Tasks are programmer-defined units of computation into which the main computation is subdivided by means of
+decomposition.”
+Types of tasks in term of interdependency?
+• Dependent tasks
+• Independent tasks
+Example decomposition: Dense matrix-vector Multiplication
+
+
+
+Task dependency graph
+Objectives
+• Introduction task dependency graph.
+• Examples of task dependency graph
+What is a task dependency graph?
+• Decomposition can be illustrated in the form of a directed graph with:
+• Nodes corresponding to tasks and
+• Edges indicating that the result of one task is required for processing the next.
+• Such a graph is called a task dependency graph.
+Example of task dependency graph?
+
+
+What is critical path length?
+
+• A directed path in the task dependency graph represents a sequence of tasks that must be processed one
+after the other
+• The longest such path determines the shortest time in which the program can be executed in parallel.
+• The length of the longest path in a task dependency graph is called the critical path length.
+Example TDG: Database Query Processing:
+
+Consider the execution of the query:
+“MODEL = ``CIVIC'' AND YEAR = 2001 AND  (COLOR = ``GREEN'' OR COLOR = ``WHITE)”
+on the given database:
+ID#  Model  Year  Color  Dealer  Price
+4523  Civic  2002  Blue  MN  $18,000
+3476  Corolla  1999  White  IL  $15,000
+7623  Camry  2001  Green  NY  $21,000
+9834  Prius  2001  Green  CA  $18,000
+6734  Civic  2001  White  OR  $17,000
+5342  Altima  2001  Green  FL  $19,000
+3845  Maxima  2001  Blue  NY  $22,000
+8354  Accord  2000  Green  VT  $18,000
+4395  Civic  2001  Red  CA  $17,000
+7352  Civic  2002  Red  WA  $18,000
+
+Example: Database Query Processing
+
+
+Granularity of Task Decompositions
+Objectives
+• Introduction granularity of task decomposition.
+• Examples of granularity of task decomposition
+Granularity of Task Decompositions (Task size)
+Fined-grained
+•  Decomposition of computation into a large number of tasks results in fine-grained decomposition.
+Coarse Grained
+• Decomposition of computation into a small number of tasks results in a coarse grained decomposition
+
+
+Granularity of Task Decompositions (Concurrency)
+• The number of tasks that can be executed in parallel is the degree of concurrency of a decomposition
+• The maximum degree of concurrency is the maximum number of such tasks at any point or time during
+execution.
+• The average degree of concurrency is the average number of tasks that can be processed in parallel over the
+execution of the program
+Is there any limit on parallel performance?
+• Do you think that finer decomposition of tasks always results in small time
+• There is an inherent bound on how fine the granularity of a computation can be
+• Concurrent tasks may also have to exchange data with other tasks.
+• This results in communication overhead.
+Decomposition Techniques
+Objectives
+• Classification of decomposition techniques.
+• When to use what?
+• What is recursive decomposition technique?
+What are the decomposition techniques?
+“There is no single recipe that works for all problems, we present a set of commonly used techniques that apply to
+broad classes of
+problems.”
+Decomposition Techniques
+• Recursive Decomposition
+• Data Decomposition
+
+• Exploratory Decomposition
+• Speculative Decomposition
+Recursive Decomposition
+• Generally suited to problems that are solved using the divide-and-conquer strategy.
+• A given problem is first decomposed into a set of sub-problems.
+• These sub-problems are recursively decomposed further until a desired granularity is reached.
+• A classic example of a divide-and-conquer algorithm on which we can apply recursive decomposition is
+Quicksort.
+Recursive Decomposition Example:Quicksort
+
+Recursive Decomposition Example: Finding Minimum Number
+1. procedure RECURSIVE_MIN (A, n)
+2. begin
+3. if ( n = 1 ) then
+4.  min := A [0]  ;
+5. else
+6.  lmin := RECURSIVE_MIN ( A, n/2 );
+7.  rmin := RECURSIVE_MIN (  &(A[n/2]), n - n/2 );
+8.  if (lmin  < rmin) then
+9.   min := lmin;
+10.  else
+11.   min := rmin;
+
+12.  endelse;
+13. endelse;
+14. return min;
+15. end RECURSIVE_MIN
+
+Recursive Decomposition Example: Finding Minimum Number
+
+
+Data Decomposition Technique
+Objectives
+• What is data decomposition technique
+• What are different types of data decomposition?
+What is the Data Decomposition Technique?
+“Data decomposition is a powerful and commonly used method for deriving concurrency in algorithms that operate
+on large data structures. In this method, the decomposition of computations is done in two steps.”
+Data Decomposition Steps?
+• In step2, this data partitioning is used to induce a partitioning of the computations into tasks
+• In step1, the data on which the computations are performed is partitioned.
+How to Decompose Data?
+• Identify the data on which computations are performed.
+• Partition this data across various tasks.
+• This partitioning induces a decomposition of the problem.
+• Data can be partitioned in various ways - this critically impacts performance of a parallel algorithm.
+Decomposition based on Data Output
+• Often, each element of the output can be computed independently of others (but simply as a function of the
+input).
+• A partition of the output across tasks decomposes the problem naturally.
+Example Set: {4,9,1,7,8,11,2,12}
+
+Output Data Decomposition: Example :
+
+“Consider the problem of multiplying two n x n matrices A and B to yield matrix C. The output matrix C can be
+partitioned into four tasks ”
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Decomposition based on Input Data
+• The Generally applicable if each output can be naturally computed as a function of the input
+• In many cases, this is the only natural decomposition because the output is not clearly known a-priori (e.g.,
+the problem of finding the minimum in a list, sorting a given list, etc.).
+• A task is associated with each input data partition. The task performs as much of the computation with its
+part of the data. Subsequent processing combines these partial results.
+
+Transactions (input), itemsets (input), and frequencies (output)
+
+
+Input Data Partitioning: Example
+
+Input and Output Data Partitioning: Example
+
+Partitioning both transactions and frequencies among the
+tasks
+
+
+Decomposition based on Intermediate Data
+• Computation can often be viewed as a sequence of transformation from the input to the output data.
+• In these cases, it is often beneficial to use one of the intermediate stages as a basis for decomposition.
+The Owner Computes Rule
+• The Owner Computes Rule generally states that the process assigned a particular data item is responsible for
+all computation associated with it.
+• In the case of input data decomposition, the owner computes rule implies that all computations that use the
+input data are performed by the process.
+• In the case of output data decomposition, the owner computes rule implies that the output is computed by
+the process to which the output data is assigned.
+Exploratory and Speculative Decomposition Techniques
+Objectives
+• What is exploratory decomposition technique
+• What is speculative decomposition?
+Exploratory Decomposition
+“Exploratory decomposition is used to decompose problems whose underlying computations correspond to a search
+of a space for solutions.”
+Exploratory Decomposition
+• In many cases, the decomposition of the problem goes hand-in-hand with its execution.
+• These problems typically involve the exploration (search) of a state space of solutions.
+
+• Problems in this class include a variety of discrete optimization problems (0/1 integer programming, QAP ,
+etc.), theorem proving, game playing, etc.
+Exploratory Decomposition Example:
+
+Exploratory Decomposition Example:
+
+
+Speculative Decomposition
+“Speculative decomposition is used when a program may take one of many possible computationally significant
+branches depending on the output of other computations that precede it.”
+Speculative Decomposition
+• In some applications, dependencies between tasks are not known a-priori.
+• For such applications, it is impossible to identify independent tasks
+• There are generally two approaches:
+conservative approaches, and, optimistic approaches
+
+• Conservative approaches may yield little concurrency and optimistic approaches may require roll-back
+mechanism in the case of an error
+
+Speculative Decomposition
+ Example: Discrete Event Simulation
+
+Hybrid Decompositions
+• Often, a mix of decomposition techniques is necessary for decomposing a problem
+• In quicksort, recursive decomposition alone limits concurrency (Why?). A mix of data and recursive
+decompositions is more desirable
+• In discrete event simulation, there might be concurrency in task processing. A mix of speculative
+decomposition and data decomposition may work well
+• Even for simple problems like finding a minimum of a list of numbers, a mix of data and recursive
+decomposition works well.

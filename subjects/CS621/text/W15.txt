@@ -1,0 +1,324 @@
+MapReduce
+Objectives
+• What is MapReduce?
+• Usage of MapReduce.
+
+What is MapReduce?
+“MapReduce is a software framework which supports parallel and distributed computing on large data sets.”
+MapReduce – Introduction
+• Simple data-parallel programming model designed for:
+• Scalability  and
+• Fault-tolerance
+• Pioneered by Google
+• Processes 200 petabytes of data per day (Updated 2022)
+• Popularized by open-source Hadoop project
+• Used at Yahoo!, Facebook, Amazon
+What is MapReduce used for?
+• At Google
+• Index construction for Google Search
+• Article clustering for Google News
+• Statistical machine translation
+• At Facebook
+• Data mining
+• Ad optimization
+• Spam detection
+• At Yahoo
+• “Web map” powering Yahoo! Search
+• Spam detection for Yahoo! Mail
+MapReduce Usage In Research?
+• In Research
+Astronomical image analysis (Washington)
+Bioinformatics (Maryland)
+Analyzing Wikipedia conflicts (PARC)
+Natural language processing (CMU)
+• Particle physics (Nebraska
+• Ocean climate simulation (Washington)
+How MapReduce work?
+• MapReduce has three main phases:
+• Map
+• Sort
+
+• Reduce
+MapReduce Overview
+
+MapReduce: Examples
+Objectives.
+• MapReduce example based on three phases.
+• Five processing stages based MapReduce example.
+MapReduce Example
+(based on Three Phases)
+The canonical MapReduce Example: Word  Count
+• Example corpus:
+
+Jane likes toast with jam
+Joe likes toast
+Joe burnt the toast
+MapReduce: Map (Slow Motion)
+
+
+
+
+
+MapReduce logical data flow in 5 processing stages over successive (key, value) pairs.
+
+MapReduce logical data in 5 processing stages : Example
+
+MapReduce Actual Data and Control Flow:
+
+The main responsibility of the MapReduce framework is to efficiently run a user’s program on a distributed
+
+computing system.
+
+Therefore, the MapReduce framework meticulously handle all processing steps like:
+Data and Computation
+Partitioning
+• Determining the master and worker
+• Reading the input data
+• (Data Distribution
+• Map and Combiner function
+• Synchronization
+• Communication
+• Sorting and Grouping
+• Reduce function
+MapReduce Design Goals
+• Scalability to large data volumes
+• 1000’s of machines, 10,000’s of disks
+• Cost-efficiency:
+• Commodity machines (cheap, but unreliable)
+•  Commodity network
+•  Automatic fault-tolerance (fewer administrators),
+•  Easy to use (fewer programmers)
+Hadoop
+Objectives
+• Introduction Hadoop.
+• Key functions of Hadoop
+What is Hadoop?
+“Open source platform for distributed processing  of large data. Hadoop is a simplified programming model that
+make it easy to write distributed algorithms”
+Key functions of Hadoop
+• The Distribution of data and processing across  machine
+• Management of the cluster
+Hadoop scalability
+• Hadoop can reach massive scalability by  exploiting a simple distribution architecture and  coordination
+model
+• Huge clusters can be made up using (cheap) commodity hardware
+
+A 1000-CPU machine would be much more expensive than 1000 single-CPU or 250 quad-core machines
+◼ Cluster can easily scale up with little or no modifications to the programs
+Hadoop Components
+HDFS: Hadoop Distributed File System:
+Abstraction of a file system over a cluster
+Stores large amount of data by transparently spreading it on different machines
+MapReduce
+Simple programming model that enables parallel  execution of data processing programs
+Executes the work on the data near the data
+In a nutshell:
+HDFS places the data on the cluster  and MapReduce does the processing work
+Hadoop Principle
+• Hadoop is basically a  middleware platforms that  manages a cluster of  machines
+• The core components is a  distributed file system  (HDFS)
+• Files in HDFS are split into  blocks that are scattered  over the cluster
+• The cluster can grow  indefinitely simply by adding  new nodes
+
+Hadoop Components
+MapReduce and Hadoop
+
+Hadoop and MapReduce
+• MR works on (big) files  loaded on HDFS
+• Each node in the cluster  executes the MR program  in parallel, applying map  and reduces phases on the
+blocks it stores
+• Output is written  on HDFS
+
+
+Hadoop Goods & Bads
+• Good for:
+•  Repetitive tasks on big size data
+• Not Good for
+• Replacing a RDMBS
+• Complex processing requiring various phases and/or iterations
+• Processing small to medium size data
+GFS: Google File System
+Objectives
+• Introduction to GFS
+• GFS Working Process
+GFS: Google File System
+• “GFS was built primarily as the fundamental storage service for Google’s search engine.
+• As the size of the web data that was crawled and saved was quite substantial, Google needed a distributed
+file system to redundantly store massive amounts of data on cheap and unreliable computers”
+Why GFS?
+• Component failures
+• Component failures are the norm, not the exception
+• Files are huge
+• By traditional standards (many TB)
+• Typically 1000 nodes & 300 TB
+• Most mutations are mutations
+• Not random access overwrite
+• Co-Designing apps & file system
+• GFS was co-designed with the applications using it
+GFS: Design Assumptions?
+• Must monitor & recover from comp failures
+• Modest number of large files
+• Workload:
+• Large streaming reads + small random reads
+
+• Many large sequential writes
+• Need semantics for concurrent
+• High sustained bandwidth (More important than low latency)
+GFS: Interface
+Familiar
+• Create, delete, open, close, read, write
+• Novel
+• Snapshot
+• Low cost
+• Record append
+• Atomicity with multiple concurrent writes
+GFS: Architecture
+
+GFS: Architecture details
+Objectives
+• What are the GFS Architecture Components functions?
+• GFS implementation.
+GFS Architecture: Master
+Master
+• Stores all metadata
+• Namespace
+• Access-control information
+• Chunk locations
+• ‘Lease’ management
+• Heartbeats
+• Having one master ➔ global knowledge
+• Allows better placement / replication
+
+• Simplifies design
+GFS Architecture: Chunk Servers
+• Store all files
+• In fixed-size chucks
+• 64 MB
+• 64 bit unique handle
+• Triple redundancy
+
+GFS Architecture
+• Contact single master
+• Obtain chunk locations
+• Contact one of chunk servers
+• Obtain data
+
+GFS Architecture: Master-> Metadata
+• Master stores three types
+• File & chunk namespaces
+• Mapping from files → chunks
+• Location of chunk replicas
+Stored in memory
+
+Kept persistent through logging
+GFS Architecture: Master
+Operations
+• Replica placement
+• New chunk and replica creation
+• Load balancing
+• Unused storage reclaim
+GFS: Consistency Model
+• All file namespace mutations are atomic
+• Handled exclusively by the master
+• Status of a file region can be
+• Consistent: all clients see the same data
+• Defined: all clients see the same data, which include the entirety of the last mutation
+• Undefined but consistent: all clients see then same data but it may not reflect what any one
+mutation has written
+• Inconsistent
+GFS: Leases and Mutation Order
+• Master uses leases to maintain a consistent mutation order among replicas
+• Primary is the chunkserver who is granted a chunk lease
+• All others containing replicas are secondaries
+• Primary defines a mutation order  between mutations
+• All secondaries follows this order
+GFS Write Control & Dataflow
+Mutation Order
+→ identical replicas
+→ File region may end up containing mingled fragments from different clients (consistent but undefined)
+
+
+GFS: Limitations
+• Custom designed
+• Only viable in a specific environment
+• Limited security
+HDFS: Hadoop Distributed File System
+Objectives
+• Introduction to HDFS
+• HDFS Blocks and Nodes.
+HDFS: Background
+• At Google MapReduce operation are run on a special file system called Google File System (GFS) that is highly
+optimized for this purpose.
+• GFS is not open source
+• Doug Cutting and Yahoo! reverse engineered the GFS and called it Hadoop Distributed File System (HDFS).
+• The software framework that supports HDFS, MapReduce and other related entities is called  the project
+Hadoop or simply Hadoop
+• This is open source and distributed by Apache
+HDFS: Basic Features
+• Highly fault-tolerant
+• High throughput
+• Suitable for applications with large data sets
+• Streaming access to file system data
+• Can be built out of commodity hardware
+HDFS: Basic Features
+
+• HHDFS was designed to be optimal in performance for a WORM (Write Once, Read Many times) pattern
+• HDFS is designed to run on clusters of general computers & servers from multiple vendors
+HDFS: Blocks
+• Files in HDFS are divided into block size chunks
+• 64 Megabyte default block size
+• Block is the minimum size of data that it can read or write
+• Blocks simplifies the storage and replication process
+• Provides fault tolerance & processing speed enhancement for larger files
+HDFS: Nodes
+• HDFS clusters use 2 types of nodes
+• Namenode (master node)
+• Datanode (worker node)
+HDFS: Nodes
+• Namenode
+• Manages the file system namespace
+• Namenode keeps track of the data nodes that have blocks of a distributed file assigned
+• Maintains the file system tree and the metadata for all the files and directories in the tree
+• Stores on the local disk using 2 file forms
+• Namespace Image
+• Edit Log
+HDFS: Namenode
+• Namenode holds the filesystem metadata in its memory
+• Namenode’s memory size determines the limit to the number of files in a filesystem
+• But then, what is Metadata?
+HDFS: Metadata
+• Traditional concept of the library card catalogs
+• Categorizes and describes the contents and context of the data files
+• Maximizes the usefulness of the original data file by making it easy to find and use
+Structural Metadata
+• Focuses on the data structure’s design and specification
+Descriptive Metadata
+• Focuses on the individual instances of application data or the data content
+HDFS: Metadata Types
+• Structural Metadata
+• Focuses on the data structure’s design and specification
+• Descriptive Metadata
+• Focuses on the individual instances of application data or the data content
+
+HDFS: Datanodes
+• Workhorse of the filesystem
+• Store and retrieve blocks when requested by the client or the namenode
+• Periodically reports back to the namenode with lists of blocks that were stored
+HDFS: Client Access
+• Client can access the filesystem (on behalf of the user) by communicating with the namenode and datanodes
+• Client can use a filesystem interface similar to a POSIX (Portable Operating System Interface)) so the user
+code does not need to know about the namenode and datanodes to function properly
+HDFS: Namenode Failure
+• Namenode keeps track of the datanodes that have blocks of a distributed file assigned
+• Without the namenode, the filesystem cannot be used
+• If the computer running the namenode malfunctions then reconstruction of the files (from the blocks on the
+datanodes) would not be possible
+• Files on the filesystem would be lost
+HDFS: Namenode Failure Resilience
+Namenode failure prevention schemes
+• Namenode File Backup
+• Secondary Namenode
+HDFS
+Hadoop 2.x Release Series HDFS Reliability Enhancements
+• HDFS Federation
+• HDFS HA (High-Availability)
