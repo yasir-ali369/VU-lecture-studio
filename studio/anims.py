@@ -25,6 +25,8 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
                       fields [..], methods [..], objects [{name, values [..]}])
   static_counter      0 new object → shared static counter 1, 1 second object → 2, 2 s1 = null + System.gc()
                       → object removed, finalize() → counter 1 (opts: cls, counter)
+  ability_job_fit     bars "employee ability" vs "job requirement": 0 high fit (performance up), 1 ability far
+                      below → likely to fail, 2 ability far above → adequate work but inefficiency + low satisfaction
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -35,7 +37,7 @@ from studio import slides as S
 PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_balance", "distributed_system",
            "parallel_vs_distributed", "wora", "layers", "cycle", "categories", "commit_2pc",
            "reliable_multicast", "recovery", "class_objects",
-           "static_counter"}
+           "static_counter", "ability_job_fit"}
 
 
 # ---------- helpers ----------
@@ -930,12 +932,53 @@ def static_counter(d, area, s, stage, t):
     d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 32), fill=S.MUTED)
 
 
+def ability_job_fit(d, area, s, stage, t):
+    x0, y0, x1, y1 = area
+    stage = max(0, min(2, stage))
+    req = 0.6
+    abil = [0.62, 0.28, 0.95][stage]
+    prev = [0.62, 0.62, 0.28][stage]
+    k = seg(t, 0.05, 0.5)
+    a = prev + (abil - prev) * k if stage else abil * seg(t, 0.0, 0.4)
+    r = req * (seg(t, 0.0, 0.4) if stage == 0 else 1.0)
+    base = y1 - 140
+    hmax = base - (y0 + 60)
+    bw = 200
+    cols = [(x0 + 120, "EMPLOYEE", "ability", S.ACCENT_2, a), (x0 + 420, "JOB", "requirement", S.ACCENT, r)]
+    d.line((x0 + 60, base, x0 + 700, base), fill=S.LINE, width=4)
+    for x, t1, t2, c, v in cols:
+        h = int(hmax * v)
+        if h > 4:
+            d.rounded_rectangle((x, base - h, x + bw, base), 14, fill=c)
+        ctext(d, x + bw / 2, base + 14, t1, S.font("bold", 34), S.TEXT)
+        ctext(d, x + bw / 2, base + 56, t2, S.font("medium", 30), S.MUTED)
+    # requirement line across both bars
+    ry = base - int(hmax * r)
+    for xx in range(x0 + 90, x0 + 660, 28):
+        d.line((xx, ry, xx + 14, ry), fill=S.ACCENT, width=3)
+    # verdict card
+    titles = ["HIGH FIT", "POOR FIT: ability too low", "POOR FIT: ability far too high"]
+    lines = [["Employee performance is enhanced", "Performance depends on BOTH, together"],
+             ["Employee is likely to fail", "Fix: select, place, or train"],
+             ["Performance adequate, but", "inefficiency + lower satisfaction"]]
+    good = [S.GOOD, S.BAD, S.ACCENT_2][stage]
+    kv = seg(t, 0.45, 0.75)
+    if kv > 0:
+        cx0, cy0 = x0 + 800, y0 + 120
+        bx = scaled(cx0 + 420, cy0 + 170, 840, 340, pop(kv))
+        d.rounded_rectangle(bx, 24, fill=mix(S.CARD, good, 0.22), outline=good, width=5)
+        if kv > 0.6:
+            d.text((bx[0] + 36, bx[1] + 34), titles[stage], font=S.font("bold", 46), fill=good)
+            for i, ln in enumerate(lines[stage]):
+                d.text((bx[0] + 36, bx[1] + 130 + i * 70), ln, font=S.font("medium", 38), fill=S.TEXT)
+
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
              categories=categories, commit_2pc=commit_2pc,
              reliable_multicast=reliable_multicast, recovery=recovery,
-             class_objects=class_objects, static_counter=static_counter)
+             class_objects=class_objects, static_counter=static_counter, ability_job_fit=ability_job_fit)
 
 
 def draw(img, s, stage, t, top):

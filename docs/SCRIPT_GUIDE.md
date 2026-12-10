@@ -68,6 +68,7 @@ title slide. Start the title `say` with what we learn today.
 | `recovery` | states S1..ERROR with a checkpoint flag; 0 backward (arc back to checkpoint), 1 forward (new correct state) |
 | `class_objects` | 0 class card (fields + methods, "blueprint"), 1 objects pop out of it with own values (opts: cls, fields, methods, objects [{name, values}]) |
 | `static_counter` | shared static counter: 0 first object → 1, 1 second → 2, 2 s1 = null + System.gc() → finalize() → 1 (opts: cls, counter) |
+| `ability_job_fit` | bars employee ability vs job requirement: 0 high fit, 1 ability too low (likely to fail), 2 ability far above (adequate, inefficiency, lower satisfaction) |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.
