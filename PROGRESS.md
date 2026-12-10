@@ -27,6 +27,8 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | L03 | done 2026-12-10 (12:31) |
 | L04 | done 2026-12-10 (8:55) |
 
+Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS501-L01.mp4 (2026-12-10), CS501-L02.mp4 (2026-12-10), CS501-MID.mp4 (2026-12-10)
+
 ## CS506 — Web Design and Development
 
 - Handout: https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf
@@ -41,6 +43,8 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | L01 | done 2026-12-09 (9:16) |
 | L02 | done 2026-12-09 (10:12) |
 | L03 | done 2026-12-10 (7:19) |
+
+Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS506-L01.mp4 (2026-12-10), CS506-L02.mp4 (2026-12-10), CS506-MID.mp4 (2026-12-10)
 
 ## CS621 — Parallel and Distributed Computing
 
@@ -57,6 +61,8 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | W02 | done 2026-12-09 (10:22) |
 | W03 | done 2026-12-10 (8:03) |
 
+Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS621-W01.mp4 (2026-12-10), CS621-W02.mp4 (2026-12-10), CS621-MID.mp4 (2026-12-10)
+
 ## MGT502 — Organizational Behaviour
 
 - Handout: https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf
@@ -70,6 +76,8 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 |---|---|
 | L01 | done 2026-12-09 (11:33) |
 | L02 | done 2026-12-09 (10:56) |
+
+Videos deleted from the videos branch (owner approved; record + YouTube text kept): MGT502-L01.mp4 (2026-12-10), MGT502-L02.mp4 (2026-12-10), MGT502-MID.mp4 (2026-12-10)
 
 ## Storage
 

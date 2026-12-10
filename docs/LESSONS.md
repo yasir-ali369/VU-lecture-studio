@@ -82,3 +82,9 @@
 30. (2026-12-10) Don't put `"chapter"` on the first `mcq` slide: the renderer already adds a "Quick Quiz" chapter,
    so a manual "Quiz" chapter gives two chapters 11 s apart (CS501 L03/L04; removed by hand in the delivered text).
    Per-lecture script generators live in `subjects/<CODE>/scripts_src/LNN_generator.py`.
+31. (2026-12-10) Owner asked to delete the L01/L02 (W01/W02) + MID videos of every subject to free space, keeping
+   the record. Done by rewriting the `videos` branch as ONE new commit without those mp4s (git push -f; the GitHub
+   API write path is blocked here) — deleting files in a normal commit does NOT shrink the repo, old blobs stay in
+   history. Thumbnails + YouTube .md stay on the videos branch and in main `out/`; scripts (JSON) stay in main;
+   subject.json `deleted` lists what was removed (PROGRESS.md shows it). GitHub's reported size drops only after
+   its own garbage collection (can take a while). Never delete without the owner asking.
