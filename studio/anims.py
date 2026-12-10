@@ -17,6 +17,10 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
   cycle               items around a circle with a moving arrow; stage i = item i lights up (opts: items
                       [{label, sub}], center)
   categories          columns of cards; stage i = column i fills in (opts: groups [{title, items: [..]}])
+  commit_2pc          0 VOTE_REQUEST to all, 1 VOTE_COMMIT back, 2 GLOBAL_COMMIT, 3 coordinator crashes → blocked
+  reliable_multicast  0 #25 multicast (receiver 3 missed #24), 1 NACK back, 2 #24 retransmitted from history buffer
+  recovery            states on a line with a checkpoint; error state; 0 backward (jump to checkpoint),
+                      1 forward (move to a new correct state)
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -25,7 +29,8 @@ from PIL import ImageDraw
 from studio import slides as S
 
 PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_balance", "distributed_system",
-           "parallel_vs_distributed", "wora", "layers", "cycle", "categories"}
+           "parallel_vs_distributed", "wora", "layers", "cycle", "categories", "commit_2pc",
+           "reliable_multicast", "recovery"}
 
 
 # ---------- helpers ----------
@@ -52,7 +57,7 @@ def box(d, xyxy, label=None, fill=None, outline=None, text=None, size=34, radius
         lines = S.wrap(label, f, max(20, x2 - x1 - 16))
         asc, desc = f.getmetrics()
         lh = asc + desc + 2
-        sf = S.font("regular", max(18, int(size * 0.62)))
+        sf = S.font("medium", max(22, int(size * 0.74)))
         sub_h = (sf.getmetrics()[0] + sf.getmetrics()[1] + 4) if sub else 0
         y = (y1 + y2) / 2 - (lh * len(lines) + sub_h) / 2
         for ln in lines:
@@ -673,13 +678,152 @@ def categories(d, area, s, stage, t):
             sub = it.get("sub") if isinstance(it, dict) else None
             yy = y0 + 140 + ii * (ih + 16) + (1 - k) * 40
             box(d, (xa + 16, yy, xa + cw - 16, yy + ih), lab, sub=sub, fill=mix(S.CARD, S.CARD_2, k),
-                text=mix(S.CARD, S.TEXT, k), size=34, radius=14)
+                text=mix(S.CARD, S.TEXT, k), size=38, radius=14)
+
+
+def _msg(d, x, y, label, col):
+    """Moving message: envelope + its label above."""
+    envelope(d, x, y, col)
+    f = S.font("bold", 24)
+    w = f.getlength(label) + 18
+    d.rounded_rectangle((x - w / 2, y - 52, x + w / 2, y - 22), 8, fill=S.BG_BOTTOM)
+    d.text((x - f.getlength(label) / 2, y - 50), label, font=f, fill=col)
+
+
+def commit_2pc(d, area, s, stage, t):
+    x0, y0, x1, y1 = area
+    cx = (x0 + x1) / 2
+    cy = y0 + 90
+    n = 3
+    pys = y0 + 470
+    pxs = [x0 + (x1 - x0) * (i + 0.5) / n for i in range(n)]
+    crashed = stage >= 3 and t > 0.15
+    # links
+    for px in pxs:
+        d.line((cx, cy + 60, px, pys - 70), fill=S.LINE, width=3)
+    box(d, (cx - 190, cy - 60, cx + 190, cy + 60), "Coordinator", fill=S.CARD_2,
+        outline=S.BAD if crashed else S.ACCENT, size=40)
+    if crashed:
+        d.line((cx - 60, cy - 45, cx + 60, cy + 45), fill=S.BAD, width=12)
+        d.line((cx - 60, cy + 45, cx + 60, cy - 45), fill=S.BAD, width=12)
+    k = seg(t, 0.1, 0.75)
+    for i, px in enumerate(pxs):
+        state = ""
+        col = S.LINE
+        if stage == 1 and k >= 1 or stage >= 2:
+            state, col = "voted COMMIT", S.ACCENT_2
+        if stage == 2 and k >= 1:
+            state, col = "COMMITTED", S.GOOD
+        if stage >= 3 and crashed:
+            state, col = "BLOCKED: waiting...", S.BAD
+        box(d, (px - 170, pys - 70, px + 170, pys + 70), f"Participant {i + 1}", fill=S.CARD_2, outline=col, size=34)
+        if state:
+            ctext(d, px, pys + 84, state, S.font("bold", 32), col)
+        # messages
+        if stage in (0, 2) and 0 < k < 1:
+            mx, my = cx + (px - cx) * k, (cy + 60) + (pys - 70 - cy - 60) * k
+            _msg(d, mx, my, "VOTE_REQUEST" if stage == 0 else "GLOBAL_COMMIT", S.ACCENT if stage == 0 else S.GOOD)
+        if stage == 1 and 0 < k < 1:
+            mx, my = px + (cx - px) * k, (pys - 70) + (cy + 60 - pys + 70) * k
+            _msg(d, mx, my, "VOTE_COMMIT", S.ACCENT_2)
+    msg = ["Phase 1 (voting): coordinator sends VOTE_REQUEST to all participants",
+           "Each participant replies VOTE_COMMIT (or VOTE_ABORT if it cannot commit)",
+           "Phase 2 (decision): all voted commit → GLOBAL_COMMIT (one abort → GLOBAL_ABORT)",
+           "Coordinator crashes → participants cannot decide and BLOCK (so 2PC = blocking)"][max(0, min(3, stage))]
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 32), fill=S.BAD if stage == 3 else S.MUTED)
+
+
+def reliable_multicast(d, area, s, stage, t):
+    x0, y0, x1, y1 = area
+    sx, sy = x0 + 230, (y0 + y1) / 2 - 30
+    # sender + history buffer
+    box(d, (sx - 190, sy - 230, sx + 190, sy - 130), "Sender", fill=S.CARD_2, outline=S.ACCENT, size=40)
+    d.text((sx - 180, sy - 105), "History buffer", font=S.font("semibold", 28), fill=S.MUTED)
+    for j, num in enumerate((22, 23, 24, 25)):
+        yy = sy - 60 + j * 70
+        hot = stage == 2 and num == 24
+        box(d, (sx - 180, yy, sx + 180, yy + 58), f"message #{num}", fill=mix(S.CARD, S.ACCENT, 0.4) if hot else S.CARD,
+            size=28, radius=10)
+    rx = x1 - 260
+    rys = [sy - 180, sy + 40, sy + 260]
+    k = seg(t, 0.1, 0.75)
+    for i, ry in enumerate(rys):
+        last = "received #25"
+        col = S.GOOD
+        if i == 2:
+            last, col = "has #23 → expecting #24!", S.BAD
+            if stage == 2 and k >= 1:
+                last, col = "got #24 and #25", S.GOOD
+        if stage == 0 and k < 1:
+            last, col = ("has #24" if i < 2 else "has #23"), S.LINE
+        box(d, (rx - 230, ry - 70, rx + 230, ry + 10), f"Receiver {i + 1}", fill=S.CARD_2, outline=col, size=34)
+        ctext(d, rx, ry + 18, last, S.font("bold", 30), col if col != S.LINE else S.MUTED)
+        d.line((sx + 190, sy - 180, rx - 230, ry), fill=S.LINE, width=3)
+        if stage == 0 and 0 < k < 1:
+            _msg(d, sx + 190 + (rx - 230 - sx - 190) * k, sy - 180 + (ry - sy + 180) * k, "#25", S.ACCENT)
+    if stage == 1 and 0 < k < 1:
+        _msg(d, rx - 230 + (sx + 190 - rx + 230) * k, rys[2] + (sy - 180 - rys[2]) * k, "NACK: missing #24", S.BAD)
+    if stage == 2 and 0 < k < 1:
+        _msg(d, sx + 190 + (rx - 230 - sx - 190) * k, sy - 180 + (rys[2] - sy + 180) * k, "#24 (again)", S.GOOD)
+    msg = ["Each message has a sequence number and is kept in the sender's history buffer",
+           "Receiver 3 sees #25 but never got #24 → sends a negative acknowledgment",
+           "Sender retransmits #24 from its history buffer → everyone has every message"][max(0, min(2, stage))]
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 32), fill=S.MUTED)
+
+
+def recovery(d, area, s, stage, t):
+    x0, y0, x1, y1 = area
+    n = 6
+    bw, gap = 200, 40
+    lx0 = x0 + 40
+    yy = y0 + 230
+    xs = [lx0 + i * (bw + gap) for i in range(n)]
+    labels = ["S1", "S2", "S3", "S4", "S5", "ERROR"]
+    for i, lab in enumerate(labels):
+        err = i == n - 1
+        good_back = stage == 0 and i == 3 and seg(t, 0.5, 0.8) > 0
+        box(d, (xs[i], yy, xs[i] + bw, yy + 120), lab, fill=mix(S.CARD, S.BAD, 0.45) if err else
+            (mix(S.CARD, S.GOOD, 0.4) if good_back else S.CARD_2), outline=S.BAD if err else S.LINE, size=40)
+        if i < n - 1:
+            arrow(d, xs[i] + bw + 4, yy + 60, xs[i + 1] - 6, yy + 60, S.LINE, width=4, head=12)
+    # checkpoint flag on S4
+    fx = xs[3] + bw / 2
+    d.line((fx, yy - 90, fx, yy - 4), fill=S.ACCENT, width=6)
+    d.polygon([(fx, yy - 90), (fx + 70, yy - 70), (fx, yy - 50)], fill=S.ACCENT)
+    d.text((fx - 80, yy - 140), "checkpoint", font=S.font("bold", 30), fill=S.ACCENT)
+    ex = xs[5] + bw / 2
+    if stage == 0:
+        k = seg(t, 0.1, 0.6)
+        if k > 0:      # dotted arc going back under the line
+            pts = []
+            import math
+            for j in range(31):
+                u = j / 30 * k
+                px = ex + (fx - ex) * u
+                py = yy + 130 + math.sin(u * math.pi) * 150
+                pts.append((px, py))
+            for (ax_, ay_), (bx_, by_) in zip(pts, pts[1:]):
+                d.line((ax_, ay_, bx_, by_), fill=S.GOOD, width=7)
+        d.text((x0 + 10, y1 - 50), "BACKWARD: go back to the last checkpoint (S4) and continue — general but costly",
+               font=S.font("medium", 32), fill=S.MUTED)
+    else:
+        k = seg(t, 0.1, 0.6)
+        nx = ex - 120
+        ny = yy + 210
+        if k > 0:
+            arrow(d, ex, yy + 124, ex + (nx - ex) * k * 0 + 0, yy + 124 + (ny - yy - 130) * k, S.GOOD, width=7, head=18)
+        if k >= 1:
+            box(d, (nx - 60, ny, nx + 260, ny + 120), "New correct state", fill=mix(S.CARD, S.GOOD, 0.4), outline=S.GOOD,
+                size=34)
+        d.text((x0 + 10, y1 - 50), "FORWARD: jump to a NEW correct state — low overhead, but errors must be known in advance",
+               font=S.font("medium", 32), fill=S.MUTED)
 
 
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
-             categories=categories)
+             categories=categories, commit_2pc=commit_2pc,
+             reliable_multicast=reliable_multicast, recovery=recovery)
 
 
 def draw(img, s, stage, t, top):

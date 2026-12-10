@@ -63,6 +63,9 @@ title slide. Start the title `say` with what we learn today.
 | `layers` | stack that builds bottom-up; `items: [{label, sub}]` bottom first; stage i = item i drops in (e.g. Java platform) |
 | `cycle` | items around an oval with a moving dotted arrow; `items: [{label, sub}]`, `center`; stage i = item i (management functions, 4-P cycle, any cycle) |
 | `categories` | columns of cards; `groups: [{title, items: [label or {label, sub}]}]`; stage i = column i fills (roles, course parts, types) |
+| `commit_2pc` | 0 VOTE_REQUEST to all, 1 VOTE_COMMIT back, 2 GLOBAL_COMMIT → COMMITTED, 3 coordinator crashes → participants BLOCKED |
+| `reliable_multicast` | 0 #25 multicast (receiver 3 missed #24), 1 NACK back, 2 #24 retransmitted from the history buffer |
+| `recovery` | states S1..ERROR with a checkpoint flag; 0 backward (arc back to checkpoint), 1 forward (new correct state) |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

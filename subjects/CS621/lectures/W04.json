@@ -1,0 +1,511 @@
+{
+  "subject": "CS621",
+  "lecture": 4,
+  "unit": "week",
+  "title": "Fault Tolerance, Distributed Commit & Recovery",
+  "thumb_title": "Fault Tolerance, 2PC/3PC & Recovery",
+  "slides": [
+    {
+      "type": "title",
+      "heading": "Fault Tolerance, Distributed Commit & Recovery",
+      "sub": "Faults & Failures • Process Resilience • Reliable Communication • 2PC / 3PC • Recovery",
+      "say": "हज़ारों कंप्यूटर्स मिल कर काम कर रहे हों, तो कोई न कोई तो ख़राब होगा ही। असल सवाल ये है कि उसके बावजूद सिस्टम चलता कैसे रहे। इस वीक यही सीखेंगे, फ़ॉल्ट्स और फ़ेलियर्स की क़िस्में, प्रोसेसेज़ को मज़बूत कैसे बनाते हैं, मैसेजेज़ का भरोसा, टू फ़ेज़ और थ्री फ़ेज़ कमिट, और ग़लती के बाद रिकवरी।"
+    },
+    {
+      "type": "points",
+      "heading": "Your Handout: Week 4 Topics",
+      "chapter": "Week 4 Topics in Your Handout",
+      "handout": "Week 4 • 6 topics",
+      "points": [
+        {
+          "text": "Introduction to Fault Tolerance",
+          "detail": "Faults, failures, failure masking",
+          "say": "हैंडआउट में वीक फ़ोर के छह हिस्से हैं। शुरुआत फ़ॉल्ट टॉलरेंस के इंट्रोडक्शन से, जिसमें फ़ॉल्ट्स, फ़ेलियर्स और फ़ेलियर मास्किंग हैं।"
+        },
+        {
+          "text": "Process Resilience",
+          "detail": "Flat vs hierarchical groups, replication",
+          "say": "फिर प्रोसेस रेज़िलिएंस, यानी ग्रुप्स और रेप्लिकेशन।"
+        },
+        {
+          "text": "Reliable Client-Server Communication",
+          "detail": "RPC failures, server & client crashes",
+          "say": "तीसरा, रिलायबल क्लाइंट सर्वर कम्युनिकेशन।"
+        },
+        {
+          "text": "Reliable Group Communication",
+          "say": "चौथा, रिलायबल ग्रुप कम्युनिकेशन।"
+        },
+        {
+          "text": "Distributed Commit",
+          "detail": "One-, two- and three-phase commit",
+          "say": "पाँचवाँ, डिस्ट्रीब्यूटेड कमिट, जो इस वीक का सबसे इम्पॉर्टेंट हिस्सा है।"
+        },
+        {
+          "text": "Recovery",
+          "detail": "Backward vs forward",
+          "say": "और आख़िर में रिकवरी।"
+        }
+      ]
+    },
+    {
+      "type": "definition",
+      "heading": "What is a Fault-Tolerant System?",
+      "chapter": "Introduction to Fault Tolerance",
+      "handout": "Week 4 › Fault Tolerance",
+      "term": "Fault-tolerant system",
+      "meaning": "A system that continues to provide the required functionality in the presence of faults or failures.",
+      "example": "Partial failure: one component fails, some others are affected, the rest keep working",
+      "say": [
+        "डेफ़िनिशन सीधी सी है। फ़ॉल्ट टॉलरेंट सिस्टम वो है जो फ़ॉल्ट या फ़ेलियर के होते हुए भी अपना ज़रूरी काम करता रहे।",
+        "डिस्ट्रीब्यूटेड सिस्टम्स की एक ख़ास पहचान है पार्शियल फ़ेलियर। एक कंपोनेंट ख़राब होता है, कुछ दूसरे उससे मुतास्सिर होते हैं, और बाक़ी बिल्कुल ठीक चलते रहते हैं। डिज़ाइन का गोल ये है कि सिस्टम ऐसी पार्शियल फ़ेलियर से ख़ुद ही संभल जाए, और ओवरऑल परफ़ॉर्मेंस पर ज़्यादा असर न पड़े।"
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "distributed_system",
+      "heading": "Partial Failure in Action",
+      "handout": "Week 4 › Fault Tolerance",
+      "nodes": ["Lahore", "Karachi", "Dubai", "London"],
+      "steps": [
+        {
+          "stage": 3,
+          "say": "ये देखिए, दुबई वाला सर्वर बैठ गया। बाक़ी तीन चल रहे हैं, और मैसेजेज़ दूसरे रास्ते से पहुँच रहे हैं। बस यही पार्शियल फ़ेलियर है, और एक अच्छा फ़ॉल्ट टॉलरेंट सिस्टम इसे इसी तरह झेल लेता है।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "categories",
+      "heading": "Faults vs Failures",
+      "handout": "Week 4 › Fault & Failure Classification",
+      "groups": [
+        {"title": "3 Types of Faults", "items": [
+          {"label": "Transient", "sub": "once, then gone; repeat = OK"},
+          {"label": "Intermittent", "sub": "comes, goes, comes back (loose contact)"},
+          {"label": "Permanent", "sub": "until replaced (burnt chip, bug, disk crash)"}]},
+        {"title": "5 Types of Failures", "items": [
+          {"label": "Crash", "sub": "server halts (worked fine till then)"},
+          {"label": "Omission", "sub": "no response to requests"},
+          {"label": "Timing", "sub": "response outside the time interval"},
+          {"label": "Response", "sub": "response is incorrect"},
+          {"label": "Arbitrary", "sub": "any response, any time"}]}
+      ],
+      "steps": [
+        {
+          "stage": 0,
+          "say": "पहले फ़ॉल्ट्स, जो तीन तरह के हैं। ट्रांज़िएंट, एक दफ़ा आया और ग़ायब, ऑपरेशन दोहराओ तो ठीक। इंटरमिटेंट, आता है, ख़ुद चला जाता है, फिर आ जाता है, जैसे चार्जर का ढीला कनेक्टर, कभी चलता है कभी नहीं। और परमानेंट, जब तक पुर्ज़ा बदला न जाए, जैसे जली हुई चिप, सॉफ़्टवेयर बग या डिस्क हेड क्रैश।"
+        },
+        {
+          "stage": 1,
+          "say": "और फ़ेलियर्स की पाँच क़िस्में हैं, सर्वर के रवैये के हिसाब से। क्रैश, सर्वर रुक गया लेकिन रुकने तक ठीक था। ओमिशन, रिक्वेस्ट आई और जवाब ही नहीं। टाइमिंग, जवाब आया लेकिन वक़्त की हद से बाहर। रिस्पॉन्स, जवाब ग़लत। और आर्बिट्रेरी, सबसे बुरा, कभी भी कुछ भी जवाब। ये पाँचों नाम और उनकी एक लाइन वाली पहचान याद कर लें।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Failure Masking by Redundancy",
+      "handout": "Week 4 › Failure Masking",
+      "points": [
+        {
+          "text": "Failure masking hides failures from other processes",
+          "say": "फ़ेलियर मास्किंग का मतलब है फ़ेलियर को बाक़ी प्रोसेसेज़ से छुपा देना, ताकि उन्हें पता ही न चले। और इसका सबसे आम तरीक़ा है रिडंडेंसी, यानी फ़ालतू बैकअप रखना।"
+        },
+        {
+          "text": "Information redundancy",
+          "detail": "Extra bits to recover garbled bits",
+          "say": "इनफ़ॉर्मेशन रिडंडेंसी में डेटा के साथ कुछ एक्स्ट्रा बिट्स भेजे जाते हैं, ताकि रास्ते में बिट्स बिगड़ जाएँ तो ठीक किए जा सकें।"
+        },
+        {
+          "text": "Time redundancy",
+          "detail": "Repeat an action if needed",
+          "say": "टाइम रिडंडेंसी में काम दोबारा कर लिया जाता है, जैसे ए टी एम पर ट्रांज़ैक्शन फ़ेल हो तो दोबारा कोशिश।"
+        },
+        {
+          "text": "Physical redundancy",
+          "detail": "Extra equipment or processes",
+          "say": "और फ़िज़िकल रिडंडेंसी में एक्स्ट्रा मशीन्स या प्रोसेसेज़ रखे जाते हैं, ताकि कुछ ख़राब हों तो बाक़ी संभाल लें। जैसे हवाई जहाज़ में एक से ज़्यादा इंजन।"
+        }
+      ]
+    },
+    {
+      "type": "definition",
+      "heading": "Process Resilience",
+      "chapter": "Process Resilience",
+      "handout": "Week 4 › Process Resilience",
+      "term": "Process resilience",
+      "meaning": "Techniques by which one or more processes can fail without seriously disturbing the rest of the system.",
+      "example": "Protection: process replication = several identical processes organized into a group",
+      "say": [
+        "अब प्रोसेस रेज़िलिएंस, यानी ऐसे तरीक़े कि एक या ज़्यादा प्रोसेसेज़ फ़ेल हो जाएँ और बाक़ी सिस्टम ज़्यादा परेशान न हो।",
+        "इसी से जुड़ा है रिलायबल मल्टीकास्टिंग, यानी प्रोसेसेज़ के ग्रुप को मैसेज पहुँचने की गारंटी, जो प्रोसेसेज़ को सिंक में रखने के लिए अक्सर ज़रूरी होता है। और प्रोसेस फ़ेलियर से बचाव का तरीक़ा है रेप्लिकेशन, यानी कई एक जैसे प्रोसेसेज़ को एक ग्रुप बना देना।"
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Flat Group vs Hierarchical Group",
+      "handout": "Week 4 › Flat Groups versus Hierarchical Groups",
+      "left": {
+        "title": "Flat Group",
+        "items": [
+          "All processes are equal",
+          "Decisions made collectively",
+          "No single point of failure",
+          "Consensus needed → complicated"
+        ]
+      },
+      "right": {
+        "title": "Hierarchical Group",
+        "items": [
+          "One coordinator decides",
+          "Quick, easy decisions",
+          "Single point of failure",
+          "Group seen as one process"
+        ]
+      },
+      "say": [
+        "ग्रुप्स दो तरह के होते हैं। फ़्लैट ग्रुप में सब प्रोसेसेज़ बराबर हैं और फ़ैसले मिल कर होते हैं। कोई एक बंदा गिरे तो ग्रुप नहीं गिरता, लेकिन हर फ़ैसले पर कंसेंसस चाहिए, तो मामला पेचीदा है। बिल्कुल ऐसे जैसे दोस्तों का ग्रुप कहीं खाना खाने का फ़ैसला करे।",
+        "हायरार्किकल ग्रुप में एक कोऑर्डिनेटर सब फ़ैसले करता है, तो काम जल्दी होता है। मसला ये कि वो कोऑर्डिनेटर ही सिंगल पॉइंट ऑफ़ फ़ेलियर है। और यूज़र को पूरा ग्रुप एक ही प्रोसेस नज़र आता है, यानी ग्रुप ट्रांसपेरेंट है।"
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Replication: Two Approaches",
+      "handout": "Week 4 › Failure Masking and Replication",
+      "left": {
+        "title": "Primary-Based Protocols",
+        "items": [
+          "Primary-backup form",
+          "Hierarchical organization",
+          "Primary coordinates all writes",
+          "Primary crashes → election"
+        ]
+      },
+      "right": {
+        "title": "Replicated-Write Protocols",
+        "items": [
+          "Active replication / quorum",
+          "Identical processes, flat group",
+          "No single point of failure",
+          "Cost: distributed coordination"
+        ]
+      },
+      "say": [
+        "एक कमज़ोर प्रोसेस को बचाने के लिए उसका फ़ॉल्ट टॉलरेंट ग्रुप बनाते हैं, और रेप्लिकेशन के दो तरीक़े हैं। प्राइमरी बेस्ड प्रोटोकॉल्स में एक प्राइमरी सारे राइट ऑपरेशन्स कोऑर्डिनेट करता है, यानी हायरार्किकल सेटअप। प्राइमरी क्रैश हो जाए, तो बैकअप्स इलेक्शन एल्गोरिदम चला कर नया प्राइमरी चुन लेते हैं।",
+        "रेप्लिकेटेड राइट प्रोटोकॉल्स एक्टिव रेप्लिकेशन या कोरम बेस्ड होते हैं, और फ़्लैट ग्रुप की तरह काम करते हैं। सिंगल पॉइंट ऑफ़ फ़ेलियर नहीं, लेकिन इसकी क़ीमत है डिस्ट्रीब्यूटेड कोऑर्डिनेशन।"
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Reliable Client-Server Communication",
+      "chapter": "Reliable Client-Server Communication",
+      "handout": "Week 4 › Reliable Client-Server Communication",
+      "points": [
+        {
+          "text": "Channels can also fail: crash, omission, timing, arbitrary",
+          "say": "अब तक प्रोसेसेज़ की बात थी, लेकिन रास्ता, यानी कम्युनिकेशन चैनल भी फ़ेल हो सकता है, क्रैश, ओमिशन, टाइमिंग या आर्बिट्रेरी फ़ेलियर से।"
+        },
+        {
+          "text": "Point-to-point: reliable transport protocol like TCP",
+          "detail": "Masks omission (lost messages) with ACKs & retransmissions",
+          "say": "दो मशीन्स के बीच भरोसेमंद बात टी सी पी जैसे प्रोटोकॉल से होती है। मैसेज गुम हो जाए तो टी सी पी एकनॉलेजमेंट्स और दोबारा भेजने से उसे छुपा लेता है, यानी ओमिशन फ़ेलियर मास्क हो जाता है।"
+        },
+        {
+          "text": "Crash of a connection is NOT masked",
+          "detail": "Only fix: set up a new connection automatically",
+          "say": "लेकिन कनेक्शन ही क्रैश हो जाए तो टी सी पी कुछ नहीं कर सकता। हल एक ही है, सिस्टम ख़ुद से नया कनेक्शन बनाने की कोशिश करे।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "5 Classes of RPC Failure",
+      "handout": "Week 4 › RPC Semantics in the Presence of Failures",
+      "points": [
+        {
+          "text": "Client cannot locate the server",
+          "say": "रिमोट प्रोसीजर कॉल, यानी आर पी सी, तब तक बढ़िया चलती है जब तक क्लाइंट और सर्वर दोनों ठीक हों। गड़बड़ पाँच जगह हो सकती है। पहली, क्लाइंट को सर्वर मिलता ही नहीं।"
+        },
+        {
+          "text": "Request message from client is lost",
+          "say": "दूसरी, क्लाइंट की रिक्वेस्ट रास्ते में गुम।"
+        },
+        {
+          "text": "Server crashes after receiving a request",
+          "say": "तीसरी, सर्वर रिक्वेस्ट लेने के बाद क्रैश।"
+        },
+        {
+          "text": "Reply message from server is lost",
+          "say": "चौथी, सर्वर का जवाब रास्ते में गुम।"
+        },
+        {
+          "text": "Client crashes after sending a request",
+          "say": "और पाँचवीं, क्लाइंट ख़ुद रिक्वेस्ट भेज कर क्रैश हो गया। आख़िरी दो का हल अगली दो स्लाइड्स पर।"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Server Crash: 3 Philosophies",
+      "handout": "Week 4 › Server in Client-Server Communication",
+      "left": {
+        "title": "The problem",
+        "items": [
+          "Crash AFTER doing the work → no reply",
+          "Crash BEFORE doing the work",
+          "Client can't tell which one happened"
+        ]
+      },
+      "right": {
+        "title": "3 Semantics",
+        "items": [
+          "At least once: ≥1, maybe more",
+          "At most once: ≤1, maybe none",
+          "No semantics: nothing guaranteed"
+        ]
+      },
+      "say": [
+        "सर्वर क्रैश का मसला ये है कि क्लाइंट को पता नहीं चलता कि सर्वर ने काम कर के जवाब भेजने से पहले दम तोड़ा, या काम करने से पहले ही। सोचिए आपने ऑनलाइन बिल पे किया और ऐप हैंग हो गई, अब दोबारा पे करें या नहीं?",
+        "इसके तीन फ़लसफ़े हैं। एट लीस्ट वन्स, यानी गारंटी कि काम कम से कम एक बार हुआ, शायद ज़्यादा बार भी। एट मोस्ट वन्स, यानी ज़्यादा से ज़्यादा एक बार, शायद बिल्कुल नहीं। और नो सिमैंटिक्स, कोई गारंटी नहीं, क्लाइंट और सर्वर अपनी क़िस्मत आज़माएँ।"
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Client Crash: Orphans & 4 Solutions",
+      "handout": "Week 4 › Client in Client-Server Communication",
+      "points": [
+        {
+          "text": "Orphan = computation with no parent waiting",
+          "detail": "Client crashed after sending the request",
+          "say": "अब उल्टी सूरत। क्लाइंट रिक्वेस्ट भेज कर क्रैश हो गया, और सर्वर पर काम चल रहा है जिसका जवाब लेने वाला कोई नहीं। इस बेकार कम्प्यूटेशन को ऑर्फ़न कहते हैं, यानी यतीम।"
+        },
+        {
+          "text": "Extermination",
+          "detail": "The orphan is simply killed off",
+          "say": "इसके चार हल हैं। एक्सटर्मिनेशन, सीधा ख़त्म कर दो।"
+        },
+        {
+          "text": "Reincarnation",
+          "detail": "Each client session has an epoch → orphans easy to spot",
+          "say": "रीइनकार्नेशन, हर क्लाइंट सेशन का एक एपॉक नंबर होता है, जिससे ऑर्फ़न्स पहचानना आसान है।"
+        },
+        {
+          "text": "Gentle reincarnation",
+          "detail": "Try to find the owner, otherwise kill",
+          "say": "जेंटल रीइनकार्नेशन, नया एपॉक आए तो पहले रिक्वेस्ट का मालिक ढूँढो, न मिले तो ख़त्म।"
+        },
+        {
+          "text": "Expiration",
+          "detail": "Not completed in standard time → expired",
+          "say": "और एक्सपायरेशन, तय वक़्त में आर पी सी पूरी न हो तो उसे एक्सपायर्ड मान लो।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "reliable_multicast",
+      "heading": "Reliable Group Communication",
+      "chapter": "Reliable Group Communication",
+      "handout": "Week 4 › Reliable Group Communication",
+      "steps": [
+        {
+          "stage": 0,
+          "say": "रिलायबल मल्टीकास्ट सर्विस की गारंटी ये है कि हर मैसेज ग्रुप के हर मेम्बर तक पहुँचे। सबसे सादा तरीक़ा देखिए। सेंडर हर मैसेज पर सीक्वेंस नंबर लगाता है और उसे अपनी हिस्ट्री बफ़र में रखता है। मैसेज पच्चीस तीनों को गया, लेकिन रिसीवर थ्री के पास चौबीस आया ही नहीं था, उसके पास तेईस पर गिनती रुकी है।"
+        },
+        {
+          "stage": 1,
+          "say": "तो रिसीवर थ्री नेगेटिव एकनॉलेजमेंट भेजता है, यानी मुझे चौबीस नहीं मिला, दोबारा भेजो।"
+        },
+        {
+          "stage": 2,
+          "say": "सेंडर ने चौबीस अभी तक संभाल कर रखा था, क्योंकि मैसेज बफ़र में तब तक रहता है जब तक हर रिसीवर एकनॉलेजमेंट न दे दे। उसने दोबारा भेजा, और अब सबके पास पूरे मैसेजेज़ हैं।"
+        }
+      ]
+    },
+    {
+      "type": "definition",
+      "heading": "Distributed Commit",
+      "chapter": "Distributed Commit",
+      "handout": "Week 4 › Distributed Commit",
+      "term": "Distributed commit problem",
+      "meaning": "An operation must be performed by EACH member of a process group, or by NONE at all.",
+      "example": "Types: single-phase, two-phase and three-phase commit",
+      "say": [
+        "अब इस वीक का सबसे अहम हिस्सा। डिस्ट्रीब्यूटेड कमिट का मसला ये है कि कोई ऑपरेशन या तो ग्रुप का हर मेम्बर करे, या कोई भी न करे। आधा अधूरा नहीं चलेगा। बैंक ट्रांसफ़र सोचिए, एक अकाउंट से पैसे कटें और दूसरे में न जाएँ, ये क़ुबूल नहीं।",
+        "सबसे सादा है वन फ़ेज़ कमिट, जिसमें कोऑर्डिनेटर पार्टिसिपेंट्स को बस बता देता है कि काम करो। मसला ये कि कोई पार्टिसिपेंट काम न कर सके तो कोऑर्डिनेटर को बताने का कोई तरीक़ा नहीं, और कोऑर्डिनेटर ख़ुद फ़ेल हो जाए तो भी संभाल नहीं सकता। इसीलिए टू फ़ेज़ और थ्री फ़ेज़ कमिट बने।"
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "commit_2pc",
+      "heading": "Two-Phase Commit (2PC)",
+      "handout": "Week 4 › Two-Phase Commit Protocol",
+      "steps": [
+        {
+          "stage": 0,
+          "say": "टू फ़ेज़ कमिट में दो फ़ेज़ हैं, वोटिंग और डिसीज़न। पहले फ़ेज़ में कोऑर्डिनेटर हर पार्टिसिपेंट को वोट रिक्वेस्ट भेजता है।"
+        },
+        {
+          "stage": 1,
+          "say": "जो लोकली कमिट कर सकता है वो वोट कमिट भेजता है, वरना वोट अबॉर्ट। कोऑर्डिनेटर सारे वोट जमा करता है।"
+        },
+        {
+          "stage": 2,
+          "say": "दूसरा फ़ेज़, फ़ैसला। सबने कमिट कहा तो ग्लोबल कमिट जाता है, और अगर एक ने भी अबॉर्ट कहा तो ग्लोबल अबॉर्ट। पार्टिसिपेंट्स आख़िरी आने वाले मैसेज के मुताबिक़ कमिट या अबॉर्ट कर देते हैं।"
+        },
+        {
+          "stage": 3,
+          "say": "और अब इसकी कमज़ोरी। अगर वोट देने के बाद कोऑर्डिनेटर क्रैश हो जाए, तो पार्टिसिपेंट्स फ़ैसला नहीं कर सकते, और कोऑर्डिनेटर के वापस आने तक ब्लॉक रहते हैं। बात डेडलॉक तक जा सकती है। इसी वजह से टू पी सी को ब्लॉकिंग कमिट प्रोटोकॉल कहते हैं।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "Three-Phase Commit (3PC)",
+      "handout": "Week 4 › Three-Phase Commit Protocol",
+      "points": [
+        {
+          "text": "Developed by Skeen (1981), a variant of 2PC",
+          "detail": "Avoids blocking in the presence of fail-stop crashes",
+          "say": "इसका हल है थ्री फ़ेज़ कमिट, जो स्कीन ने उन्नीस सौ इक्यासी में बनाया। ये टू पी सी ही की एक शक्ल है, लेकिन फ़ेल स्टॉप क्रैशेज़ में प्रोसेसेज़ को ब्लॉक नहीं होने देता।"
+        },
+        {
+          "text": "Condition 1: no state can go DIRECTLY to COMMIT or ABORT",
+          "say": "इसके स्टेट्स दो शर्तें पूरी करते हैं। पहली, कोई ऐसी स्टेट नहीं जिससे सीधा कमिट या अबॉर्ट में जाया जा सके।"
+        },
+        {
+          "text": "Condition 2: no undecidable state that can still lead to COMMIT",
+          "say": "और दूसरी, कोई ऐसी स्टेट नहीं जहाँ फ़ाइनल फ़ैसला नामुमकिन हो और फिर भी वहाँ से कमिट में जाया जा सके। यानी बीच में एक एक्स्ट्रा क़दम रख कर कन्फ़्यूज़न ख़त्म कर दिया।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "recovery",
+      "heading": "Recovery: Backward vs Forward",
+      "chapter": "Recovery",
+      "handout": "Week 4 › Recovery",
+      "steps": [
+        {
+          "stage": 0,
+          "say": "रिकवरी का पूरा आइडिया ये है कि ग़लत स्टेट की जगह सही स्टेट ले आओ। पहला तरीक़ा, बैकवर्ड रिकवरी। सिस्टम वक़्तन फ़वक़्तन चेकपॉइंट्स बनाता रहता है। एरर आए तो पिछले सही चेकपॉइंट पर वापस जाओ और वहाँ से चलो, बिल्कुल गेम के सेव पॉइंट की तरह।"
+        },
+        {
+          "stage": 1,
+          "say": "दूसरा, फ़ॉरवर्ड रिकवरी। पीछे जाने के बजाय सिस्टम को सीधा एक नई सही स्टेट में ले जाया जाता है, जहाँ से वो आगे चल सके।"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "Backward vs Forward Recovery",
+      "handout": "Week 4 › Backward & Forward Recovery",
+      "left": {
+        "title": "Backward Recovery",
+        "items": [
+          "+ General method, any system",
+          "+ Can be a middleware service",
+          "− Restoring state is costly",
+          "− Same failure may happen again"
+        ]
+      },
+      "right": {
+        "title": "Forward Recovery",
+        "items": [
+          "+ Generally low overhead",
+          "− Errors must be known in advance",
+          "Then it knows how to move forward"
+        ]
+      },
+      "say": [
+        "बैकवर्ड रिकवरी का फ़ायदा ये है कि ये आम तरीक़ा है, किसी ख़ास सिस्टम से बंधा नहीं, और मिडलवेयर में जनरल सर्विस के तौर पर डाला जा सकता है। नुक़सान, पिछली स्टेट वापस लाना परफ़ॉर्मेंस के लिहाज़ से महंगा है, और कोई गारंटी नहीं कि वही फ़ेलियर फिर नहीं होगा।",
+        "फ़ॉरवर्ड रिकवरी का ओवरहेड कम है, लेकिन शर्त ये है कि कौन सी एरर्स आ सकती हैं ये पहले से मालूम हो, तभी सिस्टम को पता होगा कि आगे की सही स्टेट कौन सी है।"
+      ]
+    },
+    {
+      "type": "mcq",
+      "question": "A system that continues to provide the required functionality in the presence of faults is called:",
+      "options": ["Scalable", "Transparent", "Fault-tolerant", "Heterogeneous"],
+      "answer": 2,
+      "say": "पहला सवाल। जो सिस्टम फ़ॉल्ट्स के बावजूद अपनी ज़रूरी फ़ंक्शनैलिटी देता रहे, उसे क्या कहते हैं?",
+      "reveal_say": "फ़ॉल्ट टॉलरेंट, यानी सी। यही इस वीक की पहली डेफ़िनिशन थी।"
+    },
+    {
+      "type": "mcq",
+      "question": "Which failure means a server may produce arbitrary responses at arbitrary times?",
+      "options": ["Crash failure", "Arbitrary failure", "Omission failure", "Timing failure"],
+      "answer": 1,
+      "say": "अगला। कौन सा फ़ेलियर है जिसमें सर्वर कभी भी कोई भी जवाब दे सकता है?",
+      "reveal_say": "बी, आर्बिट्रेरी फ़ेलियर। नाम ख़ुद बता रहा है, कुछ भी, कभी भी।"
+    },
+    {
+      "type": "mcq",
+      "question": "In the primary-backup protocol, when the primary crashes:",
+      "options": ["The system stops forever", "All writes are lost", "The client becomes the primary", "The backups elect a new primary"],
+      "answer": 3,
+      "say": "प्राइमरी बैकअप प्रोटोकॉल में प्राइमरी क्रैश हो जाए तो क्या होता है?",
+      "reveal_say": "डी। बैकअप्स इलेक्शन एल्गोरिदम चला कर नया प्राइमरी चुन लेते हैं।"
+    },
+    {
+      "type": "mcq",
+      "question": "In 2PC, if even ONE participant votes to abort, the coordinator sends:",
+      "options": ["GLOBAL_ABORT", "GLOBAL_COMMIT", "VOTE_REQUEST", "Nothing"],
+      "answer": 0,
+      "say": "टू फ़ेज़ कमिट में अगर एक पार्टिसिपेंट ने भी अबॉर्ट का वोट दिया, तो कोऑर्डिनेटर क्या भेजेगा?",
+      "reveal_say": "ए, ग्लोबल अबॉर्ट। कमिट के लिए सबका हाँ कहना ज़रूरी है।"
+    },
+    {
+      "type": "mcq",
+      "question": "In reliable multicasting, a receiver that detects a missing message sends a:",
+      "options": ["Positive acknowledgment", "VOTE_COMMIT", "Negative acknowledgment", "New sequence number"],
+      "answer": 2,
+      "say": "और आख़िरी। रिलायबल मल्टीकास्टिंग में जिस रिसीवर को पता चले कि कोई मैसेज छूट गया, वो क्या भेजता है?",
+      "reveal_say": "सी, नेगेटिव एकनॉलेजमेंट, ताकि सेंडर हिस्ट्री बफ़र से वो मैसेज दोबारा भेज दे।"
+    },
+    {
+      "type": "summary",
+      "heading": "Quick Revision: Week 4",
+      "points": [
+        "Faults: transient, intermittent, permanent • 5 failure types",
+        "Masking by redundancy: information, time, physical",
+        "Flat (no SPOF, consensus) vs hierarchical (coordinator)",
+        "RPC: at least once, at most once, no semantics • orphans",
+        "2PC: voting + decision, blocking → 3PC (Skeen 1981)",
+        "Recovery: backward (checkpoints) vs forward (new state)"
+      ],
+      "say": [
+        "एक नज़र में पूरा वीक। फ़ॉल्ट्स तीन, ट्रांज़िएंट, इंटरमिटेंट, परमानेंट, और फ़ेलियर्स पाँच।",
+        "मास्किंग रिडंडेंसी से, इनफ़ॉर्मेशन, टाइम और फ़िज़िकल।",
+        "फ़्लैट ग्रुप में सब बराबर, हायरार्किकल में एक कोऑर्डिनेटर।",
+        "सर्वर क्रैश के तीन सिमैंटिक्स, और क्लाइंट क्रैश से बनने वाले ऑर्फ़न्स के चार हल।",
+        "टू पी सी में वोटिंग और डिसीज़न, लेकिन ब्लॉकिंग, जिसका तोड़ थ्री पी सी।",
+        "और रिकवरी, बैकवर्ड चेकपॉइंट्स के साथ, फ़ॉरवर्ड नई सही स्टेट की तरफ़।"
+      ]
+    },
+    {
+      "type": "outro",
+      "heading": "Week 4 Complete!",
+      "next": "Week 5: Load balancing, static & dynamic mapping",
+      "say": "फ़ॉल्ट टॉलरेंस वाला हिस्सा पेपर में बहुत आता है, ख़ास तौर पर फ़ेलियर्स की क़िस्में और टू पी सी, तो इन्हें एक बार और दोहरा लीजिए। अगले वीक लोड बैलेंसिंग की बात होगी, यानी काम को प्रोसेसर्स में अक़्लमंदी से कैसे बाँटें। वीडियो काम की लगी हो तो क्लास ग्रुप में भेज दीजिए।"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "CS621 Week 4 in Urdu | Fault Tolerance, Two-Phase Commit & Recovery | VU",
+      "CS621 Parallel and Distributed Computing Week 4 | Easy Urdu Explanation | Virtual University",
+      "CS621 Short Lecture Week 4: Faults, Failures, 2PC/3PC with Animations in Urdu | VU"
+    ],
+    "description": "Easy and detailed Urdu explanation of CS621 Week 4 with animations: fault tolerance and partial failure, transient/intermittent/permanent faults, the 5 failure types, failure masking by redundancy, process resilience (flat vs hierarchical groups, primary-based vs replicated-write protocols), reliable client-server communication (RPC failures, at-least-once / at-most-once semantics, orphans), reliable multicasting, distributed commit (1PC, 2PC, 3PC) and backward vs forward recovery.",
+    "tags": [
+      "cs621 week 4",
+      "fault tolerance in distributed systems",
+      "two phase commit protocol",
+      "three phase commit",
+      "types of failures distributed systems",
+      "process resilience",
+      "backward forward recovery",
+      "cs621 handouts"
+    ],
+    "hashtags": ["#DistributedSystems", "#FaultTolerance"]
+  }
+}
