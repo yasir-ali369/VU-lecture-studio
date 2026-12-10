@@ -88,3 +88,4 @@
    history. Thumbnails + YouTube .md stay on the videos branch and in main `out/`; scripts (JSON) stay in main;
    subject.json `deleted` lists what was removed (PROGRESS.md shows it). GitHub's reported size drops only after
    its own garbage collection (can take a while). Never delete without the owner asking.
+33. New subject theme: the auto-pick can choose **forest**, which looks like CS501's midnight. For CS302 it was switched to **teal** (pink + yellow) before render. Check the theme of a new subject against the others first; the only free themes now are royal, sunrise and forest.
