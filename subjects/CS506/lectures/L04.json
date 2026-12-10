@@ -1,0 +1,481 @@
+{
+  "subject": "CS506",
+  "lecture": 4,
+  "title": "Object Oriented Programming in Java",
+  "thumb_title": "Classes, Objects, Getters/Setters & Static",
+  "slides": [
+    {
+      "type": "title",
+      "heading": "Object Oriented Programming in Java",
+      "sub": "OOP Vocabulary • Defining a Class • Java vs C++ • Getters/Setters • Static • Garbage Collection",
+      "say": "जावा में आप चाहें भी तो क्लास के बाहर कोड नहीं लिख सकते, हर लाइन किसी न किसी क्लास के अंदर होती है। इसलिए ओ ओ पी यहाँ ऑप्शनल नहीं, बुनियाद है। आज क्लास और ऑब्जेक्ट से शुरू करके एक पूरी स्टूडेंट क्लास बनाएँगे, और फिर स्टैटिक और गार्बेज कलेक्शन का वो हिस्सा देखेंगे जिस पर पेपर में अक्सर सवाल बनता है।"
+    },
+    {
+      "type": "points",
+      "heading": "Your Handout: Lecture 4 Topics",
+      "chapter": "Lecture 4 Topics in Your Handout",
+      "handout": "Lecture 4 • 7 sections",
+      "points": [
+        {
+          "text": "4.1 OOP Vocabulary Review",
+          "detail": "Class, object, constructor, attributes, methods",
+          "say": "हैंडआउट का लेक्चर फ़ोर खोल लीजिए। फ़ोर पॉइंट वन में ओ ओ पी के बुनियादी अल्फ़ाज़ का रिव्यू है।"
+        },
+        {
+          "text": "4.2 / 4.3 Defining a Class & Comparison with C++",
+          "say": "फ़ोर पॉइंट टू और थ्री में क्लास डिफ़ाइन करना, और सी प्लस प्लस से फ़र्क़।"
+        },
+        {
+          "text": "4.4 / 4.5 Student class with Getters / Setters",
+          "say": "फ़ोर पॉइंट फ़ोर और फ़ाइव में स्टूडेंट क्लास, गेटर्स और सेटर्स के साथ।"
+        },
+        {
+          "text": "4.6 Using a Class",
+          "say": "फ़ोर पॉइंट सिक्स में उस क्लास को इस्तेमाल करना।"
+        },
+        {
+          "text": "4.7 More on Classes",
+          "detail": "Static, garbage collection & finalize()",
+          "say": "और फ़ोर पॉइंट सेवन में स्टैटिक, गार्बेज कलेक्शन और फ़ाइनलाइज़।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "4.1 OOP Vocabulary Review",
+      "chapter": "OOP Vocabulary",
+      "handout": "Lecture 4 › 4.1 OOP Vocabulary Review",
+      "points": [
+        {
+          "text": "Class: blueprint of a user-defined data type",
+          "detail": "Like the map of a building on paper",
+          "say": "क्लास एक यूज़र डिफ़ाइंड डेटा टाइप का ब्लूप्रिंट है, ऑब्जेक्ट्स का प्रोटोटाइप। हैंडआउट की मिसाल बहुत अच्छी है, जैसे कागज़ पर किसी बिल्डिंग का नक़्शा। नक़्शे में कोई रह नहीं सकता।"
+        },
+        {
+          "text": "Object: anything we can put a thumb on",
+          "detail": "Instantiated (created) from a class",
+          "say": "ऑब्जेक्ट वो असल चीज़ है जिस पर आप अंगूठा रख सकें, यानी नक़्शे से बनी असल बिल्डिंग। ऑब्जेक्ट क्लास से बनता है, जिसे इंस्टैंशिएट करना कहते हैं।"
+        },
+        {
+          "text": "Constructor: special method, called implicitly",
+          "detail": "Creates the object and initializes it",
+          "say": "कंस्ट्रक्टर एक ख़ास मेथड है जो ख़ुद ब ख़ुद कॉल होता है, ऑब्जेक्ट बनाता है और उसे शुरुआती वैल्यूज़ देता है।"
+        },
+        {
+          "text": "Attributes = properties • Methods = actions",
+          "say": "एट्रिब्यूट्स ऑब्जेक्ट की प्रॉपर्टीज़ हैं, जैसे स्टूडेंट का नाम और रोल नंबर, और मेथड्स वो काम जो ऑब्जेक्ट कर सकता है।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "class_objects",
+      "heading": "One Class, Many Objects",
+      "handout": "Lecture 4 › 4.1 Classes & Objects",
+      "steps": [
+        {
+          "stage": 0,
+          "say": "ये रही स्टूडेंट क्लास। ऊपर दो प्राइवेट एट्रिब्यूट्स, नेम और रोल नंबर, और नीचे पब्लिक मेथड्स। अभी ये सिर्फ़ नक़्शा है, मेमोरी में कोई स्टूडेंट मौजूद नहीं।"
+        },
+        {
+          "stage": 1,
+          "say": "अब इसी एक नक़्शे से तीन ऑब्जेक्ट्स बने, एस वन, एस टू और एस थ्री। हर एक की अपनी अलग वैल्यूज़ हैं, अली पंद्रह, नॉट सेट सौ, और उस्मान बीस। ये सब हीप पर न्यू से बनते हैं, और हर ऑब्जेक्ट के पास फ़ील्ड्स की अपनी कॉपी होती है।"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "4.2 Defining a Class",
+      "chapter": "Defining a Class",
+      "handout": "Lecture 4 › 4.2 Defining a Class",
+      "lang": "java",
+      "code": "class Point {\n    private int xCord;\n    private int yCord;\n\n    public Point() {\n        xCord = 0;\n        yCord = 0;\n    }\n\n    public void display() {\n        System.out.println(xCord + \",\" + yCord);\n    }\n}",
+      "steps": [
+        {
+          "lines": [
+            [
+              2,
+              3
+            ]
+          ],
+          "note": "Instance variables: the object's data",
+          "say": "क्लास के तीन हिस्से होते हैं। पहले इंस्टेंस वेरिएबल्स, यहाँ एक्स और वाई कोऑर्डिनेट।"
+        },
+        {
+          "lines": [
+            [
+              5,
+              8
+            ]
+          ],
+          "note": "Constructor: how to create & initialize objects",
+          "say": "फिर कंस्ट्रक्टर, जो बताता है कि ऑब्जेक्ट बनेगा कैसे और शुरुआती वैल्यू क्या होगी।"
+        },
+        {
+          "lines": [
+            [
+              10,
+              12
+            ]
+          ],
+          "note": "Methods: how to work with the object. Note: no ';' after the class",
+          "say": "और आख़िर में मेथड्स, जो ऑब्जेक्ट के साथ काम करते हैं। एक बारीक बात, सी प्लस प्लस में क्लास के आख़िर में सेमी कोलन लगता था, जावा में नहीं लगता।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "4.3 Access Modifiers",
+      "chapter": "Comparison with C++",
+      "handout": "Lecture 4 › 4.3 Comparison with C++",
+      "points": [
+        {
+          "text": "public: accessible anywhere by anyone",
+          "say": "जावा में हर मेम्बर के साथ उसका एक्सेस मॉडिफ़ायर अलग से लिखना पड़ता है, सी प्लस प्लस की तरह ग्रुप बना कर नहीं। पब्लिक, कहीं से भी कोई भी इस्तेमाल करे।"
+        },
+        {
+          "text": "private: only within this class",
+          "say": "प्राइवेट, सिर्फ़ उसी क्लास के अंदर।"
+        },
+        {
+          "text": "protected: the class, its subclasses, same package",
+          "say": "प्रोटेक्टेड, क्लास ख़ुद, उसकी सब क्लासेज़, और उसी पैकेज की दूसरी क्लासेज़।"
+        },
+        {
+          "text": "default (nothing written): same package only",
+          "say": "और अगर कुछ भी न लिखें तो डिफ़ॉल्ट एक्सेस, यानी उसी पैकेज की सारी क्लासेज़। ये चौथा वाला अक्सर भूल जाते हैं, और पेपर में यही पूछा जाता है।"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "heading": "More Differences from C++",
+      "handout": "Lecture 4 › 4.3 Comparison with C++",
+      "left": {
+        "title": "Java",
+        "items": [
+          "No global variables / functions",
+          "Methods written inline",
+          "Fields auto-initialized: 0, false, null",
+          "Local variable unset → compile error",
+          "No destructors (JVM manages memory)"
+        ]
+      },
+      "right": {
+        "title": "Constructor rules",
+        "items": [
+          "Same name as the class",
+          "No return type",
+          "No initialization list",
+          "Default one only if none written"
+        ]
+      },
+      "say": [
+        "कुछ और फ़र्क़ जो याद रखने हैं। जावा में कोई ग्लोबल वेरिएबल या फ़ंक्शन नहीं, मेन भी क्लास के अंदर। हेडर और इम्प्लीमेंटेशन की अलग फ़ाइलें नहीं, सारे मेथड्स इनलाइन। क्लास लेवल के वेरिएबल्स ख़ुद इनिशियलाइज़ हो जाते हैं, नंबर्स ज़ीरो, बूलियन फ़ॉल्स, और ऑब्जेक्ट रेफ़रेंस नल। लेकिन मेथड के अंदर वाला लोकल वेरिएबल बग़ैर वैल्यू के इस्तेमाल करें तो कम्पाइल टाइम एरर। और डिस्ट्रक्टर्स की ज़रूरत ही नहीं, मेमोरी जे वी एम संभालता है।",
+        "कंस्ट्रक्टर का नाम क्लास जैसा, कोई रिटर्न टाइप नहीं, और इनिशियलाइज़ेशन लिस्ट नहीं। और ध्यान रहे, जे वी एम ज़ीरो आर्ग्युमेंट वाला डिफ़ॉल्ट कंस्ट्रक्टर तभी देता है जब आपने अपना कोई कंस्ट्रक्टर न लिखा हो।"
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "4.4 / 4.5 Student: Getters & Setters",
+      "chapter": "Student Class with Getters & Setters",
+      "handout": "Lecture 4 › 4.5 Getters / Setters",
+      "lang": "java",
+      "code": "public class Student {\n    private String name;\n    private int rollNo;\n\n    public void setRollNo(int rollNo) {\n        if (rollNo > 0) this.rollNo = rollNo;\n        else this.rollNo = 100;\n    }\n    public int getRollNo() { return rollNo; }\n}",
+      "steps": [
+        {
+          "lines": [
+            [
+              2,
+              3
+            ]
+          ],
+          "note": "Attributes are private: outsiders can't touch them directly",
+          "say": "अब असल स्टूडेंट क्लास। एट्रिब्यूट्स प्राइवेट हैं, यानी बाहर से कोई सीधा हाथ नहीं लगा सकता।"
+        },
+        {
+          "lines": [
+            [
+              5,
+              8
+            ]
+          ],
+          "note": "Setter controls the value: negative roll no → 100. this.rollNo = class field",
+          "say": "तो वैल्यू कैसे दें? सेटर से। और सेटर का असल फ़ायदा यहाँ दिख रहा है, अगर कोई नेगेटिव रोल नंबर दे तो हम उसे सौ कर देते हैं, यानी ऑब्जेक्ट कभी ग़लत हालत में नहीं जाता। दिस डॉट रोल नंबर का मतलब है क्लास वाला वेरिएबल, क्योंकि पैरामीटर का नाम भी वही है।"
+        },
+        {
+          "lines": [
+            9
+          ],
+          "note": "Getter: public, get + attribute name",
+          "say": "गेटर पब्लिक होता है और नाम के आगे गेट लगता है, ये एक कन्वेंशन है।"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "4.4 Student: Three Constructors",
+      "handout": "Lecture 4 › 4.4 Defining a Student class",
+      "lang": "java",
+      "compile": false,
+      "code": "// Default constructor\npublic Student() {\n    name = \"not set\"; rollNo = 100;\n}\n// Parameterized constructor\npublic Student(String n, int r) {\n    name = n; setRollNo(r);\n}\n// Copy constructor\npublic Student(Student s) {\n    name = s.name; rollNo = s.rollNo;\n}",
+      "steps": [
+        {
+          "lines": [
+            [
+              1,
+              4
+            ]
+          ],
+          "note": "Default: \"not set\" and 100",
+          "say": "अब तीन कंस्ट्रक्टर्स। डिफ़ॉल्ट, जो नॉट सेट और सौ रखता है।"
+        },
+        {
+          "lines": [
+            [
+              5,
+              8
+            ]
+          ],
+          "note": "Parameterized: calls the setter, so the same check applies",
+          "say": "पैरामीटराइज़्ड, जो सेटर ही को कॉल करता है ताकि वही चेकिंग यहाँ भी हो।"
+        },
+        {
+          "lines": [
+            [
+              9,
+              12
+            ]
+          ],
+          "note": "Copy: builds a new object from another Student",
+          "say": "और कॉपी कंस्ट्रक्टर, जो दूसरे स्टूडेंट की वैल्यूज़ उठा कर नया ऑब्जेक्ट बनाता है।"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "heading": "4.6 Using the Student Class",
+      "chapter": "Using a Class",
+      "handout": "Lecture 4 › 4.6 Using a Class",
+      "lang": "java",
+      "compile": false,
+      "code": "Student s1 = new Student(\"ali\", 15);\nStudent s2 = new Student();\ns2.setRollNo(20);\nStudent s3 = new Student(s2);\ns3.setRollNo(-10);\nSystem.out.println(s3.getRollNo());",
+      "steps": [
+        {
+          "lines": [
+            [
+              1,
+              2
+            ]
+          ],
+          "note": "Objects are created on the heap with new (no * like C++)",
+          "say": "ऑब्जेक्ट्स हमेशा हीप पर न्यू ऑपरेटर से बनते हैं, और स्टूडेंट और एस वन के बीच सी प्लस प्लस वाला स्टार नहीं आता।"
+        },
+        {
+          "lines": [
+            3
+          ],
+          "note": "Members accessed with '.' — there is no -> operator in Java",
+          "say": "मेम्बर्स तक डॉट से पहुँचते हैं। जावा में ऐरो ऑपरेटर है ही नहीं, लिखेंगे तो कम्पाइल नहीं होगा।"
+        },
+        {
+          "lines": [
+            [
+              4,
+              6
+            ]
+          ],
+          "note": "s3 is a copy of s2; -10 is rejected by the setter",
+          "output": "100",
+          "say": "एस थ्री, एस टू की कॉपी है। फिर उसे माइनस दस देने की कोशिश की, लेकिन सेटर ने मना कर दिया, तो आउटपुट सौ आया। और अगर कोई सीधा एस थ्री डॉट रोल नंबर बराबर दस लिखे, तो ये कम्पाइल ही नहीं होगा, क्योंकि रोल नंबर प्राइवेट है।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "4.6 Points to Remember",
+      "handout": "Lecture 4 › 4.6 Using a Class",
+      "points": [
+        {
+          "text": "Only String constants are created without new",
+          "detail": "String greet = \"Hello\";  (new String(\"Hello\") also works)",
+          "say": "न्यू वाले रूल का सिर्फ़ एक अपवाद है, स्ट्रिंग कॉन्स्टेंट। स्ट्रिंग ग्रीट बराबर हेलो, बग़ैर न्यू के। वैसे न्यू स्ट्रिंग भी लिख सकते हैं।"
+        },
+        {
+          "text": "Objects passed by reference, primitives by value",
+          "say": "और ये लाइन रट लीजिए, ऑब्जेक्ट्स हमेशा पास बाय रेफ़रेंस और प्रिमिटिव्स हमेशा पास बाय वैल्यू जाते हैं।"
+        },
+        {
+          "text": "Compile both classes, run the one with main()",
+          "detail": "javac Student.java • javac Test.java • java Test",
+          "say": "चलाने के लिए दोनों क्लासेज़ जावा सी से कम्पाइल करें, लेकिन रन सिर्फ़ उसे करें जिसमें मेन है, यानी टेस्ट।"
+        }
+      ]
+    },
+    {
+      "type": "anim",
+      "preset": "static_counter",
+      "heading": "4.7.1 Static: One Shared Copy",
+      "chapter": "Static, Garbage Collection & finalize()",
+      "handout": "Lecture 4 › 4.7.1 Static",
+      "steps": [
+        {
+          "stage": 0,
+          "say": "स्टैटिक वेरिएबल्स और मेथड्स क्लास के होते हैं, किसी एक ऑब्जेक्ट के नहीं। इसलिए ऑब्जेक्ट बनाए बग़ैर क्लास के नाम से एक्सेस हो जाते हैं। हैंडआउट वाली मिसाल लीजिए, काउंट स्टूडेंट्स नाम का स्टैटिक काउंटर, और हर कंस्ट्रक्टर उसमें एक जमा करता है। पहला स्टूडेंट बना, काउंटर एक।"
+        },
+        {
+          "stage": 1,
+          "say": "दूसरा बना, तो उसी काउंटर में दो। ग़ौर कीजिए, दोनों ऑब्जेक्ट्स एक ही काउंटर की तरफ़ इशारा कर रहे हैं, क्योंकि स्टैटिक की हमेशा एक ही कॉपी होती है, ऑब्जेक्ट्स चाहे कितने भी हों। सिस्टम डॉट आउट वाला आउट भी स्टैटिक है, और जे ऑप्शन पेन का शो मैसेज डायलॉग भी स्टैटिक मेथड है।"
+        },
+        {
+          "stage": 2,
+          "say": "अब एस वन को नल कर दिया और सिस्टम डॉट जी सी से गार्बेज कलेक्टर को दरख़्वास्त की। अगर उसने ऑब्जेक्ट उठा लिया, तो उससे पहले फ़ाइनलाइज़ चलता है, जो काउंटर से एक घटा देता है। लफ़्ज़ दरख़्वास्त पर ध्यान दीजिए, गार्बेज कलेक्टर के चलने की कोई गारंटी नहीं, इसीलिए इस प्रोग्राम का आख़िरी आउटपुट हर बार एक जैसा हो, ये ज़रूरी नहीं।"
+        }
+      ]
+    },
+    {
+      "type": "points",
+      "heading": "4.7 Static, GC & finalize(): Exam Points",
+      "handout": "Lecture 4 › 4.7 More on Classes",
+      "points": [
+        {
+          "text": "No 'this' inside a static method",
+          "detail": "So non-static members can't be used there; getter of a static = static",
+          "say": "स्टैटिक मेथड के अंदर दिस रेफ़रेंस नहीं होता, इसलिए वहाँ नॉन स्टैटिक मेम्बर्स इस्तेमाल नहीं हो सकते। इसी वजह से स्टैटिक वेरिएबल का गेटर भी स्टैटिक बनाया गया।"
+        },
+        {
+          "text": "Object becomes garbage when no reference is left",
+          "say": "कोई ऑब्जेक्ट गार्बेज तब बनता है जब उसका कोई रेफ़रेंस बाक़ी न रहे, सिवाय ऐसे ऑब्जेक्ट्स के जो ख़ुद भी बेकार पड़े हों।"
+        },
+        {
+          "text": "finalize(): last action before the object is recycled",
+          "detail": "e.g. close an open file",
+          "say": "फ़ाइनलाइज़ वो आख़िरी काम है जो ऑब्जेक्ट ख़त्म होने से पहले करता है, जैसे खुली फ़ाइल बंद करना।"
+        },
+        {
+          "text": "GC reclaims objects in any order, or never",
+          "detail": "System.gc() only REQUESTS it",
+          "say": "गार्बेज कलेक्टर ऑब्जेक्ट्स किसी भी ऑर्डर में उठाता है, या शायद कभी नहीं, और सिस्टम डॉट जी सी सिर्फ़ दरख़्वास्त है।"
+        },
+        {
+          "text": "Object class already has finalize() and toString()",
+          "detail": "We override them; toString() is called implicitly when printing",
+          "say": "और फ़ाइनलाइज़ और टू स्ट्रिंग पहले से ऑब्जेक्ट क्लास में मौजूद हैं, जो जावा की हर क्लास का पेरेंट है। हम इन्हें ओवरराइड करते हैं। प्रिंट करते वक़्त सिर्फ़ ऑब्जेक्ट का नाम लिख दें, तो टू स्ट्रिंग ख़ुद कॉल हो जाता है।"
+        }
+      ]
+    },
+    {
+      "type": "mcq",
+      "question": "If no access modifier is written for a member, it is accessible to:",
+      "options": [
+        "Everyone",
+        "Only this class",
+        "All classes in the same package",
+        "Only subclasses"
+      ],
+      "answer": 2,
+      "say": "पहला सवाल। अगर किसी मेम्बर के साथ कोई एक्सेस मॉडिफ़ायर न लिखा हो, तो उसे कौन इस्तेमाल कर सकता है?",
+      "reveal_say": "सी। डिफ़ॉल्ट एक्सेस, यानी उसी पैकेज की सारी क्लासेज़।"
+    },
+    {
+      "type": "mcq",
+      "question": "Which operator is used to access members of an object in Java?",
+      "options": [
+        "->",
+        ". (dot)",
+        "::",
+        "*"
+      ],
+      "answer": 1,
+      "say": "जावा में ऑब्जेक्ट के मेम्बर्स तक किस ऑपरेटर से पहुँचते हैं?",
+      "reveal_say": "बी, डॉट। ऐरो ऑपरेटर जावा में है ही नहीं।"
+    },
+    {
+      "type": "mcq",
+      "question": "In the Student class, calling setRollNo(-10) sets rollNo to:",
+      "options": [
+        "-10",
+        "0",
+        "null",
+        "100"
+      ],
+      "answer": 3,
+      "say": "स्टूडेंट क्लास में सेट रोल नंबर पर माइनस दस भेजें, तो रोल नंबर क्या बनेगा?",
+      "reveal_say": "डी, सौ। सेटर नेगेटिव वैल्यू क़ुबूल नहीं करता, यही गेटर सेटर का असल फ़ायदा है।"
+    },
+    {
+      "type": "mcq",
+      "question": "Why can't non-static members be used inside a static method?",
+      "options": [
+        "No 'this' reference is available there",
+        "Static methods are private",
+        "They are always null",
+        "The JVM deletes them"
+      ],
+      "answer": 0,
+      "say": "स्टैटिक मेथड के अंदर नॉन स्टैटिक मेम्बर्स क्यों इस्तेमाल नहीं हो सकते?",
+      "reveal_say": "ए। स्टैटिक मेथड में दिस रेफ़रेंस होता ही नहीं, तो पता ही नहीं किस ऑब्जेक्ट की बात हो रही है।"
+    },
+    {
+      "type": "mcq",
+      "question": "After calling System.gc(), the garbage collector:",
+      "options": [
+        "Always runs immediately",
+        "Deletes all objects",
+        "May or may not run (no guarantee)",
+        "Calls main() again"
+      ],
+      "answer": 2,
+      "say": "और आख़िरी। सिस्टम डॉट जी सी कॉल करने के बाद गार्बेज कलेक्टर क्या करता है?",
+      "reveal_say": "सी। चल भी सकता है और नहीं भी, ये सिर्फ़ दरख़्वास्त है।"
+    },
+    {
+      "type": "summary",
+      "heading": "Quick Revision",
+      "points": [
+        "Class = blueprint • object = real thing, made with new on the heap",
+        "public, private, protected, default (same package)",
+        "No globals, no ';' after class, no destructors; fields auto-init",
+        "Getters/setters: private fields, setter controls the value",
+        "Default, parameterized & copy constructors • '.' not '->'",
+        "Static = one shared copy, no 'this' • System.gc() is only a request"
+      ],
+      "say": [
+        "एक नज़र में। क्लास नक़्शा है, ऑब्जेक्ट असल चीज़ जो न्यू से हीप पर बनती है।",
+        "चार एक्सेस लेवल्स, पब्लिक, प्राइवेट, प्रोटेक्टेड, और डिफ़ॉल्ट यानी उसी पैकेज तक।",
+        "ग्लोबल्स नहीं, क्लास के बाद सेमी कोलन नहीं, डिस्ट्रक्टर्स नहीं, और फ़ील्ड्स ख़ुद इनिशियलाइज़।",
+        "प्राइवेट फ़ील्ड्स और सेटर जो ग़लत वैल्यू रोकता है।",
+        "तीन कंस्ट्रक्टर्स, और मेम्बर्स तक डॉट से।",
+        "और स्टैटिक की एक ही कॉपी, उसमें दिस नहीं, और गार्बेज कलेक्टर की कोई गारंटी नहीं।"
+      ]
+    },
+    {
+      "type": "outro",
+      "heading": "Lecture 4 Complete!",
+      "next": "Lecture 5: Inheritance, Object class, polymorphism & casting",
+      "say": "स्टूडेंट क्लास को एक बार ख़ुद टाइप करके चलाइए, गेटर सेटर वाली बात हमेशा के लिए बैठ जाएगी। अगले लेक्चर में इसी क्लास को आगे बढ़ाएँगे, इनहेरिटेंस, ऑब्जेक्ट क्लास और पॉलीमॉर्फ़िज़्म के साथ। फ़ायदा हुआ हो तो क्लास ग्रुप में शेयर कर दीजिए।"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "CS506 Lecture 4 in Urdu | OOP in Java: Classes, Objects, Getters/Setters & Static | VU",
+      "CS506 Web Design and Development Lecture 4 | Easy Urdu Explanation | Virtual University",
+      "CS506 Lecture 4: Java Classes, Constructors, Static & Garbage Collection in Urdu | VU"
+    ],
+    "description": "Easy and detailed Urdu explanation of CS506 Lecture 4 with animations: OOP vocabulary (class, object, constructor, attributes, methods), defining a class, Java vs C++ (access modifiers incl. default, no globals, auto-initialization, constructor rules, no destructors), the Student class with getters/setters and default/parameterized/copy constructors, using a class (new, dot operator), static variables and methods, garbage collection, System.gc(), finalize() and toString().",
+    "tags": [
+      "cs506 lecture 4",
+      "java oop in urdu",
+      "java classes and objects",
+      "getters and setters java",
+      "static keyword java",
+      "garbage collection java",
+      "finalize method java",
+      "cs506 handouts"
+    ],
+    "hashtags": [
+      "#Java",
+      "#OOP"
+    ]
+  }
+}

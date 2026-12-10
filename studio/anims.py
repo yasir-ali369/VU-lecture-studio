@@ -21,6 +21,10 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
   reliable_multicast  0 #25 multicast (receiver 3 missed #24), 1 NACK back, 2 #24 retransmitted from history buffer
   recovery            states on a line with a checkpoint; error state; 0 backward (jump to checkpoint),
                       1 forward (move to a new correct state)
+  class_objects       0 the class = blueprint (fields + methods), 1 objects are stamped out of it (opts: cls,
+                      fields [..], methods [..], objects [{name, values [..]}])
+  static_counter      0 new object → shared static counter 1, 1 second object → 2, 2 s1 = null + System.gc()
+                      → object removed, finalize() → counter 1 (opts: cls, counter)
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -30,7 +34,8 @@ from studio import slides as S
 
 PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_balance", "distributed_system",
            "parallel_vs_distributed", "wora", "layers", "cycle", "categories", "commit_2pc",
-           "reliable_multicast", "recovery"}
+           "reliable_multicast", "recovery", "class_objects",
+           "static_counter"}
 
 
 # ---------- helpers ----------
@@ -819,11 +824,118 @@ def recovery(d, area, s, stage, t):
                font=S.font("medium", 32), fill=S.MUTED)
 
 
+def _class_card(d, x, y, w, cls, fields, methods, k=1.0, col=None):
+    col = col or S.ACCENT
+    fh = 46
+    h = 90 + fh * (len(fields) + len(methods)) + 30
+    d.rounded_rectangle((x, y, x + w, y + h), 20, fill=S.CARD_2, outline=mix(S.CARD, col, k), width=4)
+    d.rounded_rectangle((x, y, x + w, y + 76), 20, fill=mix(S.CARD, col, k))
+    ctext(d, x + w / 2, y + 16, f"class {cls}", S.font("bold", 38), S.on_accent())
+    yy = y + 94
+    mf = S.font("mono", 28)
+    for f_ in fields:
+        d.text((x + 24, yy), f_, font=mf, fill=S.TEXT)
+        yy += fh
+    d.line((x + 16, yy + 4, x + w - 16, yy + 4), fill=S.LINE, width=2)
+    yy += 14
+    for m_ in methods:
+        d.text((x + 24, yy), m_, font=mf, fill=S.ACCENT_2)
+        yy += fh
+    return h
+
+
+def class_objects(d, area, s, stage, t):
+    x0, y0, x1, y1 = area
+    cls = s.get("cls", "Student")
+    fields = s.get("fields", ["- name : String", "- rollNo : int"])
+    methods = s.get("methods", ["+ setName()", "+ getRollNo()", "+ print()"])
+    objs = s.get("objects", [{"name": "s1", "values": ["ali", "15"]}, {"name": "s2", "values": ["not set", "100"]},
+                             {"name": "s3", "values": ["usman", "20"]}])
+    cw = 520
+    cx = x0 + 40
+    cy = y0 + 40
+    k0 = 1.0 if stage > 0 else seg(t, 0, 0.4)
+    h = _class_card(d, cx, cy, cw, cls, fields, methods, k0)
+    d.text((cx, cy + h + 16), "blueprint on paper (no memory used)", font=S.font("medium", 30), fill=S.MUTED)
+    if stage == 0:
+        return
+    ox = x1 - 560
+    for i, o in enumerate(objs):
+        k = seg(t, 0.1 + i * 0.22, 0.4 + i * 0.22)
+        if k <= 0:
+            continue
+        oy = y0 + 20 + i * 210
+        sx_, sy_ = cx + cw + 10, cy + 60
+        if k < 1:
+            arrow(d, sx_, sy_, sx_ + (ox - 20 - sx_) * k, sy_ + (oy + 80 - sy_) * k, S.ACCENT, width=5)
+        else:
+            arrow(d, sx_, sy_, ox - 20, oy + 80, mix(S.BG_BOTTOM, S.ACCENT, 0.5), width=4)
+        bx = scaled(ox + 270, oy + 85, 540, 170, pop(k))
+        d.rounded_rectangle(bx, 20, fill=S.CARD, outline=S.GOOD, width=4)
+        if k > 0.6:
+            d.text((bx[0] + 24, bx[1] + 14), f"{o['name']} = new {cls}(...)", font=S.font("bold", 32), fill=S.GOOD)
+            for j, (fn, v) in enumerate(zip(fields, o["values"])):
+                nm = fn.split(":")[0].replace("-", "").replace("+", "").strip()
+                d.text((bx[0] + 24, bx[1] + 62 + j * 44), f"{nm} = {v}", font=S.font("medium", 30), fill=S.TEXT)
+    if stage >= 1 and t > 0.8:
+        d.text((x0 + 10, y1 - 50), "Objects live on the HEAP, created with new; each has its own copy of the fields",
+               font=S.font("medium", 32), fill=S.MUTED)
+
+
+def static_counter(d, area, s, stage, t):
+    x0, y0, x1, y1 = area
+    cls = s.get("cls", "Student")
+    var = s.get("counter", "countStudents")
+    # class box with the shared static variable
+    cx0, cy0 = x0 + 40, y0 + 60
+    d.rounded_rectangle((cx0, cy0, cx0 + 600, cy0 + 300), 22, fill=S.CARD_2, outline=S.ACCENT, width=4)
+    d.rounded_rectangle((cx0, cy0, cx0 + 600, cy0 + 76), 22, fill=S.ACCENT)
+    ctext(d, cx0 + 300, cy0 + 16, f"class {cls}", S.font("bold", 38), S.on_accent())
+    d.text((cx0 + 30, cy0 + 100), f"static {var}", font=S.font("bold", 34), fill=S.TEXT)
+    d.text((cx0 + 30, cy0 + 146), "ONE copy, shared by all objects", font=S.font("medium", 28), fill=S.MUTED)
+    k = seg(t, 0.15, 0.6)
+    counts = {0: (0, 1), 1: (1, 2), 2: (2, 1)}[max(0, min(2, stage))]
+    val = counts[1] if k >= 0.5 else counts[0]
+    d.rounded_rectangle((cx0 + 210, cy0 + 196, cx0 + 390, cy0 + 286), 18, fill=mix(S.CARD, S.GOOD, 0.5 if k > 0.4 else 0.2))
+    ctext(d, cx0 + 300, cy0 + 196, str(val), S.font("display", 72), S.TEXT)
+    # objects
+    ox = x1 - 620
+    show1 = True
+    gone = stage == 2 and k > 0.5
+    for i, (nm, vals) in enumerate((("s1", "ali, 15"), ("s2", "usman, 49"))):
+        if i == 1 and stage == 0:
+            continue
+        kk = 1.0 if (stage > i) else seg(t, 0.1, 0.45)
+        oy = y0 + 40 + i * 260
+        if i == 0 and gone:
+            d.rounded_rectangle((ox, oy, ox + 560, oy + 180), 20, outline=S.LINE, width=3)
+            ctext(d, ox + 280, oy + 60, "reclaimed by GC", S.font("bold", 34), S.MUTED)
+            continue
+        bx = scaled(ox + 280, oy + 90, 560, 180, pop(kk))
+        dying = i == 0 and stage == 2
+        d.rounded_rectangle(bx, 20, fill=mix(S.CARD, S.BAD, 0.35) if dying else S.CARD, outline=S.BAD if dying else S.GOOD,
+                            width=4)
+        if kk > 0.6:
+            d.text((bx[0] + 24, bx[1] + 18), f"{nm} = new {cls}(\"{vals.split(',')[0]}\", ...)", font=S.font("bold", 30),
+                   fill=S.TEXT)
+            d.text((bx[0] + 24, bx[1] + 70), f"constructor: {var} += 1", font=S.font("medium", 28), fill=S.GOOD)
+            if dying:
+                d.text((bx[0] + 24, bx[1] + 116), f"{nm} = null; System.gc();  → finalize(): {var} -= 1",
+                       font=S.font("medium", 26), fill=S.BAD)
+        arrow(d, ox - 10, oy + 90, cx0 + 610, cy0 + 240, mix(S.BG_BOTTOM, S.ACCENT_2, 0.7), width=4)
+    msg = ["Every constructor adds 1 to the shared static counter",
+           "Second object → the SAME counter becomes 2 (not a separate copy)",
+           "No reference left → garbage collector MAY reclaim it; finalize() subtracts 1 (no guarantee when)"][
+        max(0, min(2, stage))]
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 32), fill=S.MUTED)
+
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
              categories=categories, commit_2pc=commit_2pc,
-             reliable_multicast=reliable_multicast, recovery=recovery)
+             reliable_multicast=reliable_multicast, recovery=recovery,
+             class_objects=class_objects, static_counter=static_counter)
 
 
 def draw(img, s, stage, t, top):
