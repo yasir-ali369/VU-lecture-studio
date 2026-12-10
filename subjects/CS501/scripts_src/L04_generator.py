@@ -121,7 +121,6 @@ MC = [
 ]
 for i,(q,o,a,s,r) in enumerate(MC):
     m = {"type":"mcq","question":q,"options":o,"answer":a,"say":s,"reveal_say":r}
-    if i == 0: m["chapter"] = "Quiz"
     S.append(m)
 S.append({"type":"summary","heading":"Quick Revision","chapter":"Quick Revision","points":[
   "Type D: 4 ALU, 4 register shifts, 2 logical, 2 branch",

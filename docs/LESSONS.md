@@ -79,3 +79,6 @@
    before this rule and still say it; MGT502 generator fixed (video not re-rendered, owner's choice).
 29. (2026-12-09) Owner: after the English question say the Urdu directly — no "यानी उर्दू में / मतलब ये पूछ रहे हैं"
    or any announcing phrase. check_lecture.py blocks these bot phrases.
+30. (2026-12-10) Don't put `"chapter"` on the first `mcq` slide: the renderer already adds a "Quick Quiz" chapter,
+   so a manual "Quiz" chapter gives two chapters 11 s apart (CS501 L03/L04; removed by hand in the delivered text).
+   Per-lecture script generators live in `subjects/<CODE>/scripts_src/LNN_generator.py`.

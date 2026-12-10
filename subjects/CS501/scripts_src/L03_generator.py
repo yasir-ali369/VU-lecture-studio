@@ -171,7 +171,7 @@ MC = [
   "डी, आर थ्री में सीधा छप्पन आ जाता है, मेमोरी में जाए बग़ैर। अगर आपने ए चुना तो आप एल डी और एल ए को मिला रहे थे, एक बार फिर वो पार्सल वाली मिसाल सोचिए।"),
 ]
 for q,o,a,s,r in MC:
-    S.append({"type":"mcq","question":q,"options":o,"answer":a,"say":s,"reveal_say":r,"chapter":"Quiz" if q==MC[0][0] else None})
+    S.append({"type":"mcq","question":q,"options":o,"answer":a,"say":s,"reveal_say":r})
 for s in S:
     if s.get("chapter") is None and "chapter" in s: del s["chapter"]
 S.append({"type":"summary","heading":"Quick Revision","chapter":"Quick Revision","points":[
