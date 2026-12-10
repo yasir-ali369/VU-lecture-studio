@@ -8,7 +8,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 |---|---|---|---|---|---|
 | CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 4/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 3/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
-| CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 3/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
+| CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 4/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
 | MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 3/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
 
 ## CS501 — Advanced Computer Architecture
@@ -51,7 +51,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Handout: subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link)
 - Theme: graphite — colours: red + blue on dark grey
 - Made week by week
-- Weeks made: **3 / 15** — next: Week 4
+- Weeks made: **4 / 15** — next: Week 5
 - Midterm prep: done 2026-12-09 (26:45) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS621
 
@@ -60,6 +60,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 | W01 | done 2026-12-09 (10:33) |
 | W02 | done 2026-12-09 (10:22) |
 | W03 | done 2026-12-10 (8:03) |
+| W04 | done 2026-12-10 (10:41) |
 
 Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS621-W01.mp4 (2026-12-10), CS621-W02.mp4 (2026-12-10), CS621-MID.mp4 (2026-12-10)
 
