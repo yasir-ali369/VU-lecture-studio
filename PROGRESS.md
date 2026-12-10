@@ -8,7 +8,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 |---|---|---|---|---|---|
 | CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 4/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 2/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
-| CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 2/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
+| CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 3/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
 | MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 2/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
 
 ## CS501 — Advanced Computer Architecture
@@ -46,7 +46,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Handout: subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link)
 - Theme: graphite — colours: red + blue on dark grey
 - Made week by week
-- Weeks made: **2 / 15** — next: Week 3
+- Weeks made: **3 / 15** — next: Week 4
 - Midterm prep: done 2026-12-09 (26:45) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS621
 
@@ -54,6 +54,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 |---|---|
 | W01 | done 2026-12-09 (10:33) |
 | W02 | done 2026-12-09 (10:22) |
+| W03 | done 2026-12-10 (8:03) |
 
 ## MGT502 — Organizational Behaviour
 
@@ -71,4 +72,4 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 
 ## Storage
 
-- Repo size: 0.43 GB (GitHub limit ~5 GB)
+- Repo size: 0.47 GB (GitHub limit ~5 GB)
