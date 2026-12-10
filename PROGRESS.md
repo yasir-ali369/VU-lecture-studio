@@ -9,7 +9,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 4/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 3/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
 | CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 3/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
-| MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 2/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
+| MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 3/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
 
 ## CS501 — Advanced Computer Architecture
 
@@ -68,7 +68,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Handout: https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf
 - Theme: plum — colours: orange + pink on purple
 - Made lecture by lecture
-- Lectures made: **2 / 45** — next: Lecture 3
+- Lectures made: **3 / 45** — next: Lecture 4
 - Midterm prep: done 2026-12-09 (26:03) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/MGT502
 
@@ -76,9 +76,10 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 |---|---|
 | L01 | done 2026-12-09 (11:33) |
 | L02 | done 2026-12-09 (10:56) |
+| L03 | done 2026-12-10 (10:14) |
 
 Videos deleted from the videos branch (owner approved; record + YouTube text kept): MGT502-L01.mp4 (2026-12-10), MGT502-L02.mp4 (2026-12-10), MGT502-MID.mp4 (2026-12-10)
 
 ## Storage
 
-- Repo size: 0.47 GB (GitHub limit ~5 GB)
+- Repo size: 0.08 GB (GitHub limit ~5 GB)
