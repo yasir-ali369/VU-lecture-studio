@@ -6,7 +6,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 
 | Code | Subject | Made by | Theme / colours | Made | Handout |
 |---|---|---|---|---|---|
-| CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 3/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
+| CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 4/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 2/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
 | CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 2/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
 | MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 2/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
@@ -16,7 +16,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Handout: https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf
 - Theme: midnight — colours: yellow + teal
 - Made lecture by lecture
-- Lectures made: **3 / 45** — next: Lecture 4
+- Lectures made: **4 / 45** — next: Lecture 5
 - Midterm prep: done 2026-12-09 (20:09) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS501
 
@@ -25,6 +25,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | L01 | done 2026-12-08 (16:29) |
 | L02 | done 2026-12-09 (17:03) |
 | L03 | done 2026-12-10 (12:31) |
+| L04 | done 2026-12-10 (8:55) |
 
 ## CS506 — Web Design and Development
 
