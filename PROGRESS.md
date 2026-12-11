@@ -10,6 +10,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 4/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 4/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
 | CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 4/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
+| ENG201 | Business and Technical English Writing | lecture | crimson (gold + cyan on dark maroon) | 0/45 | https://genrica.com/vustuff/ENG201/ENG201_handouts_1_45.pdf |
 | MGT211 | Introduction to Business | lecture | sunrise (orange + blue on cream (light theme)) | 0/45 | https://genrica.com/vustuff/MGT211/MGT211_handouts_1_45.pdf |
 | MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 4/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
 | PHY101 | Physics | lecture | royal (blue + yellow on navy) | 0/45 | https://nvaeducation.com/books/vu/phy101/physics/handouts |
@@ -77,6 +78,15 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 
 Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS621-W01.mp4 (2026-12-10), CS621-W02.mp4 (2026-12-10), CS621-MID.mp4 (2026-12-10), CS621-W03.mp4 (2026-12-11), CS621-W04.mp4 (2026-12-11)
 
+## ENG201 — Business and Technical English Writing
+
+- Handout: https://genrica.com/vustuff/ENG201/ENG201_handouts_1_45.pdf
+- Theme: crimson — colours: gold + cyan on dark maroon
+- Made lecture by lecture
+- Lectures made: **0 / 45** — next: Lecture 1
+- Midterm prep: done 2026-12-11 (21:45) | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/ENG201
+
 ## MGT211 — Introduction to Business
 
 - Handout: https://genrica.com/vustuff/MGT211/MGT211_handouts_1_45.pdf
@@ -112,3 +122,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-11 (22:33) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/PHY101
+
+## Storage
+
+- Repo size: 0.17 GB (GitHub limit ~5 GB)
