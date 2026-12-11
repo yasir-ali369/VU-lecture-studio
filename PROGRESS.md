@@ -11,6 +11,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 4/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
 | CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 4/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
 | MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 4/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
+| PHY101 | Physics | lecture | royal (blue + yellow on navy) | 0/45 | https://nvaeducation.com/books/vu/phy101/physics/handouts |
 
 ## CS302 — Digital Logic Design
 
@@ -93,6 +94,15 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 
 Videos deleted from the videos branch (owner approved; record + YouTube text kept): MGT502-L01.mp4 (2026-12-10), MGT502-L02.mp4 (2026-12-10), MGT502-MID.mp4 (2026-12-10)
 
+## PHY101 — Physics
+
+- Handout: https://nvaeducation.com/books/vu/phy101/physics/handouts
+- Theme: royal — colours: blue + yellow on navy
+- Made lecture by lecture
+- Lectures made: **0 / 45** — next: Lecture 1
+- Midterm prep: done 2026-12-11 (22:33) | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/PHY101
+
 ## Storage
 
-- Repo size: 0.17 GB (GitHub limit ~5 GB)
+- Repo size: 0.21 GB (GitHub limit ~5 GB)
