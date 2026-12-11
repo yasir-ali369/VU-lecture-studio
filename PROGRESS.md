@@ -39,7 +39,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | L03 | done 2026-12-10 (12:31) |
 | L04 | done 2026-12-10 (8:55) |
 
-Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS501-L01.mp4 (2026-12-10), CS501-L02.mp4 (2026-12-10), CS501-MID.mp4 (2026-12-10)
+Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS501-L01.mp4 (2026-12-10), CS501-L02.mp4 (2026-12-10), CS501-MID.mp4 (2026-12-10), CS501-L03.mp4 (2026-12-11), CS501-L04.mp4 (2026-12-11)
 
 ## CS506 — Web Design and Development
 
@@ -57,7 +57,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 | L03 | done 2026-12-10 (7:19) |
 | L04 | done 2026-12-10 (7:54) |
 
-Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS506-L01.mp4 (2026-12-10), CS506-L02.mp4 (2026-12-10), CS506-MID.mp4 (2026-12-10)
+Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS506-L01.mp4 (2026-12-10), CS506-L02.mp4 (2026-12-10), CS506-MID.mp4 (2026-12-10), CS506-L03.mp4 (2026-12-11), CS506-L04.mp4 (2026-12-11)
 
 ## CS621 — Parallel and Distributed Computing
 
@@ -75,7 +75,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 | W03 | done 2026-12-10 (8:03) |
 | W04 | done 2026-12-10 (10:41) |
 
-Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS621-W01.mp4 (2026-12-10), CS621-W02.mp4 (2026-12-10), CS621-MID.mp4 (2026-12-10)
+Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS621-W01.mp4 (2026-12-10), CS621-W02.mp4 (2026-12-10), CS621-MID.mp4 (2026-12-10), CS621-W03.mp4 (2026-12-11), CS621-W04.mp4 (2026-12-11)
 
 ## MGT211 — Introduction to Business
 
@@ -102,7 +102,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 | L03 | done 2026-12-10 (10:14) |
 | L04 | done 2026-12-10 (8:17) |
 
-Videos deleted from the videos branch (owner approved; record + YouTube text kept): MGT502-L01.mp4 (2026-12-10), MGT502-L02.mp4 (2026-12-10), MGT502-MID.mp4 (2026-12-10)
+Videos deleted from the videos branch (owner approved; record + YouTube text kept): MGT502-L01.mp4 (2026-12-10), MGT502-L02.mp4 (2026-12-10), MGT502-MID.mp4 (2026-12-10), MGT502-L03.mp4 (2026-12-11), MGT502-L04.mp4 (2026-12-11)
 
 ## PHY101 — Physics
 
@@ -112,7 +112,3 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-11 (22:33) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/PHY101
-
-## Storage
-
-- Repo size: 0.27 GB (GitHub limit ~5 GB)
