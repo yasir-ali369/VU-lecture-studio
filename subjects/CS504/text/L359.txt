@@ -1,0 +1,246 @@
+Lecture No. 359
+10.14 Exception handling
+Exception handling is a powerful technique that separates error-handling code from 
+normal code. It also provides a consistent error handling mechanism. The greatest 
+advantage of exception handling is its ability to handle asynchronous errors. 
+The idea is to raise some error flag every time something goes wrong. There is a system 
+that is always on the lookout for this error flag. Third, the previous system calls the error 
+handling code if the error flag has been spotted. The raising of the imaginary error flag is 
+simply called raising or throwing an error. When an error is thrown the overall system 
+responds by catching the error. Surrounding a block of error-sensitive code with 
+exception handling is called trying to execute a block. The following code segment 
+illustrates the general exception handling mechanism. 
+try {
+___...
+___...
+___throw Exception()
+___...
+___...
+} catch( Exception e )
+{
+___...
+___...
+}
+One of the most powerful features of exception handling is that an error can be thrown 
+over function boundaries. This allows programmers to put the error handling code in one 
+place, such as the main-function of your program.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+185
+Exceptions and code complexity
+A number of invisible execution paths can exist in simple code in a language that allows 
+exceptions. The complexity of a program may increase significantly if there are 
+exceptional paths in it. Consider the following code:
+String EvaluateSalaryAnadReturnName( Employee e)
+{
+   if (e.Title() == “CEO” || e.Salary() > 10000)
+   {
+cout << e.First() << “ “ << e.Last() << “ is overpaid” << endl;
+   }
+   return e.First() + “ “ + e.Last();
+}
+Before moving any further, let’s take the following assumptions: 
+1. Different order of evaluating function parameters are ignored.
+2. Failed destructors are ignored
+3. Called functions are considered atomic
+a. for example: e.Title() could throw for several reasons but all that matters 
+for this function is whether e.Title() results in an exception or not.
+4. To count as different execution paths, an execution path must be made-up of a 
+unique sequence of function calls performed and exited in the same way.
+Question: How many more execution paths are there? 
+Ans: 23. There are 3 non-exceptional paths and 20 exceptional paths.
+The non-exceptional paths:
+The three non-exceptional paths are enumerated as below:
+1. if (e.Title() == “CEO” || e.Salary() > 10000)
+ if e.Title() == “CEO” is true then the second part is not evaluated and 
+e.Salary() will not be called.
+ cout will be performed
+2. if e.Title() != “CEO” and e.Salary() > 10000 
+ both parts of the condition will be evaluated 
+ cout will be performed.
+3. if e.Title() != “CEO” and e.Salary() <= 10000 
+ both parts of the condition will be evaluated 
+ cout will not be performed.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+186
+Exceptional Code Paths
+The 20 exceptional code path are listed below.
+1. String EvaluateSalaryAnadReturnName( Employee e)
+The argument is passed by value, which invokes the copy constructor. This copy 
+operation might throw an exception.
+2. if (e.Title() == “CEO” || e.Salary() > 10000)
+e.Title() might itself throw, or it might return an object of class type by value, and 
+that copy operation might throw.
+3. if (e.Title() == “CEO” || e.Salary() > 10000)
+Same as above.
+4. if (e.Title() == “CEO” || e.Salary() > 10000)
+To match a valid ==() operator, the string literal may need to be converted to a 
+temporary object of class type and that construction of the temporary might throw.
+5. if (e.Title() == “CEO” || e.Salary() > 10000)
+Same as above.
+6. if (e.Title() == “CEO” || e.Salary() > 10000)
+operator ==() might throw.
+7. if (e.Title() == “CEO” || e.Salary() > 10000)
+Same as above.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+187
+8. if (e.Title() == “CEO” || e.Salary() > 10000)
+Same as above.
+9-13 cout << e.First() << “ “ << e.Last() << “ is overpaid” << endl;
+As per C++ standard, any of the five calls to << operator might throw.
+14-15  cout << e.First() << “ “ << e.Last() << “ is overpaid” << endl
+similar to 2 and 3.
+16-17 return e.First() + “ “ + e.Last();
+similar to 14-15.
+18-19 return e.First() + “ “ + e.Last();
+similar to 6,7, and 8.
+20. return e.First() + “ “ + e.Last();
+similar to 4.
+Summary:
+ A number of invisible execution paths can exist in simple code in a language 
+that allows exceptions.
+ Always be exception-aware. Know what code might emit exceptions.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+188
+The Challenge: 
+Can we make this code exception safe and exception neutral? That is, rewrite it (if 
+needed) so that it works properly in the presence of an exception and propagates all 
+exceptions to the caller?
+Exception-Safety:
+A function is exception safe if it might throw but do not have any side effects if it does 
+throw and any objects being used, including temporaries, are exception safe and clean-up 
+there resources when destroyed.
+Exception Neutral:
+A function is said to be exception neutral if it propagates all exceptions to the caller.
+Levels of Exception Safety
+ Basic Guarantee: Ensures that temporaries are destroyed properly and there are no 
+memory leaks.
+ Strong Guarantee: Ensures basic guarantee as well as there is full-commit or roll-
+back. 
+ No-throw Guarantee: Ensure that a function will not throw.
+Exception-safety requires either no-throw guarantee or basic and strong guarantee.
+Does the function satisfy basic guarantee?
+Yes. Since the function does not create any objects, in the presence of an exception, it 
+does not leak any resources.
+Does the function satisfy strong guarantee?
+No. The strong guarantee says that if the function fails because of an exception, 
+the program state must not be change.
+This function has two distinct side-effects:
+ an overpaid message is emitted to cout.
+ A name strings is returned.
+As far as the second side-effect is concerned, the function meets the strong 
+guarantee because if an exception occurs the value will never be returned. 
+As far as the first side-effect is concerned, the function is not exception safe for 
+two reasons:
+ if exception is thrown after the first part of the message has been emitted 
+to cout but before the message has been completed (for example if the 
+fourth << operator throws), then a partial message was emitted to cout.
+ If the message emitted successfully but an exception occurs in later in the 
+function (for example during the assembly of the return value), then a 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+189
+message was emitted to cout even though the function failed because of an 
+exception. It should be complete commit or complete roll-back.
+Does the function satisfy no-throw guarantee?
+No. This is clearly not true as lots of operations in the function might throw. 
+Strong Guarantee
+To meet strong guarantee, either both side-effects are completed or an exception is 
+thrown and neither effect is performed.
+// First attempt:
+String EvaluateSalaryAnadReturnName( Employee e)
+{
+String result = e.First() + “ “ + e.Last();
+if (e.Title() == “CEO” || e.Salary() > 10000)
+{
+String message = result + “ is overpaid\n”;
+cout << message;
+}
+return result;
+}
+What happens if the function is called as follows:
+String theName;
+theName = evaluateSalarayAndReturnName(someEmplyee);
+1. string copy constructor is invoked because the result is returned by value.
+2. The copy assignment operator is invoked to copy the result into theName
+3. If either copy fails then the function has completed its side-effects (since the 
+message was completely emitted and the return value was completely 
+constructed) but the result has been irretrievable lost.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+190
+Can we do better and perhaps avoid the problem by avoiding the copy?
+// Second attempt:
+String EvaluateSalaryAnadReturnName( Employee e, String &r)
+{
+String result = e.First() + “ “ + e.Last();
+if (e.Title() == “CEO” || e.Salary() > 10000)
+{
+String message = result + “ is overpaid\n”;
+cout << message;
+}
+r = result;
+}
+Looks better but assignment to r might still fail which leaves us with one side-effect 
+completed and other incomplete.
+// Third attempt:
+auto_ptr<String> EvaluateSalaryAnadReturnName( Employee e)
+{
+auto_ptr<String> result = new String(e.First() + “ “ + e.Last());
+if (e.Title() == “CEO” || e.Salary() > 10000)
+{
+String message = (*result) + “ is overpaid\n”;
+cout << message;
+}
+return result;(); // rely on transfer of ownership
+// this can’t throw
+}
+We have effectively hidden all the work to construct the second side-effect (the return
+value), while we ensured that it can be safely returned to the caller using only non-
+throwing operation after the first side-effect has completed the printing of the 
+message. In this case we know that once the function is complete, the return value 
+will make successfully into the hands of the caller and be correctly cleaned-up in all 
+cases. This is because the aut_ptr semantics guarantee that If the caller accepts the 
+returned value, the act of accepting a copy of the auto_ptr causes the caller to take the
+ownership and if the caller does not accept the returned value, say by ignoring the 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+191
+return value, the allocated string will automatically be destroyed with proper clean-
+up. 
+Exception Safety and Multiple Side-effects
+It is difficult and some-times impossible to provide strong exception safety when 
+there are two or more side-effects in one function and these side-effects are not 
+related with each other. For example we would not have been able to provide 
+exception safety if there are two output messages, one to cout and the other one to 
+cerr. This is because the two cannot be combined. 
+When such a situation comes with two or more unrelated side-effects which cannot be 
+combined then the best way to handle such a situation is break it into two separate 
+functions. That way, at least, the caller would know that these are two separate atomic 
+steps. 
+Summary
+1. Providing the strong exception-safety guarantee often requires you to trade-off 
+performance.
+2. If a function has multiple un-related side-effects, it cannot always be made 
+strongly exception safe. If not, it can be done only by splitting the function 
+into several functions, each of whose side-effects can be performed 
+atomically.
+3. Not all functions need to be strongly exception-safe. Both the original code 
+and attempt#1 satisfy the basic guarantee. For many clients, attempt # 1 is 
+sufficient and minimizes the opportunity for side-effects to occur in the 
+exceptional situation, without requiring the performance trade-off of attempt 
+#3.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+192

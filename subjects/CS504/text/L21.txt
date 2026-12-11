@@ -1,0 +1,183 @@
+Lecture No. 21
+9Message Types
+Sequence diagrams can depict many different types of messages. These are: synchronous 
+or simple, asynchronous, create, and destroy. The following diagram shows the notation 
+and types of arrows used for these different message types.
+Synchronous Messages
+Synchronous messages are “call events” and are denoted by the full arrow. They 
+represent nested flow of control which is typically implemented as an operation call. In 
+case of a synchronous message, the caller waits for the called routine to complete its 
+Synchronous
+Asynchronous
+Create
+Destroy
+<<create>><<create>>
+<<destroy>><<destroy>>
+operation before moving forward. That is, the routine that handles the message is 
+completed before the caller resumes execution. Return values can also be optionally 
+indicated using a dashed arrow with a label indicating the return value. This concept is 
+illustrated with the help of the following diagram.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+109
+While modeling synchronous messages, the following guidelines should be followed:
+ Don’t model a return value when it is obvious what is being returned, e.g. 
+getTotal()
+ Model a return value only when you need to refer to it elsewhere, e.g. as a 
+parameter passed in another message.
+ Prefer modeling return values as part of a method invocation, e.g. 
+ok = isValid() 
+Asynchronous messages
+Asynchronous messages are “signals,” denoted by a half arrow. They do not block the 
+caller. That is, the caller does not wait for the called routine to finish its operation for 
+continuing its own sequence of activities. This occurs in multi-threaded or multi-
+processing applications where different execution threads may pass information to one 
+another by sending asynchronous messages to each other. Asynchronous messages 
+typically perform the following actions:
+ Create a new thread
+ Create a new object
+ Communicate with a thread that is already running
+Object Creation and Destruction
+An object may create another object via a <<create>> message. Similarly an object may 
+destroy another object via a <<destroy>> message. An object may also destroy itself. One 
+should avoid modeling object destruction unless memory management is critical. The 
+following diagrams show object creation and destruction. It is important to note the 
+impact of these activities on respective life lines. 
+:A :B
+doYouUnderstand()
+Caller 
+Blocked
+return 
+(optional)yes
+
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+110
+Sequence diagrams and logical complexity
+It is important to judiciously use the sequence diagrams where they actually add value. 
+The golden principle is to keep it small and simple. It is important to understand that the 
+diagrams are meant to make things clear. Therefore, in order to keep them simple, special 
+attentions should be paid to the conditional logic. If it is simple then there is no harm in 
+adding it to the diagram. On the other hand if the logic is complex then we should draw 
+separate diagrams like flow charts. 
+:A :B
+<<destroy>>
+:A :B
+<<destroy>>
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+111
+Collaboration diagrams
+Collaboration diagrams can also be used to depict the dynamic behaviour of a system. 
+They show how objects interact with respect to organizational units (boundaries!).  
+Since a boundary shapes communication between system and outside world e.g. user 
+interface or other system, collaboration diagrams can be used to show this aspect of the 
+system. The sequence of messages determined by numbering such as 1, 2, 3, 4, … This 
+shows which operation calls which other operation.
+Collaboration diagrams have basically two types of components: objects and messages. 
+Objects exchange messages among each-other. Collaboration diagrams can also show 
+synchronous, asynchronous, create, and destroy message using the same notation as used 
+in sequence diagrams. Messages are numbered and can have loops
+The following diagrams illustrate the use of collaboration diagrams.
+Comparing sequence & collaboration diagrams
+: ProfessorCourseManager
+Math 101 - Section 1 : CourseOffering
+1 : Add professor (Professor)
+: Registrar: Registrar
+course form : CourseForm
+theManager : CurriculumManageraCourse : Course
+4 : <<create>>
+3 : add course
+1 : set course info
+2 : process
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+112
+Sequence diagrams are best to see the flow of time. On the other hand, static object 
+connections are best represented by collaboration diagrams. Sequence of messages is 
+more difficult to understand in collaboration diagrams than in the case of sequence 
+diagrams. On the other hand, object organization with control flow is best seen through 
+collaboration diagrams. It may be noted that complex control is difficult to express 
+anyway but collaboration diagrams can become very complex very quickly.
+  
+Evaluating the Quality of an Object-Oriented Design
+Judging the quality of a design is difficult. We can however look at certain object-
+oriented design attributes to estimate its quality. The idea is to analyze the basic principle 
+of encapsulation and delegation to judge whether the control is centralized or distributed, 
+hence judging the coupling and cohesion in a design. This will tell us how maintainable a 
+design is. 
+You may also recall our earlier discussion of coupling and cohesion. It can be easy to see 
+that OO design yield more cohesive and loosely coupled systems.
+The issue of centralized versus distributed control can be illustrated with the help of the 
+following example.
+Consider a heat regulatory system for a room as shown below.
+In this case,  the room is not encapsulated as one entity and three different objects namely 
+Desired Temp, Actual Temp, and Occupancy maintain necessary information about a 
+room. In this case the Heat Flow Regulator has to communicate with three different 
+objects.
+FurnaceHeat Flow Regulator
+Desired
+Temp
+Actual
+Temp
+Occupancy
+desiredTemp()
+anyonePresent()
+actualTemp()
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+113
+If we encapsulate the three objects into one Room object as shown below, then the Heat 
+Flow Regulator will need to communicate with one object, hence the overall coupling of 
+the system will be reduced.  
+This happened because in the first case intelligence is distributed while in the second case 
+it is encapsulated. However, the control is still centralized as the Heat Flow Regulator has 
+the control logic that first analyses the values from different queries and then makes a 
+decision about turning the furnace on of off. We can improve the situation even further 
+by delegating this responsibility to the Room object as shown below.
+By doing that we reduce coupling even further because now we have made Room more 
+cohesive by putting the function with the related data and have thus reduced the number 
+and types of messages being sent from the regulator to the room.
+That is, we can reduce the coupling of a system by minimizing the number of messages 
+in the protocol of a class. The problem with large public interfaces is that you can never 
+find what you are looking for…smaller public interfaces make a class easier to 
+understand and modify. This can be further elaborated with the help of the following 
+example. Suppose we have two functions defined for setting the desired temperature in 
+the room:
+Desired
+Temp
+Actual
+Temp
+Occupancy
+Room
+FurnaceHeat Flow Regulator
+desiredTemp()
+actualTemp()
+anyonePresent()
+Desired
+Temp
+Actual
+Temp
+Occupancy
+Room
+FurnaceHeat Flow Regulator doYouNeedHeat()
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+114
+ SetMinimumValue(int aValue)
+ SetMaximimumValue(int aValue)
+We can reduce the total number of messages in the protocol of this class by consolidation 
+these as shown below, hence reducing the overall complexity of the protocol. 
+ SetLimits(int minValue, int maxValue)
+It is however important to use these kinds of heuristics judiciously and care must be taken 
+so that the scope of the function does not go beyond providing one single operation.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+115

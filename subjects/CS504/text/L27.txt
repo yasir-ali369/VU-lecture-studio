@@ -1,0 +1,187 @@
+Lecture No. 27
+Observer Pattern 
+Name
+ Observer
+Basic intent
+ It is intended to define a many to many relationship between objects so that when 
+one object changes state all its dependants are notified and updated automatically.
+ Dependence/publish-subscribe mechanism in programming language
+o Smalltalk being the first pure Object Oriented language in which observer 
+pattern was used in implementing its Model View Controller (MVC) 
+pattern. It was a publish-subscribe mechanism in which views (GUIs) 
+were linked with their models (containers of information) through 
+controller objects. Therefore, whenever underlying data changes in the 
+model objects, the controller would notify the view objects to refresh 
+themselves and vice versa.
+o MVC pattern was based on the observer pattern.
+Motivation
+ It provides a common side effect of partitioning a system into a collection of 
+cooperating classes that are in the need to maintain consistency between related 
+objects.
+Description
+ This can be used when multiple displays of state are needed.
+Consequences
+ Optimizations to enhance display performance are impractical.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+141
+Many graphical user interface toolkits separate the presentational aspects of the user 
+interface from the underlying application data. Classes defining application data and 
+presentations can be reused independently. They can work together, too. Both a 
+spreadsheet object and bar chart object can depict information in the same application 
+data object using different presentations. The spreadsheet and the bar chart don’t know 
+about each other, thereby letting you reuse only the one you need. But they behave as 
+though they do. When the user changes the information in the spreadsheet, the bar chart 
+reflects the changes immediately, and vice versa.
+A
+B
+C
+D
+Subject
+A: 40
+B: 25
+C: 15
+D: 20
+Observer 2Observer 1
+50
+25
+0 A B C D
+Structure
+Subject
+Attach(Observer)
+Detach(Observer)
+Notify()
+Observer
+Update()
+ConcreteObserver
+Update()
+ObserverState
+ConcreteSubject
+GetState()
+SubjectState
+return SubjectState
+for all o in observers
+o -> Update()
+observerState =
+subject -> GetState()
+Participants
+Example implementation of Observer PatternObject Model
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+142
+Subject
+ Knows its observers. Any number of Observer objects may observe a subject.
+ Provides an interface for attaching and detaching Observer objects.
+Observer
+ Defines an updating interface for objects that should be notified of changes in a 
+subject.
+ConcreteSubject
+ Stores state of interest to concreteObserver objects.
+ Sends a notification to its observers when its state changes.
+ConcreteObserver
+ Maintains a reference to a ConcreteSubject object.
+ Stores state state that should stay consistent with the subject’s.
+ Implements the Observer updating interface to keep its state consistent with the 
+subject’s.
+Singleton Pattern
+Intent
+ It ensures that a class only has one instance and provides a global point of access 
+to it.
+Applicability
+ Singleton pattern should be used when there must be exactly one instance of a 
+class and it must be accessible to clients from a well-known access point.
+ Singleton pattern should be used when controlling the total number of instances 
+that would be created for a particular class.
+ Singleton pattern should be used when the sole instance should be extensible by 
+sub classing and clients should be able to use an extended instance without 
+modifying their code.
+Structure
+Singleton
+static instance()
+SingletonOperation()
+GetSingletonData()
+static uniqueInstance
+singletonData
+return uniqueInstance
+Participants
+Singleton
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+143
+ Defines an instance operation that lets clients access its unique instance. Instance 
+is a class operation (that is, a class method in Smalltalk and a static member 
+function in C++).
+ May be responsible for creating its own unique instance.
+Singleton Pattern Example
+The Singleton class is declared as
+class Singleton {
+public:
+      static Singleton* Instance();
+protected:
+      Singleton();
+private:
+      static Singleton* _instance;
+};
+The corresponding implementation is
+Singleton* Singleton::_instance = 0;
+Singleton* Singleton::Instance(){
+       if (_instance == 0) {
+           _instance = new Singleton;
+       }
+       return _instance;
+}
+Clients access the singleton exclusively through the Instance member function. The 
+variable _instance is initialized to 0, and the static member function Instance returns its 
+value, initializing it with the unique instance if it is 0.
+Façade Pattern
+Intent
+ It provides a unified interface to a set of interfaces in a sub-system.
+ Façade defines a higher level interface that makes a subsystem easier to use
+Applicability
+ You would use façade when you want to provide a simple interface to a complex 
+sub-system.
+ You would use façade pattern when there are many dependencies between clients 
+and the implementation classes of an abstraction.
+ You should introduce a façade to decouple the system from clients and other 
+subsystems.
+ You want to layer your subsystem.
+ You would use façade when you want to provide a simple interface to a complex 
+sub-system
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+144
+ You would use façade pattern when there are many dependencies between clients 
+and the implementation classes of an abstraction
+ You should introduce a façade to decouple the system from clients and other 
+subsystems
+ You want to layer the subsystem
+Abstract example of façade
+Structuring a system into subsystems helps reduce complexity. A common design goal is 
+to minimize the communication and dependencies between subsystems. One way to 
+achieve this goal is to introduce a façade object that provides a single, simplified 
+interface to the more general facilities of a subsystem.
+Facade
+client classes
+subsystem classes
+Structure
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+145
+Facade
+Participants
+Façade
+ Knows which subsystem classes are responsible for a request.
+ Delegates client requests to appropriate subsystem objects.
+Subsystem classes
+ Implement subsystem functionality.
+ Handle work assigned by the Façade object.
+ Have no knowledge of the façade, that is, they keep no references to it. 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+146

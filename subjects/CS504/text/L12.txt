@@ -1,0 +1,347 @@
+Lecture No. 12
+6.3 Coupling and Cohesion
+Coupling is a measure of independence of a module or component. Loose coupling 
+means that different system components have loose or less reliance upon each other. 
+Hence, changes in one component would have a limited affect on other components. 
+Strong cohesion implies that all parts of a component should have a close logical 
+relationship with each other. That means, in the case some kind of change is required in 
+the software, all the related pieces are found at one place. Hence, once again, the scope is 
+limited to that component itself.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+73
+modules can be identified easily. In this case intra component linkages are stronger while 
+inter component linkages are weak. 
+Coupling and cohesion can be represented graphically as follows. 
+High Coupling Low Coupling
+This diagram depicts two systems, one with high coupling and the other one with low 
+coupling. The lines depict linkages between different components. In the case of highly 
+coupled system, module boundaries are not well defined, as everything seems to be 
+connected with everything else. On the other hand, in the system with low coupling 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+74
+Example of Coupling
+The modules that interact with each other through message passing have low coupling 
+while those who interact with each other through variables that maintain information 
+about the state have high coupling. The following diagram shows examples of two such 
+systems.
+In order to understand this concept, let us consider the following example. In this 
+example, we have a class vector in which the data members have been put in the public 
+part. 
+class vector {
+   public:
+float x;
+float y;
+vector (float x, float y);
+float getX();
+float getY();
+float getMagnitude();
+float getAngle();
+};
+Now let us assume that we want to write a function to calculate dot product of two 
+vectors. We write the following function.
+Module A
+A's Data
+Module A
+A's Data
+Module C
+C's Data
+Module D
+D's Data
+Module B
+B's Data
+Low Coupling
+Module 1
+Module 4Module 3
+Module 2
+Shared
+Data
+High Coupling
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+75
+float myDotProduct1(vector a, vector b)
+{
+float temp1 = a.getX() * b.getX();
+float temp2 = a.getY() * b.getY();
+return temp1 + temp2;
+}
+Since the data members are public, one could be enticed to use these members directly 
+(presumably saving some function calls overhead) and rewrite the same function as 
+follows:
+float myDotProduct2(vector a, vector b)
+{
+float temp1 = a.x * b.x;
+float temp2 = a.y * b.y;
+return temp1 + temp2;
+}
+So far, there does not seem to be any issue. But the scenario changes as soon as there are 
+changes in the class implementation. Now let us assume that for some reason the class 
+designer changes the implementation and data structure and decides to stores the angle 
+and magnitude instead of the x and y components of the vector. The new class looks like 
+as follows:
+class vector {
+   public:
+float magnitude;
+float angle;
+vector (float x, float y);
+vector (float magnitude, float angle);
+float getX();
+float getY();
+float getMagnitude();
+float getAngle();
+};
+Now we see the difference in the two implementations of the dot product function written 
+by the user of this class. In the first case, as the dot product function is dependent upon 
+the public interface of the vector class, there will be no change while in the second case 
+the function will have to be rewritten. This is because in the first case the system was 
+loosely coupled while in the second case there was more dependency on the internal 
+structure of the vector class and hence there was more coupling.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+76
+Example of Cohesion
+As mentioned earlier, strong cohesion implies that all parts of a component should have a 
+close logical relationship with each other. That means, in case some kind of change is 
+required in the software, all the related pieces are found at one place.
+A class will be cohesive if most of the methods defined in a class use most of the data 
+members most of the time. If we find different subsets of data within the same class being 
+manipulated by separate groups of functions then the class is not cohesive and should be 
+broken down as shown below. 
+f2
+f1
+f4
+f3
+f2
+f1
+Class X1
+f4
+f3
+Class X2
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+77
+As an example, consider the following order class:
+class order {
+    public:
+int getOrderID();
+date getOrderDate();
+float getTotalPrice();
+int getCustometId();
+string getCustomerName();
+string getCustometAddress();
+int getCustometPhone();
+void setOrderID(int oId);
+void setOrderDate(date oDate);
+void setTotalPrice(float tPrice);
+void setCustometId(int cId);
+void setCustomerName(string cName);
+void setCustometAddress(string cAddress);
+void setCustometPhone(int cPhone);
+void setCustomerFax(int cFax)
+    private:
+int oredrId;
+date orderDate;
+float totalPrice;
+item lineItems[20];
+int customerId;
+string customerName;
+int customerPhone;
+int customerFax;
+};
+The Order class shown above represents an Order entity that contains the attributes and 
+behavior of a specific order. It is easy to see that this contains information about the order 
+as well as the customer which is a distinct entity. Hence it is not a cohesive class and 
+must be broken down into two separate classes as shown. In this case each on of these is 
+a more cohesive class. 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+78
+class order {
+    public:
+int getOrderID();
+date getOrderDate();
+float getTotalPrice();
+int getCustometId();
+void setOrderID(int oId);
+void setOrderDate(date oDate);
+void setTotalPrice(float tPrice);
+void setCustometId(int cId);
+void addLineItem(item anItem);
+    private:
+int oredrId;
+date orderDate;
+float totalPrice;
+item lineItems[20];
+int customerId;
+};
+class customer {
+    public:
+int getCustometId();
+string getCustomerName();
+string getCustometAddress();
+int getCustometPhone();
+int getCustomerFax();
+void setCustometId(int cId);
+void setCustomerName(string cName);
+svoid setCustometAddress(string cAddress);
+void setCustometPhone(int cPhone);
+void setCustomerFax(int cFax)
+    private:
+int customerId;
+string customerName;
+int customerPhone;
+int customerFax;
+};
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+79
+6.4 Abstraction and Encapsulation
+Abstractions is a technique in which we construct a model of an entity based upon its 
+essential characteristics and ignore the inessential details. The principle of abstraction 
+also helps us in handling the inherent complexity of a system by allowing us to look at its 
+important external characteristic, at the same time, hiding its inner complexity. Hiding 
+the internal details is called encapsulation. In fact, abstraction is a special case of 
+separation of concern. In this case we separate the concern of users of the entity who only 
+need to understand its external interface without bothering about its actual 
+implementation.
+Engineers of all fields, including computer science, have been practicing abstraction for 
+mastering complexity. Consider the following example. 
+void selectionSort(int a[], int size)
+{
+int i, j, min, temp;
+for(i = 0; i < size –1; i++)
+{
+min = i;
+for (j = i; j < size; j++)
+{
+if (a[j] < a[min])
+min = j;
+}
+temp = a[i];
+a[i] = a[min];
+a[min] = temp;
+}
+}
+This function can be rewritten by abstracting out some of the logical steps into auxiliary 
+functions. The new code is as follows.
+viod swap(int &x, int &y)
+{
+int temp;
+temp = x;
+x = y;
+y = temp;
+}
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+80
+int indexOfMinimumValue(int a[], int from, int to)
+{
+int i, min;
+min = from;
+for (i = from+1; i < to; i++)
+if (a[i] < a[min]) min = i;
+return min;
+}
+void selectionSort(int a[], int size)
+{
+int i, min;
+for (i = 0; i < size; i++)
+{
+min = indexOfMinimumValue(a, i, size);
+swap(a[i], a[min]);
+}
+}
+In this function we have abstracted out two logical steps performed in this functions. 
+These functions are finding the index of the minimum value in the given range in an array 
+and swapping the minimum value with the value at the ith index in the array. It is easy to 
+see that the resultant new function is easier to understand than the previous version of the 
+selection sort function. In the process, as a by-product, we have created two auxiliary 
+function mentioned above, which are general in nature and hence can be used elsewhere 
+as well. Principle of abstraction thus generates reusable self-contained components. 
+6.5 Function Oriented versus Object Oriented Design
+Let us now try to understand the difference between object-oriented and function oriented 
+(or action oriented) approach.
+In the case of action-oriented approach, data is decomposed according to functionality 
+requirements. That is, decomposition revolves around function. In the OO approach, 
+decomposition of a problem revolves around data. Action-oriented paradigm focuses only 
+on the functionality of a system and typically ignores the data until it is required. Object-
+oriented paradigm focuses both on the functionality and the data at the same time. The 
+basic difference between these two is decentralized control mechanism versus centralized 
+control mechanism respectively. Decentralization gives OO the ability to handle essential 
+complexity better than action-oriented approach. 
+This difference is elaborated with the help of the following diagram:
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+81
+Functions
+Data
+In this diagram, the ovals depict the function while rectangles/squares depict data. Since a 
+function contains dynamic information while data contains only static information, if the 
+function and data are managed separately, the required data components can be found by 
+scanning a function but the functions that use a particular data cannot be found by just 
+looking at the data. That is, the function knows about the data it needs to use but the data 
+do not know about the functions using it. That means it is easy to make a change in a 
+function since we would know which data components would be affected by this change. 
+On the other hand, changing a data structure would be more difficult because it would not 
+be easy to find all the functions that are using this data and hence also need to be 
+modified.
+Object oriented approach solves this problem by putting the relevant data and 
+functionality together at one place. Hence, in case of a change, the effected components 
+can be identified easily and the effect of change is localized. Therefore, maintenance 
+becomes relatively easy as compared to function-oriented approach. This is made 
+possible because the data is not shared in this case. Anyone needing any information 
+contained in there would request the encapsulating object by sending it a message 
+through the interface provided by the object. In this case we create highly cohesive 
+objects by keeping the related data and function at one place and spinning-off non-related 
+information into other classes. This can be elaborated with the help of the following 
+diagram. 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+82
+3
+4
+1
+5
+2
+33
+44
+11
+55
+22
+Let us assume that the circles represent sets of functions and rectangles represent data 
+that these function use to carry out their operation. In the object-oriented design, the data 
+areas that are common among different sets of functions would be spun-off into their own 
+classes and the user function would use these data through their interfaces only. This is 
+shown in the following diagram.
+106
+7
+8 9
+10101066
+77
+88 99
+3
+4
+1
+5
+2
+33
+44
+11
+55
+22
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+83

@@ -1,0 +1,90 @@
+Lecture No. 339
+Common Coding mistakes
+Following is short list of common mistakes made due to side-effects.
+1.
+array[i++] = i;
+If i is initially 3, array[3] might be set to 3 or 4.
+2.
+array[i++] = array[i++] = x;
+Due to side effects, multiple assignments become very dangerous. In this 
+example, a whole depends upon when i is incremented.
+3.
+“,” is very dangerous as it causes side effects. Let’s look at the following 
+statement:
+int i, j = 0;
+Because of the syntax, many people would assume that i is also being initialized 
+to 0, while it is not. Combination of , and = -- is fatal. Look at the following 
+statement:
+a = b, c = 0;
+A majority of the programmers would assume that all a, b, and c are being 
+initialized to 0 while only c is initialized and a and b have garbage values in them. 
+This kind of overlook causes major programming errors which are not caught 
+easily and are caused only because there are side effects. 
+Guidelines
+If the following guidelines are observed, one can avoid hazards caused by side effects.
+1. never use “,” except for declaration
+2. if you are initializing a variable at the time of declaration, do not declare another 
+variable in the same statement
+3. never use multiple assignments in the same statement
+4. Be very careful when you use functions with side effects – functions that change 
+the values of the parameters.
+5. Try to avoid functions that change the value of some parameters and return some 
+value at the same time.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+177
+10.12 Performance
+In many cases, performance and maintainability are at odds with one another. When 
+planning for performance, one should always remember the 80/20 rule - you spend 80 
+percent of your time in 20 percent of the code. That is, we should not try to optimize 
+everything. The proper approach is to profile the program and then identify bottlenecks to 
+be optimized. This is similar to what we do in databases – we usually normalize the 
+database to remove redundancies but then partially de-normalize if there are performance 
+issues. 
+As an example, consider the following. In this example a function isspam is profiled by 
+calling 10000 times. The results are shown in the following table:
+sec % Cum% cycles instructions calls function
+11314990000 9440110000 4835000 strchr
+1520280000 156646000 4618000 strncmp
+648080000 854500000 2170000 strstr
+456225559 344882213 2170435 strlen
+21950000 28510000 isspam
+            11 other functions with insignificant performance overhead
+The profiling revealed that most of time was spent in strchr and strncmp and both of these 
+were called from strstr. 
+When a small set (a couple of functions) of functions which use each other is so 
+overwhelmingly the bottleneck, there are two alternatives:
+1. use a better algorithm
+2. rewrite the whole set
+In this particular case strstr was rewritten and profiled again. It was  and found out that 
+although it was much faster but now 99.8% of the time was spent in strstr. 
+The algorithm was rewritten and restructured again by eliminating strstr, strchr, and 
+strncmp and used memcmp. Now memcmp was much more complex than strstr but it 
+gained efficiency by eliminating a number of loops and the new results are as shown:
+sec % Cum% cycles instructions calls function
+880890000 1027590000 46180000 memcmp
+665550000 902920000 isspam
+140304 106043 strlen
+strlen now went from over two million calls to 652.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+178
+Many details of the execution can be discovered by examining the numbers. The trick is 
+to concentrate on hot spots by first identifying them and then cooling them. As mentioned 
+earlier, most of the time is spent in loops. Therefore we need to concentrate on loops.
+As an example, consider the following:
+for (j = i; j < MAX_FIELD; j++)
+clear(j);
+This loop clears field before each new input is read. It was observed that it was taking 
+almost 50% of the total time. On further investigation it was found out that MAX_FIELD 
+was 200 but the actual fields that needed to be cleared were 2 or 3 in most cases. The 
+code was subsequently modified as shown below: 
+for (j = i; j < maxField; j++)
+clear(j);
+This reduced the overall execution time by half.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+179

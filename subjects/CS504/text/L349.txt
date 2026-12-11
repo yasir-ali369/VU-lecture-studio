@@ -1,0 +1,123 @@
+Lecture No. 349
+10.13 Portability
+Many applications need to be ported on to many different platforms. As we have seen, it 
+is pretty hard to write error free, efficient, and maintainable software. So, if a major 
+rework is required to port a program written for one environment to another, it will be 
+probably not come at a low cost. So, we ought to find ways and means by which we can 
+port applications to other platforms with minimum effort. The key to this lies in how we 
+write our program. If we are careful during writing code, we can make it portable. On the 
+other hand if we write code without portability in mind, we may end-up with a code that 
+is extremely hard to port to other environment. Following is brief guideline that can help 
+you in writing portable code.
+Stick to the standard
+1. Use ANSI/ISO standard C++
+2. Instead of using vendor specific language extensions, use STL as much as 
+possible
+Program in the mainstream
+Although C++ standard does not require function prototypes, one should always write 
+them. 
+double sqrt(); // old style acceptable by ANSI C 
+double sqrt(double); // ANSI – the right approach
+Size of data types
+Sizes of data types cause major portability issues as they vary from one machine to the 
+other so one should be careful with them.
+int i, j, k;
+…
+j = 20000;
+k = 30000;
+i = j + k;  
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+180
+     // works if int is 4 bytes
+                 // what will happen if int is 2 bytes?
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+181
+Order of Evaluation
+As mentioned earlier during the discussion of side effects, order of evaluation varies from 
+one implementation to other. This therefore also causes portability issues. We should 
+therefore follow guidelines mentioned in the side effect discussion.
+Signedness of char
+The language does not specify whether char is signed or unsigned.
+char c;
+// between 0 and 255 if unsigned
+// -128 to 127 if signed
+c = getchar();
+if (c == EOF)  ??
+// will fail if it is unsigned
+It should therefore be written as follows: 
+int c;
+c = getchar();
+if (c == EOF)  
+Arithmetic or Logical Shift
+The C/C++ language has not specified whether right shift >> is arithmetic or logical. In 
+the arithmetic shift sign bit is copied while the logical shift fills the vacated bits with 0. 
+This obviously reduces portability. 
+Interestingly, Java has introduced a new operator to handle this issue. >> is used for for 
+arithmetic shift and >>> for logical shift.
+Byte Order and Data Exchange
+The order in which bytes of one word are stored is hardware dependent. For example in 
+Intel architecture the lowest byte is the most significant byte while in Motorola  
+architecture the highest byte of a word is the most significant one. This causes problem 
+when dealing with binary data and we need to be careful while exchanging data between 
+to heterogeneous machines. One should therefore only use text for data exchange. One 
+should also be aware of the internationalization issues and hence should not assume 
+ASCII as well as English.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+182
+Alignment 
+The C/C++ language does not define the alignment of items within structures, classes, an 
+unions. data may be aligned on word or byte boundaries. For example:
+struct X {
+char c;
+int i;
+};
+address of i could be 2, 4, or 8 from the beginning of the structure. Therefore, using 
+pointers and then typecasting them to access individual components will cause all sorts of 
+problems.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+183
+Bit Fields
+Bit fields allow the packing of data in a structure. This is especially useful when memory 
+or data storage is at a premium. Typical examples: 
+ Packing several objects into a machine word. e.g. 1 bit flags can be compacted --
+Symbol tables in compilers. 
+ Reading external file formats -- non-standard file formats could be read in. E.g. 9 
+bit integers. 
+C lets us do this in a structure definition by putting :bit length after the variable. i.e.
+struct packed_struct {
+ unsigned int f1:1;
+ unsigned int f2:1;
+ unsigned int f3:1;
+ unsigned int f4:1;
+ unsigned int type:4;
+ unsigned int funny_int:9;
+} pack;
+Here the packed_struct contains 6 members: Four 1 bit flags f1..f3, a 4 bit 
+type and a 9 bit funny_int. 
+C automatically packs the above bit fields as compactly as possible, provided that the 
+maximum length of the field is less than or equal to the integer word length of the 
+computer. If this is not the case then some compilers may allow memory overlap for the 
+fields whilst other would store the next field in the next word.
+Bit fields are a convenient way to express many difficult operations. However, bit fields 
+do suffer from a lack of portability between platforms: 
+ integers may be signed or unsigned 
+ Many compilers limit the maximum number of bits in the bit field to the size of an 
+integer which may be either 16-bit or 32-bit varieties. 
+ Some bit field members are stored left to right others are stored right to left in 
+memory. 
+ If bit fields too large, next bit field may be stored consecutively in memory 
+(overlapping the boundary between memory locations) or in the next word of 
+memory. 
+Bit fields therefore should not be used.  
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+184

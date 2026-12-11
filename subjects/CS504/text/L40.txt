@@ -1,0 +1,128 @@
+Lecture No. 40
+11.11 Unit testing 
+A software program is made up of units that include procedures, functions, classes etc. 
+The unit testing process involves the developer in testing of these units. Unit testing is 
+roughly equivalent to chip-level testing for hardware in which each chip is tested 
+thoroughly after manufacturing. Similarly, unit testing is done to each module, in 
+isolation, to verify its behaviour. Typically the unit test will establish some sort of 
+artificial environment and then invoke routines in the module being tested. It then checks 
+the results returned against either some known value or against the results from previous 
+runs of the same test (regression testing). When the modules are assembled we can use 
+the same tests to test the system as a whole.
+Software should be tested more like hardware, with
+ Built-in self testing: such that each unit can be tested independently
+ Internal diagnostics: diagnostics for program units should be defined. 
+ Test harness
+The emphasis is on built in testability of the program units from the very beginning 
+where each piece should be tested thoroughly before trying to wire them together.
+Unit Testing Principles
+ In unit testing, developers test their own code units (modules, classes, etc.) during 
+implementation.
+ Normal and boundary inputs against expected results are tested.
+ Thus unit testing is a great way to test an API.
+Quantitative Benefits
+ Repeatable:  Unit test cases can be repeated to verify that no unintended side 
+effects have occurred due to some modification in the code.
+ Bounded:  Narrow focus simplifies finding and fixing defects.
+ Cheaper:  Find and fix defects early
+Qualitative Benefits
+ Assessment-oriented:  Writing the unit test forces us to deal with design issues -  
+cohesion, coupling.
+ Confidence-building:  We know what works at an early stage. Also easier to 
+change when it’s easy to retest.
+Testing against the contract (Example)
+When we write unit tests we want to write test cases that ensure a given unit honors its 
+contract. This will tell us whether the code meets the contract and whether the contract 
+means what we think the unit is supposed to do in the program.
+Contract for square root routine
+result = squareRoot(argument);
+assert (abs (result * result – argument) < epsilon);
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+208
+The above contract tells us what to test:
+ Pass in a negative argument and ensure that it is rejected
+ Pass in an argument of zero to ensure that it is accepted (this is a boundary value)
+ Pass in values between zero and the maximum expressible argument and verify 
+that the difference between the square of the result and the original argument is 
+less than some value epsilon.
+When you design a module or even a single routine, you should design both its contract 
+and the code to test that contract. By designing code to pass a test that fulfill its contract, 
+you might consider boundary conditions and other issues that you wouldn't consider 
+otherwise. The best way to fix errors is to avoid them in the first place. By building the 
+tests before you implement the code you get to try out the interface before you commit to 
+it.
+Unit Testing Tips
+Unit test should be conveniently located
+ For small projects you can imbed the unit test for a module in the module itself
+ For larger projects you should keep the tests in the package directory or a /test 
+subdirectory of the package
+By making the code accessible to developers you provide them with:
+ Examples of how to use all the functionality of your module
+ A means to build regression tests to validate any future changes to the code
+You can use the main routine with conditional compilation to run your unit tests. 
+11.12 Defect removal efficiency
+Is the ability to remove defects from the application. We shall further elaborate this idea 
+with the help of the above-mentioned table.
+The above table depicts data that was published after analyzing 1500 projects. In these 
+projects, four different types of quality assurance mechanisms were employed. It is 
+evident from this table that testing alone can only remove 53% of defects. However, 
+testing and quality assurance mechanisms combine yield up to 65% efficiency. Whereas, 
+if we combine code inspection and testing together, results are up to 75%. Similarly, 
+design inspections and testing yield up to 80%. Moreover, combining design inspections, 
+quality assurance and testing results are up to 95%. If all four techniques are combined, 
+results are up to 99.9%.
+Design Inspection
+Code Inspection
+Quality Assurance
+Testing
+Worst 30% 37% 50% 55% 65% 75% 77% 85% 95%
+Median 40% 53% 65% 70% 80% 87% 90% 97% 99%
+Best 50% 60% 75% 80% 87% 93% 95% 99% 99.9%
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+209
+Inspection and chaotic zone
+In this diagram, a chaotic zone has been defined. In fact, if defects are not discovered and 
+fixed at the appropriate stage, then at the testing and maintenance phases, these defects 
+are piled up. Therefore, a chaotic zone is formed for the testing and the development 
+teams as the number of defects which are piled up, destabilize the application and it 
+becomes extremely hard to fix all these defects as some of these bugs may involve 
+changes in requirements and design. At testing or the maintenance phases, fixing a defect 
+in requirements or design becomes extremely expensive, as underlying code will have to 
+be changed as well.
+If we combine the results of the above two diagrams, it is evident that testing alone does 
+not suffice. We need to employ inspection techniques and combine them with testing to 
+increase the effectiveness of defect removal efficiency. 
+11.13 Defect origination
+In inspections the emphasis is on early detection and fixing of defects from the program. 
+Following are the points in a development life cycle where defects enter into the 
+program.
+ Requirements
+ Design
+ Coding
+ User documentation
+ Testing itself can cause defects due to bad fixes
+ Change requests at the maintenance or initial usage time
+Chaotic
+Zone
+Defect
+Origination
+Defect
+Detection
+Requirement Design Coding Documentatio
+n
+Testing
+Maintenance
+Requirement Design Coding Documentatio
+n
+Testing
+Maintenance
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+210
+It is important to identify defects and fix them as near to their point of origination as 
+possible.

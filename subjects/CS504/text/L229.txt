@@ -1,0 +1,262 @@
+Lecture No. 229
+Software and System Architecture
+Introduction
+When building a house, the architect, the general contractor, the electrician, the plumber, 
+the interior designer, and the landscaper all have different views of the structure.  
+Although these views are pictured differently, all are inherently related:  together, they 
+describe the building’s architecture.  The same is true with software architecture.  
+Architectural design basically establishes the overall structure of a software system. 
+The design process for identifying the sub-systems making up a system and the 
+framework for sub-system control and communication is architectural design. The output 
+of this design process is a description of the software architecture.
+The study of software architecture is in large part a study of software structure that began 
+in 1968 when Edsger Dijkstra pointed out that it pays to be concerned with how software 
+is partitioned and structured, as opposed to simply programming so as to produce a 
+correct result. Dijkstra was writing about an operating system, and first put forth the 
+notion of a layered structure, in which programs were grouped into layers, and programs 
+in one layer could only communicate with programs in adjoining layers. Dijkstra pointed 
+out the elegant conceptual integrity exhibited by such an organization, with the resulting 
+gains in development and maintenance ease. 
+David Parnas pressed this line of observation with his contributions concerning 
+information-hiding modules, software structures, and program families. 
+A program family is a set of programs (not all of which necessarily have been or will 
+ever be constructed) for which it is profitable or useful to consider as a group. This 
+avoids ambiguous concepts such as "similar functionality" that sometimes arise when 
+describing domains. For example, software engineering environments and video games 
+are not usually considered to be in the same domain, although they might be considered 
+members of the same program family in a discussion about tools that help build graphical 
+user interfaces, which both happen to use.1
+Parnas argued that early design decisions should be ones that will most likely remain 
+constant across members of the program family that one may reasonably expect to 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+116
+produce. In the context of this discussion, an early design decision is the adoption of a 
+particular architecture. Late design decisions should represent trivially-changeable 
+decisions, such as the values of compile-time or even load-time constants. 
+All of the work in the field of software architecture may be seen as evolving towards a 
+paradigm of software development based on principles of architecture, and for exactly the 
+same reasons given by Dijkstra and Parnas: Structure is important, and getting the 
+structure right carries benefits.
+Before talking about the software architecture in detail, let us first look at a few of its 
+definitions.
+8.2 What is Software Architecture?
+What do we mean by software architecture? Unfortunately, there is yet no single 
+universally accepted definition. Nor is there a shortage of proposed definition candidates. 
+The term is interpreted and defined in many different ways. At the essence of all the 
+discussion about software architecture, however, is a focus on reasoning about the 
+structural issues of a system. And although architecture is sometimes used to mean a 
+certain architectural style, such as client-server, and sometimes used to refer to a field of 
+study, it is most often used to describe structural aspects of a particular system.
+Before looking at the definitions for the software architecture, it is important to 
+understand how a software system is defined. It is important because many definitions of 
+software architecture make a reference to software systems. 
+According to UML 1.3, a system is a collection of connected units that are organized to 
+accomplish a specific purpose. A system can be described by one or more models, 
+possibly from different viewpoints. IEEE Std. 610.12-1990 defines a system as a 
+collection of components organized to accomplish a specific function or set of functions. 
+That is, a system is defined as an organized set of connected components to accomplish 
+the specified tasks. 
+Let us now look at some of the software architecture definitions from some of the most 
+influential writers and groups in the field.
+Software Architecture Definitions
+UML 1.3: 
+Architecture is the organizational structure of a system. An architecture can be 
+recursively decomposed into parts that interact through interfaces, relationships 
+that connect parts, and constraints for assembling parts. Parts that interact through 
+interfaces include classes, components and subsystems. 
+Bass, Clements, and Kazman. Software Architecture in Practice, Addison-Wesley 1997:
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+117
+'The software architecture of a program or computing system is the structure or 
+structures of the system, which comprise software components, the externally 
+visible properties of those components, and the relationships among them.
+By "externally visible" properties, we are referring to those assumptions other 
+components can make of a component, such as its provided services, performance 
+characteristics, fault handling, shared resource usage, and so on. The intent of this 
+definition is that a software architecture must abstract away some information 
+from the system (otherwise there is no point looking at the architecture, we are 
+simply viewing the entire system) and yet provide enough information to be a 
+basis for analysis, decision making, and hence risk reduction."
+Garlan and Perry, guest editorial to the IEEE Transactions on Software Engineering, April 
+1995: 
+Software architecture is "the structure of the components of a program/system, 
+their interrelationships, and principles and guidelines governing their design and 
+evolution over time."
+IEEE Glossary
+Architectural design: The process of defining a collection of hardware and 
+software components and their interfaces to establish the framework for the 
+development of a computer system. 
+Shaw and Garlan
+The architecture of a system defines that system in terms of computational 
+components and interactions among those components. Components are such 
+things as clients and servers, databases, filters, and layers in a hierarchical system. 
+Interactions among components at this level of design can be simple and familiar, 
+such as procedure call and shared variable access. But they can also be complex 
+and semantically rich, such as client-server protocols, database accessing 
+protocols, asynchronous event multicast, and piped streams. 
+Each of these definitions of software architecture, though seemingly different, 
+emphasizes certain structural issues and corresponding ways to describe them. It is 
+important to understand that although they are apparently different, they do not conflict 
+with one another. 
+One can thus conclude from these definitions that an architectural design is an early stage 
+of the system design process. It represents the link between specification and design 
+processes. It provides an overall abstract view of the solution of a problem by identifying 
+the critical issues and explicitly documenting the design choices made under the specified 
+constraints as its primary goal is to define the non-functional requirements of a system 
+and define the environment. It is often carried out in parallel with some specification 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+118
+activities and It includes the high-level design of modular components, their relationships 
+and organization, and provides a foundation that one can build on to solve a problem.
+8.3 Why is architecture important?
+Barry Boehm says:
+If a project has not achieved a system architecture, including its rationale, the 
+project should not proceed to full-scale system development. Specifying the 
+architecture as a deliverable enables its use throughout the development and 
+maintenance process.
+Why is architecture important and why is it worthwhile to invest in the development of a 
+architecture? Fundamentally, there are three reasons: 
+1. Mutual communication. Software architecture represents a common high-level 
+abstraction of the system that most, if not all, of the system's stakeholders can use 
+as a basis for creating mutual understanding, forming consensus, and 
+communicating with each other. 
+Each stakeholder of a software system (customer, user, project manager, coder, 
+tester, and so on) is concerned with different characteristics of the system that are 
+affected by its architecture.  Architecture provides a common language in which 
+different concerns can be expressed, negotiated, and resolved at a level that is 
+intellectually manageable, even for large, complex systems.  Without such 
+language, it is difficult to understand large systems sufficiently to make the early 
+decisions that influence both quality and usefulness.
+2. Early design decisions. Software architecture represents the embodiment of the 
+earliest set of design decisions about a system, and these early bindings carry 
+weight far out of proportion to their individual gravity with respect to the system's 
+remaining development, its service in deployment, and its maintenance life. It is 
+also the earliest point at which the system to be built can be analyzed.
+An implementation exhibits an architecture if it conforms to the structural design 
+decisions described by the architecture.  This means that the implementation must 
+be divided into the prescribed components, the components must interact with 
+each other in the prescribed fashion, and each component must fulfill its 
+responsibility to the other components dictated by the architecture.
+Resource allocation decisions also constrain implementation. These decisions 
+may be invisible to implementers working on individual components. The 
+constraints permit a separation of concerns that allows management decisions that 
+make best use of personnel and computational capacity. Component builders must 
+be fluent in the specification of their individual components but not in 
+architectural trade-offs.  Conversely, the architects need not be experts in all 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+119
+aspects of algorithm design or the intricacies of the programming language, but 
+they are the ones responsible for architectural trade-offs. 
+Not only does architecture prescribe the structure of the system being developed, 
+but it also engraves that structure on the structure of the development project. The 
+normal method of dividing up the labor in a large system is to assign different 
+portions of the system to different groups to construct. This is called the work 
+breakdown structure of a system.  Because the system architecture includes the 
+highest level decomposition of the system, it is typically used as the basis for the 
+work breakdown structure. Specifically, the module structure is most often the 
+basis for work assignments. The work breakdown structure, in turn, dictates units 
+of planning, scheduling, and budget, as well as inter-team communications 
+channels, configuration control and file system organization, integration and test 
+plans and procedures. Teams communicate with each other in terms of the 
+interface specifications to the major components. The maintenance activity, when 
+launched, will also reflect the software structure, with teams formed to maintain 
+specific structural components.
+A side effect of establishing the work breakdown structure is to effectively freeze 
+the software architecture, at least at the level reflected in the work breakdown. A 
+group that is responsible for one of the subsystems will resist having its 
+responsibilities distributed across other groups.  If these responsibilities have been 
+formalized in a contractual relationship, changing responsibilities could become 
+expensive. Tracking progress on a collection of tasks that is being distributed 
+would also become much more difficult.
+Thus, once the architecture’s module structure has been agreed on, it becomes 
+almost impossible for managerial and business reasons to modify it. This is one 
+argument (among many) for carrying out extensive analysis before freezing the 
+software architecture for a large system.
+Is it possible to tell that the appropriate architectural decisions have been made 
+(i.e., if the system will exhibit its required quality attributes) without waiting until 
+the system is developed and deployed?  If the answer were “no,” choosing an 
+architecture would be a hopeless task:  random architecture selection would 
+perform as well as any other method.  Fortunately, it is possible to make quality 
+predictions about a system based solely on an evaluation of its architecture.  
+3. Reusable abstraction of a system. Software architecture embodies a relatively 
+small, intellectually graspable model for how the system is structured and how its 
+components work together; this model is transferable across systems; in 
+particular, it can be applied to other systems exhibiting similar requirements, and 
+can promote large scale reuse. 
+In an architecture-based development of a product line, the architecture is in fact 
+the sum of the early design decisions.  System architects choose an architecture 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+120
+(or a family of closely related architectures) that will serve all envisioned 
+members of the product line by making design decisions that apply across the 
+family early and by making other decisions that apply only to individual members 
+late.  The architecture defines what is fixed for all members of the family and 
+what is variable.
+A family-wide design solution may not be optimal for all systems derived from it, 
+but the quality gained and labor savings realized through architectural-level reuse 
+may compensate for the loss of optimality in particular areas. On the other hand, 
+reusing a family-wide design reduces the risk that a derived system might have an 
+inappropriate architecture. Using a standard design reduces both risk and 
+development costs, at the risk of non-optimality.
+8.4 Architectural Attributes
+Software architecture must address the non-functional as well as the functional 
+requirements of the software system. This includes performance, security, safety, 
+availability, and maintainability. Following are some of the architectural design 
+guidelines that can help in addressing these challenges. 
+ Performance
+– Performance can be enhanced by localising operations to minimise sub-
+system communication. That is, try to have self-contained modules as 
+much as possible so that inter-module communication is minimized.
+ Security
+– Security can be improved by using a layered architecture with critical 
+assets put in inner layers.
+ Safety
+– Safety-critical components should be isolated
+ Availability
+– Availability can be ensured by building redundancy in the system and 
+having redundant components in the architecture.
+ Maintainability
+– Maintainability is directly related with simplicity. Therefore, 
+maintainability can be increased by using fine-grain, self-contained
+components.
+8.5 Architectural design process
+Just like any other design activity, design of software architecture is a creative and 
+iterative process. This involves performing a number of activities, not necessarily in any 
+particular order or sequence. These include system structuring, control modeling, and 
+modular decomposition. These are elaborated in the following paragraphs. 
+ System structuring
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+121
+System structuring is concerned with decomposing the system into interacting 
+sub-systems. The system is decomposed into several principal sub-systems 
+and communications between these sub-systems are identified. The 
+architectural design is normally expressed as a block diagram presenting an 
+overview of the system structure. More specific models showing how sub-
+systems share data, are distributed and interface with each other may also be 
+developed. A sub-system is a system in its own right whose operation is 
+independent of the services provided by other sub-systems. A module is a 
+system component that provides services to other components but would not 
+normally be considered as a separate system.
+ Control modelling
+Control modelling establishes a model of the control relationships between the 
+different parts of the system.
+ Modular decomposition
+During this activity, the identified sub-systems are decomposed into modules. 
+This design process is further elaborated in the following section where architectural 
+views are discussed.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+122

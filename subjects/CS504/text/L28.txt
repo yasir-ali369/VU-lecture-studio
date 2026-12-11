@@ -1,0 +1,254 @@
+Lecture No. 28
+Good Programming Practices and Guidelines
+10.1 Maintainable Code
+As we have discussed earlier, in most cases, maintainability is the most desirable quality 
+of a software artifact. Code is no exception. Good software ought to have code that is 
+easy to maintain. Fowler says, “Any fool can write code that computers can understand, 
+good programmers write code that humans can understand.” That is, it is not important 
+to write code that works, it is important to write code that works and is easy to understand 
+so that it can be maintained. The three basic principles that guide maintainability are: 
+simplicity, clarity, and generality or flexibility. The software will be easy to maintain if it 
+is easy to understand and easy to enhance. Simplicity and clarity help in making the code 
+easier to understand while flexibility facilitates easy enhancement to the software. 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+147
+From a maintenance perspective, what we need is what is called self documenting code. 
+A self documenting code is a code that explains itself without the need of comments and 
+extraneous documentation, like flowcharts, UML diagrams, process-flow state diagrams, 
+etc. That is, the meaning of the code should be evident just by reading the code without 
+having to refer to information present outside this code. 
+The question is: how can we write code that is self-documenting? 
+There are a number of attributes that contributes towards making the program self 
+documented. These include, the size of each function, choice of variable and other 
+identifier names, style of writing expressions, structure of programming statements, 
+comments, modularity, and issues relating to performance and portability. 
+The following discussion tries to elaborate on these points. 
+Function Size
+The size of individual functions plays a significant role in making the program easy or 
+difficult to understand. In general, as the function becomes longer in size, it becomes 
+more difficult to understand. Ideally speaking, a function should not be larger than 20 
+lines of code and in any case should not exceed one page in length. From where did I get 
+this number 20 and one page? The number 20 is approximately the lines of code that fit 
+on a computer screen and one page of course refers to one printed page. The idea behind 
+these heuristics is that when one is reading a function, one should not need to go back and 
+forth from one screen to the other or from one page to the other and the entire context 
+should be present on one page or on one screen. 
+Self Documenting Code
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+148
+Identifier Names
+Identifier names also play a significant role in enhancing the readability of a program. 
+The names should be chosen in order to make them meaningful to the reader. In order to 
+understand the concept, let us look at the following statement. 
+if (x==0)   // this is the case when we are allocating a new number
+In this particular case, the meanings of the condition in the if-statement are not clear and 
+we had to write a comment to explain it. This can be improved if, instead of using x, we 
+use a more meaningful name. Our new code becomes:
+if (AllocFlag == 0) 
+The situation has improved a little bit but the semantics of the condition are still not very 
+clear as the meaning of 0 is not very clear. Now consider the following statement:
+If (AllocFlag == NEW_NUMBER) 
+We have improved the quality of the code by replacing the number 0 with a named 
+constant NEW_NUMBER. Now, the semantics are clear and do not need any extra 
+comments, hence this piece of code is self-documenting. 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+149
+10.2 Coding Style Guide
+Consistency plays a very important role in making it self-documenting. A consistently 
+written code is easier to understand and follow. A coding style guide is aimed at 
+improving the coding process and to implement the concept of standardized and 
+relatively uniform code throughout the application or project. As a number of 
+programmers participate in developing a large piece of code, it is important that a 
+consistent style is adopted and used by all. Therefore, each organization should develop a 
+style guide to be adopted by its entire team. 
+This coding style guide emphasizes on C++ and Java but the concepts are applicable to 
+other languages as well. 
+10.3 Naming Conventions
+Hungarian Notation was first discussed by Charles Simonyi of Microsoft. It is a variable 
+naming convention that includes information about the variable in its name (such as data 
+type, whether it is a reference variable or a constant variable, etc). Every company and 
+programmer seems to have their own flavor of Hungarian Notation. The advantage of 
+Hungarian notation is that by just looking at the variable name, one gets all the 
+information needed about that variable. 
+Bicapitalization or camel case (frequently written CamelCase) is the practice of writing 
+compound words or phrases where the terms are joined without spaces, and every term is 
+capitalized. The name comes from a supposed resemblance between the bumpy outline of 
+the compound word and the humps of a camel. CamelCase is now the official convention 
+for file names and identifiers in the Java Programming Language. 
+In our style guide, we will be using a naming convention where Hungarian Notation is 
+mixed with CamelCase. 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+150
+General Naming Conventions 
+General naming conventions for Java and C++
+1. Names representing types must be nouns and written in mixed case starting with 
+upper case. 
+Line, FilePrefix 
+2. Variable names must be in mixed case starting with lower case. 
+line, filePrefix 
+This makes variables easy to distinguish from types, and effectively resolves potential 
+naming collision as in the declaration Line line; 
+3. Names representing constants must be all uppercase using underscore to separate 
+words. 
+MAX_ITERATIONS, COLOR_RED 
+In general, the use of such constants should be minimized. In many cases 
+implementing the value as a method is a better choice. This form is both easier to 
+read, and it ensures a uniform interface towards class values.
+int getMaxIterations()// NOT: MAX_ITERATIONS = 25 
+{
+ return 25;
+} 
+4. Names representing methods and functions should be verbs and written in mixed case 
+starting with lower case. 
+getName(), computeTotalWidth() 
+5. Names representing template types in C++ should be a single uppercase letter. 
+template<class T> ... 
+template<class C, class D> ... 
+6. Global variables in C++ should always be referred to by using the :: operator.
+::mainWindow.open() , ::applicationContext.getName()
+7. Private class variables should have _ suffix. 
+class SomeClass 
+{
+ private int  length_;
+ ...
+} 
+Apart from its name and its type, the scope of a variable is its most important feature. 
+Indicating class scope by using _ makes it easy to distinguish class variables from local 
+scratch variables.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+151
+8. Abbreviations and acronyms should not be uppercase when used as name. 
+exportHtmlSource();    // NOT: xportHTMLSource();
+openDvdPlayer();       // NOT: openDVDPlayer(); 
+Using all uppercase for the base name will give conflicts with the naming conventions 
+given above. A variable of this type would have to be named dVD, hTML etc. which 
+obviously is not very readable. 
+9. Generic variables should have the same name as their type. 
+void setTopic (Topic topic)    // NOT: void setTopic (Topic value)
+// NOT: void setTopic (Topic aTopic) 
+// NOT: void setTopic (Topic x) 
+void connect (Database database) // NOT: void connect (Database db)
+// NOT: void connect (Database oracleDB) 
+Non-generic variables have a role. These variables can often be named by combining role 
+and type: 
+Point startingPoint, centerPoint;
+Name  loginName;
+10. All names should be written in English. 
+fileName;    // NOT:   filNavn 
+11. Variables with a large scope should have long names, variables with a small scope 
+can have short names. Scratch variables used for temporary storage or indices are best 
+kept short. A programmer reading such variables should be able to assume that its 
+value is not used outside a few lines of code. Common scratch variables for integers 
+are i, j, k, m, n and for characters c and d. 
+12. The name of the object is implicit, and should be avoided in a method name. 
+line.getLength();    // NOT:  line.getLineLength(); 
+The latter seems natural in the class declaration, but proves superfluous in use.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+152
+Specific Naming Conventions for Java and C++
+1. The terms get/set must be used where an attribute is accessed directly. 
+employee.getName();
+matrix.getElement (2, 4);
+employee.setName (name);
+matrix.setElement (2, 4, value);
+2. is prefix should be used for boolean variables and methods. 
+isSet, isVisible, isFinished, isFound, isOpen 
+Using the is prefix solves a common problem of choosing bad boolean names like status
+or flag. isStatus or isFlag simply doesn't fit, and the programmer is forced to chose more 
+meaningful names. 
+There are a few alternatives to the is prefix that fits better in some situations. These are 
+has, can and should prefixes: 
+boolean hasLicense();
+boolean canEvaluate();
+boolean shouldAbort = false; 
+3. The term compute can be used in methods where something is computed. 
+valueSet.computeAverage();  matrix.computeInverse() 
+Using this term will give the reader the immediate clue that this is a potential time 
+consuming operation, and if used repeatedly, he might consider caching the result. 
+4. The term find can be used in methods where something is looked up. 
+vertex.findNearestVertex();   matrix.findMinElement();
+This gives the reader the immediate clue that this is a simple look up method with a 
+minimum of computations involved. 
+5. The term initialize can be used where an object or a concept is established. 
+printer.initializeFontSet(); 
+6. List suffix can be used on names representing a list of objects. 
+vertex (one vertex),  vertexList (a list of vertices) 
+Simply using the plural form of the base class name for a list (matrixElement (one 
+matrix element), matrixElements (list of matrix elements)) should be avoided since the 
+two only differ in a single character and are thereby difficult to distinguish. 
+A list in this context is the compound data type that can be traversed backwards, 
+forwards, etc. (typically a Vector). A plain array is simpler. The suffix Array can be used 
+to denote an array of objects. 
+7. n prefix should be used for variables representing a number of objects. 
+nPoints, nLines 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+153
+The notation is taken from mathematics where it is an established convention for 
+indicating a number of objects. 
+8. No suffix should be used for variables representing an entity number. 
+tableNo, employeeNo 
+The notation is taken from mathematics where it is an established convention for
+indicating an entity number. An elegant alternative is to prefix such variables with an i: 
+iTable, iEmployee. This effectively makes them named iterators. 
+9. Iterator variables should be called i, j, k etc. 
+while (Iterator i = pointList.iterator(); i.hasNext(); ) {
+ :
+}
+for (int i = 0; i < nTables; i++) {
+ :
+}
+The notation is taken from mathematics where it is an established convention for 
+indicating iterators. Variables named j, k etc. should be used for nested loops only. 
+10. Complement names must be used for complement entities. 
+get/set, add/remove, create/destroy, start/stop, insert/delete, increment/decrement, old/new, begin/end, 
+first/last, up/down, min/max, next/previous, old/new, open/close, show/hide 
+Reduce complexity by symmetry.
+11. Abbreviations in names should be avoided.
+computeAverage();     // NOT:  compAvg(); 
+There are two types of words to consider. First are the common words listed in a 
+language dictionary. These must never be abbreviated. Never write: 
+cmd   instead of  command
+cp    instead of  copy
+pt    instead of  point
+comp  instead of  compute
+init  instead of  initialize
+etc.
+Then there are domain specific phrases that are more naturally known through their 
+acronym or abbreviations. These phrases should be kept abbreviated. Never write: 
+HypertextMarkupLanguage instead of  html
+CentralProcessingUnit   instead of  cpu
+PriceEarningRatio   instead of  pe
+etc. 
+12. Negated boolean variable names must be avoided. 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+154
+boolean isError;    // NOT:   isNotError
+boolean isFound;    // NOT:   isNotFound 
+The problem arise when the logical NOT operator is used and double negative arises. It is 
+not immediately apparent what !isNotError  means. 
+13. Functions (methods returning an object) should be named after what they return and 
+procedures (void methods) after what they do. This increases readability. Makes it clear 
+what the unit should do and especially all the things it is not supposed to do. This again 
+makes it easier to keep the code clean of side effects. Naming pointers in C++ 
+specifically should be clear and should represent the pointer type distinctly. 
+Line *line //NOT Line *pLine; or Line *lineptr; etc 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+155

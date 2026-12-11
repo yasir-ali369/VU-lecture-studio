@@ -1,0 +1,177 @@
+Lecture No. 309
+10.6 Layout and Comments in Java and C++
+Comments
+The problem with comments is that they lie. Comments are not syntax checked, there is 
+nothing forcing them to be accurate. And so, as the code undergoes change during 
+schedule crunches, the comments become less and less accurate.
+As Fowler puts it, comments should not be used as deodorants. Tricky code should not be 
+commented but rewritten. In general, the use of comments should be minimized by 
+making the code self-documenting by appropriate name choices and an explicit logical 
+structure. 
+If, however, there is a need to write comments for whatever reason, the following 
+guidelines should be observed. 
+1. All comments should be written in English. In an international environment English 
+is the preferred language. 
+2. Use // for all comments, including multi-line comments. 
+// Comment spanning
+// more than one line 
+Since multilevel commenting is not supported in C++ and Java, using // comments ensure 
+that it is always possible to comment out entire sections of a file using /* */ for 
+debugging purposes etc. 
+3. Comments should be indented relative to their position in the code. 
+while (true) {          // NOT:   while (true) {
+ // Do something       //         // Do something
+ something();          //             something();
+}                      //         } 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+163
+10.7 Expressions and Statements
+Layout
+1. Basic indentation should be 2. 
+for (i = 0; i < nElements; i++)
+ a[i] = 0; 
+Indentation of 1 is to small to emphasize the logical layout of the code. Indentation larger 
+than 4 makes deeply nested code difficult to read and increase the chance that the lines 
+must be split. Choosing between indentation of 2, 3 and 4, 2 and 4 are the more common, 
+and 2 chosen to reduce the chance of splitting code lines.
+Natural form for expression
+Expression should be written as if they are written as comments or spoken out aloud. 
+Conditional expression with negation are always difficult to understand. As an example 
+consider the following code: 
+if (! (block < activeBlock) || !(blockId >= unblocks))
+The logic becomes much easier to follow if the code is written in the natural form as 
+shown below: 
+if ((block >= activeBlock) || (blockId < unblocks))
+Parenthesize to remove ambiguity
+Parentheses should always be used as they reduce complexity and clarify things by 
+specifying grouping. It is especially important to use parentheses when different 
+unrelated operators are used in the same expression as the precedence rules are often 
+assumed by the programmers, resulting in logical errors that are very difficult to spot. As 
+an example consider the following statement:
+if (x & MASK == BITS)
+This causes problems because == operator has higher precedence than & operator. 
+Hence, MASK and BITS are first compared for equality and then the result, which is 0 or 
+1, is andded with x. This kind of error will be extremely hard to catch. If, however, 
+parentheses are used, there will be no ambiguity as shown below. 
+if ((x & MASK) == BITS)
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+164
+Following is another example of the use of parentheses which makes the code easier to 
+understand and hence easier to maintain. 
+leapYear = year % 4 == 0 && year % 100 != 0 || year % 400 == 0 ;
+In this case parentheses have not been used and therefore the definition of a leap year is 
+not very clear for the code. The code becomes self explanatory with the help of proper 
+use of parentheses as shown below:
+leapYear = ((year % 4 == 0) && (year % 100 != 0))  || 
+(year % 400 == 0);
+Breakup complex expressions
+Complex expressions should be broken down into multiple statements. An expression 
+is considered to be complex if it uses many operators in a single statement. As an 
+example consider the following statement:
+*x += (*xp=(2*k < (n-m) ? c[k+1] : d[k--]));
+This statement liberally uses a number of operators and hence is very difficult to follow 
+and understand. If it is broken down into simple set of statements, the logic becomes 
+easier to follow as shown below:
+if (2*k < n-m) 
+*xp = c[k+1];
+else
+*xp = d[k--];
+*x = *x + *xp;
+10.8 Shortcuts and cryptic code
+Sometimes the programmers, in their creative excitement, try to write very concise code 
+by using shortcuts and playing certain kinds of tricks. This results in a code which is 
+cryptic in nature and hence is difficult to follow. Maintenance of such code therefore 
+becomes a nightmare. Following are some examples of such code.
+1. Let us start with a very simple shortcut, often used by programmers. Assume that we 
+have the following statement. 
+x *= a;
+For some reason the code was later modified to:
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+165
+x *= a + b;
+This seemingly harmless change is actually a little cryptic and causes confusion. The 
+problem lies with the semantics of this statement. Does it mean x = x*a+b  or       x = 
+x*(a+b)? The second one is the right answer but is not obvious from the syntax and 
+hence causes problems. 
+2. Let us now look at a more complex example. What is the following code doing?
+subkey = subkey >> (bitoff – (bitoff >> 3) << 3));
+As can be seen, it is pretty hard to understand and therefore difficult to debug in case 
+there is any problem. What this code is actually doing is masking bitoff with octal 7 
+and then use the result to shift subkey those many time. This can be written as 
+follows:  
+subkey = subkey >> (bitoff & 0x7);
+It is quite evident that the second piece of code is much follow to read than the first 
+one. 
+3. The following piece of code is taken from a commercial software:
+a = a >> 2;
+It is easy to see that a is shifted right two times. However, the real semantics of this 
+code are hidden – the real intent here is to divide a by 4. No doubt that the code above 
+achieves this objective but it is hard for the reader to understand the intent as to why a 
+is being shifted right twice. It would have been much better had the code been written 
+as follows:
+a = a/4;
+4. A piece of code similar to the following can be found in many data structures books 
+and is part of circular implementation of queues using arrays. 
+bool Queue::add(int n)
+{
+int k = (rear+1) % MAX_SIZE;
+if (front == k) 
+return false;
+    else {
+rear = k;
+queue[rear] = n;
+return true;
+}
+}
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+166
+bool Queue::isFull()
+{
+if (front == (rear+1 % MAX_SIZE)) 
+return true;
+else 
+return false;
+}
+This code uses the % operator to set the rear pointer to 0 once it has reached 
+MAX_SIZE.  This is not obvious immediately. Similarly, the check for queue full is 
+also not trivial. 
+In an experiment, the students were asked to implement double-ended queue in which
+pointer could move in both directions. Almost everyone made the mistake of writing 
+something like rear = (rear-1) % MAX_SIZE. This is because the semantics of % 
+operation are not obvious.
+It is always much better to state the logic explicitly. Also, counting is also much 
+easier to understand and code as compared to some tricky comparisons (e.g. check for 
+isFull in this case). Application of both these principles resulted in the following 
+code. It is easy to see that this code is easier to understand. It is interesting to note that 
+when another group of students were asked to do implement double-ended queue 
+after showing them this code, almost everyone did it without any problems. 
+bool Queue::add()
+{
+if (! isFull() ) { 
+rear++;
+if (rear == MAX_SIZE) rear = 0;
+QueueArray[rear] = n; 
+size++;
+return true; 
+}
+else return false;
+}
+bool Queue::isFull(int n)
+{
+if (size == MAX_SIZE) 
+return true; 
+else 
+return false;
+}
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+167

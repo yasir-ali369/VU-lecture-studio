@@ -1,0 +1,111 @@
+Lecture No. 16
+Derivation of the Object Model – The Coad Methodology
+An object model of a system captures the static structure of a system by showing the 
+objects in the systems, their relationships, their attributes, and their services. To stream 
+line the derivation of the object model, Peter Coad has divided the process into 5 
+activities, each being further subdivided into a number of steps. Following is the 
+description of these activities.  
+Select Objects – who am I?
+We have used an approach that divides the objects  into different categories to make it 
+easier to find them and establish their attributes, services, and collaborations. This 
+activity, consisting of 6 steps, can help you find objects and categorize them. These steps 
+are:
+Select actors
+Actors are people and organizations that take part in the system under consideration. 
+Examples of actors are: person, organization (agency, company, corporation, foundation). 
+Note that we are talking about actors and not their “roles”. e.g. a customer is a role that a 
+person plays, so if we have a customer in our problem domain, we will also add a person 
+as actor in the model.
+Select Participants
+A participant is a role that each actor plays in the system under consideration. Examples 
+of participants are: agent, applicant, buyer, cashier, clerk, customer, dealer, distributor, 
+donor, employee, investor, member, officer, owner, policy holder, recipient, student, 
+supervisor, supplier, teacher, worker. It may be noted that the same person may play 
+different roles at different times in the system. That means that if we model this behavior 
+using Generalization-Specialization instead of Actor-Participant, we may end up with 
+multiple inheritance.
+Select Places
+Places are where things come to rest or places that contain other objects. Examples of 
+places are: airport, assembly-line, bank, city, clinic, country, depot, garage, hanger, 
+hospital, plant, region, sales outlet, service center, shelf, station, store, warehouse, zone.
+Select Transactions
+Transactions are the “events” that must be remembered through time. These are entries 
+that must be maintained in a historical record or log which may be used to answer 
+questions or perform assessments. These transactions usually come from a window 
+(GUI), some object which monitors for significant event and logs that information, or a 
+another system that interacts with the system under consideration and logs some 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+94
+information. Examples of transactions are: agreement, assignment, authorization, 
+contract, delivery, deposit, incident, inquiry, order, payment, problem report, purchase, 
+refund, registration, rental, reservation, sale, shift, shipment, subscription, withdrawal. 
+Note that nearly all transactions consist of a number of transaction line items.
+Select Container Objects
+Containers are objects that hold other objects. Note the similarity of definition between 
+container and places. The difference is that a place is a place in the literal sense while a 
+container is a any object that can hold other objects, e.g. bin, box, cabinet, folder, locker, 
+safe, shelf, etc. Therefore a place is also a container but every container need not be a 
+place. 
+Select Tangible things
+Take a “walk” through the system and select “tangible” things around you used in the 
+problem domain. These may be characterized as all the remaining (not yet selected) 
+“nouns” that make up the problem domain. Examples are: account, book, calendar, cash 
+box, cash drawer, item, plan, procedure, product, schedule, skill, tool, etc.
+While selecting objects, the following considerations should be kept in mind for a simpler 
+(and better) object model.
+1. Every object that you put in your object model should have some responsibility or 
+role to play in the problem domain. You need to know each object, its attributes, and 
+services. If there is no way to know about the object, remove it from the object 
+model.
+2. Avoid having controller objects because controllers usually end up with functionality 
+that’s better done by other objects themselves, making the message passing more 
+complicated, and resulting in higher coupling. Use delegation instead. Note the 
+difference between controlling and delegation; a controller wants to do every thing by 
+himself (doesn’t trust anyone), while a good manager delegates responsibility (and 
+takes credit).
+3. In large systems several objects are likely to have similar or even identical 
+responsibilities. Look for such objects and seek a common name to simplify the 
+object model.
+4. Use meaningful class names, names that describe objects in that class. Try to use 
+names from the domain vocabulary to avoid confusion.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+95
+Generalization-Specialization (Gen-Spec) and whole-part. This activity covers the 
+identification of these structures in the following 2 steps:
+Identify Gen-Spec Structures (Hierarchy)
+Consider each class that you have identified as a specialization and then look for its 
+generalization and vice versa.  
+Identify Whole-Part structures (Aggregations) - What are my 
+components?
+For each object that you have identified, consider it as a whole and then try to find out its 
+parts - objects that make up this object.
+Define Attributes - What I Know?
+The first two activities would identify most of the objects (classes) in the problem 
+domain. Now is the time to think about the role and responsibilities of these objects. The 
+first thing to consider is their attributes, i.e., what it knows.
+For each object include the attributes that come to mind when you first think about the 
+object. The criteria for the inclusion of an attribute is that it should be included if the 
+system needs to know its value and it cannot get it any other way. Don not add an 
+attribute for an association or aggregation. Examples of attributes are: number, name, 
+address, date, time, operational state, phone, status, threshold, type, etc. In particular, 
+consider the following attributes for different types of objects.
+1. For actors consider name, address, phone.
+2.   For participants consider number, date and time, password, authorization level.
+3.   For place/location consider number, name, address (perhaps latitude, longitude, 
+altitude).
+4.   For transaction consider number, date, time, status.
+5.   For line item consider quantity, status.
+6.   For item consider name, description, dimension, size, UPC, weight.
+Like object selection, there are a number of issues that every designer must be aware of 
+while defining attributes of an object. These are:
+1. An attribute that varies over time, e.g., price of an item, should be replaced by an 
+additional class with an effective date and value.
+2. An attribute that may have a number of values should be replaced by a new class and 
+an object connection.
+3. Replace “yes/no” type attributes with “status” type attributes for flexibility.
+4. If there are classes with common attributes and generalization-specialization makes 
+good sense, then add a generalization class and factor out the commonality.

@@ -1,0 +1,180 @@
+Lecture No. 259
+Zero Install 
+As discussed earlier, fat-client architecture posed major challenges in terms of 
+installation and maintenance of the client side of the application, especially when 
+there are large number of client machines. So the idea behind zero install architecture 
+is to develop a system where no installation on the client side is needed. This can only 
+be done when there is no or little processing done at the client side. This is basically a 
+trade-off between using the computing power available at the client machine versus 
+maintenance overhead. This in essence takes us back to an architecture which is 
+similar to thin-client architecture. There is little difference though. In the classical 
+thin-client architecture, the entire processing is carried-out by a single server, in the 
+case of zero-install, the network environment is used to distribute server side 
+processing by adding a number of servers which share processing load. Web-based 
+application where the web-pages are put on a web-server is an example of this type of 
+architecture. In this case, whenever there is a change, the web page is updated 
+accordingly. Now when the user logs in, he gets to use the modified version of the 
+application without any changes or updates at the client side.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+131
+N-Tier architecture
+N-tier architecture stems from the struggle to find a middle ground between the fat-
+client architecture and the thin-client architecture. In this case the idea is to enhance 
+scalability and performance by distributing both the data and the application using 
+multiple server machines. This could involve different types of servers such as 
+application server, web server, and DB server. Three-tier architecture which is 
+explained below is a specialized form of this architecture. 
+Three-tier Architecture
+In this architecture, each application architecture layers (presentation, application, 
+database) may run on separate processors. It therefore allows for better performance 
+than a thin-client approach. It is simpler to manage than fat client approach and 
+highly scalable (as demands increase add more servers). 
+A typical 3-tier architecture is depicted in the following diagram. 
+N-tier architecture generalizes the concepts of 3-tier architecture. In this case the system 
+architecture may have more than 3 layers. That is, in n-tier architecture, in order to 
+increase performance, we may distribute the application over different servers by putting 
+different subsystems on different servers. 
+Database server
+Customer
+account
+database
+Web server
+Client
+Client
+Client
+Client
+Account service
+provision SQL
+SQL query
+HTTP interaction
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+132
+8.12 Data Flow or Pipes and Filters Architecture
+This architecture is very similar to data flow diagrams. This is used when the input data is 
+processed through a series of transformations to yield the desired output. It is also known 
+as pipes and filters architecture where each processing step is called a filter and the 
+connecting link from one process to the other is called the pipe through which the 
+information flows from one process to the other. An important aspect of this model is that 
+each filter works independently of others and does not require knowledge of the working 
+of any of the other filters including its neighbours. 
+If the dataflow has only a single sequence of processes with no alternative or parallel 
+paths, then it is called batch sequential. These models are depicted in the following 
+diagrams. 
+Filter1
+Filter3
+Filter2 Filter5
+Filter6Filter7
+Filter4pipes
+Filter1 Filter3Filter2
+Batch Sequential
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+133
+Layered Architecture
+As the name suggests, a layered architecture has many different layers. One typical 
+example of a layered architecture is an operating system where different layers are used 
+to provide services and functionality and the inner layers are closer to the machine 
+hardware than the outer layers. In this way, each layer isolates the outer layer from inner 
+complexities. In order to work properly, the outer layer only needs to know the interface 
+provided by the inner layer. If there are any changes in the inner layer, as long as the 
+interface does not change, the outer layer is not affected. This scheme tremendously 
+portability of the system. The basic layered architecture is depicted in the following 
+diagram.
+User Interface Layer
+Application Layer
+Utility Layer
+Core Layer
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+134
+8.13 Reference architectures
+Reference architecture is not a physical architecture. It is only a reference for defining 
+protocols and designing and implementing systems developed by different parties. 
+Reference models are derived from a study of the application domain rather than from 
+existing systems. It may be used as a basis for system implementation or to compare 
+different systems. It acts as a standard against which systems can be evaluated. One very 
+common example of such a reference model is the OSI model which is a layered model 
+for communication systems. The success of this kind model is evident from the success 
+of the Internet where all kinds of heterogeneous systems can talk to each other only 
+because all of them use the same reference architecture. 
+OSI reference model
+Ap pl icat io n
+P resen tati on
+S es si on
+Trans po rt
+Net wo rk
+Dat a link
+P hy si cal
+7
+6
+5
+4
+3
+2
+1
+C o m mu ni ca t io ns m edi um
+Net wo rk
+Dat a link
+Phy si cal
+Ap pl icat io n
+Presen tati on
+Ses si on
+Trans po rt
+Net wo rk
+Data lin k
+Phy si cal
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+135
+8.14 Partitioning the Architecture
+Partitioning of architecture is an important concept. What we basically want to do is 
+distribute the responsibilities to different subsystems so that we get a software system 
+which is easy to maintain. Partitioning results in a system that suffers from fewer side 
+effects. This ultimately means that we get a system that is easier to test and extend 
+and hence is easier to maintain. 
+Partitioning of an architecture may be “horizontal” and/or “vertical”. 
+In the horizontal partitioning we define separate branches of the module hierarchy for 
+each major function and control modules are used to coordinate communication 
+between functions. This concept is depicted in the following diagram. 
+Partition 1 Partition 2 Partition 3
+Vertical partitioning divides the application from a decision making perspective. The 
+architecture is partitioned in horizontal layers so that decision making and work are 
+stratified with the decision making modules residing at the top of the hierarchy and 
+worker coming at the bottom. This partitioning is also known as factoring and the 
+general model is depicted in the following diagram. 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+136
+Top Partition
+Decision Makers
+Bottom Partition
+Workers
+8.15 Analyzing Architecture design
+In a given system, the required characteristics may conflict. Trade-offs seek optimal 
+combinations of properties based on cost/benefit analysis. So the analysis requires an 
+understanding of what is required and the relative priority of the attributes has to be 
+established. The following sequence of steps provides a guideline for performing 
+architectural analysis. 
+1. Collect scenarios. 
+2. Elicit requirements, constraints, and environment description. 
+3. Describe the architectural styles/patterns that have been chosen to address the 
+scenarios and requirements. These views include module view, process view, and 
+data flow view. 
+4. Evaluate quality attributes by considered each attribute in isolation. 
+5. Identify the sensitivity of quality attributes to various architectural attributes for a 
+specific architectural style. 
+Critique candidate architectures (developed in step 3) using the sensitivity analysis 
+conducted in step 5. 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+137
+Introduction to Design Patterns

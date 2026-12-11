@@ -1,0 +1,157 @@
+Lecture No. 42
+Debugging
+12.1 Debugging
+As Benjamin Franklin said, “in this world, nothing is certain but death and taxes.” If you 
+are in the software development business, however, you can amend that statement. 
+Nothing in life is certain except death, taxes, and software bugs. If you cryogenically 
+freeze yourself, you can delay death indefinitely. If you move to a country with no 
+income tax, you can avoid paying taxes by not buying anything. If you develop software, 
+however, no remedy known to mankind can save you from the horror of software bugs.
+What is a Bug?
+We call them by many names: software defects, software bugs, software problems, and 
+even software “features.” Whatever you want to call them, they are things the software 
+does that it is not supposed to do (or, alternatively, something the software doesn’t do 
+that it is supposed to). Software bugs range from program crashes to returning incorrect 
+information to having garbled displays.
+12.2 A Brief History of Debugging
+It would appear that as long as there have been computers, there have been computer 
+bugs. However, this is not exactly true. Even though the earliest known computer 
+programs contained errors, they were not, at that time, referred to as “bugs.” It took a 
+lady named Admiral Grace Hopper to actually coin the term “bug.”
+After graduating from Vassar in 1928, she went to Yale to receive her master’s degree in 
+mathematics. After graduating from Yale, she worked at the university as a mathematics 
+professor. Leaving Yale in 1943, with the onset of World War II, Mrs. Hopper decided to 
+work for the Navy. Mrs. Hopper’s first assignment was under Commander Howard Aiken 
+at Howard University, working at the Bureau of Ordinance Computation. She was a 
+programmer on the Mark II, the world’s first automatically sequenced digital computer. 
+The Mark II was used to determine shooting angles for the big guns in varying weather 
+conditions during wartime.
+It was during her term with the Mark II that Hopper was credited with coining the term 
+“bug” for a computer problem. The first “bug” was actually a moth, which flew through 
+an open window and into one of the Mark II’s relays. At that time, physical relays were 
+used in computers, unlike digital components we use today. The moth shorted out across 
+two contacts, temporarily shutting down the system. The moth would later be removed 
+(de-bugged?) and pasted into the logbook of the project. From that point on, if her team 
+was not producing numbers or working on the code, they claimed to be “debugging” the 
+system.
+From that auspicious beginning, computer debugging developed into something of a hit-
+or-miss procedure for quite a few years. Early debugging efforts mostly centered around 
+either data dumps of the system or used output devices, such as printers and display 
+lights, to indicate when an error occurred. Programmers would then step through the code 
+line by line until they could determine the location of the problem. The next step in the 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+214
+evolution of debugging came with the advent of command-line debuggers. These simple 
+programs were an amazing step forward for the programmers. Although difficult to use, 
+even at the time, these programs represented the first real attempt to turn debugging from 
+a hit-or-miss proposition into a reproducible process.
+Once the debugger became a part of the programmer’s arsenal, the software world began 
+to consider other ways that programs could be more easily debugged. Software projects 
+starting getting bigger, and the same techniques that worked well for small projects no 
+longer worked when the program reached a certain size. 
+Importance of Debugging
+As we mentioned earlier in this course, one of the prime objectives of software 
+engineering is to develop cost effective software applications. According to a survey, 
+when a software application is in the maintenance phase, 20% of its lifecycle cost is 
+attributed towards the defects which are found in the software application after 
+installation. Please bear in mind that the maintenance is the phase in which 2/3rd of the 
+overall software cost incurs. Therefore, 20% of the 2/3rd cost is again a huge cost and we 
+need to understand why this much cost and effort is incurred. In fact, when a software 
+application is installed and being used, any peculiarity in it can cost a lot of direct and 
+indirect damages to the organization. A system downtime is the period in which 
+tremendous pressure is on developers end to fix the problem and make the system 
+running again. In these moments, every second costs hugs losses to the organization and 
+it becomes vital to find out the bug in the software application and fix it. Debugging 
+techniques are the only mechanism to reach at the code that is malfunctioning. In the 
+following subsection, we shall discuss an incident that took place in 1990 and see how 
+much loss the company had to suffer due to a mere bug in the software application.
+12.4 Problem at AT&T
+In the telecommunications industry, loss of service is known as an outage. For most of us, 
+when as outage occurs, we lose our telephone service; we cannot make calls and we 
+cannot receive calls. Outages are accepted and expected hazards in the industry.
+On January 15. 1990, AT&T had a US wide telephone system outage that lasted for nine 
+hours. The cause was due to a program error in the software that was meant to make the 
+system more efficient. Eight years later, on April 13, 1998, AT&T suffered another 
+massive failure in its frame-relay network, which affected ATM machines, credit card 
+transactions and other business data services. This failure lasted 26 hours. Again, the bug 
+was introduced during a software upgrade.
+Description of the Problem
+The code snippet that caused the outage is illustrated as follows
+1. do {
+2.      . . . 
+3.      switch (expression) {
+4.           case 0: {
+5.                  if (some_condition) {
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+215
+6.                       . . . 
+7.                       break;
+8.                  } else {
+9.                       . . . 
+10.                }
+11.             . . . 
+12.             break;
+13.         }
+14.       . . . 
+15.    }
+16.    . . . 
+17. } while (some_other_condition);
+In this case the break statement at line 7 was the culprit. As implemented, if the 
+logical_test on line 5 was successful, the program should have proceeded to line 6 to 
+execute those statements. When the program stepped to line 7, the break statement caused 
+the program to exit the “switch” block between line 3 and line 15, and proceeded to 
+execute the codes in line 16. However, this path of execution was not the intention of the 
+programmer. The programmer intended the break statement in line 7 to break the if-then 
+clause; so, after the program executed line 7, it was supposed to continue execution in 
+line 11.
+AT&T statement about the Problem
+“We believe that the software design, development, and testing processes we use are 
+based on solid, quality foundations. All future releases of software will continue to be 
+religiously tested. We will use the experience we've gained through this problem to 
+further improve our procedures.”
+We do not believe we can fault AT&T’s software development process for the 1990 
+outage, and we have no reason to believe that AT&T did not rigorously test its software 
+update. In hindsight, it is easy to say that if the developers had only tested the software, 
+they would have seen the bug. Or that if they had performed a code inspection, they 
+would have found the defect. Code inspection might have helped in this case. However, 
+the only way the code inspection could have uncovered this bug is if another engineer 
+saw this particular line of code and asked the original programmer if that was his or her 
+intension. The only reason that the code reviewers might have asked this question is if 
+they were familiar with the specifications for this particular code block.
+12.5Art and Science of Debugging
+Debugging is taken as an art but in fact it is a scientific process. As people learn about 
+different defect types and come across situations in which they have to debug the code, 
+they develop certain heuristics. Next time they come across a similar situation, they apply 
+those heuristics and solve the problem in lesser time and with a lesser effort. While 
+discussing the debugging process we discuss the phenomenon of “you miss the obvious”. 
+When a person writes a code, he develops certain impression about that code. One can 
+term this impression as a personal bias that the developer builds towards his creation the 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+216
+“code” and when he has to check this code, he can potentially miss out obvious mistakes 
+due to this impression or bias. Therefore, it is strongly recommended that in order to 
+reach to a defect in the code, one needs “another pair of eyes”. That is, start discovering 
+the defect by applying your own heuristics and if you could reach to the problem, fine, 
+otherwise ask a companion to help you in this process. We shall further elaborate this 
+idea based on the following example.
+Program at Bulletin Board Example
+Following piece of code was once placed on a bulletin board making an invitation to 
+people to discover the problem in this code. Please look at this code and discover the 
+problem
+1. while (i =0; i < 10; i++) {
+2.     cout << i << newl;
+3. }
+Well if you could not guess it by now, the problem lies with the syntax of the while loop. 
+This is so obvious that almost everyone forgot to ponder upon when placed on the 
+bulletin board of a university. The loop is “while” but the syntax used is a “for” loop. 
+In order to reach such defects, one needs a scientific approach to check and verify the 
+code methodically. Based on this discussion, we are now in a position to introduce a few 
+classes of bugs to the reader. This is not an exhaustive list since there could be a number 
+of other classes of bugs as well but the following classes will help the reader know about 
+some well known bugs that we usually find in the code.

@@ -1,0 +1,95 @@
+Lecture No. 41
+11.14 Inspection versus Testing
+Inspections and testing are complementary and not opposing verification techniques. 
+Both should be used during the verification and validation process. Inspections can check 
+conformance with a specification but not conformance with the customer’s real 
+requirements. Inspections cannot check non-functional characteristics such as 
+performance, usability, etc. Inspection does not require execution of program and they 
+maybe used before implementation. Many different defects may be discovered in a single 
+inspection. In testing, one defect may mask another so several executions are required. 
+For inspections, checklists are prepared that contain information regarding defects. Reuse 
+domain and programming knowledge of the viewers likely to help in preparing these 
+checklists. Inspections involve people examining the source representation with the aim 
+of discovering anomalies and defects. Inspections may be applied to any representation of 
+the system (requirements, design, test data, etc.) Thus inspections are a very effective 
+technique for discovering errors in a software program.
+Inspection pre-conditions
+A precise specification must be available before inspections. Team members must be 
+familiar with the organization standards. In addition to it, syntactically correct code must 
+be available to the inspectors. Inspectors should prepare a checklist that can help them 
+during the inspection process. 
+Inspection checklists.
+Checklist of common errors in a program should be developed and used to drive the 
+inspection process. These error checklists are programming language dependent such that 
+the inspector has to analyze major constructs of the programming language and develop 
+checklists to verify code that is written using these checklists. For example, in a language 
+of weak type checking, one can expect a number of peculiarities in code that should be 
+verified. So the corresponding checklist can be larger. Other example of programming 
+language dependant defects are defects in variable initialization, constant naming, loop 
+termination, array bounds, etc.
+Inspection Checklist
+Following is an example of an inspection checklist. 
+Exception 
+management 
+faults
+ Have all possible error conditions been taken into account?
+Fault Class  Inspection Check
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+211
+Data faults  Are all program variables initialized before their values are used?
+ Have all constants been named?
+ Should the lower bound of arrays be 0, 1, or something else?
+ Should the upper bound of arrays be size or size -1?
+ If character strings are used, is a delimiter explicitly assigned?
+Control faults  For each conditional statement, is the condition correct?
+ Is each loop certain to terminate?
+ Are compound statements correctly bracketed?
+ In case statements, are all possible cases accounted for?
+Input/Output 
+faults
+ Are all input variables used?
+ Are all output variables assigned a value before they are output?
+Interface faults  Do all function and procedure calls have correct number of parameters?
+ Do formal and actual parameters types match?
+ Are the parameters in right order?
+ If components access shared memory, do they have the same model of 
+shared memory structure?
+Storage 
+management 
+faults
+ If a linked structure is modified, have all links been correctly assigned?
+ If dynamic storage is used, has space been allocated correctly?
+ Is space explicitly de-allocated after it is no longer required?
+In the checklist mentioned above, a number of fault classes have been specified and their 
+corresponding inspection checks are described in the column at the right side. This type 
+of checklist helps an inspector to look for specific defects in the program. These 
+inspection checks are the outcomes of experience that the inspector has gained out of 
+developing or testing similar programs.
+11.15 Static analyzers
+Static analyzers are software tools for source text processing. They parse the program text 
+and try to discover potentially erroneous conditions and bring these to the attention of the 
+verification and validation team. These tools are very effective as an aid to inspections. 
+But these are supplement to but not a replacement for inspections.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+212
+Checklist for static analysis
+Data faults  variable used before initialization
+ variable declared but never used
+ variables assigned twice but never used between assignments
+ possible array bound violations
+ undeclared variables
+Control faults  unreachable code
+ unconditional branches into loops
+Input/Output faults  variable output twice with no intervening assignment
+Storage Management 
+fault
+ unassigned pointers
+ pointer arithmetic
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+213

@@ -1,0 +1,177 @@
+Lecture No. 199
+Identify Structures
+Identify Gen-Spec Structures 
+Kinds of stores:
+A store is a kind of sales outlet. Perhaps over time, Connie will expand to other 
+kinds of sales outlets. Stores might be specialized into kinds of stores. For now on 
+leave store as it is.
+Kinds of sales:
+- sales, returns
+- only different is that the amount is positive or negative. Is there any other 
+difference?
+Prices:
+- regular price, and promotional (sales) price
+Payment:
+- cash, check, and charge are kind of payments
+Identify Whole-Part Structures
+ A store as a whole is made up of cashiers, registers, and items.
+ A register contains a cash drawer.
+ A sale is constituted of sale line items.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+101
+Price
+Promotional Price
+Payment
+ChargeCheque Cash Payment
+Object Hierarchy
+Sale
+Sales Line Item
+Stote
+Register
+Cash Drawer
+ItemCashier
+Whole-Part Structures
+Establishing Responsibilities 
+Who I Know - Rules of Thumb
+ an actor knows about its participants 
+person knows about cashier
+ a transaction knows about its participants
+a session knows about its register and cashier
+ A transaction contains its transaction line items
+sale contains its sales line items
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+102
+ A transaction knows its sub transactions
+session knows about its sales
+sale knows about its payments
+ A place knows about its transactions
+store knows about its sessions
+ A place knows about its descriptive objects
+store knows about its tax categories
+ A container knows about its contents
+a store knows about its cashiers, items, and registers
+Tax Category
+Register
+Store
+SalesPayment
+SessionCashier
+Person
+Association Relationships
+Define Attributes, Services, and Links - What I know, What I do, and Who I 
+know?
+Actors: 
+person
+Attributes: name, address, phone
+Services:          eating, walking
+Participants:
+cashier
+Attributes: number, password, authorization level, current session
+Services: isAuthorized, assess Performance
+Places:
+store 
+Attributes: name
+Services: get item for UPC,  get cashier for number
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+103
+Tangible things:
+item
+Attributes: number, description, UPCs, prices, taxable
+attributes with repeating names - create new objects
+UPC, Price (specialization - promotional price)
+Services: get price for a date, how much for quantity
+Who I Know? UPC, Price, tax category, sale line item
+register
+Attributes: number
+Services: how much over interval, how many over interval
+Who I know? store, session, cash drawer (part of register)
+cash drawer
+Attributes: balance, position (open, close), operational state
+Services: open
+Who I know? register
+Tax Category
+Attributes: category, rate, effective date
+Services: just the basic services - get, add, set - don’t show
+Who I know? items?
+Transactions:
+sale
+Attributes: date and time
+Services: calculate subtotal, calculate total, calculate discount, 
+calculate 
+tax, commit
+Who I Know? session, payment, SLIs
+sale line item
+Attributes: date and time ?, quantity, tax status ( regular, resale, tax-
+exempt)
+Services: calculate sub total
+Who I Know? item, sale
+sale line item - how do you handle returns and sales
+sale - you have control
+return - more difficult
+- return to a different store
+- purchased for a different price
+- returns an item no longer in the inventory
+return
+Attributes: return price, reason code, sale date, sale price
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+104
+Services:
+Who I Know?
+is it a case for gen-spec, what’s same, what’s different
+payment - we have types of payments
+Attributes:
+each payment knows about its 
+amount paid, cash tendered
+a check object knows its
+bank, account number, amount tendered, authorization code
+a credit object knows about its
+card type, card number, expiration date, authorization code
+common attributes among check and credit - use gen-spec
+hierarchy becomes:
+payment
+cash payment
+authorized payment
+check
+card
+Services:
+who I know: sale
+Payment
+ChargeCheque
+Cash PaymentAuthorized Payment
+Sales Line Item
+Return Line Item
+session
+Attributes: start date, end date, start time, end time
+Services: how much money collected over interval, how many sales
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+105
+Who I know? register, cashier, store, sales
+Payment
+ChargeCheque
+Cash PaymentAuthorized Payment
+Sales Line Item
+Return Line Item
+Session
+Store
+RegisterCashier
+SalePerson
+Item
+Tax Category
+Cash Drawer
+UPCs
+Price
+Promotional Price
+Object Model Diagram for Connie’s Convenience Store
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+106

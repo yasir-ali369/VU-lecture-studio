@@ -1,0 +1,340 @@
+Lecture No. 43
+12.6 Bug Classes
+Memory and resource leak
+A memory leak bug is one in which memory is somehow allocated from either the 
+operating system or an internal memory "pool", but never deallocated when the memory 
+is finished being used.
+Symptoms
+ System slowdowns
+ Crashes that occur "randomly" over a long period of time
+Example 1
+Let’s take a look at a simple memory leak error that can occur trivially in a C program. 
+This type of code is found in hundreds of programs across the programming spectrum. It 
+illustrates the simplest possible case of a memory leak, which is when memory is 
+allocated and not deallocated in all cases. This particular form of the bug is the most 
+frustrating because the memory is usually deallocated, but not always
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+217
+char *buffer = new char[kMaxBufferSize+1];
+memset(buffer,0,kMaxBufferSize+1);
+// Do some stuff to fill and work with the character buffer
+if (IsError(nCondition)) // Did we get an error in the processing piece?
+{
+   Message(("An error occured. 
+                   Skipping final stage"));
+   return FailureCode;
+}
+// Final stage of code
+// Free up all allocated memory
+delete buffer;
+return okCode;
+Note that in many cases, this code works perfectly. If no error occurs in the processing 
+stage (which is the norm) the memory is freed up properly. If, however, the processing 
+stage encounters an error, the memory is not freed up and a leak occurs.
+Example 2
+The following code snippet from some old C++ code contains a slightly more insidious 
+bug. It illustrates the point well.
+Class Foo
+{
+   private:
+      int nStringLength;
+      char *sString;
+   public:
+      Foo()
+      {
+         nStringLength = 20; //Default
+         sString = new
+         char[nStringLength + 1];
+      }
+      ~Foo()
+      {
+         delete sString;
+      }
+      void SetString(const char
+                            *inString)
+      {
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+218
+         sString = new char
+                       [strlen(inString+1)];
+         if(inString == NULL)
+            return;
+         strncpy(sString, inString,
+                     strlen(inString));
+         nStringLength =
+                  strlen(inString)+1;
+      }
+};
+Let’s discuss what happens. In most cases, the Foo object is created and nothing bad 
+happens. If, however, you call the SetString method, all bets are off. The previously 
+allocated string is overwritten by the new allocation, and the old allocated memory goes 
+nowhere. We have an instant memory leak. Worse, we can do this multiple times if we 
+accidentally call the method with a NULL string because it first allocates the block, and 
+then checks to see if the input string was correct. Don’t do things like this. If you see an 
+allocation in a class, check to see if the string can be allocated before it gets to that point.
+Logical Errors
+A logical error occurs when the code is syntactically correct but does not do what you 
+expect it to do.
+Symptoms
+ The code is misbehaving in a way that isn't easily explained.
+ The program doesn't crash, but the flow of the program takes odd branches 
+through the code.
+ Results are the opposite of what is expected.
+ Output looks strange, but has no obvious symptoms of corruption.
+Example
+// Make sure that the input is valid. For this value, valid ranges are 1-10 and 15-20
+if((input >= 1 && input <= 10) &&
+   (input >= 15 && input <= 20))
+   {
+      // Do something for valid case
+   }
+else
+   {
+      // Do something for invalid case
+   }
+In order for the code to enter the valid case, the number must be between 1 and 10 and be 
+between 15 and 20. If a number is between 1 and 10, how can it possibly be between 15 
+and 20 as well? Seems unlikely, doesn’t it? This is a typical logical error.
+Coding errors
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+219
+A coding error is a simple problem in writing the code. IT can be a failure to check error 
+returns, a failure to check for certain valid conditions, or a failure to take into account 
+other parts of the system. Yet another form of a coding error is incorrect parameter 
+passing and invalid return type coercion.
+Symptoms
+ Unexpected errors in black box testing.
+ The errors that unexpectedly occur are usually caused by coding errors.
+ Compiler warnings.
+ Coding errors are usually caused by lack of attention to details.
+Example
+In the following example, a function accepts an input integer and converts it into a string 
+that contains that integer in its word representation.
+void convertToString(int InInteger,
+       char* OutString, int* OutLength)
+{
+   switch(InInteger){
+      case 1: OutString = "One";OutLength = 3;
+                  break;
+      case 2: OutString = "Two";OutLength = 3;
+                  break;
+      case 3: OutString = "Three";OutLength = 5;
+                  break;
+      case 4: OutString = "Four";OutLength = 4;
+                  break;
+      case 5: OutString = "Five";OutLength = 4;
+                  break;
+      case 6: OutString = "Six";OutLength = 3;
+                  break;
+      case 7: OutString = "Seven";OutLength = 5;
+                  break;
+      case 8: OutString = "Eight";OutLength = 5;
+                  break;
+      case 9: OutString = "Nine";OutLength = 4;
+                  break;
+      }
+}
+There are a few things to notice in the preceding code. The ConvertToString function 
+does not handle all cases of inputs, which becomes very obvious you pass a zero value. 
+Worse, the function does not initialize the output variables, leaving them at whatever they 
+happened to be when they came into the function. This isn’t a problem for the output 
+string, necessarily, but it will become a serious issue for the output length. 
+Memory over-runs
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+220
+a memory overrun occurs when you use memory that does not belong to you. This can be 
+caused by overstepping an array boundary or by copying a string that is too big for the 
+block of memory it is defined to hold. Memory overruns were once extremely common in 
+the programming world because of the inability to tell what the actual size of something 
+really was.
+Symptoms
+ Program crashes quite regularly after a given routine is called, that routine should 
+be examined for a possible overrun condition.
+ If the routine in question does not appear to have any such problem the most 
+likely cause is that another routine, called in the prior sequence, has already 
+trashed variables or memory blocks.
+ Checking the trace log of the called routines leading up to one with the problem 
+will often show up the error.
+Example
+This particular example shows not only a memory overrun, but also how most 
+programmers “fix” problems in an application. The ZeroArray function steps all over the 
+array boundaries by initializing 100 separate entries. The problem is that that particular 
+array only has 50 slots available in its allocation. What happens at that point is that the 
+function goes past the end of the array and starts to walk on things beyond its control.
+const kMaxEntries = 50;
+int gArray[kMaxEntries];
+char szDummyBuffer[256];
+int nState = 10;
+int ZeroArray (int *pArray)
+{
+   for (inti=0;i<100;++i)
+      pArray[i] = 0;
+}
+Loop Errors
+ Loop errors break down into several different subtypes. 
+ They occur around a loop construct in a program.
+ Infinite loops, off-by-one loops, and improperly exited loops.
+Symptoms
+ If your program simply locks up, repeatedly displays the same data over and over, 
+or infinitely displays the same message box, you should immediately suspect an 
+infinite loop error.
+ Off-by-one loop errors are quite often seen in processes that perform calculations.
+ If a hand calculation shows that the total or final sum is incorrect by the last data 
+point, you can quickly surmise that an off-by-one loop error is to blame.
+ Likewise, if you were using graphics software and saw all of the points on the 
+screen, but the last two were unconnected, you would suspect an off-by-one error.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+221
+ Watching for a process that terminates unexpectedly when it should have 
+continued.
+Example
+bool doneFlag;
+doneFlag = false;
+while(!doneFlag){
+   ...
+   if( impossibleCondition )
+      doneFlag = true;
+}
+The preceding code fragment contains an indirect looping error such that the loop will 
+continue until the impossibleCondition becomes true which is impossible to happen.
+int anArray[50];
+int i;
+i = 50;
+while(i >= 0){
+   anArray[i] = 0;
+   i = i - 1;
+}
+In this example, the programmer was trying to be smart. He worked his way backward 
+though the array, assuming that this way there would be no chance of an error. Of course, 
+if you examine the loop, you will find that it performed 51 times. There are only fifty 
+elements in the array. This will certainly lead to a problem later on in the program, if it 
+doesn’t first trigger an immediate error from the system.
+int nIndex = 0;
+for(int i=0; i<kMaxIterations; ++i)
+{
+   while (nIndex < 20)
+   {
+      ComputeSomething(i*20 + nIndex);
+      nIndex ++;
+   }
+}
+The final situation is an improper exit condition for a loop. This is most easily illustrated 
+using a set of nested loops. In the above example, we are trying to compute something 
+within the inner loop for some number of iterations. The code appears to do what we said 
+it should do. It computes whatever it is we are computing in the inner loop for each 
+iteration of the outer loop, 20 times. The problem, however, is that the exit condition 
+simply says that nIndex should be less than 20. The first time through the outer loop, this 
+variable will become 21, and the inner loop will exit. This is correct, and exactly the way 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+222
+you would expect this to happen. The problem, however, is that the next time through the 
+loop, the inner loop will not be executed at all. 
+Pointer errors
+ A pointer error is any case where something is being used as an indirect pointer to 
+another item.
+ Uninitialized pointers: These are pointers that are used to point at something, but 
+we fail to ever assign them something to point at.
+ Deleted pointers, which continue to be used.
+ An Invalid pointer is something that is pointing to a valid block of memory, but 
+that memory does not contain the data you expect it to.
+Symptoms
+ The program usually crashes or behaves in an unpredictable and baffling way.
+ You will generally observe stack corruptions, failure to allocate memory, and odd 
+changing of variable values.
+ Changing a single line of code can change where the problem occurs.
+ If the problem "goes away" when you place a print statement or new variable into 
+the code that you suspect contains the problem.
+Example
+Let’s take a look at one of the most common forms of the pointer error, using a pointer 
+after it has been deleted. As you can see by the following example, it is not always clear 
+when you are doing this incorrectly:
+void cleanup_function(char *ptr)
+{
+   SaveToDisk(ptr);
+   delete ptr;
+}
+int func()
+{
+   char *s = new char[80];
+   cleanup_function(s);
+   delete s;
+}
+In this example, the programmer meant to be neat and tidy. He probably wrote the code 
+originally to allocate the pointer at the top of this function, and then by habit put in a 
+deallocation at the bottom of the function. This is, after all, good programming practice to 
+avoid memory leaks. The problem is introduced with th3e cleanup_function routine. This 
+function was probably written at a later time by another developer and might have been 
+used to ensure that all allocated pointers were stored to the permanent drive and then 
+freed up to avoid any possible leaks. In fact, the code in question comes from a set of 
+functions that was reused from a memory pool system that saved its data to disk before 
+destroying the pointer, so that another pointer could be retrieved from the persistent pool. 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+223
+The problem is, the reuse did not take into account the existing system. This problem is 
+common when reusing only parts of a system.
+When the second delete occurs at the bottom of func(), the results are unpredictable. At 
+best, the delete function recognizes that this pointer has been deleted already and doesn’t 
+do anything. At worst, memory is corrupted and you are left with a memory crash 
+somewhat later in the program, which will be very difficult to find and fix.
+Boolean bugs
+Boolean bugs occur because the mathematical precision of Boolean algebra has virtually 
+nothing to do with equivalent English words.
+When we say "and", we really mean the boolean "or" and vice versa.
+Symptoms
+ When the program does exactly the opposite of what you expect it to. For 
+example, you might have thought you needed to select only one entry from a list 
+in order to proceed. Instead, the program will not continue until you select more 
+than one. Worse, it keeps telling you to select only one value.
+ For true/false problems, you will usually see some sort of debug output indicating 
+an error in a function, only to see the calling function proceed as though the 
+problem had not occurred.
+Examples
+The following code contains a simple example of a function that returns a counter-
+intuitive Boolean value and shows how that value leads to problems in the rest of the 
+application code. This case performs an action and indicates to the user whether or not 
+the action succeeded.
+int DoSomeAction(int InputNum)
+{
+   if(InputNum < 1 || InputNum  > 10)
+         DoSomeAction = 0;
+   else 
+   {
+      PerformTheAction(InputNum);
+      DoSomeAction = NumberOfAction + 1;
+      NumberOfAction = NumberOfAction + 1;
+   }
+   return DoSomeAction;
+}
+After looking at the function, ask yourself this – What is the return value in the case of 
+success? What would it be in the case of failure? How would you know this by simply 
+glancing at the function declaration?
+int Value;
+int Ret;
+Value = 11;
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+224
+Ret = DoSomeAction(Value);
+if(Ret)
+   cout <<Error in DoSomeAction<<;
+If you were debugging this application, you might start out by wondering why it didn’t 
+work. Further investigation would show that the error statement is never triggered in spite 
+of the fact that the routine did, in fact, encounter an error.. Why did this happen? It 
+happened because the routine didn’t return nonzero value for failure, it returned nonzero 
+for success. This Boolean value was not intuitive given the condition of the function and 
+led to a poor assumption by the programmer who wrote the code that used it.

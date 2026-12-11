@@ -1,0 +1,152 @@
+Lecture No. 369
+Software Verification and Validation
+11.1 Software Testing
+To understand the concept of software testing correctly, we need to understand a few 
+related concepts.
+Software verification and validation
+Verification and validation are the processes in which we check a product against its 
+specifications and the expectations of the users who will be using it. According to a 
+known software engineering expert Berry Boehm, verification and validation are
+Verification
+ Does the product meet system specifications?
+ Have you built the product right?
+Validation
+ Does the product meet user expectations?
+ Have you built the right product?
+It is possible that a software application may fulfill its specifications but it may deviate 
+from users expectations or their desired behavior. That means, software is verified but not 
+validated. How is it possible? It is possible because during the requirements engineering 
+phase, user needs might not have been captured precisely or the analyst might have 
+missed a major stakeholder in the analysis. Therefore, it is important to verify as well as 
+validate the software product.
+11.2 Defect
+The second major and a very important concept is Defect. A defect is a variance from a 
+desired product attribute. These attributes may involve system specifications well as user 
+expectation. Anything that may cause customer dissatisfaction, is a defect. Whether these 
+defects are in system specifications or in the software products, it is essential to point 
+these out and fix.
+Therefore software defect is that phenomenon in which software deviates from its 
+expected behavior. This is non-compliance from the expected behavior with respect to 
+written specifications or the stakeholder needs.
+Software and Defect
+Software and defects go side by side in the software development life cycle. According to 
+a famous saying by Haliburton, Death and taxes are inevitable. According to Kernighan: 
+Death, taxes, and bugs are the only certainties in the life of a programmer. Software and 
+defects cannot be separated, however, it is important to learn how discovering defects at 
+an appropriate stage improves the software quality. Therefore, software application needs 
+to be verified as well as validated for a successful deployment.
+Software Testing
+With these concepts, we are in a position to define software testing. Software testing is 
+the process of examining the software product against its requirements. Thus it is a 
+process that involves verification of product with respect to its written requirements and 
+conformance of requirements with user needs. From another perspective, software testing 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+193
+is the process of executing software product on test data and examining its output vis-à-
+vis the documented behavior.
+Software testing objective
+ The correct approach to testing a scientific theory is not to try to verify it, but to 
+seek to refute the theory. That is to prove that it has errors. (Popper 1965)
+ The goal of testing is to expose latent defects in a software system before it is put 
+to use.
+ A software tester tries to break the system. The objective is to show the presence 
+of a defect not the absence of it.
+ Testing cannot show the absence of a defect. It only increases your confidence in 
+the software.
+ This is because exhaustive testing of software is not possible – it is simply too
+expansive and needs virtually infinite resources.
+Successful Test
+From the following sayings, a successful test can be defined
+“If you think your task is to find problems then you will look harder for them than if you 
+think your task is to verify that the program has none” – Myers 1979.
+“A test is said to be successful if it discovers an error” – doctor’s analogy. 
+The success of a test depends upon the ability to discover a bug not in the ability to prove 
+that the software does not have one. As, it is impossible to check all the different 
+scenarios of a software application, however, we can apply techniques that can discover 
+potential bugs from the application. Thus a test that helps in discovering a bug is a 
+successful test. In software testing phase, our emphasis is on discovering all the major 
+bugs that can be identified by running certain test scenarios. However it is important to 
+keep in mind that testing activity has certain limitations.
+Limitations of testing
+With the help of the following example, we shall see how difficult it may become to 
+discover a defect from a software application.
+Example (adapted from Backhouse)
+This is a function that compares two strings of characters stored in an array for equality. 
+The tester who has to test this function has devised the following test cases in which 
+different combinations of inputs are tried and their expected behavior is documented. 
+From the look of this table, it seems that almost all major combinations of inputs have 
+been documented.
+Inputs and Expected Outputs
+A b Expected result
+“cat” “dog” False
+“” “” True
+“hen” “hen” True
+“hen” “heN” False
+“ ” “” False
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+194
+“” “ball” False
+“cat” “” False
+“HEN” “hen” False
+“rat” “door” False
+“  ” “  ” True
+Results of testing
+The tester runs all the above-mentioned test cases and function returns the same results as 
+expected. But it is still not correct. What can be a problem To analyze the problem, lets 
+look at the code of this string equal routine
+Code of the Function
+bool isStringsEqual(char a[], char b[])
+{
+    bool result;
+    if (strlen(a) != strlen(b))
+        result = false;
+    else {
+        for (int i =0; i < strlen(a); i++)
+            if (a[i] == b[i])
+                result = true;
+            else result = false;
+    }
+    return result;
+}
+Analysis of the code
+It passes all the designated tests but fails for two different strings of same length 
+ending with the same character. For example, “cut” and “rat” would results in true 
+which is not correct.
+The above-mentioned defect signifies a clear limitation of the testing process in 
+discovering a defect which is not very frequent. However, it should be noted from this 
+example that a tester cannot generate all possible combinations of test cases to test 
+an application as the number of scenarios may become exhaustive. 
+Testing limitations 
+ In order to prove that a formula or hypothesis is incorrect all you have to do to 
+show only one example in which you prove that the formula or theorem is not 
+working.
+ On the other hand, million of examples can be developed to support the 
+hypothesis but this will not prove that it is correct.
+ These examples only help you in coming up with a hypothesis but they are not 
+proves by themselves and they only enhance your comfort level in that particular 
+hypothesis or in this particular case, in your piece of software.
+ You cannot test a program completely because:
+o the domain of the possible inputs is too large to test.
+o there are too many possible paths through the program to test.
+ According to Discrete Mathematics
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+195
+o To prove that a formula or hypothesis is incorrect you have to show only 
+one example.
+o To prove that it is correct any numbers of examples are insufficient. You 
+have to give a formal proof of its correctness.
+11.3 Test Cases and Test Data
+In order to test a software application, it is necessary to generate test cases and test data 
+which is used in the application. Test cases correspond to application functionality such 
+that the tester writes down steps which should be followed to achieve certain 
+functionality. Thus a test case involves
+ Input and output specification plus a statement of the function under test.
+ Steps to perform the function
+ Expected results that the software application produces
+However, test data includes inputs that have been devised to test the system.

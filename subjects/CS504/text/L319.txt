@@ -1,0 +1,111 @@
+Lecture No. 319
+Coding Style Guidelines (Continued) 
+In the switch statement, cases should always end with a break. A tricky sequence of fall-
+through code like the one below causes more trouble than being helpful. 
+switch(c) {
+case ‘-’ : sign = -1;
+case ‘+’ : c = getchar();
+case ‘.’ : break;
+default : if (! isdigit(c))
+                 return 0;
+}
+This code is cryptic and difficult to read. It is much better to explicitly write what is 
+happening, even at the cost of duplication. 
+switch(c) {
+case ‘-’:    sign = -1;
+ c = getchar();
+ break;
+case ‘+’:    c = getchar();
+ break;
+case ‘.’:    break;
+default:     if (! isdigit(c))
+     return 0;
+ break;
+}
+It would even be better if such code is written using the if statement as shown below.
+if (c == ‘-’) {
+sign = -1;
+c = getchar();
+} 
+else if (c == ‘+’) {
+c = getchar();
+} 
+else if (c != ‘.’ && !isdigit(c)) {
+return 0;
+}
+Switch Statement 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+168
+Magic Numbers
+Consider the following code segment:
+fac = lim / 20;
+if (fac < 1)
+fac = 1;
+for (i =0, col = 0; i < 27; i++, j++) {
+col += 3;
+k = 21 – (let[i] /fac);
+star = (let[i] == 0) ? ‘ ’ : ‘*’;
+for (j = k; j < 22; j++)
+draw(j, col, star);
+}
+draw(23, 1, ‘ ’);
+for (i=‘A’; i <= ‘Z’; i++)
+cout << i;
+Can you tell by reading the code what is meant by the numbers 20, 27, 3, 21, 22, and 23. 
+These are constant that mean something but they do not give any indication of their 
+importance or derivation, making the program hard to understand and modify. To a 
+reader they work like magic and hence are called magic numbers. Any number (even 0 or 
+1) used in the code is a magic number. It should rather have a name of its own that can be 
+used in the program instead of the number. 
+The difference would be evident if we look at the code segment below that achieves the 
+same purpose as the code above. 
+enum {
+MINROW = 1,
+MINCOL = 1,
+MAXROW = 24,
+MAXCOL = 80,
+LABELROW = 1,
+NLET = 26,
+HEIGHT = MAXROW –4,
+WIDTH = (MAXCOL-1) / NLET
+};
+fac = (lim+HEIGHT-1) /HEIGHT;
+if (fac < 1)
+fac = 1;
+for (i =0; i < NLET; i++) {
+if (let[i] == 0)
+continue;
+for (j = HEIGHT – let[i] / fac; j < HEIGHT; j++)
+draw(j-1 + LABELROW,
+         (i+1)*WIDTH, ‘*’);
+}
+draw(MAXROW-1, MINCOL+1, ‘ ’);
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+169
+for (i=‘A’; i <= ‘Z’; i++)
+cout << i;
+Use (or abuse) of Zero
+The number 0 is the most abused symbol in programs written in C or C++. One can 
+easily find code segment that 0 in a fashion similar to the examples below in almost every 
+C/C++ program.
+flag = 0; // flag is boolean
+str = 0; // str is string
+name[i] = 0; // name is char array
+x = 0; // x is floating pt 
+i = 0; // i is integer
+This is a legacy of old style C programming. It is much better to use symbols to explicitly 
+indicate the intent of the statement. It is easy to see that the following code is more in line 
+with the self-documentation philosophy than the code above.
+flag = false;
+str = NULL;
+name[i] = ‘\0’;
+x = 0.0;
+i = 0;
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+170

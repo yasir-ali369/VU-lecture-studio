@@ -1,0 +1,210 @@
+Lecture No. 329
+10.9 Clarity through modularity 
+As mentioned earlier, abstraction and encapsulation are two important tools that can help 
+in managing and mastering the complexity of a program. We also discussed that the size 
+of individual functions plays a significant role in making the program easy or difficult to 
+understand. In general, as the function becomes longer in size, it becomes more difficult 
+to understand. Modularity is a tool that can help us in reducing the size of individual 
+functions, making them more readable. As an example, consider the following selection 
+sort function.
+void selectionSort(int a[], int size)
+{
+int i, j;
+int temp;
+int min;
+for (i = 0; i < size-1; i++){
+min = i;
+for (j = i+1; j < size; j++){
+if (a[j] < a[min])
+min = j;
+}
+temp = a[i];
+a[i] = a[min];
+a[min] = temp;
+}
+}
+Although it is not very long but we can still improve its readability by breaking it into 
+small functions to perform the logical steps. The modified code is written below:
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+171
+void swap(int &x, int &y)
+{
+int temp;
+temp = x;
+x = y;
+y = temp;
+}
+int minimum(int a[], int from, int to)
+{
+int i;
+int min;
+min = a[from];
+for (i = from; i <= to; i++){
+if (a[i] < a[min])
+min = i;
+}
+return min;
+}
+void selectionSort(int a[], int size)
+{
+int min;
+int i;
+for (i = 0; i < size; i++){
+min = minimum(a, i, size –1);
+swap(a[i], a[min]);
+}
+}
+It is easy to see that the new selectionSort function is much more readable. The logical 
+steps have been abstracted out into the two functions namely, minimum and swap. This 
+code is not only shorter but also as a by product we now have two functions (minimum 
+and swap) that can be reused.
+Reusability is one of the prime reasons to make functions but is not the only reason. 
+Modularity is of equal concern (if not more) and a function should be broken into smaller 
+pieces, even if those pieces are not reused. As an example, let us consider the quickSort 
+algorithm below.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+172
+void quickSort(int a[], int left, int right)
+{
+int i, j;
+int pivot;
+int temp;
+int mid = (left + right)/2;
+if (left < right){
+i = left - 1;
+j = right + 1;
+pivot = a[mid];
+do {
+do i++; while (a[i] < pivot);
+do j--; while (a[i] < pivot);
+if (i<j){
+temp = a[i];
+a[i] = a[j];
+a[j] = temp;
+}
+} while (i < j);
+temp = a[left];
+a[left] = a[j];
+a[j] = temp;
+quickSort(a, left, j);
+quickSort(a, j+1, right);
+}
+This is actually a very simple algorithm but students find it very difficult to remember. If 
+is broken in logical steps as shown below, it becomes trivial.
+void quickSort(int a[], int left, int right)
+{
+int p;
+if (left < right){
+p = partition(a, left, right);
+quickSort(a, left, p-1);
+quickSort(a, p+1, right);
+}
+}
+int partition(int a[], int left, int right)
+{
+int i; j;
+int pivot;
+i = left + 1;
+j = right;
+pivot = a[left];
+while(i < right && a[i] < pivot) i++;
+while(j > left && a[j] >= pivot) j++;
+if(i < j) 
+swap(a[i], a[j]);
+swap(a[left], a[j]);
+return j;
+}
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+173
+10.10 Short circuiting || and &&
+The logical and operator, &&, and logical or operators, ||, are special due to the C/C++ 
+short circuiting rule, i.e. a || b and a && b are short circuit evaluated.  That is, logical 
+expressions are evaluated left to right and evaluation stops as soon as the final truth value 
+can be determined. 
+Short-circuiting is a very useful tool. It can be used where one boolean expression can be 
+placed first to “guard” a potentially unsafe operation in a second boolean expression. 
+Also, time is saved in evaluation of complex expressions using operators || and &&. 
+However, a number of issues arise if proper attention is not paid.
+Let us look at the following code segment taken from a commercially developed software 
+for a large international bank:
+struct Node {
+int data;
+Node * next;
+};
+Node *ptr;
+...
+while (ptr->data < myData && ptr != NULL){
+// do something here
+}
+What’s wrong with this code? 
+The second part of condition, ptr != NULL, is supposed to be the guard. That is, if the 
+value of the pointer is NULL, then the control should not enter the body of the while loop 
+otherwise, it should check whether ptr->data < myData or not and then proceed 
+accordingly. When the guard is misplaced, if the pointer is NULL then the program will 
+crash because it is illegal to access a component of a non-existent object. This code is 
+rewritten as follows. This time the short-circuiting helps in achieving the desired 
+objective which would have been a little difficult to code without such help. 
+while (ptr != NULL && ptr->data < myData){
+// do something here
+}
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+174
+10.11 Operand Evaluation Order and Side Effects
+A side effect of a function occurs when the function, besides returning a value, changes 
+either one of its parameters or a variable declared outside the function but is accessible to 
+it. That is, a side effect is caused by an operation that may return an explicit result but it 
+may also modify the values stored in other data objects. Side effects are a major source of 
+programming errors and they make things difficult during maintenance or debugging 
+activities. Many languages do not specify the function evaluation order in a single 
+statement. This combined with side effects causes major problems. As an example, 
+consider the following statement:
+c = f1(a) + f2(b);
+The question is, which function (f1 or f2) will be evaluated first as the C/C++ language 
+does not specify the evaluation order and the implementer (compiler writer) is free to 
+choose one order or the other. The question is: does it matter?
+To understand this, let’s look at the definition of f1 and f2.
+int f1(int &x)
+{
+x = x * 2;
+return x + 1;
+}
+int f2(int &y)
+{
+y = y / 2;
+return y - 1;
+}
+In this case both f1 and f2 have side effects as they both are doing two things - changing 
+the value of the parameter and changing the value at the caller side. Now if  we have the 
+following code segment, 
+a = 3;
+b = 4;
+c = f1(a) + f2(b);
+then the value of a, b, and c would be as follows:
+a = 6
+b = 2
+c = 8
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+175
+So far there seem to be any problem. But let us now consider the following statement:
+c = f1(a) + f2(a);
+What will be the value of a and c after this statement? 
+If f1 is evaluated before f2 then we have the following values:
+a = 3
+c = 9 // 7 + 2 
+On the other hand, if f2 is evaluated before f1 then, we get totally different results.
+a = 2
+c = 3 // 3 + 0 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+176

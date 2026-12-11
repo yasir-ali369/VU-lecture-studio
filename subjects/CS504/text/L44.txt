@@ -1,0 +1,128 @@
+Lecture No. 44
+12.7 Holistic approach
+Holistic means
+ Emphasizing the importance of the whole and the interdependence of its parts.
+ Concerned with wholes rather than analysis or separation into parts
+What this meant is that a holistic approach focuses on the entire system rather than 
+whatever piece appears to be broken. Holistic medicine, for example, concerns itself with 
+the state of the body as a whole, not the disease that is currently attacking it. Similarly, 
+programmers and debuggers must understand that you cannot treat the symptoms of a 
+problem, you must focus on the application system as a whole.
+Now that you understand what holistic means, how do you apply holistic concepts to 
+debugging the software programs and procedures? Let’s start by thinking about what 
+emphasizing the whole over the individual pieces means in debugging. When you are 
+debugging an application, you often simply look at the problem reported by the user and 
+how you can make that problem go away. 
+As a simple example, consider the case where the program mysteriously crashes at a 
+particular point in the code each and every time the program is run. The point at which 
+the code crashes makes no sense at all. For example, in C++, you might have a member 
+function of a class that reads:
+void SetX(int X)
+{
+   mX = X;
+}
+The program always crashes on the line that assigns X to the member variable mX(mX = 
+X). Looking at this code snippet, we see very few valid ways in which the program could 
+be encountering a problem at this point. Oddly, we might discover that inserting a 
+message statement makes the problem stop occurring when the indicated steps are 
+followed for reproducing the problem. Is the problem fixed?
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+225
+Most experienced programmers, managers, or debuggers would say that the problem is 
+not fixed, although few could tell you exactly why that is the case. The fact is, in this 
+case, we are directly treating the symptoms (the program crashing) rather than looking 
+into the actual problem and ignoring the overall problem is endemic in our industry.
+12.8 The debugging process
+In normal circumstances, you will have a user description of the problem. This 
+description might have been given to you directly by the user, or it might have been
+gathered by a customer support person or other no technical person, In any event, this 
+data has to be considered suspiciously until you can get a first hand description of what 
+really happened. First hand accounts of the problem are always useful, so be sure to write 
+down exactly what you are told. That way, you can compare several accounts of the same 
+problem and look for similarities. Consider, for example, the following accounts of a 
+reported bug in a system:
+1. "I started by trying to setup a Favorites list. I first went to the home page. Then, I 
+selected Favorites from the menu on the right. I scrolled down to the third entry and 
+pressed Enter on the keyboard. Then I moved to the fourth entry on the submenu and 
+clicked it with the mouse. Finally, I entered my name as Irving, clicked  on OK, and 
+the program crashed."
+2. "I went to the programming menu and selected the New menu option. I then clicked 
+on the Create Object menu entry and entered the name HouseObject for the object 
+name field. Then I clicked OK, and the program crashed."
+3. "I selected the New Project menu option, and then clicked on the icon that looks like 
+a Gear. I entered the name Rudolph for the project name, and then clicked OK. The 
+program crashed."
+ After all, they appear to relate to three different sections of the program.
+Most people, when reporting bugs, focus on what they think was the important 
+step in the process.
+ Filter out the unimportant information and see what each case really has in 
+common.
+First, each user clicked on the OK button to finalize the process, and the program 
+crashed.
+ It might seem likely, therefore, that the program OK handler contains a fatal flaw.
+ A bit of experimentation will show whether this is the case or not.
+ When we examine the statements of the witnesses, we notice that each was 
+working with a menu.
+ We can see that each person used both the keyboard and the mouse to select from 
+the menus before clicking the OK button.
+"I selected Favorites from the menu on the right. I scrolled down to the third entry and 
+pressed Enter on the keyboard. Then I moved to the fourth entry on the submenu and 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+226
+clicked it with the mouse."
+"... selected the New menu option. I then clicked on the Create Object menu entry ..."
+"I selected the New Project menu option, and then clicked on the icon that looks ..."
+ We can infer, therefore, that the user in this case used both the keyboard and 
+mouse.
+The next logical place to look is in the menu handler to see whether it deals with 
+mouse and keyboard entries differently.
+ The final clue is in the third entry, where the user did not select anything from the 
+menu with the mouse, but instead clicked on an icon.
+ While looking at the code, I would try to see what happens when the program 
+deals with a combination of  keyboard and menu entry.
+ It is likely, given the user discussion, that you will find the root of the problem in 
+this area.
+ After finding such a common bug, it is likely that the fix will repair a whole lot of 
+problems at once
+ This is a debugger's dream.
+Good clues, Easy Bugs
+Get A Stack Trace
+In the debugging process a stack trace is a very useful tool. 
+Following stack trace information may help in debugging process.
+ Source line numbers in stack trace is the single, most useful piece of debugging 
+information.
+ After that, values of arguments are important
+o Are the values improbable (zero, very large, negative, character strings 
+with non-alphabetic characters?
+ Debuggers can be used to display values of local or global variables.
+o These give additional information about what went wrong.
+Non-reproducible bugs
+ Bugs that won't "stand still" (almost random) are the most difficult to deal with.
+ Randomness itself, however, is information.
+ Are all variables initialized? (random data in variables could affect output).
+ Does bug disappeared when debugging code is inserted? Memory allocation 
+(malloc) problems are probably a culprit.
+ Is the crash site far away from anything that could be wrong? 
+ Check for dangling pointers.
+Example
+char *msg(int n, char *s)
+{
+   char buf[100];
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+227
+   sprintf(buf, "error %d: %s\n", 
+              n, s);
+   return buf;
+}
+...
+p = msg(20, "Output values");
+...
+q = msg(30, "Input values");
+...
+printf("%s\n",p);

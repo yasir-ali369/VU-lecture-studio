@@ -1,0 +1,189 @@
+Lecture No. 39
+White box testing 
+As described in the section above, in white box testing we test the structure of the 
+program. In this technique the test cases are written in a manner to cover different 
+possibilities in code. Below are described three coverage schemes.
+Coverage
+ Statement Coverage: In this scheme, statements of the code are tested for a 
+successful test that checks all the statements lying on the path of a successful 
+scenario.
+ Branch Coverage: In this scheme, all the possible branches of decision structures 
+are tested. Therefore, sequences of statements following a decision are tested.
+ Path Coverage: In path coverage, all possible paths of a program from input 
+instruction to the output instruction are tested. An exhaustive list of test cases is 
+generated and tested against the code.
+White Box Testing Example
+With the help of the following example, we shall see how many test cases are generated 
+for each type of coverage schemes.
+sorted = false;
+while (!sorted) { //1
+    sorted = true;
+    for (i=0; i < N-1; i++) { //2
+        if a[i] > a[i+1] { 
+            swap(a[i], a[i+1]); //3
+            sorted = false;
+        } //4
+    }         //5
+}         //6
+1
+2
+3
+4
+6
+5
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+203
+Statement coverage:
+ a=1,b=1
+ If a==b then statement 2, statement 3
+Branch coverage
+ Statement 1: two braches 1-2, 1-3
+ Test case 1: if a =1, b=1 then statement 2
+ Test case 2: if a=1,b=2: then statement 3
+Path coverage
+Same as branch testing
+Paths in a program containing loops
+Now we shall apply the path coverage scheme on a piece of code that contains a loop 
+statement and see how many test cases can possibly be developed.
+Paths
+The following is an analysis of the above-mentioned code and the flow diagram. It 
+determines the number of paths against different iterations of the loop. 
+ N = 0: If the control does not enter into the loop then only one path will be 
+traversed. It is 1-5. 
+ N=1: Two different paths can possibly be traversed (depending on condition).
+o 1-2-4-1-5
+o 1-3-4-1-5
+ N=2: Four possible paths can be traversed.
+o 1-2-4-1-2-4-1-5
+o 1-2-4-1-3-4-1-5
+for (i = 0; i < N; i++) {         //1
+if (condition1)
+// do something here //2
+else
+// do something here //3
+// something here         //4
+}
+                //5
+1
+2
+4
+3
+5
+if (a = = b)              //1
+ c = d;              //2
+a++;              //3
+1
+2
+3
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+204
+o 1-3-4-1-2-4-1-5
+o 1-3-4-1-3-4-1-5
+ Generalizing the relation between loop variable N and the number of possible 
+paths, for the value of N, 2N paths are possible
+o Thus if N = 20 it means more then 1 million paths are possible.
+Flow graph of a hypothetical program
+Following is a flow graph of a hypothetical program whose structure is such that it 
+consists of two loops, one embedded in the other. Left side of the diagram signifies the 
+loops where inner loop seem to be containing two if statements. Second loop has a branch 
+and then program finishes.
+Simple graph contains 1852 paths with each loop not iterated more than twice
+Thus, the number of paths in a program that contains loops tends to infinity. It is 
+impossible to conduct exhaustive testing of a program that may consist of infinite number 
+of test cases. The question arises, how many test cases need to be executed in order to test 
+all the major scenarios in the code at least once? The answer is, calculate the cyclomatic 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+205
+complexity of the code. This will give us a number that corresponds to the total number 
+of test cases that need to be generated in order to test all the statements and branches in 
+the code at least once.
+Cyclomatic complexity
+The concept of cyclomatic complexity is extremely useful in white box testing when 
+analyzing the relative complexity of the program to be tested.  It revolves around 
+independent paths in a program which is any path through the program (from start to end) 
+that introduces at least one new set of processing statements or a new condition. An 
+independent path covers statements and branches of the code.
+Cyclomatic complexity is a quantitative measure of the logical complexity of a program. 
+It defines number of independent paths in the basis set of a program. It provides an upper 
+bound for the number of tests that must be conducted to ensure that all statements and 
+branches have been executed at least once.
+Cyclomatic Complexity, V(G), for a flow graph G is defined as:
+V(G) = E - N + 2
+Where E is the number of edges and N is the number of nodes in the flow graph G. 
+Cyclomatic complexity provides us with an upper bound for the number of independent 
+paths that comprise the basis set.
+Cyclomatic Complexity of a Sort Procedure
+Following is the same bubble sort program that we discussed above. This time we shall 
+calculate its cyclomatic complexity and see how many test cases are needed to test this 
+function.
+Cyclomatic complexity
+ Number of edges = 8
+ Number of nodes = 6
+ C(G) = 8-6+2 = 4
+Paths to be tested
+ Path1: 1-6
+Sorted = FALSE;
+while (!sorted) { //1
+    sorted = TRUE;
+    for (i=0; i < N-1; i++) { //2
+        if a[i] > a[i+1] { 
+            swap(a[i], a[i+1]); //3
+            sorted = FALSE;
+        } //4
+    }           //5
+}          //6 5
+1
+2
+3
+4
+6
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+206
+ Path2: 1-2-3-4-5-1-6
+ Path3: 1-2-4-5-1-6
+ Path4: 1-2-4-2-3-4-5-6-1
+Infeasible paths
+Infeasible path is a path through a program which is never traversed for any input data.
+Example
+In the above-mentioned example, there are two infeasible paths that will never be 
+traversed. 
+ Path1: 1-2-3-4-5
+ Path2: 1-3-5
+A good programming practice is such that minimize infeasible paths to zero. It will 
+reduce the number of test cases that need to be generated in order to test the application. 
+How can we minimize infeasible paths, by simply using else part with the if statement 
+and avoid program statements as given above.
+Modified code segment
+Infeasible paths can be analyzed and fixed.
+There are no infeasible paths now! 
+if (a == b)                  //1
+c = c-1;                  //2
+if (a != b)                   //3
+c = c+1;          //4
+                  //5
+1
+2
+3
+4
+5
+if (a == b) //1
+c = c-1; //2
+else
+c = c+1; //3
+         //4
+1
+2
+4
+3
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+207

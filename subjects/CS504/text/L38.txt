@@ -1,0 +1,113 @@
+Lecture No. 38
+Equivalence Classes or Equivalence Partitioning
+Two tests are considered to be equivalent if it is believed that:
+ if one discovers a defect, the other probably will too, and
+ if one does not discover a defect, the other probably won’t either.
+Equivalence classes help you in designing test cases to test the system effectively and 
+efficiently. One should have reasons to believe that the test cases are equivalent. As for 
+this purpose, one would need to understand the system and see in how many partitions it 
+can be divided. These partitions should be devised such that a clear distinction should be 
+marked. Test cases written for one partition should not yield the same results when run 
+for the second partition as otherwise these two partitions should become one. However, 
+finding equivalence classes is a subjective process, as two people analyzing a program 
+will probably come up with different sets of equivalence classes .
+Equivalence partitioning guidelines 
+ Organize your equivalence classes. Write them in some order, use some template, 
+sequence, or group them based on their similarities or distinctions. These 
+partitions can be hierarchical or organized in any other manner.
+ Boundary conditions: determine boundary conditions. For example, adding in an 
+empty linked list, adding after the last element, adding before the first element, 
+etc.
+ You should not forget invalid inputs that a user can give to a system. For 
+example, widgets on a GUI, numeric instead of alphabets, etc.
+Equivalence partitioning example
+In the following example, we shall see how equivalence partitions can be developed for a 
+string matching function.
+String matching
+Organization
+For equivalence partitions, we divide the problem in two obvious categories of equal 
+strings and the other one for unequal strings. Within these equivalent partitions, further 
+partitioning is done. Following is the description of the equivalence partitions and their 
+test cases
+Test cases for equivalence partitions
+Equal
+ Two equal strings of arbitrary length
+o All lower case “cat” “cat”
+o All upper case “CAT” “CAT”
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+200
+o Mixed case “Cat” “Cat”
+o Numeric values “123” “123”
+o Two strings with blanks only “   ” “   ”
+o Numeric and character mixed “Cat1” “Cat1”
+o Strings with special characters “Cat#1” “Cat#1”
+ Two NULL strings “”  “”
+Unequal Strings
+ Two different equal strings of arbitrary length
+o Two strings with different length “cat” “mouse”
+o Two strings of same length  “cat” “dog”
+ Check for case sensitivity
+o Same strings with different characters capitalized
+“Cat” “caT”
+ One string is empty
+o First is NULL “” “cat”
+o Second is NULL “cat” “”
+11.10 Basis Code Structures
+For structural testing it is important to know about basic coding structures. There are four 
+basic coding structures sequence, if statement, case statement, and while loop. These four 
+basic structures can be used to express any type of code.
+Flow graph notation
+In analysis and design, you have already seen the flow graph notation. This is used to 
+describe flow of data or control in an application. However, we do not use flow graphs to 
+describe decisions. That is, how a branch is taken is not shown in flow graphs.
+In the following, we are using flow graph notation to describe different coding structures.
+Sequence
+Sequence depicts programming instructions that do not have branching or any control 
+information. So we lump together several sequential instructions in one node of the 
+graph.
+If 
+Second structural form is the If statement. In the following graph, the first node at the left 
+depicts the if statement and the two nodes next to the first node correspond to the 
+successful case (if condition is true) and unsuccessful case (if condition is false) 
+consecutively. The control comes to the same instruction from either of these 
+intermediate instructions.
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+201
+Case
+In Case statement, control can take either of several branches (as opposed to only two in 
+If statement.) First node represents the switch statement (C/C++) and nodes in middle 
+correspond to all different cases. Program can take one branch and result into the same 
+instruction.
+While
+A while loop structure consists of a loop guard instruction through which the iteration in 
+the loop is controlled. The control keeps iterating in the loop as long as the loop guard 
+condition is true. It branches to the last instruction when it becomes false.
+Flow graph for bubble sort
+In the following example, code is given for a bubble sort function. The diagram opposite 
+to the code is the corresponding flow graph model. It consists of six nodes. Node one is 
+the while loop instruction that contains loop guard and node six is the ending instruction 
+of the while loop. Node two corresponds to the for loop instructions. Node three 
+corresponds to the swapping instruction. Nodes five and six correspond to the last 
+instructions of the if statement and the for loop consecutively.
+Point to note here is the assignment of node numbers to program instructions. As, the 
+corresponding flow graph model would consist of nodes that correspond to instructions 
+which are major decision points in the code. For example, when this function will be 
+invoked, control will certainly come to the while loop instruction and at the minimum it 
+will traverse from node one to node six. However, if control enters into the while loop 
+even for a single iteration, it will traverse through nodes two, four and five for certain and 
+node three too if it enters for loop and check in the if condition is true. 
+So all these combinations are to be tested during white box testing. 
+CS504-Software Engineering – I                                                                                    VU
+_____________________________________________________________________                         
+                                       © Copyright Virtual University of Pakistan
+202
+Paths
+Following are possible paths from starting to the end of this code.
+Path1: 1-6
+Path2: 1-2-3-4-5-1-6
+Path3: 1-2-4-5-1-6
+Path4: 1-2-4-2-3-4-5-6-1
