@@ -89,3 +89,4 @@
    subject.json `deleted` lists what was removed (PROGRESS.md shows it). GitHub's reported size drops only after
    its own garbage collection (can take a while). Never delete without the owner asking.
 33. New subject theme: the auto-pick can choose **forest**, which looks like CS501's midnight. For CS302 it was switched to **teal** (pink + yellow) before render. Check the theme of a new subject against the others first; the only free themes now are royal, sunrise and forest.
+34. PHY101 handout (nvaeducation → Google Drive): give the Prepare action the direct link `https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t&resourcekey=<KEY>`. Its lectures start with 'Summary of Lecture N', so the splitter found only L45; split by that heading (done by hand for PHY101).
