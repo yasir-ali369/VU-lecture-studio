@@ -48,6 +48,10 @@ THEMES = {
                     line=(150, 60, 82), text=(255, 245, 247), muted=(240, 190, 200), dim=(185, 125, 140),
                     accent=(252, 211, 77), accent2=(34, 211, 238), glow1=(34, 211, 238), glow2=(252, 211, 77),
                     motif="dots", transition="wipe", bullet="square"),
+    "aurora": dict(bg_top=(16, 18, 40), bg_bottom=(6, 8, 22), card=(28, 32, 62), card2=(38, 44, 80),
+                   line=(70, 80, 130), text=(240, 253, 250), muted=(175, 200, 215), dim=(115, 130, 160),
+                   accent=(52, 211, 153), accent2=(232, 121, 249), glow1=(232, 121, 249), glow2=(52, 211, 153),
+                   motif="waves", transition="up", bullet="diamond"),
 }
 THEME_ORDER = list(THEMES)
 GOOD = (74, 222, 128)
