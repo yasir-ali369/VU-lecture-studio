@@ -93,3 +93,4 @@
 35. (2026-12-11) Owner: midterm period — make only MID prep videos for now; ALL lecture videos were deleted from the `videos` branch (same one-commit rewrite as lesson 31), only *-MID.mp4 kept. Lectures resume later, after the midterms. New theme **crimson** (gold + cyan on dark maroon) added for ENG201 because every old theme was taken (forest looks like CS501).
 36. (2026-12-11) New theme **aurora** (mint green + magenta on deep indigo) added for CS403. For every further new subject, add a fresh theme to studio/slides.py THEMES (all old ones are taken) and check its thumbnail against the others.
 37. (2026-12-11) New light theme **mint** (emerald + violet on light mint) added for CS601.
+38. (2026-12-11) New light theme **lavender** (pink + sky blue on light lavender) added for MGT503.
