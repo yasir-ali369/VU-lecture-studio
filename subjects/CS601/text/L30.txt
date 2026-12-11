@@ -1,0 +1,213 @@
+LECTURE #30 
+Bit Stuffing 
+o It is possible to connect devices of different data rates to synchronous TDM 
+o For Example, device A uses one time slot, while the faster device B uses two slots 
+o The Time slot length is FIXED 
+o Therefore data rates should be integer multiples of each other 
+o For example, we can accommodate a device that is 5 times faster than the other device 
+by giving it five slots to one for each of the other devices 
+o We cannot accommodate a device which is five and a half times faster using this 
+method because we cannot introduce half a time slot into a frame 
+o When the speeds are not integer multiples of each other, they can be made to behave 
+as if they were 
+o This is done by a technique known as BIT STUFFING 
+o In bit stuffing, MUX adds extra bits to a device 
+o For Example, if we have one device with a bit rate of 2.75 times that of other devices, 
+we can add enough bits to raise this rate to 3 times that of others 
+o The extra bits are then discarded by the Demultiplexer 
+ 
+Asynchronous TDM 
+o Synchronous TDM does not guarantee full utilization of the timeslots 
+o Because the time slots are fixed and pre assigned, whenever a connected device is not 
+transmitting, the corresponding slot is empty and much of the channel capacity is 
+wasted 
+o For Example, imagine that we have multiplexed the o/p of 20 identical computers 
+onto a single line 
+o Using synchronous TDM, the speed of that line must be at least 20 times the speed of 
+each i/p line 
+o But what if only 10 computers are in use at a time? 
+o Half of the capacity of the line is wasted 
+o Asynchronous TDM or Statistical TDM is designed to avoid this type of waste 
+o Asynchronous means flexible or Not fixed 
+o In an asynchronous system, if we have ‘n’ input lines, the frame contains no more 
+than ‘m’ slots, where m is less than n 
+ 
+ 
+o In this way asynchronous TDM supports the same number of I/p lines as synchronous 
+TDM with a lower capacity link 
+o A slot is available to any device that wants to send data 
+o MUX scans I/p lines, accepts data until a frame is filled and then sends the frame 
+across the link 
+© Copyright Virtual University of Pakistan                                                  
+ 
+156 
+CS601-Data Communication                                                                                           VU 
+ 
+ 
+ Advantages of Asynchronous TDM 
+e slots dynamically 
+s to I/p lines 
+ 
+elihood of a waste 
+ 
+o 
+o 
+ata to send 
+ time slots as it 
+o etrically distributed among all the devices. 
+n but 
+ 
+Two major advantages: 
+–Ability to allocate tim
+–Lower ration of time slot
+Above two factors greatly reduce the lik
+ 
+ 
+ 
+ 
+Fig. shows a system with 5 I/p lines sharing a link using Asynchronous TDM 
+Frame size is 3 slots per frame 
+o Fig shows how MUX handles 3 levels of traffic 
+ 
+o In the first case, only 3 of the 5 computers have d
+ In the second case, 4 lines are sending data o
+o In the third case, all devices are sending data 
+rder from 1 to 5 fillingo In each case, MUX scans the devices in o
+encounters data to be sent 
+¾ Asynchronous TDM Figure 1 
+o In the first case, the 3 active i/p lines correspond to the 3 slots in each frame 
+ For the first 4 frames, the I/p is symm
+tho By the 5  frame however, devices 3 and 5 have completed their transmissio
+device 1 still has two characters to go 
+ 
+¾ Asynchronous TDM Figure 2 
+© Copyright Virtual University of Pakistan                                                  
+ 
+157 
+CS601-Data Communication                                                                                           VU 
+ 
+o ce 1, scans down the line without finding another 
+o  frame with only 2 
+o ith Synchronous TX: 6 frames of 5 slots each would be required=30 slots, 
+o e is one more I/p line than there are slots in each frame 
+e lines are 
+o frame contains data from device 1, 3,and 4 
+ Asynchronous TDM Figure 3 
+ts first portion of 5th device into the first slot of next 
+o r of active senders does not equal the number of slots in a frame, the 
+o rst frame , 2  slot in second frame and so on 
+upies the 1  slot in the first frame, the 3rd slot in the second 
+spects of Asynchronous TDM 
+jor weakness of Asynchronous TDM 
+ne? 
+ce might be in 
+o  the DEMUX how to direct data 
+the overhead of an Asynchronous 
+o y a small number of bits  
+efficient for bit or byte 
+o terleaving with each bit carrying an address 
+when the size of the time slot is kept relatively 
+Inverse Multiplexing 
+g 
+speed line and breaks it into portions that can be sent over 
+Why do we need Inverse Multiplexing? 
+ice and video each of which requires a 
+o eds 64Kbps,  
+ink 
+The MUX picks up the A from devi
+transmission and returns to device 1 to pick up the last A 
+There being no data to fill the final slot, the MUX then fills the 5th
+slots filled 
+Compare w
+14 slots used only 
+In second case, ther
+o This time MUX scans from 1 to 5 and fills up a frame before each of th
+checked 
+The first 
+ 
+¾
+o MUX continues the scan and pu
+frame and so on 
+When the numbe
+time slots are not filled symmetrically 
+Device 1 occupies the first slot in the fi nd
+o In the third case, frames are filled as shown above 
+o All 5 I/p lines are active 
+sto In this case device 1 occ
+frame and so on 
+ 
+A
+¾ Addressing and Overhead 
+o Case 2 & 3 above show a ma
+o How does the DEMUX know which slot belongs to which output li
+o As opposed to Synchronous TDM, in this case, data from a given devi
+the first slot of one frame and in the third of the next 
+Therefore, each time slot must carry an address telling
+o This address is for local use only attached by the MUX and detached by the DEMUX 
+o In the figure above address is specified by a digit 
+o Adding address bits to each time slot increase 
+system and limits its efficiency 
+Addresses usually consist of onl
+o Need for Addressing makes Asynchronous TDM in
+interleaving  
+Imagine bit in
+o One bit of data plus 3 bits of address 
+o Asynchronous TDM is efficient only 
+large 
+o Opposite of Multiplexin
+o Takes data from one high 
+several lower speed lines simultaneously 
+ 
+o An organization wants to send data, vo
+different data rate 
+To send voice it ne
+o To send data, it needs 128 Kbps l
+© Copyright Virtual University of Pakistan                                                  
+ 
+158 
+CS601-Data Communication                                                                                           VU 
+ 
+o To send video it may need 1.544 Mbps link 
+on carrier and only use it fully for 
+o ase several separate channels of lower data rates 
+tions using Inverse Multiplexing 
+ 
+ Multiplexing Application 
+HE TELEPHONE SYSTEM 
+o s an essential tool in the Telephone industry 
+form a Telephone Network I.e. PTCL  
+ 
+Each subscriber is connected to the telephone network as a service line 
+lexing 
+ 
+Reading Sections 
+ “Data Communications and Networking” 4th Edition by Behrouz 
+A. Forouzan 
+o It can lease a 1.544 Mbps line from a comm
+sometime 
+Or it can le
+o Voice can be sent over any of these channels 
+o Data & Video can be broken into smaller por
+and TX 
+ 
+ 
+ 
+T
+Multiplexing has long been used a
+o A country’s telephone system may include various carriers that offer local and 
+long-distance service 
+o These various carriers 
+ 
+ 
+
+Summary 
+ Time Division Multip
+ Asynchronous TDM 
+ Inverse Multiplexing 
+ The Telephone System
+ 
+ Section 8.4,8.5
+© Copyright Virtual University of Pakistan                                                  
+ 
+159 
+CS601-Data Communication                                                                                           VU

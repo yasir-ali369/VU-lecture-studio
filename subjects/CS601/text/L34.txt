@@ -1,0 +1,234 @@
+LECTURE #34 
+ 
+rror Detection And Correction MethodsE  
+s is ganiz in a table (rows and columns) 
+ se ing 3 its, we organize them in a table made of 4 
+ 
+ bit for each column and create a new row of 8 bits 
+first 
+Ex
+ Longitudinal Red Check( ) 
+r
+LRC
+o In LRC, a block of bit o ed 
+no For example instead of d 2 b
+rows and 8 columns 
+ 
+o We then calculate the Parity
+which are the parity bits for the whole block 
+th the o Note that the first parity bit in the 5  row is calculated based on all 
+bits 
+o The second parity bit is calculated based on all the second bits and so on  
+o We then attach the 8 parity bits to the original data and send them to the 
+receiver 
+ample 9.4 
+Sup s
+ 
+ 
+ 11100111 
+______ 
+ and some bits are corrupted: 
+ 
+   
+   
+ Receiver checks LRC, some of bits do not follow even parity rule and whole 
+block is discarded 
+ 
+po e the following block is sent: 
+ 10101001  
+ 00111001 
+ 11011101   
+ 
+   ____
+  10101010   (LRC)   
+ 
+ It is hit by a burst of length 8
+ 10100011  
+ 10001001  
+   11011101  
+  11100111 
+   __________ 
+10101010   (LRC)   
+© Copyright Virtual University of Pakistan                                                  
+ 
+174 
+CS601-Data Communication                                                                                           VU 
+ 
+    10100011  
+  10001001 
+ 11011101  
+    
+ 
+ 
+ 
+o Burst errors can be detected more often 
+o As shown in the last example, an LRC of ‘n; bits can easily detect a burst error 
+of ‘n’ bits 
+o A burst error of more than ‘n’ bits is also detected by LRC with a very high 
+probability 
+o One pattern of errors remain elusive 
+o If two bits in one data unit are changed and two bits in exactly the same place 
+in another data unit are also damaged 
+For Example: 
+– Original data units 
+11110000  
+11000011 
+ Changed data units 
+ 
+of the data unit, so that the resulting data unit becomes exactly 
+ble by a second predetermined binary number 
+ unit is divided by the same number 
+ step, there is no remainder, the incoming data unit is assumed to be 
+refore accepted 
+der indicates that a data unit has been damaged and therefore must be 
+To e
+It m st have exactly one 
+d of the data must make the resulting bit sequence exactly 
+visib sor 
+  
+  11100111 
+ __________ 
+1 10 01010   (LRC) 
+Performance of LRC 
+–
+01110001  
+01000010 
+Cyclic Redundancy Check (CRC) 
+o Most powerful of checking techniques 
+VRCo  and LRC are based on  Addition 
+CRC is based on Binary Division o 
+o A sequence of redundant bits called CRC or CRC remainder is appended to 
+the end 
+divisi
+o At its destination, the data
+o If at this
+intact and is the
+o A remain
+rejected 
+ 
+Qualities of CRC 
+  b  valid the CRC must have two qualities: 
+u less bit than the divisor –
+ 
+–Appending it to the en
+di le by the divi
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+175 
+CS601-Data Communication                                                                                           VU 
+ 
+ 
+ 
+First a string of n 0’s is 
+The num
+is n+1 bits 
+Secon y
+binary i  division is the CRC 
+ 
+appended to the data unit 
+ber ‘n’ is one less than the number of bits in the predetermined divisor, which 
+dl , newly elongated data unit is divided by the divisor using  a process called 
+div sion. The remainder resulting from this
+Third,the CRC of ‘n’ bits replaces the appended 0’s at the end of the data unit 
+Note ay consist of all zeros 
+ollowed by the CRC  
+The receiver treats the whole string as a unit and divides it by the same divisor that was 
+use
+If str  er yields a remainder of zero and data 
+unit passes 
+If the r
+the data
+The CRC 
+Uses 
+ 
+ 
+The CRC Checker 
+Functions exactly like CRC Generator 
+ that CRC m
+The data unit arrives at the receiver f
+ 
+d to find the CRC remainder 
+ing arrives without an error, the CRC check
+ st ing has been changed in transit, the division yields a non-zero remainder and 
+ unit does not pass 
+Generator 
+Modulo-2 Division 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+176 
+CS601-Data Communication                                                                                           VU 
+ 
+ 
+The polynomial format is useful for two reasons: 
+ mathematically 
+election of a Polynomial 
+e by ‘x’ 
+at all burst errors affecting an odd number of bits are detected 
+Polynomials 
+o CRC generator ( the divisor) is most often represented not as a string of 1’s and 0’s 
+but as an algebraic polynomial 
+o 
+–It is short  
+–Can be used to prove the concept
+ 
+S
+o A polynomial should have the following properties: 
+–It should not be divisibl
+–It should be divisible by ‘x+1’ 
+ 
+The first condition guarantees that all burst errors of a length equal to the degree of the 
+polynomial are detected 
+The 2nd guarantees th
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+177 
+CS601-Data Communication                                                                                           VU 
+ 
+Popular Polynomials for CRC 
+ 
+ 
+ Performance of CRC 
+o CRC can detect all burst errors that affect an odd number of errors 
+o CRC can detect all burst errors of length less than or equal to the degree of the 
+polynomial 
+o CRC can detect with a very high probability burst errors of length greater than 
+the degree of the polynomial 
+Example 9.6 
+ The CRC-12 (   131112 ++++ xxxx    ) has a degree of 12 
+rst errors affecting odd no. of bits 
+ than 12 
+ of 12 or more 
+ LRC) 
+  
+ 
+ It will detect 
+– All bu
+– All burst errors with a length equal to or less
+– 99.97 % of the time burst errors with a length
+ 
+Summary 
+ pes of Redundancy Checks Ty
+Longitudinal Redundancy Check (
+Cyclic Redundancy Check (CRC)
+ 
+Reading Section 
+ 
+ Section  9.4, 9.5 
+“Data Communications and Networking” 4th Edition by Behrouz A. Forouzan 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+178 
+CS601-Data Communication                                                                                           VU

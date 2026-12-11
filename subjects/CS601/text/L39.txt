@@ -1,0 +1,259 @@
+LECTURE #39 
+ 
+LID  ARQS ING WINDOW  
+ 
+Among nisms for error control two protocols are important: 
+ 
+¾ Go-back-n ARQ 
+¾ Selective Reject ARQ 
+ 
+Three features are added to sliding window flow control to allow for the retransmission of 
+the lost or the damaged frames: 
+ 
+o The sending device keeps copies of the transmitted frames until all of them have been 
+acknowledged 
+o In addition to ACK frames, receiver also has the option of NAK frames, if data has 
+been received damaged  
+o Because sliding window is a continuous TX mechanism, both ACK and NAK frames 
+must be numbered for identification  
+ 
+ ACK frames carry the number of the next frame expected 
+ ACK 5 tells sender that all frames up to frame 5 are received 
+ NAK frames carry the number of the damaged frame itself 
+ damaged, NAK 4 and NAK 5 must 
+be sent 
+o Like sender in stop-and wait ARQ, the sliding window ARQ is also equipped with a 
+timer in the sender to deal with lost ACKs 
+ 
+ Go Back n ARQ 
+In Go Back n ARQ, if one frame is lost or damaged, all frames sent since last frame 
+acknowledged are retransmitted 
+Go Back n- Damaged Frame 
+ several popular mecha
+•
+• If data frames 4 and 5 are
+ 
+¾ Go Back n- Lost Data Frame 
+ 
+ 
+o Sliding window requires that data frames be transmitted sequentially 
+© Copyright Virtual University of Pakistan                                                  
+ 
+199 
+CS601-Data Communication                                                                                           VU 
+ 
+o If one or m d that they become lost in 
+transit, the er will be out of sequence 
+ore frames are so noise corrupte
+ next frame to arrive at the receiv
+ 
+ 
+ 
+¾ Go Back n- Lost ACK 
+llowed have 
+bee e
+o If a
+all th  f
+o When the window capacity is reached and all frames a
+n s nt, the sender starts a Timer 
+ 
+ n ACK is not received before that Timer expires, sender retransmits 
+e rames since the last ACK 
+ 
+ 
+ 
+ Selective Reject ARQ 
+o In selective-reject ARQ, only the specific damaged or los  frame is 
+retransmitted 
+o If a fram d the frame is resent out 
+t
+e is corrupted in transit, a NAK is returned an
+of sequence 
+© Copyright Virtual University of Pakistan                                                  
+ 
+200 
+CS601-Data Communication                                                                                           VU 
+ 
+o The x
+into the
+The selective reject ARQ differs from Go Back n in the following ways: 
+o The Rx device must contain sorting logic to enable it to reorder frames 
+received out of sequence 
+o Sending device must contain a searching mechanism that allows it to 
+find and select only the requested frame for retransmission 
+o Selective Reject ARQ 
+o A buffer in the receiver must keep all previously received frames on 
+hold until all retransmissions have been stored 
+ 
+o To avoid selectivity, ACK number, like NAK numbers must refer to 
+frame received instead of next expected frame 
+o A smaller window size is required because of this added complexity 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+¾ Selective Reject ARQ-Lost Frame 
+ 
+Lost ACK/NAK are treated exactly in the same way as by Go Back n 
+ 
+ R  device must be able to sort frames and insert the retransmitted frame 
+ proper place 
+ 
+Selective Reject ARQ vs Go Back n 
+ 
+o 
+es 
+Although retransmitting only specific damaged or lost frames may seems more 
+efficient than resending all the fram
+© Copyright Virtual University of Pakistan                                                  
+ 
+201 
+CS601-Data Communication                                                                                           VU 
+ 
+o 
+tr der to select specific frames for retransmission, selective 
+reject ARQ is EXPENSIVE and not often used 
+ly it is discarded 
+in favo  
+ 
+ 
+Protocols
+Because of the complexity of sorting and storage required by the receiver and 
+ex a logic needed by sen
+o Selective reject gives better performance but in practice it is usual
+r of go-back-n for simplicity of implementation 
+ 
+Protocol: S o
+ 
+Protocol in Data 
+et f rules or conventions for executing a particular task 
+Comm.: Set of rules or specifications used to implement one or more 
+yers of the OSI Model 
+ 
+Example
+la
+: EIA 232 yer in the OSI Model 
+Protocols 
+ 
+Data Link Protocols
+-D interface is a protocol used at the physical la
+: Set of specifications used to implement the data link layer 
+ 
+Data link protocols contain rules for: 
+–Line Discipline 
+–Flow Control 
+–Error Control 
+ 
+Categories of Data Link Protocols 
+Data link protocols can be divided into two sub-groups: 
+ 
+ 
+synchronous Protocols
+ 
+A : Treat each character in a Bit stream independently 
+ynchrono P
+ 
+S us rotocols: Take the whole bit stream and chop it into characters of equal  
+Size 
+Employed mai
+ 
+ 
+¾ Asynchronous Protocols 
+nly in Modems 
+Inherent Slowness is a disadvantage: Requires addition of start and stop bits 
+and extended spaces b/w frames, so these are mainly replaced with High-speed 
+synchronous mechanisms 
+© Copyright Virtual University of Pakistan                                                  
+ 
+202 
+CS601-Data Communication                                                                                           VU 
+ 
+ 
+Not Complex and Inexpensive to Implement 
+   Transmission does not require timing coordination; Timing is done by using 
+ Different Asynchronous Protocols 
+ of Asynchronous protocols have been developed 
+ 
+We will discuss some of the important ones 
+In 1979 Ward Christiansen designed a File transfer protocol for Telephone-line 
+Half Duplex and Stop-and-Wait ARQ protocol 
+extra bits 
+ 
+•
+ 
+A variety
+ 
+9 XMODEM 
+communication b/w PCs called XMODEM 
+ 
+ 
+ The first field is a One Byte start of header (SOH) field  
+o The second field is a two-byte Header.  
+–The first header byte , the Sequence number carries the Frame number 
+–The second header byte is used to check the validity of the sequence number  
+ 
+o The fixed data field holds 128 bytes of data 
+o The last field CRC checks for errors in the data field only 
+ 
+ransmission in XMODEM 
+o TX beg
+o Each ti
+frame 
+ 
+XMODEM 
+o
+T
+ins with sending of a NAK frame from the receiver to the sender 
+me, the sender sends a frame, it must wait for an ACK before sending next 
+© Copyright Virtual University of Pakistan                                                  
+ 
+203 
+CS601-Data Communication                                                                                           VU 
+ 
+o If NAK is received instead of ACK, the last frame is sent again 
+o A fram iver after a fixed time period 
+o A send
+ 
+Control Frames in XMODEM 
+ 
+Control frames from the receiver 
+ion 
+–CAN: Aborts the transmission 
+ 
+ 
+Summ
+Error
+–Stop-and-Wait ARQ 
+–Sliding Window ARQ 
+•Go-back-n 
+•Selective Reject 
+Data Link Protocols 
+ 
+eading Sections 
+ 11.1, 
+hrouz A. Forouzan 
+e is also resent if no response arrives from a rece
+er can also receive cancel (CAN) to abort TX 
+–ACK: Acknowledgement 
+–NAK: Error or start of transmiss
+ary 
+ Control 
+R
+Section 10.3,
+  “Data Communications and Networking” 4th Edition by Be
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+204 
+CS601-Data Communication                                                                                           VU 
+ 
+CS601-Data Communication                                                                                           VU 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+205

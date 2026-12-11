@@ -1,0 +1,200 @@
+LECTURE #37 
+Line Discipline 
+Enquiry / Ack
+o Used p er getting the 
+transmission 
+ a Dedicated Link b/w the two devices so that the 
+only device tha e 
+o Enquiry / Ackn
+o ENQ/ACK coo whether or not the 
+intended recipi nt is re
+ 
+o Using ENQ/ACK, a session can be initiated by either station on a link as long as 
+both are of equal rank- a printer for example cannot initiate communication with a 
+CPU 
+uiry / Acknowledgement (ENQ/ACK) 
+o In both half duplex and full duplex TX, the initiating device establishes the 
+itiator then sends its data while the responder waits 
+may take over the link when the initiator is finished or has 
+requested a response 
+o In full duplex, both the devices can TX simultaneously once the link has been 
+  
+o The receiver must answer either with an acknowledgement (ACK) frame if it is 
+ requiring a response, even if the answer is negative, the initiator knows that his 
+enquiry was in fact received even if the receiver is currently unable to receive 
+o If neither an ACK or a NAK is received within a specified time limit, the initiator 
+assumes that an ENQ frame was lost in transit, it disconnects and sends a 
+replacement 
+o An initiating system ordinarily makes 3 such attempts before giving up  
+o If the response to the ENQ is negative for 3 attempts, the initiator disconnects and 
+begins the process again at another time 
+If the response is positive the initiator is free to send its data 
+ 
+ 
+nowledgement (ENQ/ACK) 
+rimarily in systems where there is no question of wrong receiv
+o In other words when there is
+t can receive data is the intended on
+owledgement (ENQ/ACK)  
+rdinates who may start a transmission and 
+ady and enabled e
+o Enq
+session 
+o In half-duplex, the in
+o The respondent 
+established 
+ 
+How It Works?
+ready to receive or with a negative acknowledgement ( NAK), if it is not 
+o By
+© Copyright Virtual University of Pakistan                                                  
+ 
+188 
+CS601-Data Communication                                                                                           VU 
+ 
+ 
+o The initiator first transmits a frame called an enquiry (ENQ) asking if the receiver 
+is available to receive data 
+ 
+o ry station 
+o 
+o 
+ Wh ltipoint link consists of a primary device and multiple secondary 
+ingle TX line , all exchanges must be made through the primary 
+o 
+o i
+o he
+ 
+If the
+sen
+o Once all of its data have been transmitted, the sending system finishes with an 
+End of Transmission (EOT) frame 
+   
+Primary-Secondary communication 
+Poll / Select
+This method works with topologies where one device is designed as a Prima
+and the other devices are Secondary stations 
+Multipoint systems must coordinate several nodes, not just two 
+The questions are not only Are you Ready? But also Which of the device has the right 
+to use the channel 
+enever a muo
+devices using a s
+device even when the ultimate destination is a secondary device 
+The primary device controls the link and the secondary device follow sits instruction 
+s up to the primary to determine which device is allowed to use the chIt annel ata 
+given time 
+ primary therefore is always the initiator of the a session T
+ primary wants to receive data, it asks the second-arise if they have anything to 
+d, This is called POLLING 
+If e
+This fu
+ th  primary wants to send data, it tells the target secondary to get ready to receive, 
+nction is called SELECTING  
+ 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+189 
+CS601-Data Communication                                                                                           VU 
+ 
+ 
+ 
+ADDRESSING 
+o For point-to-point configuration, there is no need for addressing 
+o Any TX put onto the link by one device can be intended only for the other 
+o For the primary device in a a multipoint topology to be able to identify and 
+communicate with a specific secondary device, there must be some addressing 
+o nk has an address that can be used for 
+o  a  appear in a specified portion of each frame, 
+called the Address Field or Header depending upon the protocol 
+o If the T condary device, the address indicates the originator of the 
+data 
+ device has something to send 
+ing data, it knows that 
+to send, it sends it 
+o e frame and read the 
+s not know, however is if the target device it ready to receive (ON) 
+g TX and wait for an 
+acknowledgement of the secondary ready status 
+convention 
+For this reason, every device on the li
+identification 
+In ny transmission, this address will
+X comes from a se
+¾ SELECT 
+o The select mode is used whenever the primary
+o Primary control the link and if primary is not sending or receiv
+the link is available 
+o If it has something 
+o As a frame makes its way to the intended device, each of the other devices check the 
+address field 
+Only when the device recognizes its own address, does it open th
+data  
+o In case of a SEL frame, the enclosed data consists of an alert that data is forthcoming 
+o What it doe
+o So the primary must alert the secondary to the upcomin
+o Primary send a SEL frame, one field of which includes the address of the intended RX 
+o If the secondary is awake and running, it returns an ACK frame to the primary 
+o The primary then sends one or more data frames , each addressed to the intended 
+secondary 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+190 
+CS601-Data Communication                                                                                           VU 
+ 
+ 
+o 
+ control with the primary, the multipoint system guarantees that only one 
+o ary is ready to receive, data , it must ask (POLL) each device in turn if 
+o  NAK frame if it has 
+o  response is negative, primary then polls the next secondary 
+o Wh has received data, it acknowledges by sending an ACK 
+” 
+ 
+ 
+ 
+ 
+ 
+¾ POLL 
+o Used by the primary device to receive transmissions from the secondary devices 
+The secondaries are not allowed to TX data until asked 
+By keeping o
+TX can occur at a time 
+When the prim
+it has anything to send 
+When the first secondary is approached, it responds either with a
+nothing to send or with data if it does 
+If the
+en the primary 
+Two possibilities for termination: 
+–A secondary sends all its data and finishes with EOT frame 
+–Primary says “ Time is Up
+© Copyright Virtual University of Pakistan                                                  
+ 
+191 
+CS601-Data Communication                                                                                           VU 
+ 
+ Flow Control -Definition 
+2nd aspect of data link control is Flow Control 
+In most protocols, flow control is a set of procedures that tells the sender how 
+much data it can transmit before it must wait for an ACK from the receiver 
+The flow of data must not be allowed to overwhelm the receiver 
+ 
+Summary 
+ Line Discipline 
+  -ENQ/ACK 
+  -POLL/SELECT 
+ Flow Control 
+– Stop-and-Wait 
+– Sliding Window 
+ 
+Reading Sections 
+Section 10.1,10.2 “Data Communication  and Networking” 4th Edition by Behrouz 
+F  
+s
+A. orouzan
+© Copyright Virtual University of Pakistan                                                  
+ 
+192 
+CS601-Data Communication                                                                                           VU

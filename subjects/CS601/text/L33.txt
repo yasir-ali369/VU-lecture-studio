@@ -1,0 +1,266 @@
+LECTURE #33 
+Types of Errors 
+ Single Bit & Burst 
+o In a single-bit error, a 0 is changed to a 1 or a 1 to a 0 
+o In a burst error multiple bits are changed 
+o For Example, a 0.01 second burst of impulse noise on a TX with a data rate of 
+1200 bps might change all or some of 12 bits of information 
+ 
+eans that only one bit of a given data unit (such as a 
+anged from 1 to 0 or from 0 to 1 
+o it error on a data unit 
+acter 000000010 (ASCII STX) is sent but 00001010 (ASCII LF) is 
+e the least likely type of error in serial data TX  
+o
+o 
+o For single bit error to occur, the noise must have a duration of 1 microsecond 
+which is very rare, noise lasts much longer than that 
+o However, single bit error can occur if we are sending data using parallel TX 
+o For Example, if 8 wires are used to send all of the eight bits of a byte at the same 
+time and one of the wires is noise, one bit can be corrupted in each byte 
+ 
+ 
+ Burst Errors  
+The term burst error means that two or more bit sin the data unit have changed from 1 
+to 0 or from 0 to 1 
+ 
+ 
+o Figure shows the effect of a burst error on a data unit  
+o In this case 0100010001000011 was sent but 0101110101000011 was received  
+o Note that a burst error does not necessarily mean that error occur in consecutive 
+bits  
+ 
+o The term single bit error m
+byte, character, or a packet) is ch
+ Figure shows the effect of a single b
+o ASCII char
+received 
+o Single bit errors ar
+ To see Why? Imagine a sender sends data at 1Mbps 
+This means that each bit lasts only 1/1,000,000 seconds or 1 microsecond 
+© Copyright Virtual University of Pakistan                                                  
+ 
+169 
+CS601-Data Communication                                                                                           VU 
+ 
+o The length of the b st corrupted bit to the last 
+corrupted bit 
+ may not have been corrupted 
+kely to happen in a serial TX 
+he duration of a bit which 
+ts 
+ 
+o
+can affect 10 bits 
+o If we are sending data at 1 Mbps, the same noise can affect 10,000 bits 
+Error Detection 
+o Even if we know what type of errors can occur, will we recognize one when we 
+see it? 
+o If we have a copy of the intended TX for comparison, of course we will 
+o But what if we don’t have a copy of the original 
+o Then we will have no way of knowing we have received an error until we have 
+decoded the TX and failed to make sense of it 
+ 
+nts would be to 
+ction 
+ecting the 
+o But this system will be extra ordinarily SLOW 
+e TX time double, but the time it takes to compare two data units 
+is a good one 
+o But instead of repeating the entire data stream, a shorter group of bits may be 
+appended to the end of each unit 
+o This technique is called REDUNDANCY because the extra bit are redundant to 
+the information and are discarded as soon as the accuracy of TX has been 
+determined 
+ 
+urst is measured from the fir
+o Some bits in b/w
+o Burst error is most li
+o The duration of the noise is normally longer than t
+cts a set of bimeans that when noise affects data, it affe
+o The number of bits affected depends on the data rate and duration of noise 
+ For example, if we are sending data at 1 Kbps, a noise of 1/100 seconds 
+o For a device to check for errors this way will be Costly and Slow 
+o We don’t need a machine that decodes every thing and then sits and decides 
+whether a specific word makes sense or not 
+o We need a mechanism that is Simple and Completely objective 
+¾ Redundancy 
+ese requiremeo One error detection mechanism that would satisfy th
+send every data unit twice 
+o The receiving device would then be able to do a bit-for-bit comparison b/w two 
+TXs 
+o Any discrepancy will indicate an error and an appropriate error corre
+mechanism could be set in place 
+o This system will be completely Accurate because the odds of error aff
+same bits in both version will be infinitesimally small 
+o Not only will th
+is also added up 
+o The concept of including extra information in the TX solely for the purpose of 
+comparison 
+© Copyright Virtual University of Pakistan                                                  
+ 
+170 
+CS601-Data Communication                                                                                           VU 
+ 
+ 
+o 
+o 
+o 
+o 
+o on of the data unit 
+c
+–Longitudinal Redundancy Check (LRC) 
+ 
+ 
+¾ Vertical Redundancy Check (VRC) 
+o Most common and least expensive 
+o Also called Parity Check 
+o A redundant bit called parity bit is appended to every data unit so that total 
+number of 1’s in the unit becomes even including the parity bit 
+ 
+ 
+ 
+Fig shows the process of using redundant bits to check the accuracy of data unit  
+Once the data stream has been generated, it passes through a device that analyzes it 
+and adds on an appropriately coded redundancy check 
+The data unit now enlarged by several bits (7) travels over the link to the receiver 
+The receiver puts the entire stream through a checking function 
+If the received bit stream passes the checking criteria, the data porti
+is a cepted and the redundant bits are discarded 
+ 
+• Types of Redundancy Checks 
+o There are 4 types of redundancy checks used in data communication: 
+–Vertical Redundancy Check (VRC) 
+–Cyclic Redundancy Check (CRC) 
+–Checksum
+o First 3 are normally implemented in the physical layer for use in data link 
+layer 
+o Fourth is used by Upper layers 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+171 
+CS601-Data Communication                                                                                           VU 
+ 
+ 
+We want to TX the binary data unit 1100001 
+Adding together the number of 1’s gives us 3, an odd number 
+o Before TX, we pass the data unit through a parity generator, which counts the 1’s 
+and appends the parity bit (1) to the end  
+ The total number of 1’s is now 4, an even number 
+8 bits through an even parity 
+ber and the data unit 
+ transit? 
+o What if instead of 11100001, receiver sees 11100101? 
+o e  the 1’s, it gets 5 an odd number 
+o The c s the 
+whole unit 
+o Some systems may als
+o The principal is the sa
+ 
+Example 9.1 
+Sender wan t e characters are coded as: 
+  1110111  w             1110111 0
+o
+o The system now transfers the entire expanded across the network link 
+ 
+o When it reaches its destination, the RX puts all 
+checking function 
+o If the RX sees 11100001, it counts four ones, an even num
+passes 
+o But what if the data unit has been damaged in
+Th n when the parity checker counts
+ re eiver knows that an error has occurred somewhere and therefore reject
+o use ODD parity checking 
+me as even parity 
+9 Example 9.1, 9.2, 9.3 
+ts o send “world” In ASCII, the fiv
+ 
+  1101111  o              1101111 0 
+  1110010  r               1110010 0 
+  1101100  l               1101100 0 
+  1100100  d              1100100 1 
+ 
+Example 9.2 
+ | Suppose “world” is received by the receiver without being corrupted: 
+ 
+ Receiver counts the 1’s and passes it 
+ 11 1  10 11  w             1110111 0  6 
+   11 111  o              1101111 0  6 
+ 4
+01
+   1110010  r               1110010 0  
+   1101100  l               1101100 0  4 
+00  d              1100100 1  4   11001  
+ 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+172 
+CS601-Data Communication                                                                                           VU 
+ 
+Example 9.3 
+ 
+ Suppose “world” is received by the receiver corrupted: 
+ 
+ Receiver counts the 1’s and rejects it 
+   1110111  w             1111111 0  7 
+   1101111  o              1101111 0  6 
+   1110010  r               1110110 0  5 
+   1101100  l               1101100 0  4 
+ 
+ 
+ 
+We have an Even Parity data unit where the total number of 1’s including the 
+lue resulting parity will be odd and an error will be detected: 
+s change value resulting parity will still be even and error will not be 
+e even 
+e hold true for any odd number of errors 
+parity and will return an even 
+s two errors 
+o VRC cannot detect error when the number of bits changed is even 
+two bits change in TX, the changes cancel each other and the data unit will 
+ven number of errors 
+ pes of Errors 
+etection Techniques 
+ pes of Redundancy Checks 
+ 
+d N twork ” 4th Edition by Behrouz A. Forouzan 
+ Performance of VRC 
+o VRC can detect all single bit errors 
+o Can also detect Burst errors as long as the total number of bits changed is ODD 
+(1,3,5 etc) 
+Examples 
+ 
+parity bit is ‘6’ : 1000111011 
+ If 3 bits change va
+1111111011: 1’s = 9 
+ If 2 bit
+detected: 1110111011: 1’s = 8 
+ 
+o VRC cannot detect errors when the total number of bits changed ar
+o VRC checker will return a result of 1 and the data unit will be rejected 
+o The sam
+o In the second case, VRC checker will check 
+number although the data unit contain
+ 
+o If any 
+pass a parity check even though the data unit is damaged 
+o Same holds true for any e
+ 
+ 
+Summary 
+ 
+Ty
+r
+ Redundancy  
+Ty
+ E ror D
+Reading Sections 
+ Section  9.1, 9.2, 9.3 
+ “Data Communications an e ing
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+173 
+CS601-Data Communication                                                                                           VU

@@ -1,0 +1,210 @@
+LECTURE #38 
+ 
+ 
+ 
+ontrol- Explanation
+ 
+Flow C  
+ 
+o Any receiving device has a limited speed at which it can process incoming data and a 
+limited amount of memory in which to store incoming data 
+o The receiving device must be able to inform the sending device before those limits are 
+reached and to request that the TX device send fewer frames or stop temporarily 
+ 
+ Flow Control-Buffer 
+ 
+o Incoming data must be processed and checked before it can be used 
+o The rate of such processing is often slower than the rate of TX 
+o So, each receiving device has a block of memory called BUFFER, reserved for 
+storing incoming data until it is processed 
+o If the buffer begins to fill up, the receiver must be able to tell the sender to halt the TX 
+until it is once again able to receive 
+ 
+Methods for Flow Control  
+ 
+o Two methods have been developed to control the flow of data across communication 
+links : 
+¾ Stop and Wait  
+¾ Sliding Window 
+¾ Stop and Wait  
+In this method, the sender waits for an ACK after every frame it sends 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+193 
+CS601-Data Communication                                                                                           VU 
+ 
+CS601-Data Communication                                                                                           VU 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+194 
+   
+ Only when an ACK has been received, is the next frame sent 
+ 
+• Advantages of Stop and Wait 
+Each frame is checked and acknowledged before the next frame is sent 
+vel all 
+ly long 
+nd its capacity can be used efficiently 
+ a single ACK to confirm the receipt of multiple data frames 
+efers to imaginary boxes at both the sender and the receiver 
+ upper limit on the 
+o Frames may be ACK at any point w/o waiting for the window to fill up and 
+may be TX as long as the window is not yet Full 
+o To keep track of which frames have been transmitted and which received, 
+sliding window introduces an identification scheme based on the size of the 
+window 
+o The frames are numbered modulo-n means from 0 to n-1 
+o If n=8, frames are numbered 0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,…. 
+o
+o This process of alternately sending and waiting repeats until the sender transmits an
+EOT frame  
+Example: Officer giving dictation to the Typist, He says a word, typist says OK, 
+he says the next word, typist says OK and so on 
+SIMPLICITY 
+–
+• Disadvantages of Stop and Wait 
+INEFFICIENT ( Slow) 
+o Each frame must travel all the way to the receiver and an ACK must tra
+the way back before the next frame can be sent 
+o If the distance b/w devices is long, the time spent waiting for ACKs between 
+each frame can be significant
+ 
+ Sliding Window 
+o In this method, sender can transmit several frames before needing an ACK 
+o Frames can be sent one right after another meaning link can carry several 
+frames at once a
+o The receiver uses
+indow ro Sliding W
+o This window can hold frames at either end and provides the
+number of frames that can be sent before requiring an ACK 
+© Copyright Virtual University of Pakistan                                                  
+ 
+194 
+CS601-Data Communication                                                                                           VU 
+ 
+o When the receiver sends the ACK, it includes the number of the next frame it 
+expects to receive 
+o  
+ 
+For example, to ACK the receipt of a string of frames ending in frame 4, 
+the receiver sends an ACK with number 5  
+The window can hold n-1 frames at either end, therefore a max of n-1 
+frames may be sent before an ACK is required 
+ 
+ 
+ry of window moves inward, 
+window expands to allow in a number of 
+e number of frames acknowledged by that ACK 
+ 
+ 
+ 
+At the beginning of a TX, sender’s window contains n-1 frames  
+As frames are sent out, the left bounda
+shrinking the size of the window 
+When an ACK is received, the 
+new frames equal to th
+ 
+At the beginning of TX, the receiver window contains n-1 spaces for
+frames 
+As new frames come in, the size of the receiver window shrinks  
+© Copyright Virtual University of Pakistan                                                  
+ 
+195 
+CS601-Data Communication                                                                                           VU 
+ 
+The receiver window therefore does not show the frames that are 
+received but the frames that may still be received before an ACK is sent 
+ 
+ 
+• ERROR CONTROL 
+Refers primarily to error detection and correction 
+ 
+AUTOMATIC REPEAT REQUEST (ARQ)  
+turned and the specified frames are 
+Error control in data link layer is implemented simply: 
+–Anytime an error is detected in an exchange, a negative 
+acknowledgement (NAK) is re
+retransmitted 
+Categories of Error Control 
+ 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+196 
+CS601-Data Communication                                                                                           VU 
+ 
+Stop and Wai
+o de 
+retransmission of data in case of Lost or Damaged frames 
+o For retransmission to work, 4 features are added to the basic flow control 
+mechanism 
+o Sending device keeps a copy of the last frame transmitted until it receives 
+the ACK for that frame 
+o Both data and ACK frames are numbered 0 and 1 alternately  
+o A data 0 frame is acknowledged by a ACK 1 frame indicating that the 
+receiver has received data 0 and is now expecting data 1 
+o Sending device keeps a copy of the last frame transmitted until it receives 
+the ACK for that frame 
+o Both data and ACK frames are numbered 0 and 1 alternately  
+–A data 0 frame is acknowledged by a ACK 1 frame indicating that the 
+receiver has received data 0 and is now expecting data 1 
+ If an error is discovered in a data frame an NAK frame is returned 
+NAK frames which are not sent tell the sender to retransmit the last 
+frame 
+ The sending device is equipped with Timer. If an expected ACK is 
+not received within an allotted time period, the sender assumes that 
+the last frame sent is lost and resends the frame 
+ 
+ 
+• Damaged Frame  
+t ARQ 
+It is a form of stop-and-wait flow control extended to inclu
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+© Copyright Virtual University of Pakistan                                                  
+ 
+197 
+CS601-Data Communication                                                                                           VU 
+ 
+• Lost Frame  
+me types can be lost in transit: 
+ 
+¾ Los
+¾ 
+¾ os e 
+ Lost ACK, NAK Frame 
+
+Any of the 3 fra
+t Data Frame 
+Lost ACK Frame 
+L t NAK Fram
+ 
+ 
+ 
+ 
+ 
+ 
+Summary 
+ Flow Control 
+ -Stop-and-Wait- 
+ -Sliding Window 
+ Error Control 
+ 
+eading Sections 
+ection 10.2, 10.3 “Data Communications and Networking” 4th Edition by Behrouz A. 
+orouzan 
+R
+ 
+S
+F
+© Copyright Virtual University of Pakistan                                                  
+ 
+198 
+CS601-Data Communication                                                                                           VU
