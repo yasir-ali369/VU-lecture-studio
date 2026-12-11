@@ -1,0 +1,255 @@
+Lecture No. 39 and 40 
+ 
+ 
+Reading Material 
+ 
+“Database Systems Principles, Design and Implementation” written by Catherine Ricardo, 
+Maxwell Macmillan. 
+“Database Management System” by  Jeffery A Hoffer 
+ 
+ 
+Overview of Lecture 
+o Introduction to Views 
+o Views, Data Independence, Security 
+o Choosing a Vertical and Horizontal Subset of a Table 
+o A View Using Two Tables 
+o A View of a View 
+o A View Using a Function 
+o Updates on Views 
+ 
+Views 
+Views are generally used to focus, simplify, and customize the perception 
+each user has of the database. Views can be used as security mechanisms 
+by allowing users to access data through the view, without granting the users 
+permissions to directly access the underlying base tables of the view.  
+To Focus on Specific Data 
+Views allow users to focus on specific data that interests them and on the 
+specific tasks for which they are responsible. Unnecessary data can be left 
+out of the view. This also increases the security of the data because users 
+Database Management System (CS403)                                                                                                VU 
+ 
+ 
+ 
+© Copyright Virtual University of Pakistan 
+ 
+281 
+can see only the data that is defined in the view and not the data in the 
+underlying table. 
+A database view displays one or more database records on the same page. A 
+view can display some or all of the database fields. Views have filters to 
+determine which records they show. Views can be sorted to control the record 
+order and grouped to display records in related sets. Views have other options 
+such as totals and subtotals. 
+Most users interact with the database using the database views. A key to 
+creating a useful database is a well-chosen set of views. Luckily, while views 
+are powerful, they are also easy to create. 
+A "view" is essentially a dynamically generated "result" table that is put 
+together based upon the parameters you have defined in your query. For 
+example, you might instruct the database to give you a list of all the 
+employees in the EMPLOYEES table with salaries greater than 50,000 USD 
+per year. The database would check out the EMPLOYEES table and return 
+the requested list as a "virtual table". 
+Similarly, a view could be composed of the results of a query on several 
+tables all at once (sometimes called a "join"). Thus, you might create a view of 
+all the employees with a salary of greater than 50K from several stores by 
+Database Management System (CS403)                                                                                                VU 
+ 
+ 
+ 
+© Copyright Virtual University of Pakistan 
+ 
+282 
+accumulating the results from queries to the EMPLOYEES and STORES 
+databases. The possibilities are limitless. 
+You can customize all aspects of a view, including:  
+• The name of the view  
+• The fields that appear in the view  
+• The column title for each field in the view  
+• The order of the fields in the view  
+• The width of columns in the view, as well as the overall width of the view  
+• The set of records that appear in the view (Filtering)  
+• The order in which records are displayed in the view (Sorting & Grouping)  
+• Column totals for numeric and currency fields (Totaling & Subtotaling)  
+The physical schema for a relational database describes how the relations in 
+the conceptual schema are stored, in terms of the file organizations and 
+indexes used. The conceptual schema is the collection of schemas of the 
+relations stored in the database. While some relations in the conceptual 
+schema can also be exposed to applications, i.e., be part of the external 
+schema of the database, additional relations in the external schema can be 
+defined using the view mechanism. The view mechanism thus provides the 
+support for logical data independence in the relational model. That is, it can 
+be used to define relations in the external schema that mask changes in the 
+conceptual schema of the database from applications. For example, if the 
+schema of a stored relation is changed, we can define a view with the old 
+schema, and applications that expect to see the old schema can now use this 
+view. Views are also valuable in the context of security: We can define views 
+Database Management System (CS403)                                                                                                VU 
+ 
+ 
+ 
+© Copyright Virtual University of Pakistan 
+ 
+283 
+that give a group of user’s access to just the information they are allowed to 
+see. For example, we can define a view that allows students to see other 
+students' name and age but not their GPA, and allow all students to access 
+this view, but not the underlying Students table. 
+There are two ways to create a new view in your database. You can:  
+• Create a new view from scratch.  
+• Or, make a copy of an existing view and then modify it.  
+Characteristics /Types of Views: 
+We have a number of views type of which some of the important views types are 
+listed below: 
+• Materialized View  
+• Simple Views 
+• Complex View 
+• Dynamic Views. 
+A materialized view is a replica of a target master from a single point in time. 
+The master can be either a master table at a master site or a master 
+materialized view at a materialized view site. Whereas in multi-master 
+replication tables are continuously updated by other master sites, materialized 
+views are updated from one or more masters through individual batch 
+updates, known as a refreshesrefreshesrefreshesrefreshes, from a single master site or master 
+materialized view site 
+ 
+Simple Views 
+Database Management System (CS403)                                                                                                VU 
+ 
+ 
+ 
+© Copyright Virtual University of Pakistan 
+ 
+284 
+As defined earlier simple views are created from tables and are used for 
+creating secure manipulation over the tables or structures of the database. 
+Views make the manipulations easier to perform on the database. 
+ 
+Complex Views 
+Complex views are by definition views of type which may comprise of many of 
+elements, such as tables, views sequences and other similar objects of the 
+database. When talking about the views we can have views of one table, 
+views of one table and one view, views of multiple tables views of multiple 
+views and so on… 
+ 
+Dynamic Views 
+Dynamic views are those types of views for which data is not stored and the 
+expressions used to build the view are used to collect the data dynamically. 
+These views are not executed only once when they are referred for the first 
+time, rather they are created and the data contained in such views is updated 
+every time the view is accessed or used in any other view or query. 
+Dynamic views generally are complex views, views of views, and views of 
+multiple tables. 
+An example of a dynamic view creation is given below:  
+CREATE VIEW st_view1 AS (select stName, stFname, prName  
+FROM student  
+WHERE prName = 'MCS') 
+Database Management System (CS403)                                                                                                VU 
+ 
+ 
+ 
+© Copyright Virtual University of Pakistan 
+ 
+285 
+Views can be referred in SQL statements like tables 
+We can have view created on functions and other views as well. Where the 
+function used for the view creation and the other nested view will be used as a 
+simple table or relation. 
+Examples: 
+View Using another View 
+CREATE VIEW CLASSLOC2 
+AS SELECT COURSE#, ROOM 
+FROM CLASSLOC 
+View Using Function 
+CREATE VIEW CLASSCOUNT(COURSE#, TOTCOUNT) 
+AS SELECT COURSE#, COUNT(*) 
+FROM ENROLL 
+GROUP BY COURSE#; 
+Dynamic Views 
+SELECT * FROM st_view1 
+ 
+ 
+ 
+ 
+ 
+ 
+With Check Option 
+ 
+CREATE VIEW st_view2  
+AS (SELECT stName, stFname, prName FROM student WHERE prName = ‘BCS')  
+WITH CHECK OPTION 
+ 
+ 
+UPDATE ST_VIEW1 set prName = ‘BCS’ 
+Where stFname = ‘Loving’ 
+Database Management System (CS403)                                                                                                VU 
+ 
+ 
+ 
+© Copyright Virtual University of Pakistan 
+ 
+286 
+ 
+SELECT * from ST_VIEW1 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+SELECT * FROM ST_VIEW2 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Update ST_VIEW2 set prName = ‘MCS’ 
+Where stFname = ‘Loving’ 
+ 
+ 
+Characteristics of Views 
+• Computed attributes 
+• Nesting of views 
+CREATE VIEW enr_view AS (select * from enroll) 
+CREATE VIEW enr_view1 as (select stId, crcode, smrks, mterm, smrks + 
+mterm sessional from enr_view) 
+ 
+Select * from enr_view1 
+ 
+ 
+ 
+Database Management System (CS403)                                                                                                VU 
+ 
+ 
+ 
+© Copyright Virtual University of Pakistan 
+ 
+287 
+ 
+Deleting Views: 
+A view can be dropped using the DROP VIEW command, which is just like 
+DROP TABLE. 
+ 
+Updates on Views 
+ 
+Updating a view is quite simple and is performed in the same way as we 
+perform updates on any of the database relations. But this simplicity is limited 
+to those views only which are created using a single relation. Those views 
+which comprise of multiple relations the updation are hard to perform and 
+needs additional care and precaution. 
+As we know that the views may contain some fields which are not the actual 
+data fields in the relation but may also contain computed attributes. So update 
+or insertions in this case are not performed through the views created on 
+these tables. 
+ 
+Database Management System (CS403)                                                                                                VU 
+ 
+ 
+ 
+© Copyright Virtual University of Pakistan 
+ 
+288
