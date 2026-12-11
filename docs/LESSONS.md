@@ -94,3 +94,4 @@
 36. (2026-12-11) New theme **aurora** (mint green + magenta on deep indigo) added for CS403. For every further new subject, add a fresh theme to studio/slides.py THEMES (all old ones are taken) and check its thumbnail against the others.
 37. (2026-12-11) New light theme **mint** (emerald + violet on light mint) added for CS601.
 38. (2026-12-11) New light theme **lavender** (pink + sky blue on light lavender) added for MGT503.
+39. (2026-12-11) New light theme **sky** (teal + rose on light sky blue, diagonal motif) added for CS504.
