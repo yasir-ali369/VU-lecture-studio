@@ -1,0 +1,543 @@
+Lecture No. 10 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++     Chapter. 3, 
+6   
+3.4.3, 6.1 
+Summary 
+12) Queues 
+13) Simulation Models 
+14) Priority Queue 
+15) Code of the Bank simulation 
+  
+Queues 
+In the previous lecture, we discussed the queue data structure and demonstrated its 
+implementation by using array and link list. We also witnessed the usefulness of 
+queue as data structure in the simulation example. This concept can be further 
+elaborated with a daily life example relating to banking sector. Suppose, customers 
+want to deposit or withdraw money from a bank, having four cashiers or tellers. The 
+teller helps you in depositing the money or withdrawing the money from the same 
+window. This window is known as teller window. The customer needs some service 
+from the bank like depositing the money, bill etc. This transaction needs some time 
+that may be few minutes. A person enters the bank and goes to the teller who is free 
+and requests him to do the job. After the completion of the transaction, the person 
+goes out of the bank. Now we will discuss a scenario when there is a lot of rush of 
+customers. The tellers are just four. Now the tellers are busy and the new customers 
+will form a queue. In this example, we need a queue in front of each of the tellers. A 
+new customer enters the bank and analyzes the four queues and wants to join the 
+shortest queue. This person has to wait for the persons in front of him to be served. 
+Another person may come behind him. In this simulation, we will restrict the person 
+from changing the queue. A person comes into the bank at 10 O clock. His transaction 
+time is 5 minutes. He has to wait for another fifteen minutes in the queue. After this, 
+the teller serves him in 5 min. This person comes at 10 am and waits for fifteen 
+minutes. As the transaction time is 5 minutes, so he will leave the bank at 1020. Now 
+this is the situation of simulation and we have to write a program for this. We can go 
+to some bank and analyze this situation and calculate the time. At the end of the day, 
+we can calculate the average time for each of the customer. This time can be 30 
+minutes. Here we will simulate this situation with the help of a computer program. 
+This is the real life example. Let’s see the picture of simulations to understand what is 
+happening in the bank.  
+ 
+In the picture below, we have four tellers and four queues, one for each of the tellers. 
+Each teller is serving a customer. When the transaction of a customer is completed, he 
+will leave the bank. 
+ 
+CS301 – Data Structures                                                                        Lecture No. 10 
+___________________________________________________________________ 
+Page 94 of 505 
+ 
+ 
+A person enters the bank. He sees that all the four tellers are busy and in each queue 
+there are two persons waiting for their turn. This person chooses the queue no. 3. 
+Another person enters the bank. He analyzed all the queues. The queue no 3 is the 
+biggest and all other are having 2 persons in the queue. He chooses the queue no 1. 
+ 
+ 
+Now we have three persons waiting in queue no 1 and 3 and two persons waiting in 
+queue no 2 and 4. The person in queue no.1 completes his transaction and leaves the 
+bank. So the person in the front of the queue no. 1 goes to the teller and starts his 
+transaction. Similarly the person at queue No. 3 finishes his transaction and leaves the 
+premises. The person in front of queue number 3 goes to the teller.  
+ 
+Another person enters the bank and goes to the queue No. 1. This activity goes on. 
+The queues become bigger and shorter. The persons coming in the bank have to wait. 
+If the queues are shorter, people have to wait for less time. However, if the queues are 
+tellerteller teller teller
+tellerteller teller teller
+CS301 – Data Structures                                                                        Lecture No. 10 
+___________________________________________________________________ 
+Page 95 of 505 
+longer, people have to wait for more time. The transactions can also take much more 
+time, keeping the people waiting. Suppose four persons come with big amount and 
+their transaction takes too much time. These are all parameters which we can 
+incorporate in our simulation making it real. For this, we have carry out more 
+programming. With the introduction of these parameters in the simulation, it will be 
+more close to the real life situation. Simulation, being a very powerful technique, can 
+yield the results, very close to some real life phenomenon.  
+ 
+Simulation Models 
+Let’s discuss little bit about the simulation models. Two common models of 
+simulation are time-based simulation and event-based simulation. In time-based 
+simulation, we maintain a timeline or a clock. The clock ticks and things happen when 
+the time reaches the moment of an event.  
+ 
+Suppose we have a clock in the computer. The minute hand moves after every minute. 
+We know the time of the customer’s entry into the bank and are aware that his 
+transaction takes 5 minutes. The clock is ticking and after 5 minutes, we will ask the 
+customer to leave the bank. In the program, we will represent the person with some 
+object. As the clock continues ticking, we will treat all the customers in this way. 
+Note that when the customer goes to some teller, he will take 5 minutes for his 
+transaction. During this time, the clock keeps on ticking. The program will do nothing 
+during this time period. Although some other customer can enter the bank. In this 
+model, the clock will be ticking during the transaction time and no other activity will 
+take place during this time. If the program is in some loop, it will do nothing in that 
+loop until the completion of the transaction time.  
+ 
+Now consider the bank example. All tellers are free. Customer C1 comes in 2 minutes 
+after the opening of the bank. Suppose that bank opens at 9:00 am and the customer 
+arrives at 9:02 am. His transaction (withdraw money) will require 4 minutes. 
+Customer C2 arrives 4 minutes after the bank opens (9:04 am). He needs 6 minutes 
+for transaction. Customer C3 arrives 12 minutes after the bank opens and needs 10 
+minutes for his transaction.  
+ 
+We have a time line and marks for every min.  
+ 
+ 
+C1 comes at 2 min, C2 enters at 4 min. As C1 needs 4 min for his transaction, so he 
+leaves at 6 min. C2 requires 6 min for the processing so C2 leaves at 10 min. Then C3 
+enters at 12 min and so on. This way, the activity goes on. Therefore, we can write a 
+1 0 11 10 87654 3 2 15 14 13 12 
+C2 in 
+C1 in C1 out 
+C2 out 
+C3 in
+Time (minutes) 
+ 
+CS301 – Data Structures                                                                        Lecture No. 10 
+___________________________________________________________________ 
+Page 96 of 505 
+routine of the clock. We take a variable clock representing the clock. The clock will 
+run for 24 hrs. Banks are not open for 24 hrs but we will run our loop for 24 hrs. The 
+pseudo code is as under: 
+ 
+clock = 0; 
+while ( clock <= 24*60 ) { // one day 
+    read new customer; 
+     
+    if customer.arrivaltime == clock 
+        insert into shortest queue; 
+     
+    check the customer at head of all four queues. 
+     
+    if transaction is over 
+ remove from queue. 
+     
+    clock = clock + 1; 
+      } 
+ 
+The variable clock is initialized to zero. The while loop runs for 24 hrs. Then we read 
+a new customer. This information may be coming from some file. The if statement is 
+checking the arrival time of the customer. He comes 10 minutes after the opening of 
+the bank. So when this time is equal to the clock, we insert the customer in the 
+shortest queue. Then we will check the transaction time of all the four customers at 
+each teller. If the transaction time of any customer ends, we will remove it from the 
+queue and he will leave the bank. In the end, we increment the clock with one minute. 
+As seen in the above statements, some activity takes place when the clock reaches at 
+the event time (that is the time to enter the bank or leave the bank arrives). If the 
+customer’s arrival time has not come, the first if statement becomes false and we do 
+nothing. Similarly if the transaction of customer is not finished, the second if 
+statement becomes false. Then this while loop will simply add one min to the clock. 
+This is the clock- based (time- based) simulation. 
+ 
+Let’s discuss the other type of simulation i.e. the event-based simulation. Don’t wait 
+for the clock to tick until the next event. Compute the time of next event and maintain 
+a list of events in increasing order of time. Remove an event from the list in a loop 
+and process it. Let’s see the time line again.  
+ 
+CS301 – Data Structures                                                                        Lecture No. 10 
+___________________________________________________________________ 
+Page 97 of 505 
+ 
+ 
+ 
+ 
+ 
+The customer C1 comes at 2 min and leaves at 6 min. Customer C2 comes at 4 min 
+and leaves at 10 min and so on. We have written the events list in the above figure. 
+Do not see the clock but see the events on time. Event 1 occurs at 2 min that is the 
+customer C1 enters the bank 2 minutes after its opening. Event 2 is that C2 enters at 4 
+min. Event 3 is that the customer C1 leaves the bank at 6 min. Event 4 is that the C2 
+leaves the bank at 10 min and event 5 is that C3 enters the bank at 12 min. Here we 
+have a list of events. How can we process them? We will make a queue of these 
+events. Remove the event with the earliest time from the queue and process it. Insert 
+the newly created events in the queue. A queue where the de-queue operation depends 
+not on FIFO, is called a priority queue. 
+ 
+Priority Queue 
+As stated earlier, the queue is a FIFO (First in first out) structure. In daily life, you 
+have also seen that it is not true that a person, who comes first, leaves first from the 
+queue. Let’s take the example of traffic. Traffic is stopped at the signal. The vehicles 
+are in a queue. When the signal turns green, vehicles starts moving. The vehicles 
+which are at the front of the queue will cross the crossing first. Suppose an ambulance 
+comes from behind. Here ambulance should be given priority. It will bypass the queue 
+and cross the intersection. Sometimes, we have queues that are not FIFO i.e. the 
+person who comes first may not leave first. We can develop such queues in which the 
+condition for leaving the queue is not to enter first. There may be some priority. Here 
+we will also see the events of future like the customer is coming at what time and 
+leaving at what time. We will arrange all these events and insert them in a priority 
+queue. We will develop the queue in such a way that we will get the event which is 
+going to happen first of all in the future. This data structure is known as priority 
+queue. In a sense, FIFO is a special case of priority queue in which priority is given to 
+the time of arrival. That means the person who comes first has the higher priority 
+while the one who comes later, has the low priority. You will see the priority queue 
+being used at many places especially in the operating systems. In operating systems, 
+we have queue of different processes. If some process comes with higher priority, it 
+Event 1:  2   mins C1 in 
+Event 2: 4   mins C2 in 
+Event 3: 6   mins C1 out 
+Event 4: 10 mins C2 out 
+Event 5: 12 mins C3 in 
+1 0 11 10 8765 4 32 15 14 13 12 
+C2 in 
+C1 in C1 out 
+C2 out
+C3 in
+Time (minutes) 
+CS301 – Data Structures                                                                        Lecture No. 10 
+___________________________________________________________________ 
+Page 98 of 505 
+will be processed first. Here we have seen a variation of queue. We will use the 
+priority queue in the simulation. The events will be inserted in the queue and the event 
+going to occur first in future, will be popped.  
+ 
+What are the requirements to develop this simulation? We need the C++ code for the 
+simulation. There will be a need of the queue data structure and obviously, the priority 
+queue. Information about the arrival of the customers will be placed in an input file. 
+Each line of the file contains the items (arrival time, transaction duration).  
+ 
+Here are a few lines from the input file. 
+ 
+00 30 10  <- customer 1 
+00 35 05  <- customer 2 
+00 40 08 
+00 45 02 
+00 50 05 
+00 55 12 
+01 00 13 
+01 01 09 
+ 
+The first line shows the customer 1. “00 30 10” means Customer 1 arrives 30 minutes 
+after the opening of the bank. He will need 10 minutes for his transaction. The last 
+entry “01 01 09” means customer arrives one hour and one minute after the bank 
+opened and his transaction will take 9 minutes and so on. The file contains similar 
+information about the other customers. We will collect the events now. The first event 
+to occur is the arrival of the first customer. This event is placed in the priority queue. 
+Initially, the four teller queues are empty. The simulation proceeds as follows: when 
+an arrival event is removed from the priority queue, a node representing the customer 
+is placed on the shortest teller queue. Here we are trying to develop an algorithm 
+while maintaining the events queue. 
+ 
+After the opening of the bank, the arrival of the first customer is the first event. When 
+he enters the bank all the four tellers are free. Suppose he goes to the first teller and 
+starts his transaction. After the conclusion of his transaction, he leaves the bank. With 
+respect to events, we have only two events, one is at what time he enters the bank and 
+other is at what time he leaves the bank. When other customers arrive, we have to 
+maintain their events.  
+ 
+If the customer is the only one on a teller queue, an event for his departure is placed 
+on the priority queue. At the same time, the next input line is read and an arrival event 
+is placed in the priority queue. When a departure event is removed from the event 
+priority queue, the customer node is removed from the teller queue. Here we are 
+dealing with the events, not with the clock. When we come to know that a person is 
+coming at say 9:20am, we make an event object and place it in the priority queue. 
+Similarly if we know the time of leaving of the customer from the bank, we will make 
+an event and insert it into the priority queue. When the next customer in the queue is 
+served by the teller, a departure event is placed on the event priority queue. When the 
+other customer arrives, we make an event object and insert it into the priority queue. 
+Now the events are generated and inserted when the customer arrives. But the de-
+queue is not in the same fashion. When we de-queue, we will get the event which is 
+CS301 – Data Structures                                                                        Lecture No. 10 
+___________________________________________________________________ 
+Page 99 of 505 
+going to occur first. 
+ 
+When a customer leaves the bank, the total time is computed. The total time spent by 
+the customer is the time spent in the queue waiting and the time taken for the 
+transaction. This time is added to the total time spent by all customers. At the end of 
+the simulation, this total time divided by the total customers served will be average 
+time consumed by customers. Suppose that 300 customers were served, then we will 
+divide the total time by 300 to get the average time. So with the help of simulation 
+technique, we will get the result that x customers came today and spent y time in the 
+bank and the average time spent by a customer is z.  
+ 
+Code of the Bank Simulation 
+Let’s have a look on the C+ code of this simulation.  
+ 
+#include <iostream> 
+#include <string> 
+#include <strstream.h> 
+ 
+#include "Customer.cpp" 
+#include "Queue.h" 
+#include "PriorityQueue.cpp" 
+#include "Event.cpp" 
+ 
+Queue q[4];       // teller queues 
+PriorityQueue pq; //eventList; 
+int totalTime; 
+int count = 0; 
+int customerNo = 0; 
+ 
+main (int argc, char *argv[])  
+{ 
+   Customer* c; 
+   Event* nextEvent; 
+     
+   // open customer arrival file 
+   ifstream data("customer.dat", ios::in); 
+ 
+   // initialize with the first arriving customer. 
+   ReadNewCustomer(data); 
+ 
+   While( pq.length() > 0 ) 
+   { 
+  nextEvent = pq.remove(); 
+  c = nextEvent->getCustomer(); 
+  if( c->getStatus() == -1 ){  // arrival event 
+   int arrTime = nextEvent->getEventTime(); 
+   int duration = c->getTransactionDuration(); 
+   int customerNo = c->getCustomerNumber(); 
+   processArrival(data, customerNo,  
+CS301 – Data Structures                                                                        Lecture No. 10 
+___________________________________________________________________ 
+Page 100 of 505 
+            arrTime, duration , nextEvent); 
+     } 
+               else {  // departure event 
+   int qindex = c->getStatus(); 
+   int departTime = nextEvent->getEventTime(); 
+   processDeparture(qindex, departTime, nextEvent); 
+     } 
+ } 
+ 
+We have included lot of files in the program. Other than the standard libraries, we 
+have Customer.cpp, Queue.h, PriorityQueue.cpp and Event.cpp. With the help of 
+these four files, we will create Customer object, Queue object, PriorityQueue object 
+and Event object. You may think that these are four factories, creating objects for us.  
+ 
+As there are four tellers, so we will create equal number of queues (Queue q[4]). 
+Then we create a priority queue object pq from the PriorityQueue factory. We declare 
+totalTime, count and customerNo as int. These are global variables. 
+ 
+In the main method, we declare some local variables of customer and event. 
+Afterwards, the customer.dat file for the input data is opened as: 
+ 
+ ifstream data("customer.dat", ios::in); 
+ 
+We read the first customers data from this file as: 
+ 
+ readNewCustomer(data); 
+ 
+Here data is the input file stream associated to customer.dat. We will read the arrival 
+time and time of transaction from the file of the first customer. After reading it, we 
+will process this information.  
+ 
+Now there is the while loop i.e. the main driver loop. It will run the simulation. First 
+thing to note is that it is not clock-based which is that the loop will execute for 24 
+hours. Here we have the condition of priority queue’s length. The variable pq 
+represents the event queue. If there are some events to be processed, the queue pq will 
+not be empty. Its length will not be zero. We get the next event from the priority 
+queue, not from the queue. The method pq.remove() (de-queue method) will give us 
+the event which is going to happen first in future. The priority of events is according 
+the time. In the event object we have the customerNo. In the if statement, we check 
+the status of the customer. If the status is –1, it will reflect that this is the new 
+customer arrival event.  
+ 
+We know that when a new customer enters the bank, he will look at the four tellers 
+and go to the teller where the queue is smallest. Therefore in the program, we will 
+check which is the smallest queue and insert the customer in that queue. If the event is 
+about the new customer, the if statement returns true. We will get its arrival time, 
+duration and customer number and assign it to the variables arrTime, duration and 
+customerNo respectively. We will call the method processArrival() and pass it the 
+above information.  
+ 
+CS301 – Data Structures                                                                        Lecture No. 10 
+___________________________________________________________________ 
+Page 101 of 505 
+If the status of the customer is not equal to –1, it means that the customer is in one of 
+the four queues. The control will go to else part. We will get the status of the 
+customer which can be 0, 1, 2 and 3. Assign this value to qindex. Later on, we will see 
+how these values are assigned to the status. We will get the departure time of the 
+customer and call the processDeparture() method.  
+ 
+In the main driver loop, we will get the next event from the event queue. In this case, 
+events can be of two types i.e. arrival event and the departure event. When the person 
+enters the bank, it is the arrival event. If any queue is empty, he will go to the teller. 
+Otherwise, he will wait in the queue. After the completion of the transaction, the 
+customer will leave the bank. It is the departure event.  
+ 
+Let’s discuss the function readNewCustomer(). This function is used to read the data 
+from the file.  
+ 
+void readNewCustomer(ifstream& data) 
+{ 
+ int hour,min,duration;  
+ if (data >> hour >> min >> duration) { 
+  customerNo++; 
+  Customer* c = new Customer(customerNo,  
+    hour*60+min, duration); 
+  c->setStatus( -1 ); // new arrival 
+  Event* e = new Event(c, hour*60+min ); 
+  pq.insert( e ); // insert the arrival event 
+ } 
+ else { 
+  data.close(); // close customer file 
+ } 
+} 
+ 
+Here, we have used the >> to read the hour, minute and duration from the file. Then 
+we create a customer object c from the customer factory with the new keyword. We 
+pass the customerNo, arrival time and transaction duration to the constructor of the 
+customer object. After the object creation, it is time to set its status to –1. This means 
+that it is an arriving customer. Then we create an event object e passing it the 
+customer c and the arrival time. We insert this event into the priority queue pq. If 
+there is no more data to read, we go into the else part and close the data file.  
+ 
+Let’s see the function processArrival(). We have decided that when the customer 
+arrives and no teller is available, he will go to the shortest queue. 
+ 
+int processArrival(ifstream &data, int customerNo, int arrTime, int duration,  
+    Event* event) 
+{ 
+ int i, small, j = 0; 
+ // find smallest teller queue  
+    small = q[0].length(); 
+ for(i=1; i < 4; i++ )  
+  if( q[i].length() < small ){ 
+CS301 – Data Structures                                                                        Lecture No. 10 
+___________________________________________________________________ 
+Page 102 of 505 
+               small = q[i].length(); j = i; 
+  } 
+ 
+ // put arriving customer in smallest queue 
+ Customer* c = new Customer(customerNo, arrTime, duration ); 
+ c->setStatus(j);  // remember which queue the customer goes in 
+ q[j].enqueue(c); 
+ 
+ // check if this is the only customer in the.  
+ // queue. If so, the customer must be marked for  
+ // departure by placing him on the event queue. 
+ 
+ if( q[j].length() == 1 ) { 
+  c->setDepartureTime( arrTime+duration); 
+  Event* e = new Event(c, arrTime+duration ); 
+  pq.insert(e); 
+ } 
+ 
+ // get another customer from the input 
+ readNewCustomer(data); 
+} 
+  
+First of all, we will search for the smallest queue. For this purpose, there is a for loop 
+in the method. We will check the length of all the four queues and get the smallest 
+one. We store the index of the smallest queue in the variable j. Then we create a 
+customer object. We set its status to j, which is the queue no. Then we insert the 
+customer in the smallest queue of the four. The customer may be alone in the queue. 
+In this case, he does not need to wait and goes directly to the teller. This is the real life 
+scenario. When we go to bank, we also do the same. In the banks, there are queues 
+and everyone has to enter in the queue. If the queue is empty, the customers go 
+straight to the teller. Here we are trying to simulate the real life scenario. Therefore if 
+the length of the queue is one, it will mean that the customer is alone in the queue and 
+he can go to the teller. We calculate his departure time by adding the arrival time and 
+transaction time. At this time, the person can leave the bank. We create a departure 
+event and insert it into the priority queue. In the end, we read a new customer. This is 
+the way; a programmer handles the new customers. Whenever a new person enters the 
+bank, we create an event and insert it into the smallest queue. If he is alone in the 
+queue, we create a departure event and insert it into the priority queue. In the main 
+while loop, when we remove the event, in case of first future event, it will be 
+processed. After the completion of the transaction, the person leaves the bank.  
+ 
+We may encounter another case. There may be a case that before leaving the bank, 
+more persons arrive and they have to wait in the queue for their turn. We handle this 
+scenario in the departure routine. The code is: 
+ 
+ 
+int processDeparture( int qindex, int departTime, Event* event) 
+{ 
+ Customer* cinq = q[qindex].dequeue(); 
+ 
+CS301 – Data Structures                                                                        Lecture No. 10 
+___________________________________________________________________ 
+Page 103 of 505 
+ int waitTime = departTime - cinq->getArrivalTime(); 
+ totalTime = totalTime + waitTime; 
+ count = count + 1; 
+ 
+ // if there are any more customers on the queue, mark the 
+ // next customer at the head of the queue for departure 
+ // and place him on the eventList. 
+ if( q[qindex].length() > 0 ) { 
+  cinq = q[qindex].front(); 
+  int etime = departTime + cinq->getTransactionDuration(); 
+  Event* e = new Event( cinq, etime); 
+  pq.insert( e ); 
+ } 
+} 
+ 
+In this method, we get the information about the qindex, departTime and event from 
+the main method. We get the customer by using the qindex. Then we calculate the 
+wait time of the customer. The wait time is the difference of departure time and the 
+arrival time. The total time holds the time of all the customers. We added the wait 
+time to the total time. We incremented the variable count by one. After the departure 
+of this customer, next customer is ready for his transaction. The if statement is doing 
+this. We check the length of the queue, in case of presence of any customer in the 
+queue, we will check the customer with the front() method. We set its departure time 
+(etime) by adding the depart time of the previous customer and his transaction time. 
+Then we create an event and insert it in the priority queue.  
+ 
+In the end, we calculate the average time in the main loop and print it on the screen. 
+Average time is calculated by dividing the total time to total customer.  
+ 
+// print the final average wait time. 
+ 
+ double avgWait = (totalTime*1.0) / count; 
+ cout << "Total time:    " << totalTime << endl; 
+ cout << “Customer:      " << count << endl; 
+ cout << "Average wait: " << avgWait << endl; 
+ 
+You may be thinking that the complete picture of simulation is not visible. How will 
+we run this simulation? Another important tool in the simulation is animation. You 
+have seen the animation of traffic. Cars are moving and stopping on the signals. 
+Signals are turning into red, green and yellow. You can easily understand from the 
+animation. If the animation is combined with the simulation, it is easily understood. 
+ 
+We have an animated tool here that shows the animation of the events. A programmer 
+can see the animation of the bank simulation. With the help of this animation, you can 
+better understand the simulation.  
+ 
+In this animation, you can see the Entrance of the customers, four tellers, priority 
+queue and the Exit. The customers enter the queue and as the tellers are free. They go 
+to the teller straight. Customer C1<30, 10> enters the bank. The customer C1 enters 
+after 30 mins and he needs 10 mins for the transaction. He goes to the teller 1. Then 
+CS301 – Data Structures                                                                        Lecture No. 10 
+___________________________________________________________________ 
+Page 104 of 505 
+customer C2 enters the bank and goes to teller 2. When the transaction ends, the 
+customer leaves the bank. When tellers are not free, customer will wait in the queue. 
+In the event priority queue, we have different events. The entries in the priority queue 
+are like arr, 76 (arrival event at 76 min) or q1, 80 (event in q1 at 80 min) etc. Let’s 
+see the statistics when a customer leaves the bank. At exit, you see the customer 
+leaving the bank as C15<68, 3><77, 3>, it means that the customer C15 enters the 
+bank at 68 mins and requires 3 mins for his transaction. He goes to the teller 4 but the 
+teller is not free, so the customer has to wait in the queue. He leaves the bank at 77 
+mins. 
+ 
+This course is not about the animation or simulation. We will solve the problems, 
+using different data structures. Although with the help of simulation and animation, 
+you can have a real sketch of the problem. 
+CS301 – Data Structures                                                                        Lecture No. 11 
+___________________________________________________________________ 
+Page 105 of 505 
+Data Structures

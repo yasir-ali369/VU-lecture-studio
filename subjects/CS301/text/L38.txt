@@ -1,0 +1,269 @@
+Lecture No. 38 
+Summary 
+ 
+• Table and Dictionaries 
+• Operations on Table ADT 
+• Implementation of Table 
+o Unsorted Sequential Array 
+o Sorted Sequential Array 
+• Binary Search 
+ 
+We will discuss the concepts of Tables and Dictionaries in this lecture with special 
+reference to the operations on Table ADT and the implementation. 
+ 
+Tables and Dictionaries 
+The table, an abstract data type, is a collection of rows and columns of information. 
+From rows and columns, we can understand that this is like a two dimensional array. 
+But it is not always a two dimensional array of same data type. Here in a table, the 
+type of information in columns may be different. The data type of first column may be 
+integer while the type of second column is likely to be string. Similarly there may be 
+other different data types in different columns. So the two-dimensional array used for 
+table will have different data types.  
+A table consists of several columns, known as fields. These fields are some type of 
+information. For example a telephone directory may have three fields i.e. name, 
+address and phone number. On a computer system, the user account may have fields- 
+user ID, password and home folder. Similarly a bank account may have fields like 
+account number, account title, account type and balance of account.  
+Following is a table that contains three fields (We are calling columns as fields). 
+These three fields are name, address and phone. Moreover, there are three rows 
+shown in the table. 
+ 
+Name Address Phone 
+Sohail Aslam 50 Zahoor Elahi Rd, Gulberg-4, Lahore 567-4567 
+Imran Ahmad 30-T Phase-IV, LCCHS, Lahore 517-2349 
+Salman Akhtar 131-D Model Town, Lahore 756-5678 
+ 
+Figure 38.1: A table having three fields. 
+ 
+Each row of the table has a set of information in the three fields. The fields of a row 
+are linked to each other. The row of a table is called a record. Thus the above table 
+contains three records. It resembles to the telephone directory. There may be other 
+fields in the phone directory like father’s name or the occupation of the user. Thus the 
+data structure that we form by keeping information in rows and columns is called 
+table.  
+During the discussion on the concept of table, we have come across the word, 
+CS301 – Data Structures                                                                        Lecture No. 38 
+___________________________________________________________________ 
+Page 425 of 505 
+dictionary. We are familiar with the language dictionary, used to look for different 
+words and their meanings. But for a programmer, the dictionary is a data type. This 
+data is in the form of sets of fields.  These fields comprise data items.  
+A major use of table is in Databases where we build and use tables for keeping 
+information.  Suppose we are developing payroll software for a company. In this case, 
+a table for employees will be prepared. This table of employees has the name, id 
+number, designation and salary etc of the employees. Similarly there may be other 
+tables in this database e.g. to keep the leave record of the employees. There may be a 
+table to keep the personal information of an employee. Then we use SQL (Structured 
+Query Language) to append, select, search and delete information (records) from a 
+table in the database.  
+Another application of table is in compilers. In this case, symbol tables are used. We 
+will see in compilers course that symbol table is an important structure in a compiler. 
+In a program, each variable declared has a, type and scope. When the compiler 
+compiles a program, it makes a table of all the variables in the program. In this table, 
+the compiler keeps the name, type and scope of variables. There may be other fields 
+in this table like function names and addresses. In the compiler construction course, 
+we will see that symbol table is a core of compiler.  
+When we put the information in a table, its order will be such that each row is a 
+record of information. The word tuple is used for it in databases. Thus a row is called 
+a record or tuple. As we see there is a number of rows (records) in a table. And a 
+record has some fields.  
+ 
+Now here are some things about tables. 
+To find an entry in the table, we only need to know the contents of one of the fields 
+(not all of them). This field is called key. Suppose we want to see information (of a 
+record) in dictionary. To find out a record in the dictionary, we usually know the 
+name of the person about whom information is required. Thus by finding the name of 
+the person, we reach a particular record and get all the fields (information) about that 
+person. These fields may be the address and phone number of the person. Thus in 
+telephone directory, the key is the name field. Similarly in a user account table, the 
+key is usually user id. By getting a user id, we can find its information that consists of 
+other fields from the table. The key should be unique so that there is only one record 
+for a particular value of key. In the databases, it is known as primary key. Thus, in a 
+table, a key uniquely identifies an entry. Suppose if the name is the key in telephone 
+book then no two entries in the telephone book have the same name. The key uniquely 
+identifies the entries. For example if we use the name “imran ahmed” in the following 
+table that contains three entries, the name “imran ahmed” is there only at one place in 
+the following table. In this record, we can also see the address and phone number of 
+“imran ahmed”.  
+ 
+Name Address Phone 
+Sohail Aslam 50 Zahoor Elahi Rd, Gulberg-4, Lahore 567-4567 
+Imran Ahmad 30-T Phase-IV, LCCHS, Lahore 517-2349 
+Salman Akhtar 131-D Model Town, Lahore 756-5678 
+ 
+Figure 38.2: A table having three fields. 
+ 
+Similarly if we use “salman akhtar” as key we find out one record for this key in the 
+table.  
+CS301 – Data Structures                                                                        Lecture No. 38 
+___________________________________________________________________ 
+Page 426 of 505 
+The purpose of this key is to find data. Before finding data, we have to add data. On 
+the addition of the data in the table, the finding of data will be carried through this 
+key. We may need to delete some data from the table. For example, in the employees’ 
+table, we want to delete the data of an employee who has left the company. To delete 
+the data from the table, the key i.e. name will be used. However in the employees’ 
+table, the key may be the employee id and not the name.  
+ 
+Operations on Table ADT  
+Now we see the operations (methods) that can be performed with the table abstract 
+data type. 
+ 
+insert 
+As the name shows this method is used to insert (add) a record in a table. For its 
+execution, a field is designated as key. To insert a record (entry) in the table, there is 
+need to know the key and the entry. The insert method puts the key and the other 
+related fields in a table. Thus we add records in a table. 
+ 
+find 
+Suppose we have data in the table and want to find some particular information. The 
+find method is given a key and it finds the entry associated with the key. In other 
+words, it finds the whole record that has the same key value as provided to it. For 
+example, in employees table if employee id is the key, we can find the record of an 
+employee whose employee id is, say, 15466.  
+ 
+remove 
+Then there is the remove method that is given a value of the key to find and remove 
+the entry associated with that key from the table. 
+ 
+Implementation of Table  
+Let’s talk about why and how we should implement a table. Our choice for 
+implementation of the Table ADT depends on the answers to the following. 
+ 
+ How often entries are inserted, found and removed? 
+ How many of the possible key values are likely to be used? 
+ What is the likely pattern of searching for keys? Will most of the accesses be 
+to just one or two key values? 
+ Is the table small enough to fit into the memory? 
+ How long will the table exist? 
+ 
+In a table for searching purposes, it is best to store the key and the entry separately 
+(even though the key’s value may be inside the entry). Now, suppose we have a 
+record of a person ‘Saleem’ whose address is ‘124 Hawkers Lane’ while the phone 
+number is ‘9675846’. Similarly we have another record of a person ‘Yunus’. The 
+address and phone fields of this person are ‘1 Apple crescent’ and ‘622455’ 
+respectively. For these records in the table, we will have two parts. One part is the 
+complete entry while the other is the key in which we keep the unique item of the 
+entry. This unique item is twice in a record one as part of the entry and the second in a 
+field i.e. the key field. This key will be used for searching and deletion purposes of 
+CS301 – Data Structures                                                                        Lecture No. 38 
+___________________________________________________________________ 
+Page 427 of 505 
+records. With the help of key, we reach at the row and can get other fields of it. We 
+also call TableNode to row of the table. Its pictorial representation is given below. 
+ 
+ 
+ 
+ 
+ 
+        Figure 38.3: key and entry in table 
+ 
+Now we will discuss the implementation of table with different data structures. The 
+first implementation is the unsorted sequential array. 
+ 
+Unsorted Sequential Array  
+In this implementation, we store the data of table in an array such that TableNodes are 
+stored consecutively in any order. Each element of the row will have a key and entry 
+of the record.  
+Now let’s think how we can store the data of a table in an array. For a telephone 
+directory, there may be a field name i.e. a string. Then there is ‘address’, which is also 
+a string but of large size as compared to the name. The phone number may be a string 
+or integer. Each record in the directory has these three fields with different types. 
+How can we store this information in an array? Here comes the class. Suppose we 
+make a class Employee, with an ultimate aim of developing objects. An object of 
+Employee will contain the name, address, designation and salary. Similarly we can 
+make a class of PhoneDirectoryEntry that will have name, address and phone number. 
+We can add other fields to these classes. Thus we have Employee and 
+PhoneDirectoryEntry objects. Now we make an array of objects. In this array, every 
+object is a table entry. To insert a new object (of Employee or PhoneDirectoryEntry), 
+we add it to the back of the array. This insert operation in the array is fast as we 
+directly put the data at the last available position. Thus we add the data to the array as 
+soon as it is available. In other words, we don’t have an order of the data. Now if 
+there are n entries in the array, the find operation searches through the keys one at a 
+time and potentially all of the keys to find a particular key. It has to go through all the 
+entries (i.e. n) if the required key is not in the table. Thus the time of searching will be 
+proportional to the number of entries i.e. n. Similarly the remove method also requires 
+time proportional to n. The remove method, at first, has to find the key, needed to be 
+removed. It consumes the time of find operation that is proportional to the number of 
+entries i.e. n. If the entry is found, the remove method removes it. Obviously it does 
+nothing if the entry is not found. 
+Here we see that in unsorted sequential array, the insertion of data is fast but the find 
+operation is slow and requires much time. Now the question arises if there is any way 
+to keep an array in which the search operation can be fast? The use of sorted 
+sequential array is a solution to this problem.  
+ 
+“Yunus”
+“Saleem “Saleem”, “124 Hawkers Lane”, “9675846” 
+“Yunus”, “1 Apple Crescent”, “0044 1970 
+key entry 
+TableNod
+CS301 – Data Structures                                                                        Lecture No. 38 
+___________________________________________________________________ 
+Page 428 of 505 
+Sorted Sequential Array 
+We have studied in the tree section that binary search tree is used to search the 
+information rapidly.  Equally is true about the sorted sequential array. But in this case, 
+we want to put the data in an array and not in a tree. Moreover, we want to search the 
+data in this array very fast.  To achieve this objective, we keep the data in the array in 
+a sorted form with a particular order. Now suppose we are putting the information in 
+the telephoneDirectory table into an array in a sorted form in a particular order. Here, 
+for example, we put the data alphabetically with respect to name. Thus data of a 
+person whose name starts with ‘a’ will be at the start of the table and the name 
+starting with ‘b’ will be after all the names that start with ‘a’. Then after the names 
+starting with ‘b’ there will be names starting with ‘c’ and so on. Suppose a new name 
+starting from ‘c’ needs to be inserted. We will put the data in the array and sort the 
+array so that this data can be stored at its position with respect to the alphabetic order. 
+Later in this course, we will read about sorting. 
+Let’s talks about the insert, find and remove methods for sorted data.  
+ 
+insert 
+For the insertion of a new record in the array, we will have to insert it at a position in 
+the array so that the array should be in sorted form after the insertion. We may need to 
+shift the entries that already exist in the array to find the position of the new entry. For 
+example, if a new entry needs to be inserted at the middle of the array, we will have to 
+shift the entries after the middle position downward. Similarly if we have to add an 
+entry at the start of the array, all the entries will be moved in the array to one position 
+right (down). Thus we see that the insert operation is proportional to n (number of 
+entries in the table). This means insert operation will take considerable time.  
+ 
+find 
+The find operation on a sorted array will search out a particular entry in log n time by 
+the binary search. The binary search is a searching algorithm. Recall that in the tree, 
+we also find an item in log n time. The same is in the case of sorted array.  
+ 
+remove 
+The remove operation is also proportional to n. The remove operation first finds the 
+entry that takes log n time. While removing the data, it has to shuffle (move) the 
+elements in the array to keep the sorted order. This shuffling is proportional to n. 
+Suppose, we remove the first element from the array, then all the elements of the 
+array have to be moved one position to left.  Thus remove method is proportional to n.  
+ 
+Binary Search 
+The binary search is an algorithm of searching, used with the sorted data. As we have 
+sorted elements in the array, binary search method can be employed to find data in the 
+array. The binary search finds an element in the sorted array in log n time. If we have 
+100000 elements in the array, the log 1000000 will be 20 i.e. very small as compared 
+to 100000. Thus binary search is very fast.  
+The binary search is like looking up a phone number in the directory or looking up a 
+word in the dictionary. For looking a word in the dictionary, we start from the middle 
+in the dictionary. If the word that we are looking for comes before words on the page, 
+it shows that the word should be before this page. So we look in the first half. 
+CS301 – Data Structures                                                                        Lecture No. 38 
+___________________________________________________________________ 
+Page 429 of 505 
+Otherwise, we search for the word in the second half of the dictionary. Suppose the 
+word is in the first half of the dictionary, we consider first half for looking the word. 
+We have no need to look into the second half of the dictionary. Thus the data to be 
+searched becomes half in a step. Now we divide this portion into two halves and look 
+for the word. Here we again come to know that the word is in the first half or in the 
+second half of this portion. The same step is repeated with the part that contains the 
+required word. Finally, we come to the page where the required word exists. We see 
+that in the binary search, the data to be searched becomes half in each step. And we 
+find the entry very fast. The number of maximum steps needed to find an entry is log 
+n, where n is the total number of entries. Now if we have 100000 entries, the 
+maximum number of attempts (steps) required to find out the entry will be 20 (i.e. log 
+1000000). 
+CS301 – Data Structures                                                                        Lecture No. 39 
+___________________________________________________________________ 
+Page 430 of 505 
+Data Structures

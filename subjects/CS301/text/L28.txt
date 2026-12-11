@@ -1,0 +1,452 @@
+Lecture No. 28 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++    Chapter. 6 
+         6.3.1  
+Summary 
+• Inorder traversal in threaded trees 
+• Complete Binary Tree 
+ 
+ 
+Inorder traversal in threaded trees  
+Discussion on the inroder traversal of the threaded binary tree will continue in this 
+lecture. We have introduced the threads in the tree and have written the nextInorder 
+routine. It is sure that the provision of the root can help this routine perform the 
+inorder routine properly. It will go to the left most node before following the threads 
+to find the inorder successors. The code of the routine is given below: 
+ 
+/*   The inorder routine for threaded binary tree   */ 
+ 
+TreeNode* nextInorder(TreeNode* p){  
+ 
+  if(p->RTH == thread) return(p->R);  
+  else {  
+       p = p->R;  
+       while(p->LTH == child)  
+           p = p->L;  
+      return p;  
+  } 
+}  
+ 
+When we apply this routine on the sample tree, it does not work properly because the 
+pointer that points to the node goes in the wrong direction. How can we fix this 
+problem? Let’s review the threaded binary tree again: 
+ 
+CS301 – Data Structures                                                                        Lecture No. 28 
+___________________________________________________________________ 
+Page 322 of 505 
+ 
+In the above figure, we have a binary search tree. Threads are also seen in it. These 
+threads points to the successor and predecessor.  
+ 
+Our nextInoder routine, first of all checks that the right pointer of the node is thread. It 
+means that it does not point to any tree node. In this case, we will return the right 
+pointer of the node as it is pointing to the inorder successor of that node. Otherwise, 
+we will go to some other part. Here we will change the value of pointer p to its right 
+before running a while loops as long as the left pointer is the node. That means the left 
+child is not a thread. We move to the left of the pointer p and keep on doing so till the 
+time the left pointer becomes a thread.  
+ 
+We will pass the root of the tree to the nextInorder routine. The pointer p is pointing 
+to the node 14 i.e. the root node. As the right pointer of the node 14 is not a thread, so 
+the pointer p will move to the node 15 as shown below: 
+ 
+ 
+14 
+15 4 
+9 
+7 
+18 3 
+5 
+16 20 
+p
+CS301 – Data Structures                                                                        Lecture No. 28 
+___________________________________________________________________ 
+Page 323 of 505 
+ 
+ 
+Here we want the inorder traversal. It is obvious from the above figure that 15 is not 
+the first value. The first value should be 3. This means that we have moved in the 
+wrong direction. How this problem can be overcome? We may want to implement 
+some logic that in case of the root node, it is better not to go towards the right side. 
+Rather, the left side movement will be appropriate. If this is not the root node, do as 
+usual. It may lend complexities to our code. Is there any other way to fix it? Here we 
+will use a programming trick to fix it.  
+ 
+We will make this routine as a private member function of the class so other classes 
+do not have access to it. Now what is the trick? We will insert a new node in the tree. 
+With the help of this node, it will be easy to find out whether we are on the root node 
+or not. This way, the pointer p will move in the correct direction.  
+ 
+Let’s see this trick. We will insert an extra node in the binary tree and call it as a 
+dummy node. This is well reflected in the diagram of the tree with the dummy node. 
+We will see where that dummy node has been inserted.  
+ 
+20 
+14 
+15 4 
+9 
+7 
+18 3 
+5 
+16 
+p? 
+CS301 – Data Structures                                                                        Lecture No. 28 
+___________________________________________________________________ 
+Page 324 of 505 
+ 
+This dummy node has either no value or some dummy value. The left pointer of this 
+node is pointing to the root node of the tree while the right pointer is seen pointing 
+itself i.e. to dummy node. There is no problem in doing all these things. We have put 
+the address of dummy node in its right pointer and pointed the left thread of the left 
+most node towards the dummy node. Similarly the right thread of the right-most node 
+is pointing to the dummy node. Now we have some extra pointers whose help will 
+make the nextInorder routine function properly.  
+ 
+Following is a routine fastInorder that can be in the public interface of the class.  
+ 
+/* This routine will traverse the binary search tree  */ 
+ 
+void fastInorder(TreeNode* p)  
+{  
+ while((p=nexInorder(p)) != dummy)  cout << p->getInfo(); 
+}  
+ 
+This routine takes a TreeNode as an argument that make it pass through the root of the 
+tree. In the while loop, we are calling the nextInorder routine and pass it p. The 
+pointer returned from this routine is then assigned to p. This is a programming style of 
+C. We are performing two tasks in a single statement i.e. we call the nextInorder by 
+passing it p and the value returned by this routine is saved in p. Then we check that 
+the value returned by the nextInorder routine that is now actually saved in p, is not a 
+dummy node. Then we print the info of the node. This function is called as: 
+ 
+ fastInorder(dummy); 
+ 
+We are not passing it the root of the tree but the dummy node. Now we will get the 
+correct values and see in the diagrams below that p is now moving in the right 
+direction. Let’s try to understand this with the help of diagrams. 
+14 
+15 4 
+9 
+7 
+18 3 
+5 
+16 20 
+dummy 
+CS301 – Data Structures                                                                        Lecture No. 28 
+___________________________________________________________________ 
+Page 325 of 505 
+ 
+First of all we call the nextInorder routine passing it the dummy node. 
+ 
+ 
+ 
+The pointer p is pointing to the dummy node. Now we will check whether the right 
+pointer of this node is not thread. If so, then it is advisable to move the pointer 
+towards the right pointer of the node. Now we will go to the while loop and start 
+moving on the left of the node till the time we get a node with the left pointer as 
+thread. The pointer p will move from dummy to node 14. As the left pointer of node 
+14 is not thread so p will move to node 4. Again the p will move to node 3. As the left 
+pointer of p is thread, the while loop will finish here. This value will be returned that 
+is pointing to node 3. The node 3 should be printed first of all regarding the inorder 
+traversal. So with the help of our trick, we get the right information.  
+ 
+Now the while loop in the fastInorder will again call the nextInorder routine. We 
+have updated the value of p in the fastInorder that is now pointing to the node 3. This 
+is shown in the figure below: 
+ 
+14 
+15 4 
+9 
+7 
+18 3 
+5 
+16 20 
+dummy p
+CS301 – Data Structures                                                                        Lecture No. 28 
+___________________________________________________________________ 
+Page 326 of 505 
+ 
+According to the code, we have to follow the right thread of the node 3 that is 
+pointing to the node 4. Therefore p is now pointing to the node 4. Here 4 is inorder 
+successor of 3. So the pointer p has moved to the correct node for inorder traversal.  
+ 
+As the right pointer of the node 4 is a link, p will move to node 9. Later, we will go on 
+the left of nodes and reach at the node 5. Looking at the tree, we know that the inorder 
+successor of the node 4 is node 5. In the next step, we will get the node 7 and so on. 
+With the help of threads and links, we are successful in getting the correct inorder 
+traversal. No recursive call has been made so far. Therefore stack is not used. This 
+inorder traversal will be faster than the recursive inorder traversal. When other classes 
+use this routine, it will be faster. We have not used any additional memory for this 
+routine. We are using the null links and putting the values of thread in it. This routine 
+is very simple to understand. In the recursive routines, we have to stop the recursion 
+at some condition. Otherwise, it will keep on executing and lead to the aborting of our 
+program.  
+ 
+Complete Binary Tree 
+We have earlier discussed the properties of the binary trees besides talking about the 
+internal and external nodes’ theorem. Now we will discuss another property of binary 
+trees that is related to its storage before dilating upon the complete binary tree and the 
+heap abstract data type.  
+ 
+Here is the definition of a complete binary tree: 
+ 
+ A complete binary tree is a tree that is completely filled, with the possible 
+exception of the bottom level. 
+ The bottom level is filled from left to right. 
+ 
+You may find the definition of complete binary tree in the books little bit different 
+from this. A perfectly complete binary tree has all the leaf nodes. In the complete 
+binary tree, all the nodes have left and right child nodes except the bottom level. At 
+the bottom level, you will find the nodes from left to right. The bottom level may not 
+14 
+15 4 
+9 
+7 
+18 3 
+5 
+16 20 
+dummy 
+p 
+CS301 – Data Structures                                                                        Lecture No. 28 
+___________________________________________________________________ 
+Page 327 of 505 
+be completely filled, depicting that the tree is not a perfectly complete one. Let’s see a 
+complete binary tree in the figure below: 
+ 
+ 
+In the above tree, we have nodes as A, B, C, D, E, F, G, H, I, J. The node D has two 
+children at the lowest level whereas node E has only left child at the lowest level that 
+is J. The right child of the node E is missing. Similarly node F and G also lack child 
+nodes. This is a complete binary tree according to the definition given above. At the 
+lowest level, leaf nodes are present from left to right but all the inner nodes have both 
+children. Let’s recap some of the properties of complete binary tree.  
+ 
+ A complete binary tree of height h has between 2h to 2h+1 –1 nodes. 
+ 
+ The height of such a tree is         log2N     where N is the number of nodes in 
+the tree. 
+ 
+ Because the tree is so regular, it can be stored in an array. No pointers are 
+necessary.  
+ 
+We have taken the floor of the log2 N. If the answer is not an integer, we will take the 
+next smaller integer. So far, we have been using the pointers for the implementation 
+of trees. The treeNode class has left and right pointers. We have pointers in the 
+balance tree also. In the threaded trees, these pointers were used in a different way. 
+But now we can say that an array can be stored in a complete binary tree without 
+needing the help of any pointer.  
+ 
+Now we will try to remember the characteristics of the tree. 1) The data element can 
+be numbers, strings, name or some other data type. The information is stored in the 
+node. We may retrieve, change or delete it. 2) We link these nodes in a special way 
+i.e. a node can have left or right subtree or both. Now we will see why the pointers are 
+being used. We just started using these. If we have some other structure in which trees 
+can be stored and information may be searched, then these may be used. There should 
+be reason for choosing that structure or pointer for the manipulation of the trees. If we 
+have a complete binary tree, it can be stored in an array easily. 
+ 
+A 
+C B 
+E 
+I 
+D 
+H J 
+G F 
+CS301 – Data Structures                                                                        Lecture No. 28 
+___________________________________________________________________ 
+Page 328 of 505 
+The following example can help understand this process. Consider the above tree 
+again. 
+ 
+ 
+We have seen an array of size 15 in which the data elements A, B, C, D, E, F, G, H, I, 
+J have been stored, starting from position 1. The question arises why we have stored 
+the data element this way and what is justification of storing the element at the 1st 
+position of the array instead of 0th position? You will get the answers of these very 
+shortly.  
+ 
+The root node of this tree is A and the left and right children of A are B and C. Now 
+look at the array. While storing elements in the array, we follow a rule given below: 
+ 
+ For any array element at position i, the left child is at 2i, the right child is at (2i 
++1) and the parent is at floor(i/2). 
+  
+In the tree, we have links between the parent node and the children nodes. In case of 
+having a node with left and right children, stored at position i in the array, the left 
+child will be at position 2i and the right child will be at 2i+1 position. If the value of i 
+is 2, the parent will be at position 2 and the left child will be at position 2i i.e. 4 .The 
+right child will be at position 2i+1 i.e. 5. You must be aware that we have not started 
+from the 0th position. It is simply due to the fact if the position is 0, 2i will also 
+become 0.  So we will start from the 1st position, ignoring the 0th.  
+ 
+Lets see this formula on the above array. We have A at the first position and it has two 
+children B and C. According to the formula the B will be at the 2i i.e. 2nd position and 
+C will be at 2i+1 i.e. 3rd position. Take the 2nd element i.e. B, it has two children D 
+and E. The position of B is 2 i.e. the value of i is 2. Its left child D will be at positon 2i 
+i.e. 4th position and its right child E will be at position 2i+1 i.e. 5. This is shown in the 
+A 
+C B 
+E 
+I 
+D 
+H J 
+G F 
+A B C D E F G H I J 
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 
+CS301 – Data Structures                                                                        Lecture No. 28 
+___________________________________________________________________ 
+Page 329 of 505 
+figure below: 
+ 
+ 
+ 
+If we want to keep the tree’s data in the array, the children of B should be at the 
+position 4 and 5. This is true. We can apply this formula on the remaining nodes also. 
+Now you have understood how to store tree’s data in an array. In one respect, we are 
+using pointers here. These are not C++ pointers. In other words, we have implicit 
+pointers in the array. These pointers are hidden. With the help of the formula, we can 
+obtain the left and right children of the nodes i.e. if the node is at the ith position, its 
+children will be at 2i and 2i+1 position. Let’s see the position of other nodes in the 
+array.  
+ 
+As the node C is at position 3, its children should be at 2*3 i.e. 6th position and 2*3+1 
+i.e. 7th position. The children of C are F and G which should be at 6th and 7th position. 
+Look at the node D. It is at position 4. Its children should be at position 8 and 9.  E is 
+at position 5 so its children should be at 10 and 11 positions. All the nodes have been 
+stored in the array. As the node E does not have a right child, the position 11 is empty 
+in the array.  
+ 
+ 
+You can see that there is only one array going out of E. There is a link between the 
+parent node and the child node. In this array, we can find the children of a node with 
+the help of the formula i.e. if the parent node is at ith position, its children will be at 2i 
+and 2i+1 position. Similarly there is a link between the child and the parent. A child 
+can get its parent with the help of formula i.e. if a node is at ith position, its parent 
+will be at floor(i/2) position. Let’s check this fact in our sample tree. See the diagram 
+below: 
+ 
+A B C D E F G H I J 
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 0 
+A B C D E F G H I J 
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 0 
+CS301 – Data Structures                                                                        Lecture No. 28 
+___________________________________________________________________ 
+Page 330 of 505 
+ 
+ 
+Level Order Numbers & Array index 
+ 
+Consider the node J at position is 10. According to the formula, its parent should be at 
+floor(10/2) i.e. 5 which is true.  As the node I is at position 9, its parent should be at 
+floor(9/2) i.e. 4. The result of 9/2 is 4.5. But due to the floor, we will round it down 
+and the result will be 4. We can see that the parent of I is D which is at position 4. 
+Similarly the parent of H will be at floor(8/2). It means that it will be at 4. Thus we 
+see that D is its parent. The links shown in the figure depict that D has two children H 
+and I. We can easily prove this formula for the other nodes. 
+  
+From the above discussion we note three things. 1) We have a complete binary tree, 
+which stores some information. It may or may not be a binary search tree. This tree 
+can be stored in an array. We use 2i and 2i+1 indexing scheme to put the nodes in the 
+array. Now we can apply the algorithms of tree structure on this array structure, if 
+needed.  
+ 
+Now let’s talk about the usage of pointers and array. We have read that while 
+implementing data structures, the use of array makes it easy and fast to add and 
+remove data from arrays. In an array, we can directly locate a required position with 
+the help of a single index, where we want to add or remove data. Array is so 
+important that it is a part of the language. Whereas the data structures like tree, stack 
+and queue are not the part of C or C++ language as a language construct. However we 
+can write our classes for these data structures. As these data structures are not a part 
+of the language, a programmer can not declare them directly. We can not declare a 
+tree or a stack in a program. Whereas we can declare an array directly as int x []; The 
+array data type is so efficient and is of so common use that most of the languages 
+support it. The compiler of a language handles the array and the programmer has to do 
+nothing for declaring and using an array.  
+ 
+A 
+C B 
+E 
+I 
+D 
+H J 
+G F 
+A B C D E F G H I J 
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 0 
+1 
+2 3 
+4 5 6 7 
+8 9 10 
+CS301 – Data Structures                                                                        Lecture No. 28 
+___________________________________________________________________ 
+Page 331 of 505 
+We have built the binary trees with pointers. The use of pointers in the memory 
+requires some time. In compilers or operating system course, we will read that when a 
+program is stored in the memory and becomes a process, the executable code does not 
+come in the memory. There is a term paging or virtual memory. When a program 
+executes, some part of it comes in the memory. If we are using pointers to go to 
+different parts of the program, some part of the code of program will be coming 
+(loading) to memory while some other may be removed (unloading) from the 
+memory. This loading and unloading of program code is executed by a mechanism, 
+called paging. In Windows operating system, for this virtual memory (paging 
+mechanism), a file is used, called page file. With the use of pointers, this process of 
+paging may increase. Due to this, the program may execute slowly. In the course of 
+Operating System and Compilers, you will read in detail that the usage of pointers can 
+cause many problems.  
+ 
+So we should use arrays where ever it can fulfill our requirements. The array is a very 
+fast and efficient data structure and is supported by the compiler. There are some 
+situations where the use of pointers is beneficial. The balancing of AVL tree is an 
+example in this regard. Here pointers are more efficient. If we are using array, there 
+will be need of moving a large data here and there to balance the tree.  
+ 
+From the discussion on use of pointers and array, we conclude that the use of array 
+should be made whenever it is required. Now it is clear that binary tree is an 
+important data structure. Now we see that whether we can store it in an array or not. 
+We can surely use the array. The functions of tree are possible with help of array. 
+Now consider the previous example of binary tree. In this tree, the order of the nodes 
+that we maintained was for the indexing purpose of the array. Moreover we know the 
+level-order traversal of the tree. We used queue for the level-order of a tree. If we do 
+level-order traversal of the tree, the order of nodes visited is shown with numbers in 
+the following figure.  
+ 
+ 
+A 
+C B 
+E 
+I 
+D 
+H J 
+G F 
+A B C D E F G H I J 
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 0 
+1 
+2 3 
+4 5 6 7 
+8 9 10 
+CS301 – Data Structures                                                                        Lecture No. 28 
+___________________________________________________________________ 
+Page 332 of 505 
+In the above figure, we see that the number of node A is 1. The node B is on number 2 
+and C is on number 3. At the next level, the number of nodes D, E, F and G are 4, 5, 6 
+and 7 respectively. At the lowest level, the numbers 8, 9 and 10 are written with nodes 
+H, I and J respectively. This is the level-order traversal. You must remember that in 
+the example where we did the preorder, inorder and post order traversal with 
+recursion by using stack. We can do the level-order traversal by using a queue. Now 
+after the level-order traversal, let’s look at the array shown in the lower portion of the 
+above figure. In this array, we see that the numbers of A, B, C and other nodes are the 
+same as in the level-order traversal. Thus, if we use the numbers of level-order 
+traversal as index, the values are precisely stored at that numbers in the array. It is 
+easy for us to store a given tree in an array. We simply traverse the tree by level-order 
+and use the order number of nodes as index to store the values of nodes in the array. A 
+programmer can do the level-order traversal with queue as we had carried out in an 
+example before. We preserve the number of nodes in the queue before traversing the 
+queue for nodes and putting the nodes in the array. We do not carry out this process, 
+as it is unnecessarily long and very time consuming. However, we see that the level-
+order traversal directly gives us the index of the array depending upon which data can 
+be stored. 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 333 of 505 
+Data Structures

@@ -1,0 +1,499 @@
+Lecture No. 44 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++     Chapter. 7
+   
+           
+   7.1, 7.2 
+Summary 
+• Selection Sort 
+o Selection Sort analysis 
+• Insertion Sort 
+o Insertion Sort Analysis 
+• Bubble Sort 
+o Bubble Sort analysis 
+• Summary 
+• N log2 (N) Algorithms 
+ 
+This is the sequel of the previous lecture in which we talked about the sort algorithms. 
+There are three elementary sorting methods being discussed in this hand out. These 
+are- selection sort, insertion sort and bubble sort. To begin with, we will talk about the 
+selection sort algorithm. 
+ 
+Selection Sort 
+Suppose we have an array with different numbers. For sorting it in an ascending 
+order, selection sorting will be applied on it in the following manner. We find the 
+smallest number in the array and bring it to the position 1. We do the same process 
+with the remaining part of the array and bring the smallest number among the 
+remaining array to the next position. This process continues till the time all the 
+positions of the array are filled with the elements. Thus the main idea of selection sort 
+is that  
+• find the smallest element   
+• put it in the first position 
+• find the next smallest element in the remaining elements 
+• put it in the second position 
+• … 
+• And so on, until we get to the end of the array 
+ 
+Let’s understand this algorithm by considering an example with the help of figures.  
+Consider an array that has four numbers i.e. 19, 5, 7 and 12 respectively. Now we 
+want to sort this array in ascending order. To sort the array, selection algorithm will 
+be applied on it. 
+ 
+CS301 – Data Structures                                                                        Lecture No. 44 
+___________________________________________________________________ 
+Page 475 of 505 
+ 
+The above pictorial representation explains the selection sort. It describes that at the 
+start, we begin the search for the smallest number from the first position of the array 
+i.e. from the index zero. We find that 5 is the smallest number and bring it to the first 
+position i.e. index 0. Later, number 19 is put at the position that was occupied by 
+number 5. Thus in a sense, we swap these numbers. Now 5, the smallest number in 
+the array, has come at its final position i.e. index 0.  
+ 
+As index 0 has the proper number, so we start our search from position 2 i.e. index 1. 
+Now we look at the remaining elements 19, 7, 12 and find the smallest number among 
+them. Here 7 is the smallest so we change its position with 19 to bring 7 at its 
+position.  Thus 5 and 7 have come at their final positions. Now there are two elements 
+are left behind i.e. 12 and 19. We search the smallest among these and find that 12 is 
+the smallest. So we swap it with 19 to bring it at index 2 i.e. its final position. Now 
+there is last element remaining and obviously it is at its position as there is no element 
+to compare with it. The array is now in the sorted form with ascending numbers.  
+ 
+The point to remember in the selection search is that at the beginning, we start search 
+for the smallest number from index 0 (i.e. first position). After it we start search from 
+the index 1 (i.e. position 2). After each search one number gets its final position so we 
+start the next search from the next position to it. Thus we do the multiple passes of the 
+array to sort it. First, we pass through the n elements of the array and search the n-1 
+elements and then n-2. Thus at last, we come to the single and last element of the 
+array.  
+Now let’s see the code of this algorithm in C++.  
+ 
+void selectionSort(int *arr, int N) 
+19 5 12 7 a
+0 1 3 2 
+5 19 12 7 a
+0 1 3 2 
+5 7 12 19 a
+0 1 3 2 
+5 7 19 12 a
+0 1 3 2 
+5 7 19 12 a
+0 1 3 2 
+Figure 44.1: Selection Sort 
+CS301 – Data Structures                                                                        Lecture No. 44 
+___________________________________________________________________ 
+Page 476 of 505 
+{ 
+  int posmin, count, tmp ; 
+   for (count=0;count<N;count++) 
+   {  
+    posmin = findIndexMin(arr, count, 
+N) ; 
+      tmp=arr[posmin] ; 
+  arr[posmin]=arr[count] ; 
+      arr[count]=tmp ; 
+   } 
+} 
+ 
+int findIndexMin (int *arr, int start,  int N) 
+{ 
+ int posmin=start ; 
+   int index ; 
+   for(index=start; index < N; index++) 
+      if (arr[index]<arr[posmin]) 
+   posmin=index ; 
+ return posmin ; 
+} 
+ 
+In the above code, we write the function selectionSort. This function takes an array of 
+integers as *arr and the size of array as N. There are local variables declared in 
+function as posmin, count and tmp. Then there is a ‘for loop’ that starts from zero and 
+goes to N-1. This is due to the fact that the index of array of N elements is from zero 
+to N-1. The condition count < N indicates that loop will execute as long as count is 
+less than N and will exit when count gets N.  Now in the loop, we calculate the posmin 
+with a function i.e.  findIndexMin. This findIndexMin method is written below in the 
+code. This routine or method works in the way that we pass to it the whole array i.e. 
+arr, the value of count (what it is in that execution of loop) and size of the array i.e. N. 
+This routine starts the search from the index equal to value of count and goes to Nth 
+position, returning the position of the minimum (smallest) element. Now in the first 
+routine, we get this position value in the variable posmin. Thus the code line: 
+ 
+ posmin = findIndexMin(arr, count, N) ; 
+ 
+gets the position of the smallest number returned by the method findIndexMin in the 
+variable posmin. After finding this position, we do the swapping of this posmin with 
+the count position. Thus we put the value of position posmin in the count position.  
+ 
+The findIndexMin routine is such that it takes arr, start and N as arguments. It starts 
+searching from the start position in the for loop, finds the position of the minimum 
+value and returns that position.  
+ 
+This sorting algorithm is also known as the in-place sorting algorithm as there is no 
+need of additional storage to carry out this sorting.  The pictorial representation of the 
+swap action of this algorithm will be as under:  
+ 
+We want to sort the following array that has five elements. We start the search from 
+CS301 – Data Structures                                                                        Lecture No. 44 
+___________________________________________________________________ 
+Page 477 of 505 
+the first element and find that the smallest element is 5. As we have started our search 
+from index 0 (that is the count in our above code) so we swap 5 with the value at 
+index 0 i.e. 20. After this swap, 5comes at the position of 20 while 20 goes to the 
+position of 5. Afterwards, we start the search from index 1. We find that 7 is the 
+smallest number among the remaining elements. It swaps its position with 8. After 
+this, in the remaining three elements, 8 is the smallest. This number 8 swaps its 
+position with 20. At the end, 10 is the smallest number among 10 and 20. So there is 
+no need of swapping as 10 has already got its position.  
+ 
+ 
+ 
+Selection Sort Analysis 
+We have seen in the code for the algorithm that there are two loops. The loop in the 
+selectionSort method passes the array to search the smallest element and the second 
+loop that is in the findIndexMin method finds the position (index) of the smallest 
+value. To find the first smallest element, we have to go through the N elements of the 
+array. For the purpose of finding the second smallest element, we have to search the 
+N-1 elements. During this search process, we have to find two elements for the second 
+last smallest element. And obviously in the end, there is one element that is at its 
+proper position, necessitating no search. We have to do all these searches. These are 
+N, N-1, N-2 ……2, 1 for the first, second, third ……second last and last element 
+respectively. Now if we want to find the total searches, the addition of all these 
+searches together will help us get a sum total as given in the following equation. 
+ 
+Total searches = 1 + 2 + 3 + …….+ (N-2) + (N-1) + N  
+       =  N (N+1) / 2 
+       = (N2 + N) / 2 
+   
+20 8 5 7 10 
+5 8 20 7 10 
+5 7 20 8 10 
+5 7 8 20 10 
+5 7 8 20 10 
+Figure 44.2: Swap Action (selection sorting) 
+CS301 – Data Structures                                                                        Lecture No. 44 
+___________________________________________________________________ 
+Page 478 of 505 
+Suppose if N is 10, then according to this formula, the total searches will be (100 + 
+10) / 2 i.e. 55. If N is 100, the total searches will be (10000 + 100) / 2 i.e. 5050. 
+Similarly if N is 1 million, N2 is going to be very large as compared to N. Thus there 
+we can ignore N and can say that the time (total searches) is proportional to N2. 
+ This means that larger the N, greater will be the performance of selection with 
+respect to N2.  
+ 
+Insertion Sort 
+The main idea of insertion sort is  
+• Start by considering the first two elements of the array data. If found 
+out of order, swap them 
+• Consider the third element; insert it into the proper position among the 
+first three elements. 
+• Consider the fourth element; insert it into the proper position among 
+the first four elements. 
+• … …  
+ 
+This algorithm is not something uncommon to the persons who know card playing. In 
+the game of cards, a player gets 13 cards. He keeps them in the sorted order in his 
+hand for his ease. A player looks at the first two cards, sorts them and keeps the 
+smaller card first and then the second. Suppose that two cards were 9 and 8, the player 
+swap them and keep 8 before 9. Now he takes the third card. Suppose, it is 10, then it 
+is in its position. If this card is of number 2, the player will pick it up and put it on the 
+start of the cards. Then he looks at the fourth card and inserts it in the first three cards 
+(that he has sorted) at a proper place. He repeats the same process with all the cards 
+and finally gets the cards in a sorted order. Thus in this algorithm, we keep the left 
+part of the array sorted and take element from the right and insert it in the left part at 
+its proper place. Due to this process of insertion, it is called insertion sorting.  
+ 
+Let’s consider the array that we have used in the selection sort and sort it now with 
+the insertion sorting. The following figure shows the insertion sort of the array 
+pictorially.  
+ 
+CS301 – Data Structures                                                                        Lecture No. 44 
+___________________________________________________________________ 
+Page 479 of 505 
+ 
+The array consists of the elements 19, 12, 5 and 7. We take the first two numbers i.e. 
+19 and 12. As we see 12 is less than 19, so we swap their positions. Thus 12 comes at 
+index 0 and 19 goes to index 1. Now we pick the third number i.e. 5. We have to find 
+the position of this number by comparing it with the two already sorted numbers. 
+These numbers are 12 and 19. We see that 5 is smaller than these two. So it should 
+come before these two numbers. Thus the proper position of 5 is index 0. To insert it 
+at index 0, we shift the numbers 12 and 19 before inserting 5 at index 0. Thus 5 has 
+come at its position. Now we pick the number 7 and find its position between 5 and 
+12. To insert 7 after 5 and before 12, we have to shift the numbers 12 and 19 to the 
+right. After this shifting, we put number 7 at its position. Now the whole array has 
+been sorted so the process stops here.  
+ 
+Following is the code of the insertion sort in C++. 
+ 
+void insertionSort(int *arr, int N) 
+{ 
+int pos, count, val; 
+  for(count=1; count < N; count++) 
+  {   
+    val = arr[count]; 
+    for(pos=count-1; pos >= 0; 
+pos--)  
+      if (arr[pos] > val) 
+          arr[pos+1]=arr[pos]; 
+      else  break; 
+        
+             arr[pos+1] = val; 
+     } 
+} 
+ 
+19 12 7 5 a
+0 1 3 2 
+12 19 7 5 a
+0 1 3 2 
+5 12 7 19 a
+0 1 3 2 
+5 7 19 12 a
+0 1 3 2 
+Figure 44.3: Insertion Sort 
+CS301 – Data Structures                                                                        Lecture No. 44 
+___________________________________________________________________ 
+Page 480 of 505 
+In this sorting function, we start the process from index 0 and 1 and swap them. 
+Afterwards, we go to the third position and put it into its proper position. While 
+inserting a number in the sorted portion of the array, we have to shift the elements. 
+This shifting is an additional overhead of this sorting algorithm. Due to this shifting, 
+the sorting requires more time. This algorithm is also an in place algorithm as we 
+don’t need any additional storage. At the most, we need some variables of local 
+nature, normally used in programs.  
+From the above code, we see that the name of this sorting routine is insertionSort. It 
+takes an array and its size as arguments. There are local variables pos, count and val 
+declared in this function. After this there is a for loop that starts from the count having 
+value equal to 1. Now we put the value of count index (i.e. arr[count]) in variable val. 
+This value has to find its place in the left sorted portion of the array. To find that 
+position we have to execute one more for loop. This loop starts from count-1 and goes 
+to down to zero. In the body of the loop we compare the value of val with the value at 
+current position in the array i.e. arr[pos]. If val is less than the arr[pos] i.e. value at 
+current index. It means that the val has to go to the left position of arr[pos].So we 
+shift the arr[pos] to right to create place for the new value i.e. val. When the loop 
+exits, we put this value val at arr[pos + 1]. Thus we have inserted the number in the 
+array at its proper position.  
+ 
+Following is the step by step explanation for the insertion sort of the above example 
+with same previous array.   
+ 
+First of all we take the first two elements 19 and 12. As 12 is less than 19, we do right 
+shift on 19. And put 12 at its position i.e. index 0. Afterwards, we go to index 2. There 
+is 5 at this position. As we see that 5 is less than the other elements on the left side of 
+array, it has to come at the first position. To bring 5 to first position, the number 12 
+and 19 has to be shifted to right. After this shifting, the position of index 0 becomes 
+empty and we put 5 there. Finally, there is number 7. The position of 7 will be 
+between 5 and 12. For this, we have to shift 12 and 19 towards right so that the place 
+for 7 could be created. We put 7 at that place. Thus the array is sorted now. 
+ 
+Insertion Sort Analysis 
+Let’s analyze that when the value of N increases. How much time for insertion sort 
+increases? In the code of insertion sort, we have seen that there are outer and inner 
+loops. Due to these two loops, we can understand that it is also like N2 algorithm. In 
+the sort process, there may be a situation that every iteration inserts an element at the 
+start of the array by shifting all sorted elements along. Now if we have to bring the 
+second element to its position, there will be need of shifting the first element. This 
+means that we have to shift one element. Similarly, for placing the third element at the 
+start position (we are discussing the worst case scenario in which at every iteration the 
+element has to go to the first position), we have to shift two elements. Thus we sum 
+up all the shiftings, the total becomes 2 + 3 + 4 +……. + N-1 + N. 
+The summation can be written as follows. 
+ 
+  Total =  (2 + N ) (N -1) / 2 
+     = O (N2) 
+ 
+From this expression, we see that when the value of N increases, the value of N2 will 
+dominate. It will increase significantly with respect to N. Thus we see that insertion 
+CS301 – Data Structures                                                                        Lecture No. 44 
+___________________________________________________________________ 
+Page 481 of 505 
+sort is also an N2 algorithm like selection sort.  
+ 
+Bubble Sort 
+The third sorting algorithm is bubble sort. The basic idea of this algorithm is that we 
+bring the smaller elements upward in the array step by step and as a result, the larger 
+elements go downward. If we think about array as a vertical one, we do bubble sort. 
+The smaller elements come upward and the larger elements go downward in the array. 
+Thus it seems a bubbling phenomenon. Due to this bubbling nature, this is called the 
+bubble sort. Thus the basic idea is that the lighter bubbles (smaller numbers) rise to 
+the top. This is for the sorting in ascending order. We can do this in the reverse order 
+for the descending order.  
+ 
+The steps in the bubble sort can be described as below 
+ 
+• Exchange neighboring items until the largest item reaches the end of 
+the array 
+• Repeat the above step for the rest of the array 
+ 
+In this sort algorithm, we do not search the array for the smallest number like in the 
+other two algorithms. Also we do not insert the element by shifting the other 
+elements. In this algorithm, we do pair-wise swapping. We will take first the elements 
+and swap the smaller with the larger number. Then we do the swap between the next 
+pair. By repeating this process, the larger number will be going to the end of the array 
+and smaller elements come to the start of the array.  
+ 
+Let’s try to understand this phenomenon with the help of figures how bubble sort 
+works. Consider the same previous array that has elements 19, 12, 5 and 7.  
+ 
+ 
+ 
+First of all, we compare the first pair i.e. 19 and 5. As 5 is less than 19, we swap these 
+1 2 3 0 
+1 2 3 0 
+12 7 19 5 a: 
+12 7 19 5 a: 
+19 12 7 5 
+1 2 3 0 
+a: 
+12 19 7 5 a: 
+1 2 3 0 
+5 12 7 19 
+1 2 3 0 
+a: 
+1 2 3 0 
+12 7 19 5 a: 
+1 2 3 0 
+7 12 19 5 a: 
+1 2 3 0 
+7 12 19 5 a: 
+1 2 3 0 
+7 12 19 5 a: 
+1 2 3 0 
+7 12 19 5 a: 
+CS301 – Data Structures                                                                        Lecture No. 44 
+___________________________________________________________________ 
+Page 482 of 505 
+elements. Now 5 is at its place and we take the next pair. This pair is 19, 12 and not 
+12, 7. In this pair 12 is less than 19, we swap 12 and 19. After this, the next pair is 19, 
+7. Here 7 is less than 19 so we swap it. Now 7 is at its place as compared to 19 but it 
+is not at its final position. The element 19 is at its final position. Now we repeat the 
+pair wise swapping on the array from index 0 to 2 as the value at index 3 is at its 
+position. So we compare 5 and 12. As 5 is less than 12 so it is at its place (that is 
+before 12) and we need not to swap them. Now we take the next pair that is 12 and 7. 
+In this pair, 7 is less than 12 so we swap these elements. Now 7 is at its position with 
+respect to the pair 12 and 7. Thus we have sorted the array up to index 2 as 12 is now 
+at its final position. The element 19 is already at its final position. Note that here in 
+the bubble sort, we are not using additional storage (array). Rather, we are replacing 
+the elements in the same array. Thus bubble sort is also an in place algorithm. Now as 
+index 2 and 3 have their final values, we do the swap process up to the index 1. Here, 
+the first pair is 5 and 7 and in this pair, we need no swapping as 5 is less than 7 and is 
+at its position (i.e. before 7). Thus 7 is also at its final position and the array is sorted.  
+ 
+Following is the code of bubble sort algorithm in C++. 
+ 
+void bubbleSort(int *arr, int N) 
+{ 
+ int i, temp, bound = N-1; 
+  int swapped = 1; 
+  while (swapped > 0 )  
+ { 
+     swapped = 0; 
+     for(i=0; i < bound; i++) 
+          if ( arr[i] >  arr[i+1] )  
+   { 
+           temp = arr[i]; 
+           arr[i] = arr[i+1]; 
+           arr[i+1] = temp; 
+           swapped = i; 
+           } 
+          bound = swapped; 
+      } 
+} 
+ 
+In line with the previous two sort methods, the bubbleSort method also takes an array 
+and size of the array as arguments. There is i, temp, bound and swapped variables 
+declared in the function. We initialize the variable bound with N–1. This N-1 is our 
+upper limit for the swapping process. The outer loop that is the while loop executes as 
+long as swapping is being done. In the loop, we initialize the swapped variable with 
+zero. When it is not changed in the for loop, it means that the array is now in sorted 
+form and we exit the loop. The inner for loop executes from zero to bound-1. In this 
+loop, the if statement compares the value at index i and i+1. If I (element on left side 
+in the array) is greater than the element at i+1 (element on right side in the array) then 
+we swap these elements. We assign the value of i to the swapped variable that being 
+greater than zero indicates that swapping has been done. Then after the for loop, we 
+put the value of swapped variable in the bound to know that up to this index, 
+swapping has taken place. After the for loop, if the value of swapped is not zero, the 
+CS301 – Data Structures                                                                        Lecture No. 44 
+___________________________________________________________________ 
+Page 483 of 505 
+while loop will continue execution. Thus the while loop will continue till the time, the 
+swapping is taking place.  
+Now let’s see the time complexity of bubble sort algorithm. 
+Bubble Sort Analysis 
+In this algorithm, we see that there is an outer loop and an inner loop in the code. The 
+outer loop executes N times, as it has to pass through the whole array. Then the inner 
+loop executes for N times at first, then for N-1 and for N-2 times. Thus its range 
+decreases with each of the iteration of the outer loop. In the first iteration, we do the 
+swapping up to N elements. And as a result the largest elements come at the last 
+position. The next iteration passes through the N-1 elements. Thus the part of the 
+array in which swapping is being done decreases after iteration. At the end, there 
+remains only one element where no swapping is required. Now if we sum up these 
+iterations i.e. 1 + 2 + 3 + ……… + N-1 + N. Then this summation becomes N (1 + N) 
+/ 2 = O (N2). Thus in this equation, the term N2 dominates as the value of N increases. 
+It becomes ignorable as compared to N2. Thus when the value of N increases, the time 
+complexity of this algorithm increases proportional to N2.  
+Summary 
+Now considering the above three algorithms, we see that these algorithms are easy to 
+understand. Coding for these algorithms is also easy. These three algorithms are in 
+place algorithms. There is no need of extra storage for sorting an array by these 
+algorithms. With respect to the time complexity, these algorithms are proportional to 
+N2. Here N is the number of elements. So we can see that as the value of N increases, 
+the performance time of these algorithms increases considerably as it is proportional 
+to N2.  Thus these algorithms are expensive with respect to time performance. There 
+are algorithms that have the time complexity proportional to N log2 (N). The 
+following table shows the respective values of N2 and N log2(N) for some values of N.  
+ 
+ 
+N N2 N Log2 (N) 
+10 100 33.21
+100 10000 664.38
+1000 1000000 9965.78
+10000 100000000 132877.12
+100000 10000000000 1660964.04
+1000000 1E+12 19931568.57
+ 
+From this table we can see that for a particular value of N, the value of N2 is very 
+large as compared to the value of N log2 (N). Thus we see that the algorithms whose 
+time complexity is proportional to N2 are much time consuming as compared to the 
+algorithms the time complexity of which is proportional to N log2 (N). Thus we see 
+that the N log2 (N) algorithms are better than the N2 algorithms. 
+ 
+N log2 (N) Algorithms 
+Now let’s see the algorithms that are N log2 (N) algorithms. These include the 
+following algorithms.  
+CS301 – Data Structures                                                                        Lecture No. 44 
+___________________________________________________________________ 
+Page 484 of 505 
+• Merge Sort 
+• Quick Sort 
+• Heap Sort 
+These three algorithms fall under ‘divide and conquer category’. The divide and 
+conquer strategy is well known in wars. The philosophy of this strategy is ,’ divide 
+your enemy into parts and then conquer these parts’. To conquer these parts is easy, as 
+these parts cannot resist or react like a big united enemy. The same philosophy is 
+applied in the above algorithms. To understand the divide and conquer strategy in 
+sorting algorithm, let’s consider an example. Suppose we have an unsorted array of 
+numbers is given below.    
+ 
+ 
+Now we split this array into two parts shown in the following figure.  
+ 
+ 
+Now we have two parts of the array. We sort these parts separately. Suppose we sort 
+these parts with an elementary sort algorithm. These parts may be sorted in the 
+following manner. 
+ 
+ 
+ 
+After this we merge these two parts and get the sorted array as shown below. 
+ 
+ 
+ 
+10 12 8 4 2 11 7 5 
+10 12 8 4 2 11 7 5 
+2 7 4 8 10 12 2 5 7 11 
+2 4 5 7 8 10 11 12 
+CS301 – Data Structures                                                                        Lecture No. 45 
+___________________________________________________________________ 
+Page 485 of 505 
+Data Structures

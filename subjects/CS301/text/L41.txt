@@ -1,0 +1,478 @@
+Lecture No. 41 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++    Chapter. 10 
+         10.4.2 
+Summary 
+• Review 
+• Quad Node 
+• Performance of Skip Lists 
+• AVL Tree 
+• Hashing 
+• Examples of Hashing 
+ 
+Review 
+In the previous lecture, we studied three methods of skip list i.e. insert, find and 
+remove and had their pictorial view. Working of these methods was also discussed. 
+With the help of sketches, you must have some idea about the implementation of the 
+extra pointer in the skip list.  
+ 
+Let’s discuss its implementation. The skip list is as under: 
+ 
+ 
+ 
+We have some nodes in this skip list. The data is present at 0, 1st and 2nd levels. The 
+actual values are 12, 23, 34 and 45. The node 34 is present in three nodes. It is not 
+necessary that we want to do the same in implementation. We need a structure with 
+next pointers. Should we copy the data in the same way or not? Let’s have a look at 
+the previous example: 
+ 
+−∞ +∞
+S0 
+S1 
+S2 
+S3 
+−∞ +∞4512 23 34
+−∞ +∞34
+−∞ +∞23 34
+CS301 – Data Structures                                                                        Lecture No. 41 
+___________________________________________________________________ 
+Page 450 of 505 
+ 
+Here, the data is 20, 26, 30, 40, 50, 57, 60. At the lowest level, we have a link list. A 
+view of the node 26, node 40 and node 57 reveals that there is an extra next ‘pointer’. 
+The head pointer is pointing to a node from where three pointers are pointing at 
+different nodes.  
+ 
+We have seen the implementation of link list. At the time of implementation, there is 
+a data field and a next pointer in it. In case of doubly link list, we have a previous 
+pointer too. If we add an extra pointer in the node, the above structure can be 
+obtained. It is not necessary that every node contains maximum pointers. For 
+example, in the case of node 26 and node 57, there are two next pointers and the node 
+40 has three next pointers. We will name this node as ‘TowerNode’.  
+ 
+TowerNode will have an array of next pointers. With the help of this array of pointers, 
+a node can have multiple pointers. Actual number of next pointers will be decided by 
+the random procedure. We also need to define MAXLEVEL as an upper limit on 
+number of levels in a node. Now we will see when this node is created. A node is 
+created at a time of calling the insert method to insert some data in the list. At that 
+occasion, a programmer flips the coin till the time he gets a tail. The number of heads 
+represents the levels. Suppose we want to insert some data and there are heads for six 
+times. Now you know how much next pointers are needed to insert which data. Now 
+we will create a listNode from the TowerNode factory. We will ask the factory to 
+allocate the place for six next pointers dynamically. Keep in mind that the next is an 
+array for which we will allocate the memory dynamically. This is done just due to the 
+fact that we may require different number of next pointers at different times. So at the 
+time of creation, the factory will take care of this thing. When we get this node from 
+the factory, it has six next pointers. We will insert the new data item in it. Then in a 
+loop, we will point all these next pointers to next nodes. We have already studied it in 
+the separate lecture on insert method.   
+ 
+If your random number generation is not truly so and it gives only the heads. In this 
+case, we may have a very big number of heads and the Tower will be too big, leading 
+to memory allocation problem. Therefore, there is need to impose some upper limit on 
+it. For this purpose, we use MAXLEVEL. It is the upper limit for the number of next 
+pointers. We may generate some error in our program if this upper limit is crossed. 
+ 
+The next pointers of a node will point at their own level. Consider the above figure. 
+Suppose we want to insert node 40 in it. Its 0 level pointer is pointing to node 50. The 
+2nd pointer is pointing to the node 57 while the third pointer pointing to tail. This is 
+the case when we use TowerNode. This is one of the solutions of this problem.  
+ 
+40  50  60  
+ 
+head tail 
+  
+20  30  26  
+ 
+57  
+ 
+Tower Node 
+CS301 – Data Structures                                                                        Lecture No. 41 
+___________________________________________________________________ 
+Page 451 of 505 
+Quad Node 
+Let’s review another method for this solution, called Quad node. In this method, we 
+do not have the array of pointers. Rather, there are four next pointers. The following 
+details can help us understand it properly.  
+ 
+A quad-node stores: 
+• item 
+• link to the node before 
+• link to the node after 
+• link to the node below 
+• link to the node above 
+ 
+ 
+This will require copying of the key (item) at different levels. We do not have an 
+array of next pointers in it. So different ways are adopted to create a multilevel node 
+of skip list. While requiring six levels, we will have to create six such nodes and copy 
+the data item x in all of these nodes and insert these in link list structure. The 
+following figure depicts it well. 
+ 
+ 
+You can see next and previous and down and up pointers here. In the bottom layer, the 
+down pointer is nil. Similarly the right pointers of right column are nil. In the top 
+56 64 78 +∞31 34 44−∞ 12 23 26 
++∞−∞ 
++∞31−∞ 
+64 +∞31 34−∞ 23 
+S0 
+S1 
+S2 
+S3 
+ 
+x 
+CS301 – Data Structures                                                                        Lecture No. 41 
+___________________________________________________________________ 
+Page 452 of 505 
+layer, the top pointers are nil. You can see that the values 23, 34, and 64 are copied 
+two times and the value 31 is copied three times. What are the advantages of quad 
+node? In quad node, we need not to allocate the array for next pointers. Every list 
+node contains four pointers. The quad node factory will return a node having four 
+pointers in it. It is our responsibility to link the nodes up, bottom, left and right 
+pointers with other nodes. With the help of previous pointer, we can also move 
+backward in the list. This may be called as doubly skip list.  
+ 
+Performance of Skip Lists 
+Let’s analyze this data structure and see how much time is required for search and 
+deletion process. The analysis is probability-based and needs lot of time. We will do 
+this in some other course. Let’s discuss about the performance of the skip list 
+regarding insert, find and remove methods.  
+ 
+In a skip list, with n items the expected space used is proportional to n. When we 
+create a skip list, some memory is needed for its items. We also need memory to 
+create a link list at lowest level as well as in other levels. This memory space is 
+proportional to n i.e. number of items. For n items, we need n memory locations. The 
+items may be of integer data type. If we have 100 items, there will be need of 100 
+memory locations. Then we need space for next pointers that necessitates the 
+availability of 2n memory locations. We have different layers in our structure. We do 
+not make every node as towerNode neither we have a formula for this. We randomly 
+select the towerNode and their height. The next pointers can be up to maxLevel but 
+normally these will be few. We do not require pointers at each level. We do not need 
+20n or 30n memory locations. If we combine all these the value will be 15n to 20n. 
+Therefore the proportionality constant will be around 15 or 20 but it cant be n2 or n3. 
+If this is the case then to store 100 items we do need 1002 or 1003 memory locations. 
+There are some algorithms in which we require space in square or cubic times. This is 
+the space requirement and it is sufficient in terms of space requirements. It does not 
+demand too much memory.  
+ 
+Let’s see the performance of its methods. The expected search, insertion and deletion 
+time is proportional to log n. It looks like binary tree or binary search tree (BST). This 
+structure is proposed while keeping in mind, the binary search tree. You have 
+witnessed that if we have extra nodes, search process can be carried out very fast. We 
+can prove it with the probabilistic analyses of mathematics. We will not do it in this 
+course. This information is available in books and on the internet. All the searches, 
+insertions and deletions are proportional to log n. If we have 100,000 nodes, its log n 
+will be around 20. We need 20 steps to insert or search or remove an element. In case 
+of insert, we need to search that this element already exists or not. If we allow 
+duplicate entries then a new entry would be inserted after the previous one. In case of 
+delete too, we need to search for the entry before making any deletion. In case of 
+binary search tree, the insertion or deletion is proportional to log n when the tree is a 
+balanced tree. This data structure is very efficient. Its implementation is also very 
+simple. As you have already worked with link list, so it will be very easy for you to 
+implement it.  
+ 
+AVL Tree 
+The insertion, deletion and searches will be performed on the basis of key. In the 
+nodes, we have key and data together. Keep in mind the example of telephone 
+CS301 – Data Structures                                                                        Lecture No. 41 
+___________________________________________________________________ 
+Page 453 of 505 
+directory or employee directory. In the key, we have the name of the person and the 
+entry contains the address, telephone number and the remaining information. In our 
+AVL tree, we will store this data in the nodes. Though, the search will be on the key, 
+yet as we already noticed that the insert is proportional to log n. Being a balanced tree, 
+it will not become degenerated balance tree. The objective of AVL tree is to make the 
+binary trees balanced. Therefore the find will be log n. Similarly the time required for 
+the removal of the node is proportional to log n.   
+ 
+ 
+We have discussed all the five implementations. In some implementations, time 
+required is proportional to some constant time. In case of a sorted list, we have to 
+search before the insertion. However for an unsorted list, a programmer will insert the 
+item in the start. Similarly we have seen the data structure where insertions, deletions 
+and searches are proportional to n. In link list, insertions and deletions are 
+proportional to n whereas search is log n. It seems that log n is the lower limit and we 
+cannot reduce this number more.  
+ 
+Is it true that we cannot do better than log n in case of table? Think about it and send 
+your proposals. So far we have find, remove and insert where time varies between 
+constant and log n. It would be nice to have all the three as constant time operations. 
+We do not want to traverse the tree or go into long loops. So it is advisable to find the 
+element in first step. If we want to insert or delete, it should be done in one step. How 
+can we do that? The answer is Hashing.  
+ 
+Hashing 
+The hashing is an algorithmic procedure and a methodology. It is not a new data 
+structure. It is a way to use the existing data structure. The methods- find, insert and 
+remove of table will get of constant time. You will see that we will be able to do this 
+in a single step. What is its advantage? If we need table data structure in some 
+program, it can be used easily due to being very efficient. Moreover, its operations are 
+of constant time. In the recent lectures, we were talking about the algorithms and 
+procedures rather than data structure. Now we will discuss about the strategies and 
+methodologies. Hashing is also a part of this.  
+ 
+key entry
+key entry key entry
+key entry
+CS301 – Data Structures                                                                        Lecture No. 41 
+___________________________________________________________________ 
+Page 454 of 505 
+We will store the data in the array but TableNodes are not stored consecutively. We 
+are storing the element’s data in the TableNodes. You have seen the array 
+implementation of the Table data structure. We have also seen how to make the data 
+sorted. There will be no gap in the array positions whether we use the sorted or 
+unsorted data. This means that there is some data at the 1st and 2nd position of array 
+and then the third element is stored at the 6th position and 4th and 5th positions are 
+empty. We have not done like this before. In case of link list, it is non-consecutive 
+data structure with respect to memory.  
+ 
+In Hashing, we will internally use array. It may be static or dynamic. But we will not 
+store data in consecutive locations. Their place of storage is calculated using the key 
+and a hash function. Hash function is a new thing for you. See the diagram below: 
+ 
+ 
+ 
+We have a key that may be a name, or roll number or login name etc. We will pass 
+this key to a hash function. This is a mathematical function that will return an array 
+index. In other words, an integer number will be returned. This number will be in 
+some range but not in a sequence. 
+ 
+Keys and entries are scattered throughout the array. Suppose we want to insert the 
+data of our employee. The key is the name of the employee. We will pass this key to 
+the hash function which will return an integer. We will use this number as array 
+index. We will insert the data of the employee at that index. 
+  
+ 
+ 
+The insert will calculate place of storage and insert in TableNode. When we get a new 
+data item, its key will be generated with the help of hash function to get the array 
+10 
+123 
+key entry 
+ 
+ 
+ 
+4 
+Key hash function array index 
+CS301 – Data Structures                                                                        Lecture No. 41 
+___________________________________________________________________ 
+Page 455 of 505 
+index. Using this array index, we insert the data in the array. This is certainly a 
+constant time operation. If our hash function is fast, the insert operation will also 
+rapid. It will take only one step to perform this.  
+ 
+Next we have find method. It will calculate the place of storage and retrieve the entry. 
+We will get the key and pass it to the hash function and obtain the array index. We get 
+the data element from that array position. If data is not present at that array position, it 
+means data is not found. We do not need to find the data at some other place. In case 
+of binary search tree, we traverse the tree to find the element. Similarly in list 
+structure we continue our search. Therefore find is also a constant time operation with 
+Hashing. 
+ 
+Finally, we have remove method. It will calculate the place of storage and set it to 
+null. That means it will pass the key to the hash function and get the array index. 
+Using this array index, it will remove the element.  
+ 
+Examples of Hashing 
+Let’s see some examples of hashing and hash functions. With the help of these 
+examples you will easily understand the working of find, insert and remove methods.  
+ 
+Suppose we want to store some data. We have a list of some fruits. The names of 
+fruits are in string. The key is the name of the fruit. We will pass it to the hash 
+function to get the hash key.  
+ 
+Suppose our hash function gave us the following values: 
+ 
+HashCode ("apple")              =     5 
+hashCode ("watermelon")    =     3 
+hashCode ("grapes")            =     8 
+hashCode ("cantaloupe")      =    7 
+hashCode ("kiwi")                =    0 
+hashCode ("strawberry")      =    9 
+hashCode ("mango")            =    6 
+hashCode ("banana")            =    2 
+ 
+Our hash function name is hashCode. We pass it to the string “apple”. Resultantly, it 
+returns a number 5. In case of “watermelon” we get the number 3. In case of “grapes” 
+there is number 8 and so on. Neither we are sending the names of the fruits in some 
+order to the function, nor is function returning the numbers in some order. It seems 
+that some random numbers are returned. We have an array to store these strings. Our 
+array will look like as: 
+ 
+CS301 – Data Structures                                                                        Lecture No. 41 
+___________________________________________________________________ 
+Page 456 of 505 
+ 
+ 
+We store the data depending on the indices got from the hashCode. The array size is 
+10. In case of apple, we get the index 5 from hashCode so “apple” is stored at array 
+index 5. As we are dealing with strings, so the array will be an array of strings. The 
+“watermelon” is at position 3 and so on every element is at its position. This array 
+will be in the private part of our data structure and the user will not know about it. If 
+our array is table then it will look like as under: 
+ 
+table[5]    =   "apple" 
+table[3]    =   "watermelon" 
+table[8]    =   "grapes"  
+table[7]    =   "cantaloupe" 
+table[0]    =   "kiwi" 
+table[9]    =   "strawberry"  
+table[6]    =   "mango" 
+table[2]    =   "banana" 
+ 
+We will store our data in the Table array using the string copy. The user is storing the 
+data using the names of the fruits and wants to retrieve or delete the data using the 
+names of fruits. We have used the array for storage purposes but did not store the data 
+consecutively. We store the data using the hash function which provides us the array 
+index. You can note that there are gaps in the array positions.  
+ 
+Similarly we will retrieve the data using the names of fruit and pass it to the hashCode 
+to get the index. Then we will retrieve the data at that position. Consider the table 
+array, it seems that we are using the names of fruits as indices.  
+ 
+table["apple"] 
+table["watermelon"]  
+table["grapes"]  
+table["cantaloupe"]  
+table["kiwi"]  
+kiwi 
+banana 
+watermelon 
+apple 
+mango 
+cantaloupe 
+grapes 
+strawberry 
+0 
+ 
+1 
+ 
+2 
+ 
+3 
+ 
+4 
+ 
+5 
+ 
+6 
+ 
+7 
+ 
+8 
+ 
+9 
+CS301 – Data Structures                                                                        Lecture No. 41 
+___________________________________________________________________ 
+Page 457 of 505 
+table["strawberry"]  
+table["mango"]  
+table["banana"] 
+ 
+We are using the array as table [“apple”], table [“watermelon”] and so on. We are not 
+using the numbers as indices here. Internally we are using the integer indices using 
+the hashCode. Here we have used the fruit names as indices of the array. This is 
+known as associative array. Now this is the internal details that we are thinking it as 
+associative array or number array.  
+ 
+Let’s discuss about the hashCode. How does it work internally? We pass it to strings 
+that may be persons name or name of fruits. How does it generate numbers from 
+these? If the keys are strings, the hash function is some function of the characters in 
+the strings. One possibility is to simply add the ASCII values of the characters. 
+Suppose the mathematical notation of hash function is h. It adds all the ASCII values 
+of the string characters. The characters in a string are from 0 to length - 1. Then it will 
+take mod of this result with the size of the table. The size of the table is actually the 
+size of our internal array. This formula can be written mathematically as: 
+ 
+ 
+Suppose we use the string “ABC” and try to find its hash value. The ASCII values of 
+A, B and C are 65, 66 and 67 respectively. Suppose the tableSize is 55. We will add 
+these three numbers and take mod with 55. The result (3.6) will be the hash value. To 
+represent character data in the computer ASCII codes are used. For each character we 
+have a different bit pattern. To memorize this, we use its base 10 values. All the 
+characters on the keyboard like $, %, ‘ have ASCII values. You can find the ASCII 
+table in you book or on the internet.  
+ 
+Let’s see the C++ code of hashCode function.  
+ 
+int hashCode( char* s ) 
+{ 
+ int i, sum; 
+ sum = 0; 
+ for(i=0; i < strlen(s); i++ )  
+  sum = sum + s[i]; // ascii value 
+ return sum % TABLESIZE; 
+} 
+ 
+The return type of hashCode function is an integer and takes a pointer to character. It 
+declares local variable i and sum, then initializes the sum with zero. We use the strlen 
+function to calculate the length of the string. We run a loop from 0 to length – 1. In 
+the loop, we start adding the ASCII values of the characters. In C++, characters are 
+TableSizeABChExample 
+TableSize istrstrh
+length
+i
+)67 66 65()(:
+%][)(
+1
+0
+++=
+⎠
+⎞
+⎜⎜ ⎝ ⎛= ∑ − = 
+CS301 – Data Structures                                                                        Lecture No. 41 
+___________________________________________________________________ 
+Page 458 of 505 
+stored as ASCII values. So we directly add s[i]. Then in the end, we take mod of sum 
+with TABLESIZE. The variable TABLESIZE is a constant representing the size of the 
+table.  
+ 
+This is the one of the ways to implement the hash function. This is not the only way 
+of implementing hash function. The hash function is a very important topic. Experts 
+have researched a lot on hash functions. There may be other implementations of hash 
+functions.  
+ 
+Another possibility is to convert the string into some number in some arbitrary base b 
+(b also might be a prime number). The formula is as: 
+ 
+ 
+We are taking the ASCII value and multiply it by b to the power of i. Then we 
+accumulate these numbers. In the end, we take the mod of this summation with 
+tableSize to get the result. The b may be some number. For example, we can take b as 
+a prime number and take 7 or 11 etc. Let’s take the value of b as 7. If we want to get 
+the hash value of ABC using this formula: 
+ 
+H(ABC) = (65 * 7 ^0 + 66 * 7^1 + 67 * 7^2)  mod 55 = 45 
+ 
+We are free to implement the hash function. The only condition is that it accepts a 
+string and returns an integer.  
+ 
+If the keys are integers, key%T is generally a good hash function, unless the data has 
+some undesirable features. For example, if T = 10 and all keys end in zeros, then 
+key%T = 0 for all keys. Suppose we have employee ID i.e. an integer. The employee 
+ID may be in hundreds of thousand. Here the table size is 10. In this case, we will take 
+mod of the employee ID with the table size to get the hash value. Here, the entire 
+employee IDs end in zero. What will be the remainder when we divide this number 
+with 10? It will be 0 for all employees. So this hash function cannot work with this 
+data. In general, to avoid situations like this, T should be a prime number.  
+TbbbABC hExample 
+Tbistr str h
+length 
+i
+i
+)% 67 66 65 ()(:
+%][)(
+210
+1
+0
+++=
+⎠
+⎞
+⎜⎜ ⎝ ⎛ ×= ∑ − = 
+CS301 – Data Structures                                                                        Lecture No. 42 
+___________________________________________________________________ 
+Page 459 of 505 
+Data Structures

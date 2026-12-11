@@ -1,0 +1,487 @@
+Lecture No. 42 
+ 
+Reading Material 
+Data Structures and Algorithm Analysis in C++          Chapter. 5 
+        5.1, 5.2, 5.4.1, 5.4.2  
+Summary 
+• Collision 
+• Linear Probing 
+ 
+In the previous lecture, we were discussing about the hash functions. The hash 
+algorithm depends on the hash function. The hash function generates the array index 
+to enable us to insert data in the table array. We have seen two examples of hash 
+functions in the previous lecture. Both the functions use the ASCII values of 
+characters to generate the index. Here the question arises how can we implement the 
+hash function in case of having integer data? We may have employee ID, user ID or 
+student ID as integers. Here we may take mod with some number or table size and the 
+result is used as an array index.  
+ 
+If the keys are integers then key%T is generally a good hash function unless the data 
+has some undesirable features. If we want to store the employee record, user record or 
+student record in the table, this can be done through hash function. We take the mod 
+of the value with the T. The value of T may be 10, 15 or 100 depending on the 
+requirements. There may be some problem. For example, if T = 10 and all keys end in 
+zeros, then key%T = 0 for all keys. The hash function gives 0 for all the keys, used as 
+array index. Now it is a problem. We cannot store our values as all the records have 
+same index i.e. 0. In general, to avoid such situations, T should be a prime number. 
+Internally, we have to store the data in the array and there is complete freedom to use 
+this array by taking the size of our own choice. 
+ 
+We have to store some data in the array. As the array is private, we will decide about 
+its size on our own. We will take the size of the array in prime numbers. To store 100 
+records, we will take prime number near 100. We will select this prime number as 
+MAXTABLESIZE. Then we will use this number in our hash function. This will help 
+resolve the problem arising due to situation where all keys end with 0. Using the 
+prime number, the values from the hash function will not be 0 for all the keys.  
+ 
+With the help of prime number, we cannot solve this problem completely. Similarly, it 
+cannot be made sure that the values from the hash function are unique for all the keys. 
+Sometimes, we may have same index for two different keys. This phenomenon is 
+known as collision i.e. the hash values are same of two different keys. How can we 
+solve this collision problem? 
+ 
+Collision 
+Collision takes place when two or more keys (data items) produce the same index. 
+CS301 – Data Structures                                                                        Lecture No. 42 
+___________________________________________________________________ 
+Page 460 of 505 
+Let’s see the previous example of storing the names of fruits. Suppose our hash 
+function gives us the following values: 
+ 
+hash("apple")   =    5 
+hash("watermelon")  =    3 
+hash("grapes")  =    8 
+hash("cantaloupe")  =    7 
+hash("kiwi")   =    0 
+hash("strawberry")  =    9 
+hash("mango")  =    6 
+hash("banana")  =    2 
+ 
+We store these data items in the respective index in the array. In the above example, 
+the index given by the hash function does not collide with any other entry. Suppose 
+we want to add another fruit “honeydew” in it. When “honeydew” is passed to the 
+hash function, we get the value 6 i.e. 
+ 
+hash("honeydew") = 6 
+ 
+This is not the responsibility of the hash function to see the data in the array before 
+generating the index. Hash function is generally a mathematical formula that takes the 
+keys and returns a number. It is responsibility of the caller to find its solution. We 
+have already “mango” at position 6. The user of our ADT calls the insert function 
+giving the value “honeydew”. We call the hash function to find out its index that 
+comes out to be 6. Now the problem is this that position 6 is already occupied. What 
+should we do to avoid it?  
+ 
+There are a lot of solutions of this problem. These solutions can be divided into two 
+main categories. One type of solutions is the changing of the hash function. Even with 
+the introduction of a new function, it is not guaranteed that there will be no collision 
+with future data. Second option is that we live with the collision and do something to 
+resolve it.  
+ 
+The definition of collision is: 
+“When two values hash to the same array location, this is called a collision” 
+ 
+We cannot say that the usage of this hash function will not result in collision 
+kiwi 
+banana 
+watermelon 
+apple 
+mango 
+cantaloupe 
+grapes 
+strawberry 
+0 
+ 
+1 
+ 
+2 
+ 
+3 
+ 
+4 
+ 
+5 
+ 
+6 
+ 
+7 
+ 
+8 
+ 
+9 
+CS301 – Data Structures                                                                        Lecture No. 42 
+___________________________________________________________________ 
+Page 461 of 505 
+especially when the data is changing. Collisions are normally treated as a 
+phenomenon of “first come, first served”, the first value that hashes to the location 
+gets it. We have to find something to do with the second and subsequent values that 
+hash to the same location. 
+ 
+As we have seen above in the example that at position 6, there is the data item mango 
+while another item honeydew is trying to acquire the same position. First come first 
+served means that the mango will remain at its position and we will do something for 
+honeydew. We will see three solutions for this problem:  
+ 
+Solution #1: Search for an empty location 
+• Can stop searching when we find the value or an empty location. 
+• Search must be wrap-around at the end. 
+ 
+Let’s apply this solution on the above example. We have mango at position 6. Now 
+the position for honeydew is also 6. We find another empty location in the array. Keep 
+in mind that in hashing, we do not store data at consecutive positions. Rather, data is 
+scattered. We know that there are some empty locations in the array. We do not want 
+to refuse the user that we cannot store the data due to the occupation of the position 
+by some other item. Therefore, we will store the data item at the empty location. We 
+will see an example in a short while. 
+ 
+Solution #2: Use a second hash function 
+• ...and a third, and a fourth, and a fifth, ...  
+ 
+We have a primary hash function, we pass it to the string honeydew. It returns 6. As 
+the position 6 is occupied, so we call another hash function that is implemented in a 
+different way. This hash function will return an integer. If this location is empty, we 
+will store our data here and the problem is solved. But if the array location at the 
+index number returned by this function is also occupied. Then we will call the third 
+hash function. There is a possibility of collision so we will have three, four, five or 
+more hash functions. When there is a collision, we call these hash functions one by 
+one till the time, there is an index with empty location. We will store the data at this 
+empty location. 
+ 
+Solution #3: Use the array location as the header of a linked list of values that hash to 
+this location 
+ 
+In this solution, we will not store the data directly in the array. Our array will be an 
+array of pointers to TableNode. We will create a list node and store the data in it. The 
+array will have a pointer to the node. If we want to store some data at location 6, we 
+will store a pointer at location 6 that points to the node containing the data. When we 
+have another data at the position 6, we create a list node and attach it with the 
+previous node. There is a possibility of having a link list from each location of the 
+table. At least, it will have one node. 
+ 
+There are some more strategies for the resolution of this problem. But we will study 
+only the above-mentioned three solutions. Now we will see how we can implement 
+the methods of Table and Dictionary ADT using the hashing function. Firstly, we will 
+see how the insert, find and remove methods will work with the first solution.  
+CS301 – Data Structures                                                                        Lecture No. 42 
+___________________________________________________________________ 
+Page 462 of 505 
+ 
+Linear Probing 
+The first solution is known as open addressing. When there is a collision, we try to 
+find some other place in our array. This approach of handling collisions is called open 
+addressing; it is also known as closed hashing. The word open is used with 
+addressing and the word closed is used with hashing. Be careful when naming these. 
+More formally, cells at h0(x), h1(x), h2(x), … are tried in succession where  
+ 
+ hi(x) = (hash(x) + f(i)) mod TableSize,   with f(0) = 0. 
+ 
+Here hash is our hash function. If there is some collision, we add f(i) value to it before 
+taking its mod with TableSize. The function, f, is the collision resolution strategy.  
+ 
+We use f(i) = i, i.e., f is a linear function of i. Thus 
+ 
+ location(x) = (hash(x) + i) mod TableSize 
+ 
+The function f can be any function. So our first implementation of f is that whatever 
+integer (i) we gave to it, it returns it back. That is f(i) is a linear function. We can 
+implement function f as it returns the square of i. That will be quadratic function. 
+Similarly, we can have cubic functions. We are free to implement it.  
+ 
+In the above example, we are given x for insertion. This can be string such as 
+honeydew. We call the hash(x) that returns a number. We will see that this location is 
+empty or not. In case of collision, we add i to this number. The value of i can be 
+0,1,2,3 etc. We will take the mod of this value with TableSize and try to store the data 
+there. The collision resolution strategy is called linear probing as it scans the array 
+sequentially (with wrap around) in search of an empty cell. Let’s consider an example 
+to understand how it works. Keep in mind that when there is a collision, some other 
+location in the array is found. This is known as linear probing. Here we are trying to 
+probe the array linearly that where is the empty location.  
+ 
+Let’s see an example. Here we have names of birds being stored in the array. We have 
+a larger array. We already have some data in the array that is as under: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+. . . 
+141 
+ 
+142 
+ 
+143 
+ 
+144 
+ 
+145 
+ 
+146 
+ 
+147 
+ 
+148 
+. . . 
+robin 
+sparrow 
+hawk 
+seagull 
+bluejay 
+owl 
+CS301 – Data Structures                                                                        Lecture No. 42 
+___________________________________________________________________ 
+Page 463 of 505 
+ 
+ 
+This is a part of array. There is some data before and after these locations. As shown 
+above, the locations 142, 143, 144, 145, 147 and 148 contains data. Suppose we want 
+to add seagull to this hash table. With respect to ADT, someone is using this Table or 
+Dictionary and calls the insert method of this Table. Now we have to use the seagull 
+as key and have to store its associated data. We will call the hashCode function to get 
+the array index and pass it the string “seagull” as: 
+ 
+hashCode(“seagull”) = 143 
+ 
+Now the location 143 is not empty and we have a bird, sparrow at this location. That 
+is table[143] is not empty. The seagull is different than sparrow i.e. table[143] != 
+seagull. If it already exists and we are not allowing duplicates, we can say that the 
+data already exists. This is not the case here. We will check the next position, 143+1 
+(here i is 1) i.e. 144. At location 144, we have a bird hawk. So this position is also not 
+empty and not equal to seagull. Here also we have different data. Now we check the 
+next position 143+2 (here i is 2) i.e. 145. This location is empty so we store our data 
+at this location. We have two collisions here at 143 and 144 positions. We have found 
+the empty position in the array with single jumps. First we add 1, then 2 and so on.  
+ 
+Suppose we want to add some existing data. As collisions are happening here, so 
+when we get the index value from hash function, the data may not be at that position. 
+We have to follow this linear chain. Suppose you want to add hawk to this hash table. 
+The table is as under: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+We know that hawk is already in the table. Also seagull is added in the table. We will 
+see that that data that we want to insert already exists or not. First of all, we call the 
+hash function that is hashCode as: 
+ 
+hashCode(“hawk”) = 143 
+ 
+. . . 
+141 
+ 
+142 
+ 
+143 
+ 
+144 
+ 
+145 
+ 
+146 
+ 
+147 
+ 
+148 
+. . . 
+robin 
+sparrow 
+hawk 
+seagull 
+bluejay 
+owl 
+CS301 – Data Structures                                                                        Lecture No. 42 
+___________________________________________________________________ 
+Page 464 of 505 
+We use this value as the table index to insert this data in the table. The table[143] is 
+not empty. Then we check the data at position 143. We have stored sparrow here so 
+table[143] != hawk. At this point, we cannot decide whether the data item hawk exists 
+in the table or not. As we are doing linear probing and there are chances that this data 
+may exist at some other location. Therefore we will check it further taking any final 
+decision. Now we check the next position i.e. 144. It is also not empty but the data 
+here is hawk that is table[144] == hawk. We have two options here. One is that hawk 
+is already in the table, so do nothing. The other option is that user might want to 
+modify the data associated with hawk.  
+ 
+The size of our internal array is fixed and we store it in the constant TableSize. In 
+linear probing, at the time of collisions, we add one to the index and check that 
+location. If it is also not empty, we add 2 and check that position. Suppose we keep on 
+incrementing the array index and reach at the end of the table. We were unable to find 
+the space and reached the last location of the array. Now what does it mean? Is the 
+table completely filled? There are chances that we started from the position 143. 
+Suppose that the table size is 500. We were unable to find any empty location. Can we 
+say that the array locations before 143 are also not available? There is a possibility 
+that we find some empty spaces there. We will not stop at the end of the table and go 
+to the start of this table array. We will start linear probing from the start and if we find 
+some empty spaces, the data will be stored there. This process is called wrap around. 
+There is a chance that in wrap around, we could not find space and come back to the 
+143 position. The solution of this problem is to get a larger array. We may want to 
+create an array of size 1000 or some prime number larger than 500. Then copy all the 
+data in this new array. This new data may be inserted with the help of linear probing. 
+The other solution is that we may want to keep multiple arrays. In this case, when one 
+array is filled we go to the second array.  
+ 
+Let’s see the example of wrap around process. Suppose we want to add cardinal to 
+this hash table. We will use the above table to insert this data. Also suppose that 148 
+is the last position of this table. We call the hashCode function as: 
+ 
+hashCode(“cardinal”) = 147 
+ 
+We get the array index as 147. This position is already filled in the table. The data at 
+this position is bluejay. So we will add 1 to the index and check the 148 position. This 
+position is also filled. We do not stop here and go back to the start of the array. We 
+cannot increment the array index further. We will treat the table as circular; after 148 
+comes 0. Now we will check the position 0. If it is occupied, we will see the position 
+1 then 2 and so on. We have seen the insert method using the linear probing. Now we 
+will see the find method. 
+ 
+Suppose we want to find hawk in this hash table. We call the hashCode as: 
+ 
+ hashCode(“hawk”) = 143 
+ 
+The table[143] is not empty. However, the data at this position is not hawk. So with 
+the linear probing procedure, we add 1 to the index and check the 144 position. This 
+position is also not empty. We compare it with hawk that is true. We use the same 
+procedure for looking things up in the table as generally done for inserting them.  
+CS301 – Data Structures                                                                        Lecture No. 42 
+___________________________________________________________________ 
+Page 465 of 505 
+ 
+Let’s have a look on the delete procedure. If an item is placed in array[hash(key)+4],  
+the item just before it is deleted. How will probe determine that the “hole” does not 
+indicate the item is not in the array? We may have three states for each location as: 
+• Occupied 
+• Empty (never used) 
+• Deleted (previously used) 
+ 
+Using the linear probe, we insert data where we get some empty space in the array. 
+Firstly, we try to insert it at the index position given by the hash function. If it is 
+occupied, we move to the next position and so on. In this way, we have a chain to 
+follow. Now if an element of the chain is deleted, how can we know that it was filled 
+previously. As we have seen in the above example that seagull collided twice before 
+getting a space in the array. Despite having a hash value of 143, it was stored at 145. 
+The three locations 143, 144 and 145 have different data values but are a part of a 
+chain. These three names collide with each other with respect to hash function. 
+Suppose we delete the 2nd name i.e. hawk due to some reason. Now there are two 
+names, which collide. A space has been created due to the deletion of hawk. If we try 
+to search seagull using the linear probing, there will be a hash value of 143. It is filled 
+but has different data. We move to the next position that is empty. How can linear 
+probing know that do not stop here because there was some data previously at this 
+position, which has not been deleted. And there is some data after this position, which 
+is part of this chain due to the collisions and that data is seagull.  
+ 
+To deal with such situations, we keep three states in our array. 1) It is empty (never 
+used) and has no data in it. 2) It is filled with some legal data and is occupied and 3) it 
+had some data which is now deleted and currently it is empty. We will use this state if 
+we have to go to next position using the linear probing.  
+ 
+One problem with linear probing technique is the tendency to form “clusters”. A 
+cluster is a group of items not containing any open slots. The bigger a cluster gets, the 
+more likely the new values will hash into the cluster, and make it even bigger. 
+Clusters cause efficiency to degrade. Suppose we want to add another bird in our 
+table. The hash function returns the index as 143. Now we have already three items 
+that collided at 143. The array locations at 143, 144, 145 are already occupied. So we 
+will insert this new data at 146 using the linear probing. The data is getting gathered 
+instead of scattering because linear probing inserts the data in the next position. It 
+seems as the normal use of the array in which we insert data in the array from first 
+position then next position and so on. It may depend on our data or our hash function. 
+This gathering of data is called clustering.  
+ 
+We were trying to store the data in the array in a constant time or in a single step. 
+Similarly the find and remove methods should be of constant time. That attribute has 
+now been lost. What should we do now? One of the solutions is quadratic probing. 
+ 
+Quadratic probing uses different formula: 
+ Use F(i) = i2 (square of i) to resolve collisions 
+ If hash function resolves to H and a search in cell H is inconclusive, try H + 
+12, H + 22, H + 32, … 
+ 
+CS301 – Data Structures                                                                        Lecture No. 42 
+___________________________________________________________________ 
+Page 466 of 505 
+In the quadratic probing when a collision happens we try to find the empty location at 
+index + 12. If it is filled then we add 22 and so on. Let’s take the above example. We 
+want to insert seagull. The hash function generates the value 143 and this location is 
+already occupied. Now we will start probing. First of all, we add 12 in the 143 and 
+have 144. It is also not empty. Now we will add 22 in the 143 and have 147. If it is 
+also occupied, we will add 32 in 143 and we have 152. The data is now getting 
+scattered. Unfortunately, there are some problems with quadratic probing also. 
+ 
+Let’s discuss the third solution that we will use the link list for the collision 
+resolution. Each table position is a linked list. When we are going to insert new data, 
+we will insert the keys and entries anywhere in the list (front easiest). It is shown in 
+the below diagram.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+On the left side, we have vertical array that contains the pointers in it. When we insert 
+the first item, we attach a list node. When we have collision, the new item is inserted 
+in the start of the link list. Suppose an item is stored at position 4 and we have another 
+data, requiring the position 4. So there is a collision and we will insert the data at the 
+start of the list.  
+ 
+Let’s compare the link list and open addressing.  
+ 
+4 
+10 
+123 
+key  entry key entry
+key entry key entry
+key entry
+CS301 – Data Structures                                                                        Lecture No. 42 
+___________________________________________________________________ 
+Page 467 of 505 
+ Advantages over open addressing: 
+• Simpler insertion and removal 
+• Array size is not a limitation  
+ Disadvantage 
+• Memory overhead is large if entries are small. 
+ 
+The problem in linear probing is that when our array is full what we should do. This 
+problem can be solved using the link list. 
+ 
+In the next lecture, we will continue our discussion on hashing. We will see an 
+animation. Hashing is very important methodology and can be used in data structures 
+besides Table and Dictionary.  
+CS301 – Data Structures                                                                        Lecture No. 43 
+___________________________________________________________________ 
+Page 468 of 505 
+Data Structures

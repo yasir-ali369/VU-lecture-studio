@@ -1,0 +1,815 @@
+Lecture No. 29 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++    Chapter. 6  
+          6.3   
+Summary 
+ 
+• Complete Binary  Tree 
+• Heap 
+• Max Heap 
+• Insertion in a Heap 
+ 
+ 
+Complete Binary Tree 
+ 
+In the previous lecture, we talked about the ways to store a complete binary tree in an 
+array. The 2i and 2i+1 scheme were employed to store the link of the parent to 
+children and link of children to parent. Through this link, a programmer can go to the 
+children of a node. We know that array is a very efficient data structure. In a number 
+of languages, it is found as a built-in data type. Now the question arises if we can 
+store the binary tree in an array, why there should be the use of pointers? It is very 
+simple that an array is used when the tree is a complete binary tree. Array can also be 
+used for the trees that are not complete binary trees. But there will be a problem in 
+this case. The size of the array will be with respect to the deepest level of the tree 
+according to the traversal order. Due to incomplete binary tree, there will be holes in 
+the array that means that there will be some positions in the array with no value of 
+data. We can understand it with a simple example. Look at the following figure where 
+we store a complete binary tree in an array by using 2i and 2i+1 scheme. Here we 
+stored the nodes from A to J in the array at index 1 to 10 respectively.  
+ 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 334 of 505 
+ 
+ 
+Suppose that this tree is not complete. In other words, B has no right subtree that 
+means E and J are not there. Similarly we suppose that there is no right subtree of A. 
+Now the tree will be in the form as shown in the following figure (29.2). 
+ 
+ 
+8 
+14 1 2 3 4 5 6 7 8 9 10 11 12 13 0 
+A 
+B 
+I 
+D 
+H 
+A B  D    H I  
+1 
+2 
+4 
+9 
+Figure 29.2: Not a complete binary tree 
+8 
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 0 
+A 
+C B 
+E 
+I 
+D 
+H J 
+G F 
+A B C D E F G H I J 
+1 
+2 3 
+4 5 6 7 
+9 10 
+Figure 29.1: Complete Binary Tree 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 335 of 505 
+In this case, the effort to store this tree in the array will be of no use as the 2i and 2i+1 
+scheme cannot be applied to it. To store this tree, it may be supposed that there are 
+nodes at the positions of C, F, G, E and J (that were there in previous figure). Thus we 
+transform it into a complete binary tree. Now we store the tree in the array by using 2i 
+and 2i +1 scheme. Afterwards, the data is removed from the array at the positions of 
+the imaginary nodes (in this example, the nodes are C, F, G, E and J). Thus we notice 
+that the nodes A, B and H etc are at the positions, depicting the presence of a 
+complete binary tree. The locations of C, f, G, E and J in the array are empty as shown 
+in the following figure. 
+ 
+ 
+Now imagine that an incomplete binary tree is very deep. We can store this tree in the 
+array that needs to be of large size. There will be holes in the array. This is the 
+wastage of memory. Due to this reason, it is thought that if a tree is not completely 
+binary, it is not good to store it into an array. Rather, a programmer will prefer to use 
+pointers for the storage.  
+Remember that two things are kept into view while constructing a data structure that 
+is memory and time. There should such a data structure that could ensure the running 
+of the programs in a fast manner. Secondly, a data structure should not use a lot of 
+memory so that a large part of memory occupied by it does not go waste. To manage 
+the memory in an efficient way, we use dynamic memory with the help of pointers. 
+With the use of pointers only the required amount of memory is occupied.  
+We also use pointers for complex operations with data structure as witnessed in the 
+deletion operation in AVL tree. One of the problems with arrays is that the memory 
+becomes useless in case of too many empty positions in the array. We cannot free it 
+and use in other programs as the memory of an array is contiguous. It is difficult to 
+free the memory of locations from 50 to 100 in an array of 200 locations. To manage 
+the memory in a better way, we have to use pointers. 
+Now we come to a new data structure, called ‘heap’.  
+  
+Heap 
+Heap is a data structure of big use and benefit. It is used in priority queue. Recall the 
+example of bank simulation. In that case, we used event-based queues. We put the 
+events that were going to happen in a special queue i.e. priority queue. This priority 
+queue does not follow the FIFO rule. We put the elements in the queue at the end but 
+later got the element with respect to its priority. We get the element that is going to 
+occur first in the future. In that example, we implemented the priority queue with 
+arrays. It was seen that when we insert an element in the queue, the internally used 
+data was sorted in the array. Thus the event with minimum time of occurrence 
+becomes at first position in the sorted array. We get the event with minimum time 
+first. After the removal of the element, a programmer shifts the array elements to left. 
+When we insert a new element, the array is sorted again. As there, in the bank 
+example, were five or six events, the use of array fulfilled our requirement. We need 
+not to have other data type that makes the queue efficient. The array is efficient but 
+sorting is an expensive procedure. It may be complex and time-consuming. Secondly, 
+we have to shift elements while adding or removing them from the array. Thus the 
+A B  D    H I  
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 0 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 336 of 505 
+implementation of priority queue with an array is not efficient in terms of time. There 
+is an alternate that is called heap. The use of priority queue with the help of heap is a 
+major application. The priority queue is itself a major data structure, much-used in 
+operating systems. Similarly priority queue data structure is used in network devices 
+especially in routers. Heap data structure is also employed in sorting algorithms. 
+There are also other uses of heap.  
+Let’s discuss the heap data structure with special reference to its definition,  
+ 
+“The definition of heap is that it is a complete binary tree that conforms to the heap 
+order”. 
+ 
+In this definition there is a term ‘heap order’. The heap order is a property that states 
+that in a (min) heap for every node X, the key in the parent is smaller than (or equal 
+to) the key in X. In other words, the parent node has key smaller than or equal to both 
+of its children nodes. This means that the value in the parent node is less than the 
+value on its children nodes. It is evident from the definition that we implement the 
+heap by complete binary tree. It can also be implemented by some other method. But 
+normally, we implement heap with complete binary tree. We know that in a binary 
+search tree, the value of a node is greater than the values in its left subtree and less 
+than the values in its right subtree. The heap has a variation to it. In heap, the value of 
+a node is less than the values of its left and right children. The values in left and right 
+children may be more or less with each other but these will be greater than the value 
+in their parent node. 
+Consider the tree shown in the following figure.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+This is a complete binary tree. Now consider the values (numbers) in the nodes. This 
+is not a binary search tree. If we carry out the inorder traversal, the result will be  
+65, 24, 26, 21, 32, 31, 13, 19, 16, 68.  
+We can see that it is not in a sorted order as got while traversing a binary search tree. 
+So it is not a binary search tree. It’s simply a complete binary tree.  
+Now we see the heap order in this tree. We start from node having value 13. Its left 
+13 
+16 21 
+31 
+26 
+24 
+65 32 
+68 19 
+Figure 29.3: A min heap 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 337 of 505 
+child has value 21 while the value possessed by the right child is 16. So this is in line 
+with the heap order property. Now we come to node 21. The values in its left and 
+right child are 24 and 31 respectively. These values are greater than 21. Thus, it also 
+fulfills the heap order property. Now we consider the node having value 16. The value 
+in left child node of it is 19 and value in right child node is 68. So the value of parent 
+node (i.e. 16) is less than the values of its children nodes. Similarly we can see other 
+nodes. The node 24 is less than its children that are 65 and 26 respectively. And the 
+node 31 is less than its child i.e. 32. Now for this tree, three things have been proved. 
+First, this is a binary tree. Secondly it is a complete binary tree. Thirdly it fulfills the 
+heap order property i.e. the value of the parent node is less than that of its left and 
+right child nodes. This property is valid for every node of the tree. The leaf nodes 
+have no child so there is no question of heap property. The heap shown in the figure 
+above is a min heap. In the min heap, the value of parent node is less than the values 
+in its child nodes. Thus in a min heap, the value of the root node is the smallest value 
+in the tree.   
+Now consider the tree in the following figure. This is a complete binary tree. This is 
+neither a search tree, nor a heap.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Look at the node having value 19. The values in its left and right child nodes are 16 
+and 68 respectively.  Thus the value of left child (i.e. 16) is less than that of the 
+parent. So it is not a heap. If it were a heap or min heap, the value 16 should have 
+been parent and the value 19 should have its child. Due to this violation, (the value of 
+child is less than that of the parent) it is not a heap (min heap). 
+ 
+Max Heap 
+We can also make a max heap. In max heap, each node has a value greater than the 
+value of its left and right child nodes. Moreover, in this case, the value of the root 
+node will be largest and will become lesser at downward levels. The following figure 
+shows a max heap. 
+ 
+ 
+13 
+19 21 
+31 
+26 
+6 
+65 32 
+68 16 
+Figure 29.4: Not a heap 
+9 
+9 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 338 of 505 
+ 
+  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Consider the min heap again. By removing the root from the min heap, we get the 
+smallest value. Now if the remaining values adjust themselves to again form a heap, 
+the minimum value among these remaining values will get on the top. And if we 
+remove this value, there will be the second minimum value of the heap. The 
+remaining values again form a heap and there will be the smallest number among 
+these on the top. Thus we will get the third minimum number. If we continue this 
+process of getting the root node and forming a heap of remaining values, the numbers 
+will get in ascending order. Thus we get the sorted data. By putting data in heap and 
+getting it in a particular way, we achieve a sorting procedure. This way, a programmer 
+gets sorted data.  
+Now suppose that the numbers in heap are priorities or events. If we build the max 
+heap, the number with greater priority will get on the top. Now if we get data from the 
+heap, the data on top will be gotten first. As it is max heap, the data on top will be the 
+largest value. 
+ 
+Insertion in a Heap 
+Now let’s discuss the insertion of a value in a min or max heap. We insert a value in a 
+min heap and rearrange it in such a way that the smallest value gets on the top. 
+Similarly, if we are inserting a value in a max heap, the largest value goes on the top. 
+To discuss insertion in min heap, consider the following existing heap. This is the 
+same heap discussed earlier. As it is a complete binary tree, we keep it in an array. In 
+the figure, the level order of numbers of the nodes is also seen that describes the 
+position of nodes (index number) in the array.  
+ 
+ 
+ 
+ 
+ 
+ 
+73 
+63 52 
+31 
+26 
+40 
+25 13 
+57 27 
+Figure 29.5: A max heap 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 339 of 505 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Now we add a new node to this existing heap. Suppose the node that we want to add 
+has a value 14. We will add this node at a position in such a way that the tree should 
+remain complete binary one. Following this guideline, this node will be added on 
+right side of node 31. In the array, the node 31 is presently at position 5. Now 
+according to the formula of 2i and 2i+1, the left child of 31 will be at positions 10 that 
+already exists. The right child of 31 (that is 14 now) will be at position 11 in the array. 
+This addition of node in the tree and value in the array is shown in the following 
+figure. We have shown the node link and position in the array with dotted lines. By 
+this, it is shown that the node of value 14 may become here. We did not actually put it 
+there. We have to put it at such position so that the heap should remain intact.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+14 0 
+13 21 16 24 31 19 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 
+Figure 29.6: An existing heap 
+13 
+16 21 
+31 
+26 
+24 
+65 32 
+68 19 
+1
+2 3 
+4 5 6 7 
+8  9 10 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 340 of 505 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+With the addition of new node, we see that this is still a complete binary tree and can 
+be stored in an array. There are no holes in the array, leading to no wastage of the 
+positions.  
+Now preservation of the heap order is needed. We are discussing the min heap in this 
+example. In the min heap, the smallest element is at the top (root). And at each level, 
+every node has a smaller value than that of its children nodes. Now we have to put the 
+node 14 at its proper position with respect to heap order. Thus heap is being 
+implemented with complete binary tree with the help of an array. We have to find the 
+final; position of node 14 in the tree and array preserving the heap order. A look on 
+the tree in the previous figure shows that if we put node 14 (shown with dotted line) at 
+that position, the heap order will not be preserved. By considering the node 31, we see 
+that the value of its right child (i.e. 14) is less than it. Thus heap property is violated. 
+To preserve heap property, the node 14 should be up and node 31 should be down. If 
+node 14 is at position of 31 and it is compared with its parent that is 21, we come to 
+know that node 21 should also be at down position. How do we take node 14 to its 
+proper position? To achieve this objective, we have to take node 21 and 31 down and 
+move the node 14 up. Now let’s see how we can do this. In the following figure, the 
+position is seen where a new node can be added with an empty circle (hole). The 
+value of this node is not shown. However, the new inserted value may go to that 
+position. Similarly in the array we show that there will be some value at position 11.  
+0 
+13 21 16 24 31 19 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 
+14 
+Figure 29.7: inserting new value in a heap 
+14 
+1
+2 3 
+4 5 6 7 
+8  9 10 
+13 
+16 21 
+31 
+26 
+24 
+65 32 
+68 19 
+11 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 341 of 505 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Now we compare the new value to be inserted (that is 14) at position 11 with its 
+parent node. The parent node of newly inserted node is 31 that is greater than the new 
+value. This is against the (min) heap property. According to the heap property, the 
+node 14 may be the parent of 31 but not its child. So we move the node 31 to the 
+position 11 and the new node to the position 5 that was earlier the position of 31. This 
+technique is also employed in the array. Thus we get the array and tree in the form as 
+shown in the following figure. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+14 0 
+13 21 16 24 31 19 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 
+ 
+Figure 29.8: inserting new value in a heap 
+ 
+1
+2 3 
+4 5 6 7 
+8  9 10 
+13 
+16 21 
+31 
+26 
+24 
+65 32 
+68 19 
+11 
+31 
+1
+2 3 
+4 5 6 7 
+8  9 10 
+13 
+16 21 
+ 
+26 
+24 
+65 32 
+68 19 
+11 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 342 of 505 
+ 
+ 
+ 
+Now if the new node comes at the position 5, its parent (that is node 21 at position 2) 
+is again greater than it. This again violates the heap property because the parent (i.e. 
+21) is greater than the child whose value is 14. So we bring the node 21 down and 
+take the new node up. Thus the node 21 goes to the position 5 and the new node 
+attains the position 2 in the tree and array as shown in the following figure. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+To interchange the positions of values in the array, only these values are swapped 
+which is very easy process. We can do this easily in arrays. Now if the new value 14 
+comes at the position 2, the heap property will be preserved due to the fact that the 
+14 0 
+13  16 24 21 19 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 
+  31
+Figure 29.10: inserting new value in a heap 
+0 
+13 21 16 24  19 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 
+  31 
+Figure 29.9: inserting new value in a heap 
+ 31 
+1
+2 3 
+4 5 6 7 
+8  9 10 
+13 
+16  
+21 
+26 
+24 
+65 32 
+68 19 
+11 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 343 of 505 
+parent of this node i.e. the node of value 13 is less than its child (the new node that is 
+14). Thus the final position of new node 14 is determined and we put it here i.e. at 
+position 2. This is shown in the following figure. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+It is clear by now that the tree after insertion of a new value follows the heap property.  
+We see that there is an algorithm for inserting a new value in the heap. If we have a 
+heap stored in an array as a complete binary tree, a new value is put in the array at a 
+position so that it can hold preserving the property of complete binary tree. In our 
+example, it is the position 11 where new value may be put. We know that the parent 
+of a node is at position floor (i / 2). Thus we find the position of parent node of the 
+new node and compare this new value with that. If the parent node has a value greater 
+than this new value (i.e. its child), the heap property is violated. To maintain this 
+property, we exchange these values. Now at the new position we find the parent of 
+that position and compare the value with the value at that position. Thus the array is 
+traversed by level-order. After a comparison, we go one level up in the tree. And we 
+go to upward by looking at the parent node of the newly inserted node level by level.  
+We stop at the position where the value of the parent node is less than the value of its 
+child i.e. the node to be inserted. To insert a node, it is necessary to find the position 
+of the node before putting the value there. This is efficient and fast way as actual 
+values are not exchange in this case. We simply move the data. Under the second 
+method, it can also be done with exchanges. Let’s do this for our previous heap. Look 
+at the following figure. Here we put the new node 14 at its position. It is the right 
+child of node 31. We have already seen that this is the position where a new node can 
+14 0 
+13 14 16 24 21 19 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 
+31 
+Figure 29.11: inserting new value in a heap 
+31 
+1
+2 3 
+4 5 6 7 
+8  9 10 
+13 
+16 14 
+21 
+26 
+24 
+65 32 
+68 19 
+11 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 344 of 505 
+be added so that the tree remains complete binary tree. In the array, it is at position 11.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Now we check the heap order and compare node 14 with its parent that is node 31. It 
+is seen that this child node i.e. 14 is less than its parent i.e. 31. Thus the heap order 
+property is violated. We exchange the node 14 and 31due to which the node 14 
+becomes the parent and node 31 turns into its child. That is why, the node 31 is now at 
+position 11 and node 14 is at position 5. After this exchange, the tree remains 
+complete binary one as we only have exchanged the values of nodes. The following 
+array representation shows this. 
+ 
+After this we compare the node 14 with its new parent. The new parent of node 14 can 
+be found by the formula of floor (i / 2). The parent node of 14 will be at position floor 
+(5/2) that is position 2. We can see that the node at position 2 is 21.  Thus 21 is greater 
+than its child i.e. 14, violating the heap property. So we again exchange these values. 
+The node 14 now becomes the parent of 21 and 21 gets its child. In the array, the 
+14 0 
+13 21 16 24 14 19 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 
+31 
+0 
+13 14 16 24 21 19 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 
+31 
+Figure 29.12: inserting new value in a heap 
+14 
+1
+2 3 
+4 5 6 7 
+8  9 10 
+13 
+16 21 
+31 
+26 
+24 
+65 32 
+68 19 
+11 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 345 of 505 
+nodes 14 and 21 are at positions 2 and 5 respectively. The array representation of it is 
+as below. 
+ 
+ 
+Now we compare this node 14 with its new parent i.e. 13. Here the heap property 
+stands preserved due to the fact that the parent node i.e. 13 is less than its child node 
+i.e. 14. So this tree is a heap now. The following figure shows this heap and array 
+representation of it. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Suppose we want to add another node to this heap. This new node has value 15. As 
+the heap is a complete binary tree, so this new node will be added as left child of node 
+19. In the array, we see that the position of 19 is 6 so the position of its left child will 
+be (by formula of 2i) 6 x 2 that is 12. This is shown in the following figure. 
+14 0 
+13 14 16 24 21 19 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 
+31 
+14 0 
+13 14 16 24 21 19 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 
+31 
+Figure 29.13: inserting new value in a heap 
+31 
+1
+2 3 
+4 5 6 7 
+8  9 10 
+13 
+16 14 
+21 
+26 
+24 
+65 32 
+68 19 
+11 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 346 of 505 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Here the new node 15 is less than its parent node (i.e. 19). To preserve the heap 
+property, we have to exchange these values. Thus the value 15 goes to the position 6 
+and value 19 attains the position 12 as shown in the array in figure below.   
+ 
+ 
+ 
+Now we compare the value 15 with its new parent i.e.16. Here again the parent (16) is 
+greater than its child (15). So to preserve the heap property we need to exchange these 
+values. After the exchange, the value 15 is now at position 3 and value 16 is seen 
+position 6. The following figure shows this step. 
+ 
+ 
+14 0 
+13 14 16 24 21 19 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 
+31 15 
+0 14 
+13 14 16 24 21 15 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 
+31 19 
+15 
+1
+2 3 
+4 5 6 7 
+8  9 10 12 
+13 
+16 14 
+21 
+26 
+24 
+65 32 
+68 19 
+Figure 29.14: inserting new value in a heap 
+31 11 
+CS301 – Data Structures                                                                        Lecture No. 29 
+___________________________________________________________________ 
+Page 347 of 505 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+The figure also shows that the node 15 is greater than its new parent i.e. 13. In other 
+words, the parent node is less than its child. So the heap property has been preserved, 
+warranting no exchange of values. The node 15 has gone to its proper position .All the 
+nodes in this tree now follow the heap order. Thus it is a heap in which a new node 
+has been inserted.    
+ 
+ 
+14 0 
+13 14 15 24 21 16 68 65 26 32 
+1 2 3 4 5 6 7 8 9 10 11 12 13 
+31 19 
+19 
+1
+2 3 
+4 5 6 7 
+8  9 10 12 
+13 
+15 14 
+21 
+26 
+24 
+65 32 
+68 16 
+Figure 29.15: inserting new value in a heap 
+31 11 
+CS301 – Data Structures                                                                        Lecture No. 30 
+___________________________________________________________________ 
+Page 348 of 505 
+Data Structures

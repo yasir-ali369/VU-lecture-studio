@@ -1,0 +1,395 @@
+Lecture No. 32 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++    Chapter.  6 
+         6.3 
+          
+Summary 
+ 
+• perculateDown Method 
+• getMin Method 
+• buildHeap Method 
+• buildHeap in Linear Time 
+• Theorem 
+ 
+In the previous lecture, we defined a heap class and discussed methods for its 
+implementation. Besides, the insert and delete procedures were talked about. Here, we 
+will continue with discussion on other methods of the heap class. C++ language code 
+will be written for these procedures so that we could complete the heap class and use 
+it to make heap objects.  
+We are well aware of the deleteMin method. In this method, array[1] element ( a root 
+element) is put in the minItem variable. In the min heap case, this root element is the 
+smallest among the heap elements. Afterwards, the last element of the array is put at 
+the first position of the array. The following two code lines perform this task.  
+     
+   minItem = array[ 1 ]; 
+       array[ 1 ] = array[ currentSize-- ]; 
+ 
+perculateDown Method 
+Then we call the perculateDown method. This is the same method earlier employed in 
+the build heap process. We passed it the node, say i, form where it starts its function 
+to restore the heap order. Let’s look at this perculateDown method. It takes the array 
+index as an argument and starts its functionality from that index. In the code, we give 
+the name hole to this array index. Following is the code of this method. 
+ 
+// hole is the index at which the percolate begins. 
+template <class eType> 
+void Heap<eType>::percolateDown( int hole ) 
+{ 
+    int child; 
+    eType tmp = array[ hole ]; 
+    for( ; hole * 2 <= currentSize; hole = child ) 
+    { 
+        child = hole * 2; 
+CS301 – Data Structures                                                                        Lecture No. 32 
+___________________________________________________________________ 
+Page 371 of 505 
+        if( child != currentSize && array[child+1] < array[ child ] ) 
+            child++;  // right child is smaller 
+        if( array[ child ] < tmp ) 
+            array[ hole ] = array[ child ]; 
+        else break; 
+    } 
+    array[ hole ] = tmp; 
+} 
+ 
+In the code of this function, it declares an integer variable named child before putting 
+the value at the index hole of the array in tmp variable. It is followed by a ‘for loop’, 
+the core of this method. The termination condition of this for loop is hole * 2 <= 
+currentSize; We know the 2i (or i * 2) formula that gives us index position of the left 
+child of i. In the code given above, we are using hole instead of i. This variable i.e. 
+hole is the loop variable. In other words, the termination condition means that the loop 
+will continue as long as the left child (hole * 2) is less than or equal to the current size 
+(currentSize) of the heap. Before looking at the third condition in which we change 
+the value of loop variable, let’s have a view of the iteration of for loop.  
+In the body of the ‘for loop’, we assign the value hole * 2 to the child variable. The 
+left child of an index i is located at the index 2i. So it is obvious that the child has the 
+index number of the left child of hole. Then there is an if statement. In this statement, 
+we check two conditions combined with && (logical AND) operator. This if 
+statement returns TRUE only if both the conditions are TRUE. The first condition in 
+this if statement checks that the child (index) should not be equal to the currentSize 
+while in the second condition, we compare the value at index child + 1 with the value 
+at index child. We check whether the value at child + 1 is less than the value at child.  
+The value at index child is the left child of its parent as we have found it by the 
+formula of 2i (here we used hole * 2). Thus the value at child + 1 will be the right 
+child of the parent (i.e. hole). Actually, we are comparing the left and right children of 
+hole. If both the conditions are TRUE, it means that right child is less than the left 
+child. Resultantly, we increment the child index by 1 to set it to the right child. Now 
+again in an if statement, we compare the value at index child (which is left or right 
+child depending upon our previous check in if statement) with the tmp value. If value 
+at child is less than the tmp value, we will put the value of index child at the index 
+hole. Otherwise, if tmp value is less than the child, we exit for loop by using the break 
+statement. Thus the value of child comes to the position of the parent (i.e. hole). The 
+hole gets downward and child goes upward. The ‘for loop’ continues, bringing the 
+hole downward and setting it to its proper position. When the hole reaches its 
+position, the ‘for loop’ exits (it may exit by meeting the break statement) and we put 
+the tmp value in the array at the index hole. In this method, at first, the final position 
+of hole is determined before putting value in it. Here the perculateDown procedure 
+ends.  
+Now the question arises why we are bringing the hole (index) downward? Why don’t 
+we exchange the values? We can execute the process of exchanging values. We will 
+use swap procedure to do this exchange. The swap process is carried out in three 
+statements. We have to do this swapping in the for loop. It is time-consuming process. 
+Contrast to it, in the perculateDown method, we execute one statement in for loop 
+instead of three swap statements. So it is better to use one statement instead of three 
+statements. This increases the efficiency with respect to time. 
+  
+CS301 – Data Structures                                                                        Lecture No. 32 
+___________________________________________________________________ 
+Page 372 of 505 
+getMin Method  
+We discussed this method in the previous lectures while talking about the interface of 
+heap. Under this method, the minimum value in the heap is determined. We just try 
+that element and do not remove it. It is like the top method of stack that gives us the 
+element on the top of the stack but do not remove it from the stack. Similarly, the 
+getMin method gives us the minimum value in the heap, which is not deleted from the 
+heap. This method is written in the following manner.  
+ 
+template <class eType> 
+const eType& Heap<eType>::getMin( ) 
+{ 
+    if( !isEmpty( ) ) 
+        return array[ 1 ]; 
+} 
+ 
+Now we will discuss the buildHeap method. 
+ 
+buildHeap Method 
+This method takes an array along with its size as an argument and builds a heap out of 
+it. Following is the code of this method. 
+ 
+template <class eType> 
+void Heap<eType>::buildHeap(eType* anArray, int n ) 
+{ 
+    for(int i = 1; i <= n; i++)  
+       array[i] = anArray[i-1]; 
+    currentSize = n;     
+    for( int i = currentSize / 2; i > 0; i-- ) 
+        percolateDown( i ); 
+} 
+ 
+In the body of this method, at first, there is a ‘for loop’ that copies the argument array 
+(i.e. anArray) into our internal array, called ‘array’. We do this copy as the array that 
+this method gets as an argument starts from index zero. But we want that the array 
+should start from index 1 so that the formula of  2i and 2i +1 could be used easily. In 
+this for loop, we start putting values in the internal array from index 1. Afterwards, we 
+set the currentSize variable equal to the number of the elements got as an argument. 
+Next is the for loop that we have already seen while discussing the build of heap. In 
+the previous lecture, we used ‘N’ for number of elements but here, it will be 
+appropriate to use the currentSize, which is also the number of elements. We start this 
+loop from the value i = currentSize / 2 and decrement the value of i by 1 for each 
+iteration and execute this loop till the value of i is greater than 0. In this for loop, we 
+call the method perculateDown to find the proper position of the value given as an 
+argument to this method. Thus we find the position for each element and get a heap. 
+Then there are three small methods. The isEmpty method is used to check whether the 
+heap is empty. Similarly the isFull method is used to check if the heap is full. The 
+getSize method is used to get the size of the heap. These three methods i.e. isEmpty, 
+isFull ans getSize are written below. 
+ 
+CS301 – Data Structures                                                                        Lecture No. 32 
+___________________________________________________________________ 
+Page 373 of 505 
+//isEmpty method 
+template <class eType> 
+bool Heap<eType>::isEmpty( ) 
+{ 
+    return currentSize == 0; 
+} 
+ 
+//isFull method 
+template <class eType> 
+bool Heap<eType>::isFull( ) 
+{ 
+    return currentSize == capacity; 
+} 
+ 
+//getSize method 
+template <class eType> 
+int Heap<eType>::getSize( ) 
+{ 
+    return currentSize; 
+} 
+ 
+buildHeap in Linear Time 
+We have seen that buildHeap takes an array to make a heap out of it. This process of 
+making heap (buildHeap algorithm) works better than N log2N. We will prove it 
+mathematically. Although our course is Data Structures, yet we have been discussing 
+the efficiency of the data structures from the day one of this course. We talked about 
+how efficiently a data structure uses memory storage and how much it is efficient with 
+respect to time. In different cases, mathematics is employed to check or compare the 
+efficiency of different data structures.   
+Here, we will show that the buildHeap is a linear time algorithm and is better than N 
+log2N algorithm which is not of linear nature. Linear algorithm is such a thing that if 
+we draw its graph, it will be a straight line with some slope. Whereas the graph of a 
+non-linear algorithm will be like a curve. We will discuss it in detail later. To prove 
+the superiority of the buildHeap over the N log2N, we need to show that the sum of 
+heights is a linear function of N (number of nodes). Now we will a mathematical 
+proof that proves that the buildHeap algorithm is better than N log2N. Now consider 
+the following theorem. 
+ 
+Theorem 
+According to this theorem, “For a perfect binary tree of height h containing 2h +1 – 1 
+nodes, the sum of the heights of nodes is 2h +1 – 1 – (h +1), or N-h-1”.  
+This theorem is about heights of tree. Let’s try to understand the concept of height. If 
+we start from the root node and go to the deepest leaf node of the tree, the number of 
+links we pass to go to the deepest leaf node is called the height of the tree. We have 
+been using the term depth and level for it also. Height can also be measured with 
+reference to the deepest leaf node at height zero and going upward to the root node. 
+Normally we start from the root and go to the deepest level to determine the height. A 
+perfect binary tree of height h has total number of nodes N equal to 2h +1 – 1. Now 
+according to the theorem, the sum of heights of nodes will be equal to N - h – 1. Let’s 
+CS301 – Data Structures                                                                        Lecture No. 32 
+___________________________________________________________________ 
+Page 374 of 505 
+prove it mathematically. 
+In a perfect binary tree, there are 20 nodes at level 0, 21 nodes at level 1, 22 nodes at 
+level 2 and so on. Generally, level n has 2n nodes. Now in terms of height, in a perfect 
+binary tree, if h is the height of the root node, there are 20 nodes at height h, 21 nodes 
+at height h-1, 22 nodes at height h-2 and so on. In general, there are 2i nodes at height 
+h-i. Following figure shows a perfect binary tree with the number of nodes at its 
+heights. 
+ 
+ 
+  
+In the above figure, we can see that there are 21 nodes at height h-1and 23 nodes at 
+height h-3. The same is true about the number of nodes at other heights.   
+By making use of this property, we find the sum of heights of all the nodes 
+mathematically in the following manner. Suppose S is the sum of the heights of all the 
+nodes. Then 
+  
+  S = ∑ 2i ( h - i ),  for i = 0 to h – 1 
+  S  = h + 2(h-1) + 4(h-2) + 8(h-3)+ ….. + 2h-1     (1) 
+  Now multiplying by 2 the both sides of equation 
+  2S =       2h + 4(h-1) + 8(h-2) + 16(h-3)+ ….. + 2h    (2) 
+  Now subtracting the equation 2 from equation 1 
+  -S = h – 2 – 4 – 8 – 16 – …… – 2h-1 – 2h 
+S = -h + 2 + 4 + 8 + 16+ ….. + 2h-1 +2h 
+  S = (2h+1 – 1) - (h+1) 
+ 
+Here S is the sum of heights. Thus it proves the theorem.  
+As stated earlier, in a perfect binary tree of height h, the total number of nodes N is 
+(2h+1 – 1). So by replacing it in the above equation, we get S = N – ( h + 1). 
+Since a binary complete tree has nodes between 2h and 2h+1, the equation  
+ 
+S = (2h+1 – 1) - (h+1) 
+ 
+Can also be written as  
+ 
+H 
+h : 20 nodes 
+h -1: 21 nodes
+h -2: 22 nodes
+h -3: 23 nodes
+A
+B 
+D 
+I 
+E 
+J K 
+C
+L 
+F
+M
+G
+N O
+    Figure 32.1: Perfect Binary Tree 
+CS301 – Data Structures                                                                        Lecture No. 32 
+___________________________________________________________________ 
+Page 375 of 505 
+S ~ N – Log2 (N+1)  
+ 
+In this equation, N stands for (2h+1 – 1) while Log2 (N+1) has taken the place of 
+(h+1). This equation is in term of N (number of nodes) and there is no h i.e. height in 
+this equation. Moreover, it also shows that with N getting larger, the log2(N +1) term 
+becomes insignificant and S becomes a function of N.  
+Suppose if N has a value 1000000, the value of log2 (1000000) will be approximately 
+20. We can see that it is insignificant with the value of N i.e. 1000000. Thus we can 
+say that S is approximately equal to N. This insignificance of log N shows that when 
+we build a heap from N elements, the values move up and down to maintain heap 
+order. Thus in buildHeap case, the values traverse the tree up and down. Now the 
+question arises what will be the maximum number of these traversals? This means 
+that if every node has to go up and down, what will be the maximum number of level 
+or height. We have proved that the sum of heights (i.e. S) is approximately equal to 
+the total number of nodes (i.e. N) as N becomes larger. Now in the buildHeap, the 
+maximum number of up down movement of values is actually the sum of heights i.e. 
+S. This S is the upper limit of number of movements in buildHeap. As this S is equal 
+to N, so this upper limit is N and there is not any log term involved in it. Thus 
+buildHeap is a linear time application.  
+ 
+Now let’s prove the previous theorem with a non-mathematical method. We know 
+that the height of a node in the tree is equal to the number of edges on the longest 
+downward path to a leaf. So if we want to find the height of a node, it will be 
+advisable to go to the deepest leaf node in the tree by following the links (edges) and 
+this path (the number of links traveled) to the leaf node is the height of that node. The 
+height of a tree is the height of its root node. After these definitions, consider the 
+following two points that prove the theorem. 
+ 
+• For any node in the tree that has some height h, darken h tree edges 
+–Go down the tree by traversing left edge then only right edges. 
+• There are N – 1 tree edges, and h edges on right path, so number of darkened 
+edges is N – 1 – h, which proves the theorem. 
+ 
+We will explain these two points with the help of figures. 
+Consider the perfect binary tree, shown in the figure below.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+CS301 – Data Structures                                                                        Lecture No. 32 
+___________________________________________________________________ 
+Page 376 of 505 
+ 
+ 
+There are no values shown in the nodes. We are concerned with the heights of nodes 
+while the values do not matter. We mark the left edges of the nodes having height 1. 
+The leaf nodes are at height 0, so the one level above nodes has height 1, the left 
+edges of which are marked (shown light gray in above figure).  
+Now we mark the first left edge and the subsequent right edge up to the leaf node for 
+each node at height 2. These marked edges are shown in the figure below with gray 
+color. 
+ 
+ 
+ 
+Similarly we go to the nodes at height 3, mark the first left edge and the subsequent 
+right edge up to the leaf node. Thus we mark one left and then two right edges for the 
+nodes at height 3. This is shown in the following figure. The edges marked in this step 
+are seen as the dark lines. 
+ 
+ 
+ 
+ 
+Figure 32.3: Marking the first left edge and the subsequent  
+                      right edge for height 2 nodes 
+Figure 32.2: Marking the left edges for height 1 nodes 
+CS301 – Data Structures                                                                        Lecture No. 32 
+___________________________________________________________________ 
+Page 377 of 505 
+ 
+ 
+Now we reach at the root whose height is 4. We mark the first left edge and the 
+subsequent three right edges for this node. This is shown in the figure below. 
+ 
+ 
+Now consider the following figure. In this figure, we show all the marked edges (that 
+we have marked in the previous steps) in   gray and the non-marked edges are shown 
+with dotted lines.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 32.5: Marking the first left edge and the subsequent three  
+          right edges for height 4 nodes 
+Figure 32.4: Marking the first left edge and the subsequent two right  
+          edges for height 3 nodes  
+CS301 – Data Structures                                                                        Lecture No. 32 
+___________________________________________________________________ 
+Page 378 of 505 
+ 
+ 
+The marked links are the ones through which the data can move up and down in the 
+tree. We can move the data in any node at a height to a node at other height following 
+the marked links. However, for the movement of the data in the root node to right side 
+of it, we can have opposite of the above figure. The opposite of the above figure can 
+be drawn by symmetry of the above steps. That means we first mark the right edge 
+and then the subsequent left edges. This will give us the figure of marked links in 
+which we can move to the right subtree of root.  
+Now let’s sort out different aspects of the tree shown in above figure. We know that 
+in case of tree of N nodes, there will be N – 1. Now in the tree above there are 31 
+nodes that means n = 31, so the number of edges is 31 - 1 = 30. The height of the tree 
+is 4. Height is represented by the letter H. so H = 4. The number of dotted edges (that 
+were not marked) in the tree is 4 that is the same as the height of the tree. Now we put 
+these values in the formula for the sum of the heights of the nodes. We know the 
+formula i.e.  
+S = N – H – 1 
+ 
+By putting values in this formula, we get  
+ 
+S = 31 – 4 – 1 =  26 
+ 
+If we count the darkened edges (marled links) in the above tree, it is also 26 that is 
+equal to the sum of heights. Thus with the help of these figures, the theorem earlier 
+proved mathematically, is established by a non-mathematical way. 
+  
+Figure 32.6: Marked and unmarked edges 
+CS301 – Data Structures                                                                        Lecture No. 33 
+___________________________________________________________________ 
+Page 379 of 505 
+Data Structures

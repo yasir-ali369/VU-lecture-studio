@@ -1,0 +1,320 @@
+Lecture No. 40 
+ 
+Reading Material 
+Data Structures and Algorithm Analysis in C++    Chapter. 10 
+           
+  10.4.2 
+Summary 
+ 
+• Skip List 
+• Skip List Search 
+• Insertion in Skip List 
+• Deletion from Skip List 
+ 
+In the previous lecture, we had started the discussion on the concept of the skip lists. 
+We came across a number of definitions and saw how the use of additional pointers 
+was effective in the list structures. It was evident from the discussion that a 
+programmer prefers to keep the data in the linked list sorted. If the data is not sorted, 
+we cannot use binary search algorithm. And the insert, find and remove methods are 
+proportional to n. But in this case, we want to use the binary search on linked list. For 
+this purpose, skip list can be used. In the skip list, there is no condition of the upper 
+limit of the array.  
+ 
+Skip List 
+A skip list for a set S of distinct (key, element) items is a series of lists S0, S1 , … , Sh 
+such that 
+• Each list Si contains the special keys +∞ and -∞  
+• List S0 contains the keys of S in non-decreasing order  
+• Each list is a subsequence of the previous one, i.e., 
+   S0 ⊇ S1 ⊇  … ⊇ Sh 
+• List Sh contains only the two special keys 
+ 
+Now let’s see an example for the skip list. First of all, we have S0 i.e. a linked list. We 
+did not show the arrows in the list in the figure. The first and last nodes of S0 contain 
+-∞ and +∞ respectively. In the computer, we can put these values by –max(int) and 
+max(int). The values can also be used about which we are sure that these will not be 
+in the data items. However, for the sake of discussion to show these values, the -∞ 
+and +∞ are the best notations. We can see that -∞ is less than any value of data item 
+while +∞ is greater than any value of data item. If we insert any value much ever, it is 
+large the +∞ will be greater than it. Moreover, we see that the numbers in S0 are in 
+the non- decreasing order. This S0 is the first list in which all keys are present.  
+Now we will take some nodes from this list and link them. That will be not every 
+other node or every fourth node. It may happen this way. However, we will try that 
+the node should not be every other or fourth node. It will be a random selection. Now 
+we see S1 i.e. a subset of S0. In S1 we selected the nodes 23, 31, 34 and 64. We have 
+CS301 – Data Structures                                                                        Lecture No. 40 
+___________________________________________________________________ 
+Page 442 of 505 
+chosen these nodes randomly with out any order or preference. Now from this S1, we 
+make S2 by selecting some elements of S1. Here we select only one node i.e. 31 for 
+the list S2. The additional pointer, here, has to move from -∞ to 31 and from 31 to 
++∞. Now the next list i.e. S3 will be subset of S2. As there is only one node in S2, so 
+in S3, there will only the special keys. In these lists, we use pointers to link all the 
+nodes in S0. Then with additional pointers, we linked these nodes additionally in the 
+other lists. Unlike 2i, there is not every other node in S1 or every fourth node in S2. 
+The following figure represents these lists.  
+ 
+ 
+   
+Now we have the list i.e. from S0 to S3. Actually, these list are made during insert 
+operation. We will see the insert method later. Let’s first talk about the search 
+method. 
+ 
+Skip List Search 
+Suppose we have a skip list structure available. Let’s see what is its benefit. We 
+started our discussion from the point that we want to keep linked list structure but do 
+not want to search n elements for finding an item. We want to implement the 
+algorithm like binary search on the linked list.  
+Now a skip list with additional pointers is available. Let’s see how search will work 
+with these additional pointers. Suppose we want to search an item x. Then search 
+operation can be described as under. 
+ 
+We search for a key x in the following fashion: 
+• We start at the first position of the top list  
+• At the current position p, we compare x with y ← key(after(p)) 
+•   x = y: we return element(after(p)) 
+•   x > y: we “scan forward”  
+•   x < y: we “drop down” 
+• If we try to drop down past the bottom list, we return NO_SUCH_KEY 
+ 
++∞78645634312623 12 -∞
++∞64343123 -∞S1 
++∞31-∞S2 
++∞-∞S3 
+Figure 40.1:  
+S0 
+CS301 – Data Structures                                                                        Lecture No. 40 
+___________________________________________________________________ 
+Page 443 of 505 
+ To search a key x, we start at the first position of the top list. For example, we are 
+discussing the top list is S3. We note the current position with p. We get the key in the 
+list after the current list (i.e. in which we are currently looking for key) by the key 
+(after(p)) function. We get this key as y. Then we compare the key to be searched for 
+i.e. x with this y. If x is equal to y then it means y is the element that we are searching 
+for so we return element(after(p)). If x is greater than y, we scan forward and look at 
+the next node. If x is less than y, we drop down and look in the down lists. No if we 
+drop down and past the bottom list, it means that the element (item) is not there and 
+we return NO_SUCH_KEY.  
+To see the working of this search strategy let’s apply it on the skip list, already 
+discussed and shown in the figure 40.1.  This figure shows four lists. Remember that 
+these four lists are actually in the one skip list and are made by the additional pointers 
+in the same skip list. There is not such situation thatS1 is developed by extracting the 
+data from S0 and S1 duplicates this data. Actually every node exists once and is 
+pointed by additional pointers. For example, the node 23 exists once but has two next 
+pointers. One is pointing to 26 while the other pointing to 31. In the same way, there 
+are three pointers in node 31, two are to the node 34 and the third is toward the +∞.   
+ 
+ 
+   
+Suppose we want to search 78. We start from the first node of the top list i.e. S3. The 
+78 will be the current node and we denote it with p. Now we look at the value in the 
+node after p. In the figure, it is +∞. Now as the +∞ is greater than 78, we drop down 
+to S2. Note in the figure that we drop down vertically. We don’t go to the first 
+element p in the down list. This process of going down will be discussed later. Now 
+we drop from S3 to S2. This is our current pointer. Now we look for the value in the 
+next node to it. We see that this value is 31. Now 31 is less than 78, so we will do 
+scan forward. The next node is +∞ that is obviously greater than 78. So we drop from 
+here and go to the list S1. In this list, the current position is 34. We compare 78 with 
+this node. As 34 is less than 78, we scan forward in the list. The next node in the list is 
+64 that is also less than 78. So we look at the next node and note that the next node is 
++∞ that is greater than 78. Due to this we drop down to list S0. Here we look at the 
+next node of 64 and find that this is 78. Thus at last we reach at the node that we are 
++∞78645634312623 12 -∞
++∞64343123 -∞S1 
++∞31-∞S2 
++∞-∞S3 
+Figure 40.2: Search for 78 
+S0 
+CS301 – Data Structures                                                                        Lecture No. 40 
+___________________________________________________________________ 
+Page 444 of 505 
+searching for. Now if we look at the arrows that are actually the steps to find out the 
+value 78 in the skip list. Then we come to know that these are much less than the links 
+that we have to follow while starting from the -+∞ in the list S0. In S0 we have to 
+traverse the nodes 12, 23, 26, 31, 34, 44, 56, and 64 to reach at 78. This traversal 
+could be larger if there were more nodes before 31. But in our algorithm, we reach at 
+node 31 in one step. Thus we see that the search in the skip list is faster than the 
+search in a linear list. By the steps that we do in searching an element and see that this 
+search is like the binary search scheme. And we will see that this skip list search is 
+also log2 N as in binary search tree. Though the skip list is not a tree, yet its find 
+method works like the binary search in trees. As we know that find method is also 
+involved in the remove method, so remove method also becomes fast as the find 
+method is fast.  
+ 
+Insertion in Skip List 
+When we are going to insert (add) an item (x,0) into a skip list, we use a randomized 
+algorithm. Note that here we are sending the item in a pair. This is due to the fact that 
+we keep the data and the key separately to apply the find and remove methods on 
+table easily. In this pair, x is the key, also present in the record. The 0 denotes the data 
+(i.e. whole record). Now the randomized algorithm for insertion of this value is 
+described below. 
+ 
+The first step of the algorithm is that  
+• We repeatedly toss a coin until we get tails, and we denote with i the number 
+of   times the coin came up heads. 
+This first step describes that we toss a coin while knowing a 50 percent probability for 
+both head and tail. We keep a counter denoted with i to count the heads that come up. 
+Now if the head comes up, i becomes 1. We again toss the coin if again the head 
+comes up we add 1 to the counter i. We continue this counting until the tail comes up. 
+When tail comes up, we stop tossing and note the value of i. 
+After this, the second step of algorithm comes, stating that    
+ 
+• If i > h, we add to the skip list new lists Sh+1, … , Si +1, each containing only 
+the two special keys 
+ 
+Here we compare i (that is the count of heads came up) with h (that is the number of 
+list) if i is greater than or equal to h then we add new lists to the skip list. These new 
+lists are Sh+1, … , Si +1. Suppose if i is 8 and h is 4 , we add additional lists S5, S6, 
+S7, S8 and S9. These lists initially will contain the only two special keys that means -
+∝ and +∝. The next steps are:  
+ 
+• We search for x in the skip list and find the positions p0,  p1 , …, pi of the 
+items with largest key less than x in each list S0, S1, … , Si 
+• For j ← 0, …, i, we insert item (x, o) into list Sj after position pj 
+  
+Now we will start from the left most node of the top list i.e. Si and will find the 
+position for the new data item. We find this position as we want to keep the data in 
+the list sorted.  
+Let’s see this insert position with the help of figures. Suppose we have a skip list , 
+CS301 – Data Structures                                                                        Lecture No. 40 
+___________________________________________________________________ 
+Page 445 of 505 
+shown in the figure below. Here are only three items 10, 23 and 36 in it. There are 
+also additional layers S1 and S2. These were made when 10, 23 and 36 were inserted.    
+ 
+ 
+   
+Now we proceed with this list and insert a value in it. The value that we are going to 
+insert is 15. We have tossed the coin and figured out that the value of i is 2. As it is 
+randomized algorithm so in this case,  the value of i has become 2. The value of I is 
+the count number of heads before the tail comes up by tossing the coin. From the 
+above figure, we see that the value of h is 2. As h and i are equal, we are not adding 
+S3, S4 and S5 to the list. Rather, we will apply the search algorithm. We start from 
+the left most node of the top list. We call this position p2. We label these positions for 
+their identification. We see that the item being added i.e.15 is less than the +∝, so we 
+drop down to list S1. We denote this step with p1. In this list, the next value is 23 that 
+is also greater than 15. So we again drop down and come in the list S0. Our current 
+position is still the first node in the list as we did not have any scan forward. Now the 
+next node is 10 that is less than 15. So we skip forward. We note this skip forward 
+with p0. Now after p0 the value in next node is 23 that is greater than 15. As we are in 
+the bottom list, there is no more drop down. So here is the position of the new node. 
+This position of new node is after the node 10 and before the node 23. We have 
+labeled the positions po, p1 and  p2 to reach there. Now we add the value 15 
+additionally to the list that we have traversed to find the positions and labeled them to 
+remember. After this we add a list S3 that contains only two keys that are -∝ and +∝, 
+as we have to keep such a list at the top of the skip list. The following figure shows 
+this insertion process.  
+ 
+ 
++∞362310 -∞S0 
++∞23-∞S1 
++∞-∞S2 
+Figure 40.3:  
+CS301 – Data Structures                                                                        Lecture No. 40 
+___________________________________________________________________ 
+Page 446 of 505 
+   
+Here we see that the new inserted node is in three lists. The value that we insert must 
+will be in S0 as it is the data list in which all the data will reside. However, it is also 
+present in the lists that we have traversed to find its position. The value of i in the 
+insertion method is randomly calculated by tossing the coin. How can we toss a coin 
+in computers? There is routine library available in C and C++ that generates a random 
+number. We can give it a range of numbers to generate a number in between them. 
+We can ask it to give us only 0 and 1 and assign 1 to head and 0 to tail respectively. 
+Thus the count number of 1’s will give us the number of heads that come up. We can 
+also use some other range like we can say that if the random number is less than some 
+fixed value (whatever we fixed) that it means head otherwise it will mean tail. The 
+algorithms that use random numbers are generally known as randomized algorithms.  
+So 
+ A randomized algorithm performs coin tosses (i.e., uses random bits) to 
+control its execution 
+ It contains statements of the type 
+  b ← random() 
+  if  b <= 0.5    // head 
+   do A … 
+  else               // tail 
+   do  B …  
+ Its running time depends on the outcome of the coin tosses, i.e, head or tail 
+ 
+In the randomized algorithm, we take a number from the random() function between 0 
+and 1. This number is up to one decimal place. However, we can keep it up to nay 
+decimal places. As stated above ,after getting a number we check its value. If this is 
+less than or equal to 0.5, we consider it as head and execute the process A. In our 
+algorithm, we increase the value of i by 1. However, if value is greater than 0.5,  we 
+consider it as tail and do the process B. In our algorithm, the process B takes place 
+when  we note the value of I and stop the tossing. We do this process of tossing in a 
+while loop. The while condition comes false when the tail (i.e. number greater than 
+0.5) comes. We cannot predict how many times this loop will execute as it depends 
+upon the outcome of the toss. It is also a random number. There may be only one or a 
+large  number of heads before the tail comes up.  
++∞362310 -∞S0 
++∞23-∞S1 
++∞-∞S2 
+Figure 40.4: Insertion of 15 
+15
+15
++∞-∞
+15
+S3 
+CS301 – Data Structures                                                                        Lecture No. 40 
+___________________________________________________________________ 
+Page 447 of 505 
+ 
+Deletion from Skip List 
+In the remove method, we find the item to be removed with the find item and remove 
+it from the list. In the lists where ever this item has links, we bypass them. Thus, the 
+procedure is quite easy. Now let’s talk about this method.   
+To remove an item with key x from a skip list, we proceed as follows: 
+We search for x in the skip list and find the positions p0,  p1 , …, pi of the items with 
+key x, where position pj is in list Sj. This means that we look for the links of the item 
+to be removed . We know that an item in the list has necessarily link in the list S0. 
+Moreover it may have links in other lists up to Si or say Sj. After this, we remove 
+positions p0,  p1 , …, pi from the lists S0, S1, … , Si. We remove all the lists except 
+the list containing only the two special keys. 
+Let’s consider the skip list shown in the figure below. 
+ 
+   
+ 
+ 
+ 
+   
+Suppose we want to remove the node 34 from the list. When this node 34 was 
+inserted, it came not only in list S0 but there were its additional links o in S1 and S2 
+lists respectively. The list S3 has only the two special keys. Now for finding 34, we 
++∞452312 -∞S0 
++∞23-∞S1 
++∞-∞S2 
+Figure 40.5 (b): After removal of key 34  
++∞453412 -∞S0 
++∞34-∞S1 
++∞-∞S2 
+Figure 40.5 (a) : Remove key 34 
+23
+23
++∞-∞
+34
+S3 
+CS301 – Data Structures                                                                        Lecture No. 40 
+___________________________________________________________________ 
+Page 448 of 505 
+start from the top list. There is +∝ as the next node, so we drop down to the list S2 as 
++∝ is greater than 34. In S2, we are at node 34. Now we are at the point to  remove 
+34. From here, we go to the remaining lists and reach list S0. We also label the links 
+being traversed. It is evident that we have labeled the links as p2, p1 and p0. Now we 
+remove the node 34 and change the pointers in the lists. We see that in S3, this was 
+the single node. After removing this node, there is only one link that is from -∝  to 
++∝. The list S3 already has link from -∝ to +∝. Instead of keeping these two i.e. S2 
+and S3, we keep only S2. Thus we have removed the node 34 from the skip list. We 
+see that the remove method is simple. We don’t have randomness and need not 
+tossing. The tossing and random number was only in the case of insertion. In the 
+remove method, we have to change some pointers.  
+Thus in this data structure, we need not to go for rotations and balancing like AVL 
+tree. In this data structure- Skip-list, we get rid of the limitation of arrays. This way, 
+the search gets very fast. Moreover, we have sorted data and can get it in a sorted 
+form.  
+ 
+ 
+CS301 – Data Structures                                                                        Lecture No. 41 
+___________________________________________________________________ 
+Page 449 of 505 
+Data Structures

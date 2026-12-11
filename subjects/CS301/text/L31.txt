@@ -1,0 +1,490 @@
+Lecture No. 31 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++    Chapter. 6 
+         6.3.3, 6.3.4 
+Summary 
+• BuildHeap 
+• Other Heap methods 
+• C++ Code 
+ 
+ 
+BuildHeap  
+In the previous lecture, we discussed about the BuildHeap method of heap abstract 
+data structure. In this handout, you are going to know why a programmer adopts this 
+method. Suppose we have some data that can be numbers or characters or in some 
+other form and want to build a min-Heap or max-Heap out of it. One way is to use the 
+insert() method to build the heap by inserting elements one by one. In this method, the 
+heap property will be maintained. However, the analysis shows that it is NlogN 
+algorithm i.e. the time required for this will be proportional to NlogN. Secondly, if we 
+have all the data ready, then it will be better to build a heap at once as it is a better 
+option than NlogN.  
+ 
+In the delete procedure, when we delete the root, a new element takes the place of 
+root. In case of min-heap, the minimum value will come up and the larger elements 
+will move downwards. In this regard, percolate procedures may be of great help. The 
+percolateDown procedure will move the smaller value up and bigger value down. 
+This way, we will create the heap at once, without calling the insert() method 
+internally. Let’s revisit it again: 
+ 
+• The general algorithm is to place the N keys in an array and consider it to be 
+an unordered binary tree. 
+• The following algorithm will build a heap out of N keys. 
+for ( i = N/2; i > 0; i-- ) 
+   percolateDown(i); 
+ 
+Suppose, there are N data elements (also called as N Keys). We will put this data in 
+an array and call it as a binary tree. As discussed earlier, a complete binary tree can be 
+stored in an array. We have a tree in an array but it is not a heap yet. It is not 
+necessary that the heap property is satisfied. In the next step, we apply the algorithm. 
+Why did we start the i from N/2? Let’s apply this algorithm on the actual data. We 
+will use the diagram to understand the BuildHeap. Consider the diagram given below:  
+ 
+CS301 – Data Structures                                                                        Lecture No. 31 
+___________________________________________________________________ 
+Page 361 of 505 
+ 
+In the above diagram, there is an array containing the elements as 65, 31, 32, 26, 21, 
+19, 68, 13, 24, 15, 14, 16, 5, 70, 12. We have all the data in this array. The zeroth 
+element of the array is empty. We kept it empty intentionally to apply the 2i, 2i+1 
+scheme. We will take this array as a complete binary tree. Let’s take the first element 
+that is 65, applying the 2i and 2i+1 formula. This element has 31 and 32 as its 
+children. Take the second element i.e. 32 and use the formula 2i and 2i+1. Its children 
+are 26 and 21. We can take the remaining elements one by one to build the tree. The 
+tree is shown in the above figure. This tree is not a min-heap as it has 65 as root 
+element while there are smaller elements like 13, 15, 5 as its children. So, this being a 
+binary tree has been stored in an array.  
+ 
+Let’s think about the above formula, written for the heap building. What will be the 
+initial value of i. As the value of N is 15, so the value of i (i=N/2) will be 7 (integer 
+division). The first call to percolateDown will be made with the help of the value of i 
+as 7. The element at 7th position is 68. It will take this node as a root of subtree and 
+make this subtree a minimum heap. In this case, the left child of node 68 is 70 while 
+the right child of node 68 is 12. The element 68 will come down while the element 12 
+moves up.  
+ 
+65
+1921
+1424 
+26 
+13 15
+68 
+16
+65 21 19 26 14 16 68 13 24 15 
+1 2 3 5 6 7 8 9 10 11 12 13 14 0 
+1
+2 3
+7 654 
+8 9 10 
+31 
+31 
+11 
+32 
+32
+12 
+15 4 
+5 13 70 14 12 15 
+5 70 12 
+i 
+Í i 
+CS301 – Data Structures                                                                        Lecture No. 31 
+___________________________________________________________________ 
+Page 362 of 505 
+ 
+Look at this subtree with 12 as the root node. Its left and right children are smaller 
+than root. This subtree is a minimum heap. Now in the loop, the value of i is 
+decreased by 1, coming to the mark of 6. The element at 6th position is 19 that has 
+been passed to percolateDown method. It will convert this small tree into a minimum 
+heap. The element 19 is greater than both of its children i.e.16 and 5. One of these 
+will move up. Which node should move up? The node 5 will move up while node 19 
+will move down. In the next repetition, the value of i becomes 5, i.e. the element 21. 
+We apply the percolateDown() method again and convert it into minimum heap. Now 
+the subtree with node 26 will be converted into a minimum heap. 
+ 
+65
+5 14
+2124 
+13 
+26 15
+12 
+16
+65 14 5 13 21 16 12 26 24 15 
+1 2 3 5 6 7 8 9 10 11 12 13 14 0 
+1
+2 3
+7 654 
+8 9 10 
+31 
+31 
+11 
+32 
+32
+12 
+15 4 
+1913 70 14 6815 
+19 70 68 
+i 
+Í i 
+65
+1921
+1424 
+26 
+13 15
+12 
+16
+65 21 19 26 14 16 12 13 24 15 
+1 2 3 5 6 7 8 9 10 11 12 13 14 0 
+1
+2 3
+7 654 
+8 9 10 
+31 
+31 
+11 
+32 
+32
+12 
+15 4 
+5 13 70 14 6815 
+5 70 68 
+i 
+Í i 
+CS301 – Data Structures                                                                        Lecture No. 31 
+___________________________________________________________________ 
+Page 363 of 505 
+ 
+Here the value of i is 3. The element at 3rd position is 32. You can see that the level of 
+the node has also been changed. We have moved one level up. Now the 
+percolateDown method will take this node as the root of the tree. It needs to move the 
+minimum value at this position. The minimum value is 5 so the values 32 and 5 are 
+going to be exchanged with each other. Now 32 becomes the parent of node 16 and 
+node 19 which are smaller values. Therefore, it will further move down to node 16. 
+The dotted line in the above figure shows the path of nodes that will be replaced. This 
+subtree has been converted into the min-heap.  
+ 
+Now, the value of i is 2 while the element is 31. It will change its position with 13 
+first and then with 24. So the node 31 will move down and become a leaf node. You 
+have seen that some nodes are moving up and some moving downwards. This 
+phenomenon is known as percolate. Therefore we have named this method as 
+percolateDown as it makes big values move down and smaller values upward.  
+ 
+Finally the value of i is 1. The element at first position is 65. As it is not the smallest 
+value, so it will move down and the smallest value will move up. It will move to the 
+position 7 as it is greater than 68 and 70. The node 5 will move to the top of the tree. 
+The final figure is shown below: 
+ 
+ 
+Is this a minimum heap? Does the heap property satisfy or not? Let’s analyze this tree. 
+Start from the root of the tree. Is the value of the root is smaller than that of its left 
+and right children? The node 5 is smaller than the node 13 and node 12. Check this on 
+the next level. You will see that the values at each node are smaller than its children. 
+Therefore it satisfies the definition of the min-heap.  
+ 
+Now we have to understand why we have started the ‘for loop’ with i = N/2. We can 
+start i from N. As i moves from level to level in the tree. If we start i from N, it will 
+1 2 3 5 6 7 8 9 10 11 12 13 14 0 15 4 
+5 
+1614
+2131 
+24 
+26 15
+65 
+32
+5 14 16 24 21 32 65 26 31 15 
+1
+2 3
+7 654 
+8 9 10 
+13 
+13 
+11 
+12 
+12
+12 1913 70 14 6815 
+19 70 68 
+CS301 – Data Structures                                                                        Lecture No. 31 
+___________________________________________________________________ 
+Page 364 of 505 
+start from the right most leaf node. As long as i is l less than N/2 it will remain on leaf 
+nodes level. Is the leaf node alone is min-heap or not? Yes it is. As it does not have 
+any left or right child to compare that it is smaller or not. All the leaf nodes satisfy the 
+min-heap definition. Therefore we do not need to start with the leaf nodes. We can do 
+that but there is no reason to do that. For efficiency purposes we start i from N/2. This 
+is the one level up to the leaf node level. We applied the percolateDown method on 
+each node at this level. Due to this some nodes move down and some nodes move up. 
+We apply this on each level and reaches at the root. In the end we have a minimum 
+heap.  
+ 
+If we have data available, the use of BuildHeap method may be more appropriate as 
+compared to insert method. Moreover, BuildHeap method takes less time. How can 
+we prove that the BuildHeap method takes less time? Some mathematical analysis can 
+help prove it. As insert method is NlogN and BuildHeap method should be better than 
+that.  
+ 
+Other Heap Methods 
+ 
+Let’s have a look on some more methods of heap and see the C++ codes.  
+ 
+decreaseKey(p, delta) 
+ 
+This method lowers the value of the key at position ‘p’ by the amount ‘delta’. Since 
+this might violate the heap order, so it (the heap) must be reorganized with percolate 
+up (in min-heap) or down (in max-heap). 
+ 
+This method takes a pointer to the node that may be the array position as we are 
+implementing it as an array internally. The user wants to decrease the value of this 
+node by delta. Suppose we have a node with value 17 and want to decrease it by 10. 
+Its new value will be 10. By decreasing the value of a node, the heap order can be 
+violated. If heap order is disturbed, then we will have to restore it. We may not need 
+to build the whole tree. The node value may become smaller than that of the parents, 
+so it is advisable to exchange these nodes. We use percolateUp and percolateDown 
+methods to maintain the heap order. Here the question arises why we want to decrease 
+the value of some node? The major use of heap is in priority queues. Priority queues 
+are not FIFO or LIFO. The elements are taken out on some key value, also known as 
+priority value. Suppose we have some value in the priority queue and want to 
+decrease its priority. If we are using heap for the priority queue, the priority of the 
+some elements can be decreased so that it could be taken out later and some other 
+element that now has higher priority will be taken out first. You can find many real 
+life examples to understand why we need to increase or decrease the priority of 
+elements.  
+ 
+One of these examples is priorities of processes. You will read about this in the 
+operating system course. You can see the priorities of the processes using the task 
+manager. Task manager can be activated by pressing Ctrl+Alt+Del. Under the process 
+tab, we may see the priority of each process. Normally, there is one processor in a 
+computer and there is lot of processes running in it. How can we decide which process 
+should be given the CPU time and how much time should be given to this process? 
+We will cover all of these topics in the operating system course. Suppose we have 25 
+CS301 – Data Structures                                                                        Lecture No. 31 
+___________________________________________________________________ 
+Page 365 of 505 
+processes with different priorities. How can we decide which process should be given 
+the CPU time? We gave the CPU to the highest priority process for one second. We 
+can schedule this by using the priority queue. For some reason, we decrease the 
+priority of some process. Now its turn will come later. We may increase the priority 
+of some process so that it should be given the CPU time. Therefore, we adopt the 
+increase and decrease methods. If we are implementing the priority queue by using 
+the heap, the increase or decrease method of priority queue will use the increase and 
+decrease method of heap internally. Using this method, the turn of the element will be 
+according to the new priority.  
+ 
+increaseKey(p, delta)  
+ 
+This method is the opposite of decreaseKey. It will increase the value of the element 
+by delta. These methods are useful while implementing the priority queues using 
+heap.  
+ 
+remove(p)  
+ 
+This method removes the node at position p from the heap. This is done first by 
+decreaseKey(p, ∋) and then performing deleteMin(). First of all, we will decrease the 
+value of the node by ∋ and call the method deleteMin. The deleteMin method deletes 
+the root. If we have a min-heap, the root node contains the smallest value of the tree. 
+After deleting the node, we will use the percolateDown method to restore the order of 
+the heap.  
+ 
+The user can delete any node from the tree. We can write a special procedure for this 
+purpose. Here we will use the methods which are already available. At first, the 
+decreaseKey method will be called and value of node decreased by ∋. It will result in 
+making the value of this node smallest of all the nodes. If the value is in integers, this 
+node will have the smallest integer. Now this node has the minimum value, so it will 
+become the root of the heap. Now we will call the deleteMin() and the root will be 
+deleted which is the required node. The value in this node is not useful for us. The ∋ is 
+a mathematical notation. It is not available in the C++. Actually we want to make the 
+minimum possible value of this node supported by the computer.  
+ 
+C++ Code 
+Now we will look at the C++ code of the Heap class. The objects of Heap may be got 
+from this factory class. This class will contain the methods including those discussed 
+earlier and some new ones. Heap is used both in priority queues and sorting.  
+ 
+We have some public and private methods in the class. Let’s have a look on the code. 
+ 
+/* The heap class. This is heap.h file */ 
+ 
+template <class eType> 
+ 
+class Heap 
+{ 
+  public: 
+    Heap( int capacity = 100 ); 
+CS301 – Data Structures                                                                        Lecture No. 31 
+___________________________________________________________________ 
+Page 366 of 505 
+    Void insert( const eType & x ); 
+    Void deleteMin( eType & minItem ); 
+    Const eType & getMin( ); 
+    Bool isEmpty( ); 
+    Bool isFull( ); 
+    int Heap<eType>::getSize( ); 
+ 
+private: 
+    int  currentSize; // Number of elements in heap 
+    eType* array;     // The heap array 
+    int    capacity; 
+     
+    void percolateDown( int hole ); 
+}; 
+ 
+ 
+We may like to store different type of data in the heap like integers, strings, floating-
+point numbers or some other data type etc. For this purpose, template is used. With 
+the help of template, we can store any type of object in the heap. Therefore first of all 
+we have: 
+ 
+ template <class eType> 
+ 
+Here eType will be used as a type parameter. We can use any meaningful name. Then 
+we declare the Heap class. In the public part of the class, there is a constructor as 
+given below. 
+ 
+ Heap( int capacity = 100 ); 
+ 
+We have a parameter capacity in the constructor. Its default value is 100. If we call it 
+without providing the parameter, the capacity will be set to 100. If we call the 
+constructor by providing it some value like 200, the capacity in the Heap object will 
+be 200.  
+ 
+Next we have an insert method as: 
+ 
+ void insert( const eType & x ); 
+ 
+ 
+Here we have a reference element of eType which is of constant nature. In this 
+method, we will have the reference of the element provided by the caller. The copy of 
+element is not provided through this method. We will store this element in the Heap.  
+ 
+Similarly we have a delete method as: 
+  
+    void deleteMin( eType & minItem ); 
+ 
+This method is used to delete the element from the heap.  
+ 
+If we want to know the minimum value of the heap, the getMin method can be useful. 
+CS301 – Data Structures                                                                        Lecture No. 31 
+___________________________________________________________________ 
+Page 367 of 505 
+The signatures are as: 
+ 
+    const eType & getMin( ); 
+ 
+This method will return the reference of the minimum element in the Heap. We have 
+some other methods in the Heap class to check whether it is empty or full. Similarly, 
+there is a method to check its size. The signatures are as: 
+ 
+bool isEmpty( ); 
+bool isFull( ); 
+int Heap<eType>::getSize( ); 
+ 
+When will Heap become full? As we are implementing the Heap with the help of an 
+array, the fixed data type, so the array may get full at some time. This is the 
+responsibility of the caller not to insert more elements when the heap is full. To 
+facilitate the caller, we can provide the methods to check whether the heap is full or 
+not. We can call the getSize() method to ascertain the size of the Heap.  
+ 
+In the private part, we have some data elements and methods. At first, we have 
+currentSize element. It will have the number of elements in the heap. Then we have 
+an array of eType. This array will be dynamically allocated and its size depends on the 
+capacity of the Heap. We have one private method as percolateDown.  
+ 
+This is our .h file, now we will see the implementation of these methods that is in our 
+.cpp file. The code is as under: 
+ 
+/* heap.cpp file */ 
+ 
+#include "Heap.h“ 
+ 
+template <class eType> 
+Heap<eType>::Heap( int capacity ) 
+{ 
+    array = new eType[capacity + 1]; 
+    currentSize=0; 
+} 
+ 
+/* Insert item x into the heap, maintaining heap order. Duplicates 
+are allowed. */ 
+ 
+template <class eType> 
+bool Heap<eType>::insert( const eType & x ) 
+{ 
+    if( isFull( ) ) { 
+        cout << "insert - Heap is full." << endl; 
+        return 0; 
+    } 
+    // Percolate up 
+    int hole = ++currentSize; 
+    for(; hole > 1 && x < array[hole/2 ]; hole /= 2) 
+CS301 – Data Structures                                                                        Lecture No. 31 
+___________________________________________________________________ 
+Page 368 of 505 
+        array[ hole ] = array[ hole / 2 ]; 
+    array[hole] = x; 
+} 
+template <class eType> 
+void Heap<eType>::deleteMin( eType & minItem ) 
+{ 
+    if( isEmpty( ) ) { 
+        cout << "heap is empty.“ << endl; 
+    return; 
+    } 
+ 
+    minItem = array[ 1 ]; 
+    array[ 1 ] = array[ currentSize-- ]; 
+    percolateDown( 1 ); 
+} 
+ 
+ 
+We include the heap.h file before having the constructor of the heap. If we do not 
+provide the value of capacity, it will be set to 100 that is default. In the constructor, 
+we are dynamically creating our array. We have added 1 to the capacity of the array 
+as the first position of the array is not in use. We also initialize the currentSize to zero 
+because initially Heap is empty.  
+ 
+Next we have insert method. This method helps insert item x into the heap, while 
+maintaining heap order. Duplicates are allowed. Inside the insert method, we will call 
+the isFull() method. If the heap is full, we will display a message and return 0. If the 
+heap is not full, we will insert the element in the heap and take a variable hole and 
+assign it currentSize plus one value. Then we will have a ‘for loop’ which will be 
+executed as long as hole is greater than 1. This is due to the fact that at position one, 
+we have root of the array. Secondly, the element which we want to insert in the array 
+is smaller than the array[hole/2]. In the loop, we will assign the array[hole/2] to 
+array[hole]. Then we divide the hole by 2 and again check the loop condition. After 
+exiting from the loop, we assign x to the array[hole]. To understand this insert 
+process, you can get help from the pictorial diagrams of the insert, discussed earlier.  
+We have a complete binary tree stored in an array and placed this new element at the 
+next available position in the array and with respect to tree it was left most leaf node. 
+This new node may have smaller value so it has to change its position. If we are 
+building the min-heap, this value should be moved upward. We will compare this 
+with the parent. If the parent is bigger, it will move down and child will move up. 
+Using the array notation, the parent of a child is at i/2 if child is at i position. We will 
+first try to find the final position of this new node and exchange the values. You might 
+want to remember the example of insert discussed in some earlier lecture. We have 
+shown a hole going up. Now the swapping function generally contains three 
+statements and is not an expensive operation. But if we perform swapping again and 
+again, it may cost some time. Therefore we will first find the final position of the new 
+node and then insert it at that position. In the ‘for loop’ we are finding the final 
+position of the node and the hole is moving upwards. In the statement array[hole] = 
+array[hole/2]; we are moving the parent down till the time final position of the new 
+node is achieved. Then we insert the node at its final position. It is advisable to 
+execute this code only for actual data and see how it works.  
+CS301 – Data Structures                                                                        Lecture No. 31 
+___________________________________________________________________ 
+Page 369 of 505 
+ 
+The next method is deletMin. First of all, it calls the isEmpty() method. If heap is 
+empty, it will display a message and return. If the heap is not empty, it will delete the 
+node. As the minimum value lies at the first position of the array, we save this value 
+in a variable and store the currentSize at the first position of the array. At the same 
+time, we reduce the currentSize by one as one element is being deleted. Then we call 
+the percolateDown method, providing it the new root node. It will readjust the tree. 
+We put the last element of the array which is the right most leaf node of the tree as the 
+root element will be deleted now. With this operation, the heap order can be 
+disturbed. Therefore we will call the percolateDown method which has the ability to 
+readjust the tree. This method will make the tree as min-heap again. There are some 
+more methods which we will cover in the next lecture.  
+ 
+CS301 – Data Structures                                                                        Lecture No. 32 
+___________________________________________________________________ 
+Page 370 of 505 
+Data Structures

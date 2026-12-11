@@ -1,0 +1,515 @@
+Lecture No. 24 
+ 
+Reading Material 
+Data Structures and Algorithm Analysis in C++    Chapter. 4 
+          4.4 
+ 
+ 
+Summary 
+• Deletion in AVL Tree 
+• Other Uses of Binary Trees 
+ 
+ 
+Deletion in AVL Tree 
+At the end of last lecture, we were discussing about deleting a node from an AVL 
+tree. There are five cases to consider while deleting a node of an AVL tree. When a 
+node is deleted, the tree can become unbalanced. We calculate the balance factor of 
+each node and perform rotation for unbalanced nodes. But this rotation can prolong to 
+the root node. In case of insertion, only one node’s balance was adjusted as we saw in 
+previous lectures but in case of deletion, this process of rotation may expand to the 
+root node. However, there may also be cases when we delete a node and perform no 
+or one rotation only. 
+ 
+Now, we will see the five cases of deletion. A side note is that we are not going to 
+implement these cases in C++ in this lecture, you can do it yourself as an exercise 
+with the help of the code given inside your text book. In this lecture, the emphasis will 
+be on the deletion process and what necessary actions we take when a node is 
+required to be deleted from an AVL tree. Actually, there are two kinds of actions 
+taken here, one is deletion and the other one is the rotation of the nodes. 
+ 
+Case 1a: The parent of the deleted node had a balance of 0 and a node was deleted in 
+the parent’s left subtree. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+In the left tree in the Fig 24.1, the horizontal line inside the tree node indicates that 
+the balance is 0, the right and left subtrees of the node are of equal levels. Now, when 
+a node is deleted from the left subtree of this node, this may reduce by one level and 
+cause the balance of the right subtree of the node to increase by 1 relatively. The 
+Delete on 
+this side Fig 24.1 
+CS301 – Data Structures                                                                        Lecture No. 24 
+___________________________________________________________________ 
+Page 274 of 505 
+balance of the node in favor of the right subtree is shown by a triangular knob tilted 
+towards right. Now, the action required in this case to make the tree balanced again is: 
+ 
+Change the balance of the parent node and stop. There is no further effect on balance of any higher node. 
+ 
+In this case, the balance of the tree is changed from 0 to –1, which is within the 
+defined limits of AVL tree, therefore, no rotation is performed in this case. 
+Below is a tree in which the height of the left subtree does not change after deleting 
+one node from it.  
+4
+2 6
+5 731 2
+1
+0
+Fig 24.2
+ 
+ 
+The node 4 is the root node, nodes 2 and 6 are on level 1 and nodes 1, 3, 5, 7 are 
+shown on level 2. Now, if we delete the node 1, the balance of the node 2 is tilted 
+towards right, it is –1. The balance of the root node 4 is unchanged as there is no 
+change in the number of levels within right and left subtrees of it. Similarly, there is 
+no change in the balances of other nodes. So we don’t need to perform any rotation 
+operation in this case. 
+Let’s see the second case. 
+Case 1b: the parent of the deleted node had a balance of 0 and the node was deleted in 
+the parent’s right subtree. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+On the left of Fig 24.3, the tree is within the balance limits of AVL. After a node is 
+deleted from the right subtree of it. The balance of the tree is tilted towards left as 
+shown in the right tree show in the Fig 24.3. Now, we see what action will be required 
+to make the tree balanced again. 
+ 
+Change the balance of the parent node and stop. No further effect on balance of any 
+higher node (same as 1a). 
+So in this case also, we don’t need to perform rotation as the tree is still an AVL (as 
+Delete on 
+this side 
+Fig 24.3 
+CS301 – Data Structures                                                                        Lecture No. 24 
+___________________________________________________________________ 
+Page 275 of 505 
+we saw in the Case 1a). It is important to note that in both of the cases above, the 
+balance of the parent node was 0. Now, we will see the cases when the balance of the 
+parent node is not 0 previously. 
+ 
+Case 2a: The parent of the deleted node had a balance of 1 and the node was deleted 
+in the parent’s left subtree. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+In the Fig 24.4 above, the tree on the left contains the balance factor as 1, which 
+means that the left subtree of the parent node is one level more than the number of 
+levels in the right subtree of it. When we delete one node from the left subtree of the 
+node, the height of the left subtree is changed and the balance becomes 0 as shown in 
+the right side tree of Fig 24.4. But it is very important understand that this change of 
+levels may cause the change of balance of higher nodes in the tree i.e. 
+ 
+Change the balance of the parent node. May have caused imbalance in higher nodes 
+so continue up the tree. 
+So in order to ensure that the upper nodes are balanced, we calculate their balance 
+factors for all nodes in higher levels and rotate them when required.  
+ 
+Case 2b: The parent of the deleted node had a balance of -1 and the node was deleted 
+in the parent’s right subtree. 
+Similar to the Case 2a, we will do the following action: 
+ 
+Change the balance of the parent node. May have caused imbalance in higher nodes 
+so continue up the tree. 
+Delete on 
+this side 
+Fig 24.4 
+CS301 – Data Structures                                                                        Lecture No. 24 
+___________________________________________________________________ 
+Page 276 of 505 
+Now, we see another case. 
+Case 3a:The parent had balance of -1 and the node was deleted in the parent’s left 
+subtree, right subtree was balanced. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+As shown in the left tree in Fig 24.5, the node A is tilted towards right but the right 
+subtree of A (node B above) is balanced. The deleted node lies in the left subtree of 
+the node A. After deletion, the height of the left subtree is changed to h-1 as depicted 
+in the right tree of above figure. In this situation, we will do the following action: 
+ 
+Perform single rotation, adjust balance. No effect on balance of higher nodes so stop 
+here. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Node A has become the left subtree of node B and node 2 left subtree of node B has 
+become the right subtree of node A. The balance of node B is tiled towards left and 
+balance of node A is tilted towards right but somehow, both are within AVL limits. 
+Hence, after a single rotation, the balance of the tree is restored in this case.  
+Fig 24.5
+Single rotate 
+i
+CS301 – Data Structures                                                                        Lecture No. 24 
+___________________________________________________________________ 
+Page 277 of 505 
+ 
+Case 4a: Parent had balance of -1 and the node was deleted in the parent’s left 
+subtree, right subtree was unbalanced. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+In the last case 3a, the right subtree of node A was balanced. But in this case, as 
+shown in the figure above, the node C is tilted towards left. The node to be deleted 
+lies in the left subtree of node A. After deleting the node the height of the left subtree 
+of node A has become h-1. The balance of the node A is shown tilted towards right by 
+showing two triangular knobs inside node A. So what is the action here. 
+ 
+Double rotation at B. May have affected the balance of higher nodes, so continue up 
+the tree. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Node A, which was the root node previously, has become the left child of the new 
+root node B. Node C, which was the right child of the root node C has now become 
+the right child of the new root node B. 
+ 
+ 
+ 
+Fig 24.7 
+double 
+rotate 
+Fig 24.8 
+CS301 – Data Structures                                                                        Lecture No. 24 
+___________________________________________________________________ 
+Page 278 of 505 
+Case 5a: The parent had balance of -1 and the node was deleted in the parent’s left 
+subtree, right subtree was unbalanced. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+In the figure above, the right tree of the node B has a height of h-1 while the right 
+subtree is of height h. When we remove a node from the left subtree of node A, the 
+new tree is shown on the right side of Fig 24.9. The subtree 1 has height h-1 now, 
+while subtrees 2 and 3 have the same heights. So the action we will do in this case is: 
+ 
+Single rotation at B. May have effected the balance of higher nodes, so continue up 
+the tree. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+These were the five cases of deletion of a node from an AVL tree. Until now, we are 
+trying to understand the concept using the figures. You might have noticed the phrase 
+‘continue up the tree’ in the actions above. How will we do it? One way is to maintain 
+the pointer of the parent node inside each node. But often the easiest method when we 
+go in downward direction and then upward is recursion. In recursion, the work to be 
+done later is pushed on to the stack and we keep on moving forward until at a certain 
+point we back track and do remaining work present in the stack. We delete a node 
+when we reach at the desired location and then while traversing back, do the rotation 
+operation on our way to the root node. 
+Symmetrical to case 2b, we may also have cases 3b, 4b and 5b. This should not be a 
+problem in doing it yourself. 
+Fig 24.9 
+Fig 24.10 
+single 
+rotate 
+CS301 – Data Structures                                                                        Lecture No. 24 
+___________________________________________________________________ 
+Page 279 of 505 
+Other Uses of Binary Trees 
+A characteristic of binary trees is that the values inside nodes on the left of a node are 
+smaller than the value in the node. And the values inside the nodes on the right of a 
+node are greater than the value in the node. This is the way a binary tree is 
+constructed.  
+ 
+Whatever is the size of the tree, the search is performed after traversing upto log2n 
+levels maximum. 
+We have observed that the binary tree becomes a linked list and it can become 
+shallow. The AVL conditions came into picture to control the height balance of a 
+binary tree. While searching in an AVL tree, in the worst case scenario we have to 
+search 1.44 log2n levels. For searches, binary and AVL trees are the most efficient but 
+we do have some other kinds of trees that will be studied later. 
+Lets see what could be some other uses of binary trees, we start our discussion with 
+Expression Trees.  
+ 
+Expression Trees 
+Expression trees, the more general parse trees and abstract syntax trees are significant 
+components of compilers. 
+We already know about compilers that whenever we write our program or code in 
+some computer language like C++ or Java. These programs are compiled into 
+assembly language or byte code (in case of Java). This assembly language code is 
+translated converted into machine language and an executable file is made by another 
+program called the assembler. 
+By the way, if you have seen your syllabus, you might have seen that there is a 
+dedicated subject on compilers. We study in detail about compilers in that course. For 
+this course, we will see expression or parse trees.  
+ 
+We will take some examples of expression trees and we will not delve into much 
+depth of it rather that would be an introduction to expression trees. 
++
++ *
+a *
+b c
+g+
+f*
+ed
+(a+b*c)+((d*e+f)*g)
+Fig 24.11
+CS301 – Data Structures                                                                        Lecture No. 24 
+___________________________________________________________________ 
+Page 280 of 505 
+You can see the infix expression above (a + b * c) + ( (d * e + f) * g), it is represented 
+in the tree form also. 
+You can see from bottom of the tree that the nodes b and c in the nodes are present at 
+the same level and their parent node is multiplication (*) symbol. From the expression 
+also, we see that the b and c are being multiplied. The parent node of a is + and right 
+subtree of + is b*c. You might have understood already that this subtree is depicting 
+a+b*c. On the right side, node d and e are connected to the parent *. Symbol + is the 
+parent of * and node f. The expression of the subtree at node + is d*e+f. The parent of 
+node + is * node, its right subtree is g. So expression of the subtree at this node * is 
+(d*e+f)*g). The root node of the tree is +.  
+These expression trees are useful in compilers and in spreadsheets also, they are 
+sometimes called parse trees.  
+ 
+Parse Tree in Compilers 
+See the expression tree of expression A := A + B * C below. We are adding B and C, 
+adding the resultant in A and then finally assigning the resultant to A.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+The root node in the parse tree shown above is <assign>.  
+The assignment statement (<assign>) has three parts. On the left of it, there is always 
+an identifier (single or an array reference) called l-value. The l-value shown in the tree 
+above is <id> and the identifier is A in the expression above. The second part of 
+assignment statement is assignment operator (= or :=). One the right of assignment 
+operator lies the third part of assignment statement, which is an expression. In the 
+expression A := A + B * C above , the expression after assignment operator is A + B * 
+C. In the tree, it is represented by the node <expr>. The node <expr> has three 
+subnodes: <expr>, + and <term>. <expr>’s further left subtree is <expr>, <term>, 
+<factor>, <id> and then finally is B. The right subchild <term> has further subnodes 
+as <term>, * and <factor>. <factor> has <id> as subchild and <id> has C. 
+<assign>
+<id> <expr> 
+<expr <term
+<term>
+<term> <factor>
+C
+B 
+* 
++
+<id> 
+<id>
+A
+:=
+A
+<id>
+<factor>
+<factor> 
+A := A + B * C 
+Expression grammar 
+<assign> Æ <id> := <expr> 
+<id>   Æ A | B | C 
+<expr>  Æ <expr> + <term> | <term> 
+<term>  Æ <term> * <factor> | <factor>  
+Æ
+Fig 24.12 
+CS301 – Data Structures                                                                        Lecture No. 24 
+___________________________________________________________________ 
+Page 281 of 505 
+Note the nodes in gray shade in the tree above form A = A + B * C.  
+ 
+Compiler creates these parse trees. We will see how to make these trees, when we will 
+parse any language tree like C++. Parsing mean to read and then extract the required 
+structure. A compiler parses a computer language like C++ to form parse trees. 
+Similarly, when we do speech recognition. Each sentence is broken down into a 
+certain structure in form of a tree. Hand writing recognition also involves this. The 
+tablet PCs these days has lot of implementation of parse trees. 
+ 
+Parse Tree for an SQL Query 
+Let’s see another example of parse trees inside databases. The parse trees are used in 
+query processing. The queries are questions to the databases to see a particular kind of 
+data. Consider you have a database for a video store that contains data of movies and 
+artists etc. You are querying that database to find the titles of movies with stars born 
+in 1960. The language used to query from the database is called SQL (Structured 
+Query Language), this language will be dealt in depth in the databases course. The 
+tables lying in this movies database are: 
+ StarsIn(title, year, starName) 
+ MovieStar(name, address, gender, birthdate) 
+The following SQL query is used to retrieve information from this database: 
+ 
+SELECT title 
+FROM    StarsIn, MovieStar 
+WHERE starName = name AND birthdate LIKE ‘%1960’ ; 
+This query is asking to retrieve the titles of those movies from StarsIn and MovieStar 
+tables where the birthdate of an actor is 1960. We see in query processing a tree is 
+formed as shown in the figure below: 
+< Query >
+SELECT <SelList> FROM <FromList> WHERE <Condition>
+<Attribute>
+title
+<RelName> , <FromList>
+StarsIn <RelName>
+MovieStar
+Condition
+<Attribute> = <Attribute>
+Condition
+AND
+<Attribute> LIKE <Pattern>
+birthdate ‘%1960’namesetName
+Fig 24.13
+ 
+ 
+The root node is Query. This node is further divided into SELECT, <SelList>, 
+FROM, <FromList>, WHERE and <Condition> subnodes. <SelList> will be an 
+Attribute and finally a title is reached. Observe the tree figure above, how the tree is 
+expanded when we go in the downward direction. When the database engine does the 
+query process, it makes these trees. The database engine also performs query 
+CS301 – Data Structures                                                                        Lecture No. 24 
+___________________________________________________________________ 
+Page 282 of 505 
+optimization using these trees.  
+ 
+Compiler Optmization 
+Let’s see another expression tree here: 
++
++
+*
+d e
+f
+*
+g+
+* f
+d e
+Common subexpression:
+(f+d*e) + ((d*e+f)*g)
+Fig 24.14
+ 
+ 
+The root node is +, left subtree is capturing the f+d*e expression while the right 
+subtree is capturing (d*e+f)*g.  
+Normally compilers has intelligence to look at the common parts inside parse trees. 
+For example in the tree above, the expressions f+d*e and d*e+f are same basically. 
+These common subtrees are called common subexpressions. To gain efficiency, 
+instead of calculating the common subexpressions again, the compilers calculates 
+them once and use them at other places. The part of the compiler that is responsible to 
+do this kind of optimization is called optimizer.  
+ 
+See the figure below, the optimizer (part of compiler) will create the following graph 
+while performing the optimization. Because both subtrees were equivalent, it has 
+taken out one subtree and connected the link from node * to node +.  
+ 
+CS301 – Data Structures                                                                        Lecture No. 24 
+___________________________________________________________________ 
+Page 283 of 505 
++
++ *
+g*f
+ed
+(Common Subexpression:
+(f+d*e) + ((d*e+f)*g)
+Fig 24.15
+Graph!
+ 
+ 
+This figure is not a tree now because it has two or more different paths to reach a 
+node. Therefore, this has become a graph. The new connection is containing a 
+directed edge, which is there in graphs.  
+Optimizer uses the expressions trees and converts them to graphs for efficiency 
+purposes. You read out from your book, how the expression trees are formed, what 
+are the different methods of creating them. 
+ 
+ 
+CS301 – Data Structures                                                                        Lecture No. 25 
+___________________________________________________________________ 
+Page 284 of 505 
+Data Structures

@@ -1,0 +1,432 @@
+Lecture No. 37 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++    Chapter. 8 
+          
+Summary 
+• Review 
+• Image Segmentation 
+• Maze Example 
+• Pseudo Code of the Maze Generation 
+ 
+ 
+Review 
+In the last lecture, we talked about union and find methods with special reference to 
+the process of optimization in union. These methods were demonstrated by reducing 
+size of tree with the help of the techniques-union by size or union by weight. 
+Similarly the tree size was reduced through path optimization in the find method. This 
+was due to the fact that we want to reduce the tree traversal for the find method. The 
+time required by the find/union algorithm is proportional to m. If we have m union and 
+n find, the time required by find is proportional to m+n. Union is a constant time 
+operation. It just links two trees whereas in the find method tree traversal is involved. 
+The disjoint sets are increased and forest keeps on decreasing. The find operation 
+takes more time as unions are increased. But on the average, the time required by find 
+is proportional to m+n.  
+ 
+Now we will see some more examples of disjoint sets and union/find methods to 
+understand their benefits. In the start, it was told that disjoint sets are used in image 
+segmentation. We have seen the picture of a boat in this regard. We have also talked 
+about the medical scanning to find the human organs with the help of image 
+segmentation. Let’s see the usage of union/find in image segmentation.  
+ 
+Image segmentation is a major part of image processing. An image is a collection of 
+pixels. A value associated with a pixel can be its intensity. We can take images by 
+cameras or digital cameras and transfer it into the computer. In computer, images are 
+represented as numbers. These numbers may represent the gray level of the image. 
+The zero gray level may represent the black and 255 gray level as white. The numbers 
+between 0 and 255 will represent the gray level between black and white. In the color 
+images, we store three colors i.e. RGB (Red, Green, Blue). By combining these three 
+colors, new ones can be obtained.  
+ 
+ 
+Image Segmentation 
+In image segmentation, we will divide the image into different parts. An image may 
+CS301 – Data Structures                                                                        Lecture No. 37 
+___________________________________________________________________ 
+Page 417 of 505 
+be segmented with regard to the intensity of the pixels. We may have groups of pixels 
+having high intensity and those with pixels of low intensity. These pixels are divided 
+on the basis of their threshold value. The pixels of gray level less than 50 can be 
+combined in one group, followed by the pixels of gray level less between 50 and 100 
+in another group and so on. The pixels can be grouped on the basis of threshold for 
+difference in intensity of neighbors. There are eight neighbors of the pixel i.e. top, 
+bottom, left, right, top-left, top-right, bottom-left and bottom-right. Now we will see 
+the difference of the threshold of a pixel and its neighbors. Depending on the 
+difference value, we will group the pixels. The pixels can be grouped on the basis of 
+texture (i.e. a pattern of pixel intensities). You will study all these in detail in the 
+image processing subject.  
+ 
+Let’s see an example. Consider the diagram below: 
+ 
+ 
+It seems a sketch or a square of black, gray and white portions. These small squares 
+represent a pixel or picture element. The color of these picture elements may be white, 
+gray or black. It has five rows and columns each. This is a 5 * 5 image. Now we will 
+have a matrix of five rows and five columns. We will assign the values to the 
+elements in the matrix depending on their color. For white color, we use 0, 4 for black 
+and 2 for gray color respectively.  
+ 
+ 0   1   2   3  4 
+0
+1
+2
+3
+4
+0   0   0   4  4 
+2   0   4   4  0 
+4   2   2   4  4 
+4   4   0   4  4 
+0   2   2   4  0 
+ 
+When we get the image from a digital device, it is stored in numbers. In the above 
+matrix, we have numbers from 0 to 4. These can be between 0 and 255 or may be 
+more depending upon the digital capturing device. Now there is a raw digital image. 
+We will apply some scheme for segmentation. Suppose we need the pixels having 
+value 4 or more and the pixels with values less than 4 separately. After finding such 
+pixels, put 1 for those that have values more than 4 and put 0 for pixels having less 
+than 4 values. We want to make a binary array by applying the threshold. Let’s apply 
+this scheme on it.  
+ 
+ 
+ 
+0   1   2   3  4
+CS301 – Data Structures                                                                        Lecture No. 37 
+___________________________________________________________________ 
+Page 418 of 505 
+0
+1
+2
+3
+4
+0   0   0   1  1 
+0   0   1  1  0 
+1   0   0   1  1 
+1   1   0   1  1 
+0   0   0   1  0 
+ 
+We have applied threshold equal to 4. We have replaced all 4’s with 1 and all the 
+values less than 4, have been substituted by zero. Now the image has been converted 
+into a binary form. This may represent that at these points, blood is present or not. 
+The value 4 may represent that there is blood at this point and the value less than 4 
+represents that there is no blood. It is very easy to a program for this algorithm.  
+ 
+Our objective was to do image segmentation. Suppose we have a robot which captures 
+an image. The image obtained contains 0, 2 and 4 values. To know the values above 
+and below the threshold, it may use our program to get a binary matrix. Similarly, for 
+having the knowledge regarding the region of 1’s and region of 0’s, the robot can use 
+the algorithm of disjoint sets. In the figure above, you can see that most of the 1’s are 
+on the right side of the matrix.  
+ 
+We will visit each row of the matrix. So far, there are 25 sets containing a single 
+element each. Keep in mind the example discussed in union/find algorithm. In the 
+zeroth row, we have three 0’s. We can apply union on 0’s. Yet we are interested in 
+1’s. In the 3rd column, there is an entry of 1. Now the left neighbor of this element is 
+0 so we do not apply union here and move to the next column. Here, the entry is 1. Its 
+left neighbor is also 1. We apply union here and get a set of two elements. We have 
+traversed the first row completely and moved to the next row. There is 0 in the 0th and 
+1st column while in the 2nd column; we have an entry of 1. Its left neighbor is 0 so we 
+move to the next column where entry is also 1. We apply union here. There is a set of 
+1 at the top of this set also. So we take union of these two sets and combine them. 
+There is a set of four 1’s, two from row 0 and two from row 1. In the next row, we 
+have 1, 0, 0, 1, 1. In the row 2 column 3, there is 1. At the top of this element, we 
+have 1. We apply union to this 1 and the previous set of four 1’s. Now we have a set 
+of five 1’s. In the next column again, there is 1, also included in the set as the sixth 
+element. In the row 3, we have 1 at the 0 column. There is 1 at the top of this so we 
+have set of these two 1’s. The next element at the row 3 is again 1, which is included 
+in the left side set of 1’s. Now we have another set of 1’s having 3 elements. The 1’s 
+at column 3 and column 4 are included in the set of six 1’s making it a set of eight 
+elements. In the last row, we have single 1 at the column 3 which will be included 
+with the eight element set. So there are two sets of 1’s in this matrix.  
+ 
+ 
+ 
+We have two disjoint sets and it is clearly visible that where are the entries of 1’s and 
+0’s. This is the situation when we have set the threshold of 4 to obtain a binary image. 
+We can change this threshold value.  
+ 0   1   2   3  4 
+0
+1
+2
+3
+4
+0   0   0   1  1 
+0   0   1   1  0 
+1   0   0   1  1 
+1   1   0   1  1 
+0   0   0   1  0 
+CS301 – Data Structures                                                                        Lecture No. 37 
+___________________________________________________________________ 
+Page 419 of 505 
+ 
+Let’s take the value 2 as threshold value. It means that if the value of pixel is 2 or 
+more than 2, replace it by 1 otherwise 0. The new image will be as: 
+ 
+ 0   1   2   3  4 
+0
+1
+2
+3
+4
+0   0   0   1  1 
+1   0   1   1  0 
+1   1   1   1  1 
+1   1   0   1  1 
+0   1   1   1  0 
+ 
+We can apply the union scheme on it to find the region of 1’s. Here we have a blob of 
+1.  
+ 
+ 0   1   2   3  4 
+0
+1
+2
+3
+4
+0   0   0   1  1 
+1   0   1   1  0 
+1   1   1   1  1 
+1   1   0   1  1 
+0   1   1   1  0 
+ 
+The region is shaded. The image has been segmented. With the help of union/find 
+algorithm, we can very quickly segment the image. The union/find algorithm does not 
+require much storage. Initially, we have 25 sets that are stored in an array i.e. the up-
+tree. We do all the processing in this array without requiring any extra memory. For 
+the image segmentation, disjoint sets and union-find algorithm are very useful. In the 
+image analysis course, you will actually apply these on the images.  
+ 
+Maze Example 
+You have seen the maze game in the newspapers. This is a puzzle game. The user 
+enters from one side and has to find the path to exit. Most of the paths lead to blind 
+alley, forcing the user to go back to square one.  
+ 
+ 
+This can be useful in robotics. If the robot is in some room, it finds its path between 
+the different things. If you are told to build mazes to be published in the newspaper, a 
+new maze has to be developed daily. How will you do that? Have you done like this 
+before? Did anyone told you to do like this? Now you have the knowledge of disjoint 
+sets and union-find algorithm. We will see that the maze generation is very simple 
+with the help of this algorithm.  
+ 
+Let’s take a 5 * 5 grid and generate a 5 * 5 maze. A random maze generator can use 
+union-find algorithm. Random means that a new maze should be generated every 
+time.  
+
+CS301 – Data Structures                                                                        Lecture No. 37 
+___________________________________________________________________ 
+Page 420 of 505 
+ 
+Consider a 5x5 maze:  
+ 
+0 1 2 3 4 
+5 6 7 8 9 
+10 11 12 13 14
+15 16 17 18 19
+20 21 22 23 24
+ 
+Here we have 25 cells. Each cell is isolated by walls from the others. These cells are 
+numbered from 0 to 24. The line between 0 and 1 means that there is a wall between 
+them, inhibiting movement from 0 to 1. Similarly there is a wall between 0 and 5. 
+Take the cell 6, it has walls on 4 sides restricting to move from it to anywhere. The 
+internal cells have walls on all sides. We will remove these walls randomly to 
+establish a path from the first cell to the last cell.  
+ 
+This corresponds to an equivalence relation i.e. two cells are equivalent if they can be 
+reached from each other (walls been removed so there is a path from one to the other). 
+If we remove the wall between two cells, then there can be movement from one cell to 
+the other. In other way, we have established an equivalence relationship between 
+them. This can be understood from the daily life example that when the separation 
+wall of two persons is removed, they become related to each other. In maze 
+generation, we will remove the walls, attaching the cells to each other in some 
+sequence. In the end, we will have a path from the start cell to the end cell.  
+ 
+First of all, we have to decide an entrance and an exit. From the entrance, we will 
+move into the maze and have to reach at the exit point. In our example, the entrance is 
+from the cell 0 and the exit will be at cell 24.  
+ 
+0 1 2 3 4 
+5 6 7 8 9 
+10 11 12 13 14
+15 16 17 18 19
+20 21 22 23 24
+ 
+How can we generate maze? The algorithm is as follows: 
+ 
+• Randomly remove walls until the entrance and exit cells are in the same set.  
+• Removal of the wall is the same as doing a union operation.  
+• Do not remove a randomly chosen wall if the cells it separates are already in 
+the same set. 
+ 
+We will take cells randomly. It means that the probability of each cell is equal. After 
+selecting a cell, we will choose one of its surrounding walls. The internal cells have 
+four walls around them. Now we will randomly choose one wall. In this way, we will 
+choose the neighboring cell. Initially we have 25 sets. Now after removing a wall 
+between 2 cells, we have combined these two cells into one set. Here the union 
+method has been applied to combine these two cells. If these cells are already in the 
+same set, we will do nothing.  
+Î
+Î
+CS301 – Data Structures                                                                        Lecture No. 37 
+___________________________________________________________________ 
+Page 421 of 505 
+ 
+We will keep on randomly choosing the cells and removing the walls. The cells will 
+merge together. The elements of the set will keep on growing and at some point, we 
+may have the entrance cell (cell 0) and the exit cell (cell 24) in the same set. When the 
+entrance cell and the exit cell are in the same set, it means that we have a set in which 
+the elements are related to each other and there is no wall between them. In such a 
+situation, we can move from start to the end going through some cells of this set. Now 
+we have at least one path from entrance to exit. There may be other paths in which we 
+have the entrance cell but not the exit. By following this path, you will not reach at 
+the exit as these paths take you to the dead end. As these are disjoint sets, so unless 
+the entrance and exit cell are in the same set, you will not be able to find the solution 
+of the maze.  
+ 
+Pseudo Code of the Maze Generation 
+Let’s take a look at the pseudo code of the maze generation. We will pass it to the size 
+argument to make a maze of this size. We will use the entrance as 0 and exit as size-1 
+by default.  
+ 
+MakeMaze(int size) { 
+ entrance = 0; exit = size-1; 
+            while (find(entrance) != find(exit)) { 
+  cell1 = randomly chosen cell 
+  cell2 = randomly chosen adjacent cell 
+  if (find(cell1) != find(cell2) { 
+   knock down wall between cells 
+   union(cell1, cell2) 
+  } 
+ } 
+} 
+ 
+After initializing the entrance and exit, we have a while loop. The loop will keep on 
+executing till the time the find(entrance) is not equal to find(exit). It means that the 
+loop will continue till the set returned by the find(entrance) and find(exit) are not 
+same. When the entrance and exit cells are in the same set, the loop will stop. If these 
+cells are not in the same set, we will enter into the loop. At first, we will randomly 
+choose a cell from the available cells e.g. from 0 to 24 from our example. We are not 
+discussing here how to randomly choose a cell in C++. There may be some function 
+available to do this. We store this value in the variable cell1 and choose randomly its 
+neighboring cell and store it in cell2. This cell may be its top, bottom, left or right 
+cell, if it is internal cell. If the cell is at the top row or top bottom, it will not have four 
+neighbors. In case of being a corner cell, it will have only two neighboring cells. Then 
+we try to combine these two cells into one set. We have an if statement which checks 
+that the set returned by find(cell1) is different than the set returned by find(cell2). In 
+this case, we remove the wall between them. Then we apply union on these two cells 
+to combine them into a set.  
+ 
+We randomly choose cells. By applying union on them, the sets are joined together 
+and form new sets. This loop will continue till we have a set which contains both 
+entrance and exit cell. This is a very small and easy algorithm. If we have the union-
+find methods, this small piece of code can generate the maze. Let’s take a pictorial 
+CS301 – Data Structures                                                                        Lecture No. 37 
+___________________________________________________________________ 
+Page 422 of 505 
+look at different stages of maze generation. You can better understand this algorithm 
+with the help of these figures. We are using the disjoint sets and union-find algorithm 
+to solve this problem.  
+ 
+Initially, there are 25 cells. We want to generate a maze from these cells.  
+ 
+0 1 2 3 4 
+5 6 7 8 9 
+10 11 12 13 14
+15 16 17 18 19
+20 21 22 23 24
+ 
+Apply the algorithm on it. We randomly choose a cell. Suppose we get cell 11. After 
+this, we randomly choose one of its walls. Suppose we get the right wall. Now we will 
+have cell 11 in the variable cell1 and cell 12 in the variable cell2.  
+ 
+0 1 2 3 4 
+5 6 7 8 9 
+10 11   12 13 14
+15 16 17 18 19
+20 21 22 23 24
+ 
+By now, each cell is in its own set. Therefore find(cell 11) will return set_11 and 
+find(cell 12) will return set_12. The wall between them is removed and union is 
+applied on them. Now we can move from cell 11 to cell 12 and vice versa due to the 
+symmetry condition of disjoint sets. We have created a new set ( set_11 = {11,12} ) 
+that  contains cell 11 and cell 12 and all other cells are in their own cells.  
+ 
+0 1 2 3 4 
+5 6 7 8 9 
+10 11   12 13 14
+15 16 17 18 19
+20 21 22 23 24
+ 
+Now we randomly choose the cell 6 and its bottom wall. Now the find(cell 6) will 
+return set_6. The find(cell 11) will return set_11 which contains cell 11 and cell 12. 
+The sets returned by the two find calls are different so the wall between them is 
+removed and union method applied on them. The set set_11 now contains three 
+elements cell 11, cell 12 and cell 6. These three cells are joined together and we can 
+move into these cells.  
+ 
+Now we randomly select the cell 8. This cell is not neighbor of set_11 elements. We 
+can randomly choose the cell 6 again and its bottom wall. However, they are already 
+in the same set so we will do nothing in that case. We randomly choose the cell 8 and 
+its top wall (cell 3). As these two cells are in different sets, the wall between them is 
+removed so that union method could be applied to combine them into a set (set_8 = 
+{8, 3}).  
+ 
+ 
+Î
+Î
+Î
+Î
+Î
+Î
+Î
+CS301 – Data Structures                                                                        Lecture No. 37 
+___________________________________________________________________ 
+Page 423 of 505 
+0 1 2 3 
+8 
+4 
+5 6 7 9 
+10 11   12 13 14
+15 16 17 18 19
+20 21 22 23 24
+ 
+Now we randomly choose the cell 14 and its top i.e. cell 9. Now we keep on 
+combining cells together but so far entrance and exit cells are not in the same set.  
+ 
+0 1 2 3 
+8 
+4 
+5 6 7 9 
+1410 11   12 13
+15 16 17 18 19
+20 21 22 23 24
+ 
+We randomly choose cell 0 and its bottom wall so the cell 0 and cell 5 are combined 
+together.  
+ 
+0 
+5 
+1 2 3 
+8 
+4 
+6 7 9 
+1410 11   12 13
+15 16 17 18 19
+20 21 22 23 24
+ 
+If you keep on using this algorithm, the walls between cells will keep on vanishing, 
+resulting in the growth of set elements. At some point, the entrance and exit cell will 
+come into one set and there will be a path taking us from the start to exit. There may 
+be some other sets which do not contain the exit cell. Take it as a programming 
+exercise and do it. This is very interesting exercise. Find some information on the 
+internet regarding maze generation. In the next lecture, we will talk about the new 
+data type i.e. table.  
+Î
+Î
+Î
+Î
+Î
+CS301 – Data Structures                                                                        Lecture No. 38 
+___________________________________________________________________ 
+Page 424 of 505 
+Data Structures

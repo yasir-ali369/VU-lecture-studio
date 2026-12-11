@@ -1,0 +1,963 @@
+Lecture No. 16 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++     Chapter. 4
+   
+4.3 (all sub sections)
+  
+Summary 
+• Deleting a node in BST 
+• C++ code for remove 
+• Binary Search Tree Class (BST) 
+ 
+Deleting a node in BST 
+In the previous lecture, we talked about deleting a node. Now we will discuss the 
+ways to delete nodes of a BST (Binary Search Tree). Suppose you want to delete one 
+of the nodes of BST. There are three cases for deleting a node from the BST. Case I: 
+The node to be deleted is the leaf node i.e. it has no right or left child. It is very simple 
+to delete such node. We make the pointer in the parent node pointing to this node as 
+NULL. If the memory for the node has been dynamically allocated, we will release it. 
+Case II: The node to be deleted has either left child (subtree) or right child (subtree). 
+Case III: The node to be deleted has both the left and right children (subtree). This is 
+the most difficult case. Let’s recap this case. The following figure shows the tree and 
+the node to be deleted. 
+ 
+ 
+ 
+6
+2 
+5
+3 
+1 
+8
+4
+Inorder  
+successor 
+Inorder successor will be the left-
+most node in the right subtree of 2. 
+ 
+The inorder successor will not have a 
+left child because if it did, that child 
+would be the left-most node. 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 171 of 505 
+In the above example, the node to be deleted is 2. It has both right and left subtrees. 
+As this is the BST, so while traversing the tree in inorder, we will have sorted data. 
+The strategy is to find the inorder successor of the node to be deleted. To search the 
+inorder successor, we have to go to its right subtree and find the smallest element. 
+Afterwards we will copy this value into the node to be deleted. In the above example, 
+the number 3 is the smallest in the right subtree of the node 2. A view of data of 
+inorder traversal shows that number 3 is the inorder successor of number 2. We copy 
+the number 3 in the node to be deleted. Now in this transition tree, the number 3 is at 
+two places. Now we have to delete the inorder successor node i.e. node 3. The node 3 
+has only right child. So this is the Case II of deletion. 
+ 
+ 
+ 
+ 
+ 
+We will get the inorder successor of node 3 i.e. number 4. Therefore we will connect 
+Ä
+6 
+3 
+5 
+4 
+1 
+8 
+Ä 
+6 
+3 
+5 
+3 
+1 
+8 
+4 
+6 
+2 
+5 
+3 
+1 
+8 
+4 
+Ä
+6 
+3 
+5 
+3 
+1 
+8 
+4 
+Ä
+6 
+3 
+5 
+3 
+1 
+8 
+4 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 172 of 505 
+the node 5 with node 4 that is the left pointer of 5 which was earlier pointing to node 
+3. But now it is pointing to node 4. We delete the node 3. Remember that number 3 
+has been copied in the node 2. This way, we will delete the node having right and left 
+both subtrees.  
+ 
+C++ code for remove 
+Now we will see the C++ code to carry out this deletion. In the above figures, we 
+have named the method as delete, but delete is a keyword of C++. So we cannot write 
+a method named delete. We have to name it something else, say remove. Keep in 
+mind all the three cases of delete and the figures. 
+ 
+Here is the code of the remove method. 
+ 
+/* This method is used to remove a node from the BST */ 
+ 
+TreeNode<int>*    remove(TreeNode<int>* tree, int info) 
+{ 
+    TreeNode<int>* t; 
+    int cmp = info - *(tree->getInfo()); 
+ 
+    if( cmp < 0 ){                           // node to delete is in left subtree 
+           t = remove(tree->getLeft(), info); 
+           tree->setLeft( t ); 
+    } 
+    else if( cmp > 0 ){                  // node to delete is in right subtree 
+           t = remove(tree->getRight(), info); 
+           tree->setRight( t ); 
+    } 
+        //two children, replace with inorder successor 
+    else if(tree->getLeft() != NULL && tree->getRight() != NULL ){   
+           TreeNode<int>* minNode; 
+           MinNode = findMin(tree->getRight()); 
+           tree->setInfo( minNode->getInfo() ); 
+           t = remove(tree->getRight(), *(minNode->getInfo())); 
+           tree->setRight( t ); 
+    } 
+else {  // case 1 
+           TreeNode<int>* nodeToDelete = tree; 
+           if( tree->getLeft() == NULL ) //will handle 0 children 
+                tree = tree->getRight();  
+           else if( tree->getRight() == NULL ) 
+                tree = tree->getLeft(); 
+           else tree = NULL;  
+ 
+           delete nodeToDelete;  // release the memory 
+    } 
+    return tree; 
+} 
+ 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 173 of 505 
+The return type of the remove method is a pointer to TreeNode. The argument list 
+contains two arguments, the pointer to TreeNode pointing the root of the tree and an 
+integer info containing the value of the node to be deleted. A thorough analysis of the 
+delete method reveals that you need these two things. 
+ 
+Here we are dealing with the templates and the nodes containing the int values. Inside 
+the function, we create a temporary variable t of type TreeNode pointer. Then we have 
+int type variable cmp. The value of the TreeNode provided in the argument is 
+subtracted from the info (this is the value of the node to be deleted) and assigned to 
+the cmp. Then we have conditional if statement which checks if the value of cmp is 
+less than 0, we call remove method recursively. As the cmp is less than zero, it means 
+that the info is not the node provided in the argument. The value of cmp is less than 
+zero, depicting that the value of the current node is greater than info. Therefore if the 
+node with value info exists, it should be in the left subtree. So we call the remove 
+method on the left subtree. When we return from this call, the left subtree pointer of 
+tree is assigned to our temporary variable t. 
+ 
+If the first if statement evaluates to true, it means that our required node is in the left 
+subtree of the current node. We call the remove method recursively and remove that 
+node. On coming back, we assign t to the left subtree pointer of the tree. Suppose that 
+the node to be deleted is the immediate left child of the node. It will be deleted by the 
+remove method. When the node is deleted, some other node will come to its place, 
+necessitating the readjustment of the left pointer of the parent node. We can do it by 
+pointing the left subtree pointer to t. 
+ 
+If the value of cmp is greater than zero, the node with info value should be in the right 
+subtree of the current node. Therefore we call the remove method recursively, 
+providing it the pointer to the right subtree and the info. When we return from that 
+call, the right subtree is readjusted by assigning it the t. 
+ 
+In the third case, we are at the node, which is to be deleted. Here we have to deal with 
+the three delete cases- 1) the node to be deleted is the leaf node 2) node to be deleted 
+has either right or left child and 3) the node to be deleted has both left and right 
+subtree. We will begin with the third case. We will check in the else-if statement that 
+the left and right subtrees are not NULL. It means that the node has both left and right 
+subtrees. We create a temporary variable minNode of type TreeNode pointer. This 
+variable minNode is local to this if-else block. We assign it value by calling the 
+findMin method. We call the findMin method as: 
+ 
+  findMin(tree->getRight()) 
+ 
+In this delete case, we need to find the inorder successor of the node to be deleted 
+which is the minimum value in the right subtree. Then we will put the value of this 
+node to the node to be deleted. This node is saved in the variable minNode. The node 
+to be deleted is now pointed by tree. Then we get the value of the inorder successor, 
+stored in the minNode and assign it to the node to be deleted. Now we have to delete 
+the minNode. For this purpose, we call the remove method recursively providing it the 
+right subtree and the value of the minNode. We have also changed the value of the 
+current node and can also send this value to the remove method. For clarity purposes, 
+we provide it the minNode value. The node returned by the remove method, is stored 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 174 of 505 
+in the temporary variable t. Then we assign t to the right subtree of tree. We do it due 
+to the fact that the tree has to re-adjusted after the deletion of a node in the right 
+subtree.  
+ 
+Now we will talk about other two cases i.e. the node to be deleted is the leaf node or 
+has left or right child. We will deal with these two cases together. The else statement 
+is being employed in these cases. We create a temporary variable nodeToDelete and 
+assign it to the tree. Now we have to check whether this is the leaf node or has either 
+left or right child. First we check that the left subtree of the tree is NULL before 
+assigning the right subtree to the tree. Then we check that the right subtree of the tree 
+is NULL. If it is NULL, the tree will be replaced by the left subtree. In the end, we 
+make the tree NULL and delete the nodeToDelete. Here the memory is released.  
+ 
+While dealing with this case of delete, we find the inorder successor from the right 
+subtree i.e. the minimum value in the right subtree. That will also be the left most 
+node of the right subtree. We use the findMin method for this purpose. Let’s have a 
+look on the code of this method. 
+ 
+/* This method is used to find the minimum node in a tree 
+*/ 
+ 
+TreeNode<int>* findMin(TreeNode<int>* tree) 
+{ 
+    if( tree == NULL )  
+        return NULL; 
+    if( tree->getLeft() == NULL )  
+        return tree; // this is it. 
+    return findMin( tree->getLeft() ); 
+} 
+ 
+The return type is a pointer to TreeNode which will be the minimum node. The input 
+argument is also a pointer to TreeNode. This input argument is a root of some subtree 
+in which we have to find the minimum node. Inside the function, we have a couple of 
+if statements. If the tree is NULL, it will result in the return of the NULL. If the left 
+child of the tree is NULL, the tree will be returned. In the end, we are calling findMin 
+recursively providing it the left subtree as argument. When we were talking about the 
+inorder successor or the left most node, it was stated that this node will not contain a 
+left child because if it has a left child then it will not be a left most child. The left-
+most node is the node which either does not have a left child or its left pointer is 
+NULL. The above method works the same way. It looks for the left node having left 
+pointer NULL. This is the node with the minimum value. You must have noted that in 
+this function, we are making a recursive call in the end of the function. If a function 
+has recursive call as the last statement, it is known as tail recursion. We can replace 
+the tail recursion with the loop. How can we do that? This is an exercise for you. In 
+case of tail recursion, you have either to use the tail recursion or loop. While opting 
+for loop, you will get rid of the recursion stack. 
+ 
+You can trace this function on the sample tree we have been using in the previous 
+lecture. It can also be hand-traced. Provide the root of the BST to the method and try 
+to find the minNode while employing the above method. You will see that the value 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 175 of 505 
+returned by this function is the minimum node. Also try to write the FindMin in a 
+non-recursive way i.e. use of the loop. You will get the same result.  
+ 
+Binary Search Tree Class (BST) 
+Let’s see the code of the binary search tree (BST). We put the interface in the .h file. 
+We also have the state variable in addition to the public and private methods of the 
+class in it. In the public methods, the user of the class calls with their objects. Let’s 
+create a .h file for binary search tree and the objects of binary search tree obtained 
+from the factory will use the attributes defined in the .h file. Here is the .h file. 
+ 
+/* binarysearchtree.h file contains the interface of binary search tree (BST) */ 
+ 
+#ifndef _BINARY_SEARCH_TREE_H_ 
+#define _BINARY_SEARCH_TREE_H_ 
+ 
+#include <iostream.h>       // For NULL 
+ 
+// Binary node and forward declaration 
+template <class EType> 
+class BinarySearchTree; 
+ 
+template <class EType> 
+class BinaryNode 
+{ 
+    EType element; 
+    BinaryNode *left; 
+    BinaryNode *right; 
+ 
+public: 
+    // constructor  
+    BinaryNode( const EType & theElement, BinaryNode *lt, BinaryNode *rt ) 
+          : element( theElement ), left( lt ), right( rt ) { } 
+ 
+    friend class BinarySearchTree<EType>; 
+};  
+// continued 
+ 
+At the start of the file, we have conditional statement using the ifndef that checks a 
+constant _BINARY_SEARCH_TREE_H_. If this constant is not defined, we define it 
+with the help of define keyword. This is a programming trick. Sometimes, we include 
+the same .h file more than once. If we do not use this trick, the compiler will give 
+error on the inclusion of the file for the second time. Here, we have a statement: 
+ 
+  class BinarySearchTree; 
+ 
+This is the forward declaration of the class BinarySearchTree. We have not defined 
+this class so far. First we define the class BinaryNode and then by combining these 
+nodes, a binary tree is created. This class is a template class. The nodes can contain 
+data other than integers. Then we define the BinaryNode class and define three state 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 176 of 505 
+variables. The data of the node is stored in the element which is of type EType. Being 
+a binary node, it may have a left and right child. We have declared two pointers for 
+this node. Then we have its constructor that takes three arguments, used to initialize 
+the element, left and right variables. We wrote the colon(:) and the initialization list. 
+There are three state variables in the BinaryNode. These are element, left and right. 
+When we create an object of BinaryNode, all of these variables are created. The 
+EType can also be some class so its object will be created and a call to its constructor 
+is made. Whenever an object is created, its constructor will be called. We have to 
+provide the arguments. If we do not call the constructor explicitly, the default 
+constructor will be called. In the constructor of BinaryNode, after the colon, we have 
+written element(theElement). (Here theElement is the argument in the constructor of 
+BinaryNode). It seems to be a function call but actually it is a call to the constructor 
+for element. If element was of type String, constructor of String will be called and 
+theElement is sent as argument. Through this way of writing the variables after the 
+colon, we are actually calling the explicit constructor for the state variables. While 
+calling the constructor, we are not using the name of the class but the variable names. 
+There should be no ambiguity. Then we have left( lt ) and right( rt ), as left and right 
+are of type BinaryNode so the constructor for BinaryNode will be called. The body of 
+the constructor of the BinaryNode is empty. 
+ 
+You might not be familiar with this type of coding but it is commonly used in C++ 
+coding. You can get further information on this from the C++ book or from the 
+internet. In some cases, a programmer is forced to use this syntax for having no other 
+option. The last statement of the class definition has a friend class: 
+ 
+ friend class BinarySearchTree<EType>; 
+ 
+You are familiar with the friend keyword. The class BinaryNode has defined the 
+BinarySearchTree class as its friend class. It means that the BinarySearchTree class 
+can access the state variables of BinaryNode class. We can also declare friend method 
+of some class which can access the state variable of that class. We have not defined 
+the BinarySearchTree class yet. We have just declared the class with the name 
+BinarySearchTree as the forward declaration. This forward declaration is for 
+compilers. When the compiler reads the file from top to bottom and encounters the 
+line defining the BinarySearchTree as friend, it gives an error. The compiler does not 
+know about the BinarySearchTree. To overcome this error we use forward 
+declaration. With this forward declaration, the compiler is communicated that we 
+want to use the BinarySearchTree as a class. Therefore, when the compiler reads the 
+line, which defines the BinarySearchTree as a friend of BinaryNode, it knows that it is 
+a class, which used EType template and will be defined later. Now there is no 
+ambiguity for the compiler. We must have to define this class later on. 
+ 
+Let’s see the code of BinarySearchTree. We are giving it EType template parameter. 
+We want to make our BinarySearchTree generic and it can be used with integers, 
+strings, characters or with some other data type. Therefore, we have defined it as a 
+template class. The user of this class will create a BinarySearchTree of its specific 
+data type. The code is as follows: 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 177 of 505 
+ 
+/* binarysearchtree.h file also contains the definition of the 
+BinarySearchTree */ 
+ 
+template <class EType> 
+class BinarySearchTree 
+{ 
+public: 
+    BinarySearchTree( const EType& notFound ); 
+    BinarySearchTree( const BinarySearchTree& rhs ); 
+    ~BinarySearchTree( ); 
+ 
+    const EType& findMin( ) const; 
+    const EType& findMax( ) const; 
+    const EType& find( const EType & x ) const; 
+    bool isEmpty( ) const; 
+    void printInorder( ) const; 
+    void insert( const EType& x ); 
+    void remove( const EType& x ); 
+ 
+    const BinarySearchTree & operator = ( const BinarySearchTree & rhs 
+); 
+ 
+private: 
+    BinaryNode<EType>* root; 
+    // ITEM_NOT_FOUND object used to signal failed finds 
+    const EType ITEM_NOT_FOUND; 
+ 
+    const EType& elementAt( BinaryNode<EType>* t ); 
+    void insert(const EType& x, BinaryNode<EType>* & t); 
+    void remove(const EType& x, BinaryNode<EType>* & t); 
+    BinaryNode<EType>* findMin(BinaryNode<EType>* t); 
+    BinaryNode<EType>* findMax(BinaryNode<EType>* t); 
+    BinaryNode<EType>* find(const EType& x, BinaryNode<EType>* t 
+); 
+    void makeEmpty(BinaryNode<EType>* & t); 
+    void printInorder(BinaryNode<EType>* t); 
+}; 
+#endif 
+ 
+We start the definition of our class with the public interface. The user of this class is 
+interested in the public interface of the class. These are the methods, which the user 
+can employ. We have two constructors for this class. One constructor takes EType 
+reference parameter while other takes BinarySearchTree as a parameter. The types of 
+constructors depend on the usage. We can have more constructors if needed. Then we 
+have a destructor of BinarySearchTree. Besides, we have interface methods for 
+BinarySearchTree. There are also findMin and findMax methods, which will return 
+the minimum and maximum value of EType in the tree respectively. We have used the 
+const keyword with these functions. The reference variables in functions are also 
+being used. Next thing we are going to discuss is the find method. Its signature is as 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 178 of 505 
+under: 
+ 
+  const EType& find( const EType & x ) const; 
+ 
+This method will takes an argument x of EType. It will search the tree whether x exists 
+in the tree or not. Then we have isEmpty method that will ascertain if the tree is empty 
+or not. There is also the printInorder method, which will print the tree in inorder 
+traversal. If the tree has integers, we have sorted integers as a result of inorder 
+traversal. Next thing we have is the insert (const EType& x) method, which inserts the 
+x as a new node in the tree. After this, there is the remove method i.e.delete method. 
+We have renamed delete as remove because delete is a keyword of C++. We can also 
+name it as deleteNode or some other name which you think is suitable. The interface 
+of the class is almost complete. Now think as a user of BinarySearchTree and decide 
+if you need more methods. With the help of methods defined above, we can do a lot 
+of work on BinarySearchTree. If you feel to add more methods due to the usage need, 
+these can be added later. 
+ 
+We also need some private variables and methods for this class. At First, we have 
+defined a pointer to BinaryNode as root before defining an EType variable as 
+ITEM_NOT_FOUND. Then there are elementAt, insert and remove methods. But the 
+method signatures of these methods are different than public methods. The signature 
+of insert method is:  
+ 
+ void insert(const EType& x, BinaryNode<EType>* & t); 
+ 
+In the public insert method, we have only one argument of type EType. Similarly 
+there are findMin, findMax and find methods with different signatures. Then we have 
+makeEmpty and printInorder methods. Why we are talking about these methods 
+especially when these are the private ones. In C++, we have to do like this. In .h file 
+we define the class and in .cpp file, the implementation of the class is given. The user 
+of this class is advised not to look at the private part of the class. He should be 
+interested only in the public part of the class. We are not the users of this class, but 
+only the developers. In the BinarySeachTree.h file, we have defined two classes i.e. 
+BinaryNode and BinarySearchTree. Are these classes private or public? Can the user 
+of BinarySearchTree benefit from the BinaryNode class? Is it possible or not? This is 
+an exercise for you. Study about the reference data types before coming to next 
+lecture. 
+ 
+Sample Program 
+Here is the code of the program. BinarySearchTree.h file.  
+ 
+/* This file contains the declaration of binary node and the binary search tree */ 
+ 
+        #ifndef BINARY_SEARCH_TREE_H_ 
+        #define BINARY_SEARCH_TREE_H_ 
+ 
+        #include <iostream.h>       // For NULL 
+ 
+          // Binary node and forward declaration  
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 179 of 505 
+           
+        template <class EType> 
+        class BinarySearchTree; 
+ 
+        template <class EType> 
+        class BinaryNode 
+        { 
+            EType element; 
+            BinaryNode *left; 
+            BinaryNode *right; 
+ 
+            BinaryNode( const EType & theElement, BinaryNode *lt, BinaryNode *rt ) 
+              : element( theElement ), left( lt ), right( rt ) { } 
+            friend class BinarySearchTree<EType>; 
+        }; 
+ 
+        // BinarySearchTree class 
+        // 
+        // CONSTRUCTION: with ITEM_NOT_FOUND object used to signal failed 
+finds 
+        // 
+        // ******************PUBLIC OPERATIONS********************* 
+        // void insert( x )       --> Insert x 
+        // void remove( x )       --> Remove x 
+        // EType find( x )   --> Return item that matches x 
+        // EType findMin( )  --> Return smallest item 
+        // EType findMax( )  --> Return largest item 
+        // boolean isEmpty( )     --> Return true if empty; else false 
+        // void makeEmpty( )      --> Remove all items 
+        // void printTree( )      --> Print tree in sorted order 
+ 
+        template <class EType> 
+        class BinarySearchTree 
+        { 
+          public: 
+            BinarySearchTree( const EType & notFound ); 
+            BinarySearchTree( const BinarySearchTree & rhs ); 
+            ~BinarySearchTree( ); 
+ 
+            const EType & findMin( ) const; 
+            const EType & findMax( ) const; 
+            const EType & find( const EType & x ) const; 
+            bool isEmpty( ) const; 
+            void printTree( ) const; 
+ 
+            void makeEmpty( ); 
+            void insert( const EType & x ); 
+            void remove( const EType & x ); 
+ 
+            const BinarySearchTree & operator=( const BinarySearchTree & rhs ); 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 180 of 505 
+ 
+          private: 
+            BinaryNode<EType> *root; 
+            const EType ITEM_NOT_FOUND; 
+ 
+            const EType & elementAt( BinaryNode<EType> *t ) const; 
+ 
+            void insert( const EType & x, BinaryNode<EType> * & t ) const; 
+            void remove( const EType & x, BinaryNode<EType> * & t ) const; 
+            BinaryNode<EType> * findMin( BinaryNode<EType> *t ) const; 
+            BinaryNode<EType> * findMax( BinaryNode<EType> *t ) const; 
+            BinaryNode<EType> * find( const EType & x, BinaryNode<EType> *t ) 
+const; 
+            void makeEmpty( BinaryNode<EType> * & t ) const; 
+            void printTree( BinaryNode<EType> *t ) const; 
+            BinaryNode<EType> * clone( BinaryNode<EType> *t ) const; 
+        }; 
+        #include "BinarySearchTree.cpp" 
+        #endif 
+ 
+ 
+BinarySearchTree.cpp file.  
+ 
+/* This file contains the implementation of the binary search tree */ 
+ 
+        #include <iostream.h> 
+        #include "BinarySearchTree.h" 
+ 
+        /** 
+         * Construct the tree. 
+         */ 
+        template <class EType> 
+        BinarySearchTree<EType>::BinarySearchTree( const EType & notFound ) : 
+          ITEM_NOT_FOUND( notFound ), root( NULL ) 
+        { 
+        } 
+ 
+        /** 
+         * Copy constructor. 
+         */ 
+ 
+        template <class EType> 
+        BinarySearchTree<EType>:: 
+        BinarySearchTree( const BinarySearchTree<EType> & rhs ) : 
+          root( NULL ), ITEM_NOT_FOUND( rhs.ITEM_NOT_FOUND ) 
+        {  
+            *this = rhs; 
+        } 
+ 
+        /** 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 181 of 505 
+         * Destructor for the tree. 
+         */ 
+        template <class EType> 
+        BinarySearchTree<EType>::~BinarySearchTree( ) 
+        { 
+            makeEmpty( ); 
+        } 
+ 
+        /** 
+         * Insert x into the tree; duplicates are ignored. 
+         */ 
+        template <class EType> 
+        void BinarySearchTree<EType>::insert( const EType & x ) 
+        { 
+            insert( x, root ); 
+        } 
+ 
+        /** 
+         * Remove x from the tree. Nothing is done if x is not found. 
+         */ 
+        template <class EType> 
+        void BinarySearchTree<EType>::remove( const EType & x ) 
+        { 
+            remove( x, root ); 
+        } 
+ 
+ 
+        /** 
+         * Find the smallest item in the tree. 
+         * Return smallest item or ITEM_NOT_FOUND if empty. 
+         */ 
+        template <class EType> 
+        const EType & BinarySearchTree<EType>::findMin( ) const 
+        { 
+            return elementAt( findMin( root ) ); 
+        } 
+ 
+        /** 
+         * Find the largest item in the tree. 
+         * Return the largest item of ITEM_NOT_FOUND if empty. 
+         */ 
+        template <class EType> 
+        const EType & BinarySearchTree<EType>::findMax( ) const 
+        { 
+            return elementAt( findMax( root ) ); 
+        } 
+ 
+        /** 
+         * Find item x in the tree. 
+         * Return the matching item or ITEM_NOT_FOUND if not found. 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 182 of 505 
+         */ 
+        template <class EType> 
+        const EType & BinarySearchTree<EType>:: 
+                                 find( const EType & x ) const 
+        { 
+            return elementAt( find( x, root ) ); 
+        } 
+ 
+        /** 
+         * Make the tree logically empty. 
+         */ 
+        template <class EType> 
+        void BinarySearchTree<EType>::makeEmpty( ) 
+        { 
+            makeEmpty( root ); 
+        } 
+ 
+        /** 
+         * Test if the tree is logically empty. 
+         * Return true if empty, false otherwise. 
+         */ 
+        template <class EType> 
+        bool BinarySearchTree<EType>::isEmpty( ) const 
+        { 
+            return root == NULL; 
+        } 
+ 
+        /** 
+         * Print the tree contents in sorted order. 
+         */ 
+        template <class EType> 
+        void BinarySearchTree<EType>::printTree( ) const 
+        { 
+            if( isEmpty( ) ) 
+                cout << "Empty tree" << endl; 
+            else 
+                printTree( root ); 
+        } 
+ 
+        /** 
+         * Deep copy. 
+         */ 
+        template <class EType> 
+        const BinarySearchTree<EType> & 
+        BinarySearchTree<EType>:: 
+        operator=( const BinarySearchTree<EType> & rhs ) 
+        { 
+            if( this != &rhs ) 
+            { 
+                makeEmpty( ); 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 183 of 505 
+                root = clone( rhs.root ); 
+            } 
+            return *this; 
+        } 
+ 
+        /** 
+         * Internal method to get element field in node t. 
+         * Return the element field or ITEM_NOT_FOUND if t is NULL. 
+         */ 
+        template <class EType> 
+        const EType & BinarySearchTree<EType>:: 
+        elementAt( BinaryNode<EType> *t ) const 
+        { 
+            if( t == NULL ) 
+                return ITEM_NOT_FOUND; 
+            else 
+                return t->element; 
+        } 
+ 
+        /** 
+         * Internal method to insert into a subtree. 
+         * x is the item to insert. 
+         * t is the node that roots the tree. 
+         * Set the new root. 
+         */ 
+        template <class EType> 
+        void BinarySearchTree<EType>:: 
+        insert( const EType & x, BinaryNode<EType> * & t ) const 
+        { 
+            if( t == NULL ) 
+                t = new BinaryNode<EType>( x, NULL, NULL ); 
+            else if( x < t->element ) 
+                insert( x, t->left ); 
+            else if( t->element < x ) 
+                insert( x, t->right ); 
+            else 
+                ;  // Duplicate; do nothing 
+        } 
+ 
+        /** 
+         * Internal method to remove from a subtree. 
+         * x is the item to remove. 
+         * t is the node that roots the tree. 
+         * Set the new root. 
+         */ 
+        template <class EType> 
+        void BinarySearchTree<EType>:: 
+        remove( const EType & x, BinaryNode<EType> * & t ) const 
+        { 
+            if( t == NULL ) 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 184 of 505 
+                return;   // Item not found; do nothing 
+            if( x < t->element ) 
+                remove( x, t->left ); 
+            else if( t->element < x ) 
+                remove( x, t->right ); 
+            else if( t->left != NULL && t->right != NULL ) // Two children 
+            { 
+                t->element = findMin( t->right )->element; 
+                remove( t->element, t->right ); 
+            } 
+            else 
+            { 
+                BinaryNode<EType> *nodeToDelete = t; 
+                t = ( t->left != NULL ) ? t->left : t->right; 
+                delete nodeToDelete; 
+            } 
+        } 
+ 
+        /** 
+         * Internal method to find the smallest item in a subtree t. 
+         * Return node containing the smallest item. 
+         */ 
+        template <class EType> 
+        BinaryNode<EType> * 
+        BinarySearchTree<EType>::findMin( BinaryNode<EType> *t ) const 
+        { 
+            if( t == NULL ) 
+                return NULL; 
+            if( t->left == NULL ) 
+                return t; 
+            return findMin( t->left ); 
+        } 
+ 
+        /** 
+         * Internal method to find the largest item in a subtree t. 
+         * Return node containing the largest item. 
+         */ 
+        template <class EType> 
+        BinaryNode<EType> * 
+        BinarySearchTree<EType>::findMax( BinaryNode<EType> *t ) const 
+        { 
+            if( t != NULL ) 
+                while( t->right != NULL ) 
+                    t = t->right; 
+            return t; 
+        } 
+ 
+        /** 
+         * Internal method to find an item in a subtree. 
+         * x is item to search for. 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 185 of 505 
+         * t is the node that roots the tree. 
+         * Return node containing the matched item. 
+         */ 
+        template <class EType> 
+        BinaryNode<EType> * 
+        BinarySearchTree<EType>:: 
+        find( const EType & x, BinaryNode<EType> *t ) const 
+        { 
+            if( t == NULL ) 
+                return NULL; 
+            else if( x < t->element ) 
+                return find( x, t->left ); 
+            else if( t->element < x ) 
+                return find( x, t->right ); 
+            else 
+                return t;    // Match 
+        } 
+/****** NONRECURSIVE VERSION************************* 
+        template <class EType> 
+        BinaryNode<EType> * 
+        BinarySearchTree<EType>:: 
+        find( const EType & x, BinaryNode<EType> *t ) const 
+        { 
+            while( t != NULL ) 
+                if( x < t->element ) 
+                    t = t->left; 
+                else if( t->element < x ) 
+                    t = t->right; 
+                else 
+                    return t;    // Match 
+ 
+            return NULL;   // No match 
+        } 
+*****************************************************/ 
+ 
+        /** 
+         * Internal method to make subtree empty. 
+         */ 
+        template <class EType> 
+        void BinarySearchTree<EType>:: 
+        makeEmpty( BinaryNode<EType> * & t ) const 
+        { 
+            if( t != NULL ) 
+            { 
+                makeEmpty( t->left ); 
+                makeEmpty( t->right ); 
+                delete t; 
+            } 
+            t = NULL; 
+        } 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 186 of 505 
+ 
+        /** 
+         * Internal method to print a subtree rooted at t in sorted order. 
+         */ 
+        template <class EType> 
+        void BinarySearchTree<EType>::printTree( BinaryNode<EType> *t ) const 
+        { 
+            if( t != NULL ) 
+            { 
+                printTree( t->left ); 
+                cout << t->element << endl; 
+                printTree( t->right ); 
+            } 
+        } 
+ 
+        /** 
+         * Internal method to clone subtree. 
+         */ 
+        template <class EType> 
+        BinaryNode<EType> * 
+        BinarySearchTree<EType>::clone( BinaryNode<EType> * t ) const 
+        { 
+            if( t == NULL ) 
+                return NULL; 
+            else 
+                return new BinaryNode<EType>( t->element, clone( t->left ), clone( t-
+>right ) ); 
+        } 
+ 
+TestBinarySearchTree.cpp file. This file contains the main program.  
+ 
+/* This file contains the test program for the binary search tree */ 
+ 
+        #include <iostream.h> 
+        #include "BinarySearchTree.h" 
+ 
+            // Test program 
+        int main( ) 
+        { 
+            const int ITEM_NOT_FOUND = -9999; 
+            BinarySearchTree<int> t( ITEM_NOT_FOUND ); 
+            int NUMS = 30; 
+            int i; 
+ 
+            cout << "Inserting elements (1 to 30) in the tree .......)" << endl; 
+            for( i = 0; i <= NUMS; i++ ) 
+                t.insert( i ); 
+ 
+            cout << "Printing the values of the nodes in tree .......)" << endl; 
+            t.printTree(); 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 187 of 505 
+ 
+            cout << "Removing the even number elements in the tree .......)" << endl; 
+            for( i = 0; i <= NUMS; i+= 2 ) 
+                t.remove( i ); 
+        
+            cout << "Printing the values of the nodes in tree .......)" << endl; 
+            t.printTree(); 
+        
+            int abc; 
+            cin >> i; 
+            return 0; 
+    } 
+ 
+When we run the TestBinarySearch program the following output is obtained. 
+Inserting elements (1 to 30) in the tree .......) 
+Printing the values of the nodes in tree .......) 
+0 
+1 
+2 
+3 
+4 
+5 
+6 
+7 
+8 
+9 
+10 
+11 
+12 
+13 
+14 
+15 
+16 
+17 
+18 
+19 
+20 
+21 
+22 
+23 
+24 
+25 
+26 
+27 
+28 
+29 
+30 
+Removing the even number elements in the tree .......) 
+Printing the values of the nodes in tree .......) 
+1 
+CS301 – Data Structures                                                                        Lecture No. 16 
+___________________________________________________________________ 
+Page 188 of 505 
+3 
+5 
+7 
+9 
+11 
+13 
+15 
+17 
+19 
+21 
+23 
+25 
+27 
+29 
+ 
+CS301 – Data Structures                                                                        Lecture No. 17 
+___________________________________________________________________ 
+Page 189 of 505 
+Data Structures

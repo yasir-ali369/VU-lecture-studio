@@ -1,0 +1,429 @@
+Lecture No. 19 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++    Chapter. 4 
+         4.4  
+Summary 
+• Usage of const keyword 
+• Degenerate Binary Search Tree 
+• AVL tree 
+ 
+ 
+Usage of const keyword 
+In the previous lecture, we dealt with a puzzle of constant keyword. We send a 
+parameter to a function by using call by reference and put const with it. With the help 
+of the reference variable, a function can change the value of the variable. But at the 
+same time, we have used the const keyword so that it does not effect this change. 
+With the reference parameter, we need not to make the copy of the object to send it to 
+the calling function. In case of call by value, a copy of object is made and placed at 
+the time of function calling in the activation record. Here the copy constructor is used 
+to make a copy of the object. If we don’t want the function to change the parameter 
+without going for the use of time, memory creating and storing an entire copy of, it is 
+advisable to use the reference parameter as const. By using the references, we are not 
+making the copy. Moreover, with the const keyword, the function cannot change the 
+object. The calling function has read only access to this object. It can use this object in 
+the computation but can not change it. As we have marked it as constant, the function 
+cannot alter it, even by mistake. The language is supportive in averting the mistakes.  
+ 
+There is another use of keyword const. The const keyword appears at the end of class 
+member’s function signature as: 
+  
+  EType& findMin( ) const; 
+ 
+This method is used to find the minimum data value in the binary tree. As you have 
+noted in the method signature, we had written const at the end. Such a function cannot 
+change or write to member variables of that class. Member variables are those which 
+appear in the public or private part of the class. For example in the BinaryTree, we 
+have root as a member variable. Also the item variable in the node class is the 
+member variable. These are also called state variables of the class. When we create an 
+object from the factory, it has these member variables and the methods of this class 
+which manipulate the member variables. You will also use set and get methods, 
+generally employed to set and get the values of the member variables. The member 
+function can access and change the public and private member variables of a class. 
+Suppose, we want that a member function can access the member variable but cannot 
+change it. It means that we want to make the variables read only for that member 
+CS301 – Data Structures                                                                        Lecture No. 19 
+___________________________________________________________________ 
+Page 212 of 505 
+ 
+function. To impose that constraint on the member function, a programmer can put 
+the keyword const in the end of the function. This is the way in the C++ language. In 
+other languages, there may be alternative methods to carry out it. These features are 
+also available in other object oriented languages. This type of usage often appears in 
+functions that are supposed to read and return member variables. In the Customer 
+example, we have used a method getName that returns the name of the customer. This 
+member function just returns the value of member variable name which is a private 
+data member. This function does not need to change the value of the variable. Now 
+we have written a class and its functions. Why we are imposing such restrictions on 
+it? This is the question of discipline. As a programmer when we write programs, 
+sometimes there are unintentional mistakes. On viewing the code, it seems 
+unbelievable that we have written like this. If these codes contain mistakes, the user 
+will get errors. At that time, it was thought that we have imposed restrictions on the 
+function and can avoid such mistakes at compile time or runtime. The discipline in 
+programming is a must practice in the software engineering. We should not think that 
+our programs are error-free. Therefore, the programming languages help in averting 
+the common errors. One of the examples of such support is the use of const keyword.  
+ 
+There is another use of const. The const keyword appears at the beginning of the 
+return type in function signature: 
+ 
+  const EType& findMin( ) const;  
+ 
+The return type of the findMin() function is ETyper& that means a reference is 
+returned. At the start of the return type, we have const keyword. How is this 
+implemented internally? There are two ways to achieve this. Firstly, the function puts 
+the value in a register that is taken by the caller. Secondly, the function puts the value 
+in the stack that is a part of activation record and the caller functions gets the value at 
+that point from the stack and use it. In the above example, we have return value as a 
+reference as EType&. Can a function return a reference of its local variable? When the 
+function ends, the local variables are destroyed. So returning the reference of local 
+variable is a programming mistake. Therefore, a function returns the reference of 
+some member variable of the class. By not writing the & with the return type, we are 
+actually returning the value of the variable. In this case, a copy of the returning 
+variable is made and returned. The copy constructor is also used here to create the 
+copy of the object. When we are returning by value, a copy is created to ascertain 
+whether it is a local variable or member variable. To avoid this, we use return by 
+reference. Now we want that the variable being returned, does not get changed by the 
+calling function especially if it is the member variable.  
+ 
+When we create an object from the factory, the member variable has some values. We 
+do not want that the user of this object has direct access to these member variables. So 
+get and set methods are used to obtain and change the value of these member 
+variables. This is a programming practice that the values of the object should be 
+changed while using these methods. This way, we have a clean interface. These 
+methods are in a way sending messages to the object like give me the name of the 
+customer or change the name of the customer. The presence of a queue object can 
+help us send a message to it that gets an object and returns it. In these function-calling 
+mechanisms, there are chances that we start copying the objects that is a time 
+consuming process. If you want that the function returns the reference of the member 
+CS301 – Data Structures                                                                        Lecture No. 19 
+___________________________________________________________________ 
+Page 213 of 505 
+ 
+variable without changing the value of the member variable using this reference, a 
+construct is put at the start of the function. It makes the reference as a const reference. 
+Now the value of this member variable cannot be changed while using this reference. 
+The compiler will give error or at the runtime, you will get the error. When we return 
+an object from some function, a copy is created and returned. If the object is very big, 
+it will take time. To avoid this, we return this through the reference. At this point, a 
+programmer has to be very careful. If you do not use the const with the reference, 
+your object is not safe and the caller can change the values in it.  
+ 
+These are the common usage of const. It is mostly used with the member function. It 
+is just due to the fact that we avoid creating copy of the object and secondly we get 
+our programming disciplined. When we send a reference to some function or get a 
+reference from some function, in both cases while using the const, we guard our 
+objects. Now these objects cannot be changed. If the user of these objects needs to 
+change the object, he should use the set methods of the object.  
+ 
+We have used such methods in the BinarySearchTree.h file. However, the 
+implementation of this class has not been discussed so far. We advise you to try to 
+write its code yourself and experiment with it.  
+ 
+Degenerate Binary Search Tree 
+Consider the tree as shown below: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+The above tree contains nodes with values as 14, 15, 4, 9, 7, 18, 3, 5, 16, 20, 17 
+respectively. The root node is 14. The right subtree contains the numbers greater than 
+14 and the left subtree contains the numbers smaller than 14. This is the property of 
+the binary search tree that at any node, the left subtree contains the numbers smaller 
+BST for 14, 15, 4, 9, 7, 18, 3, 5, 16, 20, 17 
+14 
+15 4 
+9 
+7 
+18 3 
+5 
+16 20 
+17 
+CS301 – Data Structures                                                                        Lecture No. 19 
+___________________________________________________________________ 
+Page 214 of 505 
+ 
+than this node and the right subtree contains the numbers greater than this node.  
+ 
+Now suppose that we are given data as 3, 4, 5, 7, 9, 14, 15, 16, 17, 18, 20 to create a 
+tree containing these numbers. Now if our insert method takes the data in the order as 
+given above, what will be the shape of our tree? Try to draw a sketch of the tree with 
+some initial numbers in your mind. The tree will look like:  
+ 
+ 
+It does not seem to be a binary tree. Rather, it gives a look of a linked list, as there is a 
+link from 3 to 4, a link from 4 to 5, a link from 5 to 7. Similarly while traversing the 
+right link of the nodes, we reached at the node 20. There is no left child of any node. 
+That’s why, it looks like a link list. What is the characteristic of the link list? In link 
+list, every node has a pointer that points to the next node. While following this 
+pointer, we can go to the next node. The root of this tree is 3. Now we have to find the 
+node with value 20 in this tree. Remember that it is a tree, not a link list. We will use 
+find method to search the number 20 in this tree. Now we will start from the root. As 
+20 is greater than 3, the recursive call to the method find will be made and we come to 
+the next node i.e. 4. As 20 is greater than 4, so again a recursive call is generated. 
+Similarly we will come to 5, then 7, 9 and so on. In the end, we will reach at 20 and 
+the recursion will stop here. 
+ 
+Now if we search the above tree through the method in which we started from 3, then 
+4, 5 and so on, this will be the same technique as adopted in the link list. How much 
+time it will take to find the number? We have seen in the link list that if the number to 
+be searched is at the last node, a programmer will have to traverse all the nodes. This 
+means that in case of nodes having strength of n, the loop will execute n times. 
+14 
+15 
+4 
+9 
+7 
+18 
+3 
+5 
+16 
+20 
+17 
+BST for 3, 4, 5, 7, 9, 14, 15, 16, 17, 18, 20 
+CS301 – Data Structures                                                                        Lecture No. 19 
+___________________________________________________________________ 
+Page 215 of 505 
+ 
+Similarly as shown in the above tree, our find method will be called recursively equal 
+to number of nodes in the tree. We have designed binary search tree in such a fashion 
+that the search process is very short. You must be remembering the example of 
+previous lecture that if we have one lakh numbers, it is possible to find the desired 
+number in 20 iterations. If we have link list for one lakh elements, the required results 
+can be obtained only after executing the loop for one lakh times if the element to be 
+searched is the last element. However, in case of BST, there are only 20 steps. The 
+BST technique, as witnessed earlier, is quite different as compared to this tree. They 
+have both left and right subtrees. What happened with this tree? The benefit we have 
+due to BST is not applicable here. It seems that it is a link list. This is only due to the 
+fact that the data of the tree was given in the sorted order.  
+ 
+If you want to create a tree out of a sorted data with the insert method, it will look like 
+the above tree. It means that you do not want to have sorted data. But it is not easy, as 
+you might not have control over this process. Consider the example of polling. It is 
+not possible that all the voters come to the polling station in some specific order. But 
+in another example, if you are given a list of sorted data and asked to create a BST 
+with this data. If you create a BST with data that is in an ascending order, it will look 
+like a link list. In the link list, the search takes a lot of time. You have created a BST 
+but the operations on it are working as it is a singly link list. How can we avoid that? 
+ 
+We know that the BST is very beneficial. One way to avoid this is that some how we 
+get the sorted data unsorted. How this can be done. It is not possible, as data is not 
+always provided as a complete set. Data is provided in chunks most of the times. Now 
+what should we do? We will apply a technique here so that we can get the benefits of 
+the BST. We should keep the tree balanced. In the above tree, nodes have left child 
+and no right child. So this tree is not balanced. One way to achieve it is that both the 
+left and right subtrees have the same height. While talking about the binary search 
+tree, we discussed the height, depth and level of BST. Every node has some level. As 
+we go down to the tree from the root, the levels of the tree increased and also the 
+number of nodes, if all the left and right subtrees are present. You have earlier seen 
+different examples of tree. The complete binary tree is such a tree that has all the left 
+and right subtrees and all the leaf nodes in the end. In the complete binary tree, we 
+can say that the number of nodes in the left subtree and right subtree are equal. If we 
+weigh that tree on the balance, from the root, both of its sides will be equal as the 
+number of nodes in the right subtree and left subtree are equal. If you have such a 
+balanced binary search tree with one lakh nodes, there will need of only 20 
+comparisons to find a number. The levels of this tree are 20. We have also used the 
+formula log2 (100,000). The property of such a tree is that the search comparison can 
+be computed with the help of log because subtrees are switched at every comparison.  
+ 
+Now let’s see the above tree which is like a singly link list. We will try to convert it 
+into a balanced tree. Have a look on the following figure. 
+CS301 – Data Structures                                                                        Lecture No. 19 
+___________________________________________________________________ 
+Page 216 of 505 
+ 
+14 
+15 
+18 
+16 
+20 
+17 
+4 
+9 
+7 
+3 
+5 
+ 
+ 
+This tree seems to be a balanced tree. We have made 14 as the root. The nodes at the 
+left side occur at the left of all the nodes i.e. left subtree of 14 is 9, the left subtree of 9 
+is 7, the left subtree of 7 is 5 and so on. Similarly the right subtree contains the nodes 
+15, 16, 17, 18, 20. This tree seems to be a balanced tree. Let’s see its level. The node 
+14 i.e. the root is at level zero. Then at level one, we have 9 and 15. At level two, 
+there are 7 and 16.  Then 5 and 17, followed by 4 and 18. In the end, we have 3 and 
+20. It seems that we have twisted the tree in the middle, taking 14 as a root node. If 
+we take other nodes like 9 or 7, these have only left subtree. Similarly if we take 15 or 
+16, these have right subtrees only. These nodes do not have both right and left subtree. 
+In the earlier example, we have seen that the nodes have right and left subtrees. In that 
+example, the data was not sorted. Here the tree is not shallow. Still we can not get the 
+required BST. What should we do? With the sorted data, the tree can not become 
+complete binary search tree and the search is not optimized. We want the data in 
+unsorted form that may not be available.  
+ 
+We want to make a balanced tree, keeping in mind that it should not be shallow one. 
+We could insist that every node must have left and right subtrees of same height. But 
+this requires that the tree be a complete binary tree. To achieve it, there must be (2d+1 
+– 1) data items, where d is the depth of the tree. Here we are not pleading to have 
+unsorted data. Rather, we need as much data which could help make a balanced 
+binary tree. If we have a tree of depth d, there will be need of (2d+1 – 1) data items i.e. 
+we will have left and right subtrees of every node with the same height. Now think 
+yourself that is it possible that whenever you build a tree or someone uses your BST 
+class can fulfill this condition. This is not possible that whenever we are going to 
+create a tree, there will be   (2d+1 – 1) data items for a tree of depth d. The reason is 
+that most of the time you do not have control over the data. Therefore this is too rigid 
+condition. So this is also not a practical solution.  
+ 
+AVL Tree 
+AVL tree has been named after two persons Adelson-Velskii and Landis. These two 
+had devised a technique to make the tree balanced. According to them, an AVL tree is 
+identical to a BST, barring the following possible differences: 
+ 
+ Height of the left and right subtrees may differ by at most 1. 
+ Height of an empty tree is defined to be (–1). 
+ 
+CS301 – Data Structures                                                                        Lecture No. 19 
+___________________________________________________________________ 
+Page 217 of 505 
+ 
+We can calculate the height of a subtree by counting its levels from the bottom. At 
+some node, we calculate the height of its left subtree and right subtree and get the 
+difference between them. Let’s understand this with the help of following fig. 
+ 
+ 
+ 
+ 
+This is an AVL tree. The root of the tree is 5. At next level, we have 2 and 8, followed 
+by 1, 4 and 7 at next level where 1, 4 are left and right subtrees of node 2 and 7 is the 
+left subtree of node 8. At the level three, we have 3. We have shown the levels in the 
+figure at the right side. The root is at level 0, followed by the levels 1, 2 and 3. Now 
+see the height of the left subtree of 5. It is 3. Similarly the height of the right subtree is 
+2. Now we have to calculate the difference of the height of left subtree and right 
+subtree of 5. The height of left subtree of 5 is 3 and height of right subtree of 5 is 2. 
+So the difference is 1. Similarly, we can have a tree in which right subtree is deeper 
+than left subtree. The condition in the AVL tree is that at any node the height of left 
+subtree can be one more or one less than the height of right subtree. These heights, of 
+course, can be equal. The difference of heights can not be more than 1. This 
+difference can be -1 if we subtract the height of left subtree from right subtree where 
+the height of left subtree is one less than the height of right subtree. Remember that 
+this condition is not at the root. It should satisfy at any level at any node. Let’s 
+analyze the height of left subtree and right subtree of node 2. This should be -1, 0 or 
+1. The height of left subtree of node 2 is 1 while that of right subtree of the node 2 is 
+2. Therefore the absolute difference between them is 1. Similarly at node 8, the height 
+of left subtree is 1 and right subtree does not exist so its height is zero. Therefore the 
+difference is 1. At leaves, the height is zero, as there is no left or right subtree. In the 
+above figure, the balanced condition is satisfactory at every level and node. Such trees 
+have a special structure. 
+ 
+Let’s see another example. Here is the diagram of the tree. 
+ 
+ 
+An AVL Tree 
+5 
+8 2 
+4 
+3 
+1 7 
+Level 
+0 
+1 
+2 
+3 
+CS301 – Data Structures                                                                        Lecture No. 19 
+___________________________________________________________________ 
+Page 218 of 505 
+ 
+ 
+ 
+ 
+The height of the left subtree of node 6 is three whereas the height of the right subtree 
+is one. Therefore the difference is 2. The balanced condition is not satisfactory. 
+Therefore, it is not an AVL tree.  
+ 
+Let’s give this condition a formal shape that will become a guiding principle for us 
+while creating a tree. We will try to satisfy this condition during the insertion of a 
+node in the tree or a deletion of a node from the tree. We will also see later how we 
+can enforce this condition satisfactorily on our tree. As a result, we will get a tree 
+whose structure will not be like a singly linked list.  
+ 
+The definition of height of a tree is: 
+ 
+ The height of a binary tree is the maximum level of its leaves (also called the 
+depth). 
+ 
+The height of a tree is the longest path from the root to the leaf. This can also be 
+calculated as the maximum level of the tree. If we have to calculate the height of 
+some node, we should start counting the levels from that node.  
+ 
+The balance of a node is defined as: 
+ 
+ The balance of a node in a binary tree is defined as the height of its left subtree 
+minus height of its right subtree. 
+ 
+Here, for example, is a balanced tree whose each node has an indicated balance of 1, 
+0, or –1. 
+ 
+ Not an AVL 
+6 
+8 1 
+4 
+3 
+1 
+5 
+Level 
+0 
+1 
+2 
+3 
+CS301 – Data Structures                                                                        Lecture No. 19 
+___________________________________________________________________ 
+Page 219 of 505 
+ 
+ 
+ 
+In this example, we have shown the balance of each node instead of the data item. In 
+the root node, there is the value -1. With this information, you know that the height of 
+the right subtree at this node is one greater than that of the left subtree. In the left 
+subtree of the root, we have node with value 1. You can understand from this example 
+that the height of the right subtree at this node is one less than the height of the left 
+subtree. In this tree, some nodes have balance -1, 0 or 1. You have been thinking that 
+we have to calculate the balance of each node. How can we do that? When we create a 
+tree, there will be a need of some information on the balance factor of each node. 
+With the help of this information, we will try to balance the tree. So after getting this 
+balance factor for each node, we will be able to create a balance tree even with the 
+sorted data. There are other cases, which we will discuss, in the next lecture. In short, 
+a balance tree with any kind of data facilitates the search process. 
+-1 
+0 1 
+0 
+0 
+0 
+0 
+-1 
+0 
+1 
+0 0 0 
+0 0 0 0 
+CS301 – Data Structures                                                                        Lecture No. 20 
+___________________________________________________________________ 
+Page 220 of 505 
+Data Structures

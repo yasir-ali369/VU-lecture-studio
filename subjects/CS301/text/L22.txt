@@ -1,0 +1,687 @@
+Lecture No. 22 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++    Chapter. 4 
+         4.4.2   
+Summary 
+• Cases of rotations 
+• Left-right double rotation to fix case 2 
+• Right-left double rotation to fix case 3 
+• C++ Code for avlInsert method 
+ 
+Cases of rotations 
+In the previous lecture, we discussed how to make insertions in the AVL tree. It was 
+seen that due to the insertion of a node, the tree has become unbalanced. Resultantly, 
+it was difficult to fix it with the single rotation. We have analyzed the insertion 
+method again and talked about the α node. The new node will be inserted at the left or 
+right subtree of the α’s left child or at the left or right subtree of the α’s right child. 
+Now the question arises whether the single rotation help us in balancing the tree or 
+not. If the new node is inserted in the left subtree of the α’s left child or in the right 
+subtree of α’s right child, the balance will be restored through single rotation. 
+However, if the new node goes inside the tree, the single rotation is not going to be 
+successful in balancing the tree. 
+ 
+We face four scenarios in this case. We said that in the case-1 and case-4, single 
+rotation is successful while in the case-2 and case-3 single rotation does not work. 
+Let’s see the tree in the diagram given below. 
+ 
+In the above tree, we have α node as k2, which has a left child as k1. Whereas X and Y 
+are its left and right children. The node k2 has a right child Z. Here the newly inserted 
+k1 
+k2 
+Z
+X 
+Level n 
+Level n-1 
+Level n-2 
+k1
+k2 
+Z
+X 
+α α
+new
+Y 
+new 
+Y 
+Single right rotation fails to fix case 2. 
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 241 of 505 
+node works as the left or right child of node Y. Due to this insertion, one level is 
+increased in the tree. We have applied single rotation on the link of k1 and k2. The 
+right side tree in the figure is the post-rotation tree. The node k1 is now at the top 
+while k2 comes down and node Y changes its position. Now if you see the levels of 
+the node, these are seen same. Have a look on the level of the α node i.e. k1 which 
+reflects that the difference between the left and right side levels is still 2. So the single 
+rotation does not work here.  
+ 
+Let’s see how we can fix that problem. A fresh look on the following diagram will 
+help us understand the problem. 
+ 
+ 
+ 
+Here k2 is the root node while k1 and Z are the right and left children respectively. 
+The new node is inserted under Y so we have shown Y in a big triangle. The new node 
+is inserted in the right subtree of k1, increasing its level by 1. Y is not empty as the 
+new node was inserted in it. If Y is empty, the new node will be inserted under k1. It 
+means that Y has a shape of a tree having a root and possibly left and right subtrees. 
+Now view the entire tree with four subtrees connected with 3 nodes. See the diagram 
+below. 
+ 
+k1 
+k2
+X 
+Y 
+Z 
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 242 of 505 
+ 
+We have expanded the Y and shown the root of Y as K2, B and C are its left and right 
+subtrees. We have also changed the notations of other nodes. Here, we have A, B, C 
+and D as subtrees and k1, k2 and k3 as the nodes. Let’s see where the new node is 
+inserted in this expanded tree and how can we restore its balance. Either tree B or C is 
+two levels deeper than D. But we are not sure which one is deeper. The value of new 
+node will be compared with the data in k2 that will decide that this new node should 
+be inserted in the right subtree or left subtree of the k2. If the value in the new node is 
+greater than k2, it will be inserted in the right subtree i.e. C. If the value in the new 
+node is smaller than k2, it will be inserted in the left subtree i.e. B. See the diagram 
+given below: 
+ 
+k1
+k3
+D
+A 
+B C 
+k2
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 243 of 505 
+ 
+ 
+ 
+We have seen the both possible locations of the new node in the above diagram. Let’s 
+see the difference of levels of the right and left subtrees of the k3. The difference of B 
+or C from D is 2. Therefore the expansion of either of B or C, due to the insertion of 
+the new node, will lead to a difference of 2. Therefore, it does not matter whether the 
+new node is inserted in B or C. In both of the cases, the difference becomes 2. Then 
+we try to balance the tree with the help of single rotation. Here the single rotation 
+does not work and the tree remains unbalanced. To re-balance it, k3 cannot be left as 
+the root. Now the question arises if k3 cannot become root, then which node will 
+become root? In the single rotation, k1 and k3 were involved. So either k3 or k1 will 
+come down. We have two options i.e. left rotation or right rotation. If we turn k1 into 
+a root, the tree will be still unbalanced. The only alternative is to place k2 as the new 
+root. So we have to make k2 as root to balance the tree. How can we do that? 
+ 
+If we make k2 the root, it forces k1 to be k2‘s left child and k3 to be its right child. 
+When we carry out these changes, the condition is followed by the inorder traversal. 
+Let’s see the above tree in the diagram. In that diagram, the k3 is the root and k1 is its 
+left child while k2 is the right child of k1. Here, we have A, B, C and D as subtrees. 
+You should know the inorder traversal of this tree. It will be A, k1, B, k2, C, k3 and D 
+where A, B, C and D means the complete inorder traversal of these subtrees. You 
+should memorize this tree traversal.  
+k3
+k1 
+A 
+new 
+1 
+2 
+New node inserted at either of the two spots
+B C
+k2
+D
+new’ 
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 244 of 505 
+ 
+Now we have to take k2 as the root of this tree and rearrange the subtrees A, B, C and 
+D. k1 will be the left child of k2 while k3 is going to be its right child. Finally if we 
+traverse this new tree, it will be the same as seen above. If it is not same, it will mean 
+that there is something wrong in the rotation. We have to find some other solution. 
+Now let’s see how we can rotate our tree so that we get the desired results.  
+ 
+Left-right double rotation to fix case 2 
+We have to perform a double rotation to achieve our desired results. Let’s see the 
+diagram below:  
+ 
+ 
+ 
+On the left side, we have the same tree with k3 as its root. We have also shown the 
+new nodes as new and new’ i.e. the new node will be attached to B or C. At first, we 
+will carry out the left rotation between k1 and k2. During the process of left rotation, 
+the root k1 comes down and k2 goes up. Afterwards, k1 will become the left child of 
+k2 and the left subtree of k2 i.e. B, will become the right subtree of k1. This is the 
+single rotation. You can see the new rotated tree in the above figure. It also shows that 
+the B has become the right child of the k1. Moreover, the new node is seen with the B. 
+Now perform the inorder traversal of this new rotated tree. It is A, k1, B, k2, C, k3 and 
+D. It is same as witnessed in case of the inorder traversal of original tree. With this 
+single rotation, the k2 has gone one step up while k1 has come down. Now k2 has 
+become the left child of k3. We are trying to make the k2 the root of this tree. Now 
+what rotation should we perform to achieve this?  
+ 
+Now we will perform right rotation to make the k2 the root of the tree. As a result, k1 
+and k2 have become its left and right children respectively. The new node can be 
+inserted with B or C. The new tree is shown in the figure below: 
+ 
+ 
+ 
+A 
+new 
+1 
+2 
+B C 
+D
+new’ 
+k3 
+k1 
+k2 
+A
+new
+B
+D 
+C
+new’ 
+k3 
+k2
+k1
+Rotate left
+Left-right double rotation to fix case 2.
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 245 of 505 
+ 
+ 
+Now let’s see the levels of new and new’. Of these, one is the new node. Here you can 
+see that the levels of new, new’ i.e. A and D are the same. The new tree is now a 
+balanced one. Let’s check the inorder traversal of this tree. It should be the same as 
+that of the original tree. The inorder traversal of new tree is A, k1, B, k2, C, k3 and D, 
+which is same as that of the original tree.  
+ 
+This is known as double rotation. In double rotation, we perform two single rotations. 
+As a result, the balance is restored and the AVL condition is again fulfilled. Now we 
+will see in which order, the double rotation is performed? We performed a left 
+rotation between k1 and k2 link, followed by a right rotation.  
+ 
+Right-left double rotation to fix case 3 
+In case, the node is inserted in left subtree of the right child, we encounter the same 
+situation as discussed above. But here, we will perform right rotation at first before 
+going for a left rotation. Let’s discuss this symmetric case and see how we can apply 
+double rotation here. First we perform the right rotation.  
+new 
+A
+new 
+B
+D
+C 
+new’ A 
+B 
+D
+C 
+new’ 
+k3 
+k2 
+k1 
+Rotate right k2
+k3 k1
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 246 of 505 
+ 
+Here k1 is the root of the tree while k3 is the right child of the k1. k2 is the inner child. 
+It is the Y tree expanded again here and the new node will be inserted in the k2’s right 
+subtree C or left subtree B. As we have to transform the k2 into the root of the tree, so 
+the right rotation between the link k2 and k3 will be carried out. As a result of this 
+rotation, k2 will come up and k3 will go down. The subtree B has gone up with the k2 
+while subtree C is now attached with the k3. To make the k2 root of the tree, we will 
+perform the left rotation between then k1 and k2. Let’s see this rotation in the figure 
+below: 
+ 
+ 
+ 
+In the above figure at the right side, we have the final shape of the tree. You can see 
+that k2 has become the root of the tree. k1 and k3 are its left and right children 
+respectively. While performing the inorder traversal, you will see that we have 
+preserved our inorder traversal.  
+ 
+We have started this activity while building an example tree. We inserted numbers in 
+it. When the balance factor becomes more than one, rotation is performed. During this 
+process, we came at a point when single rotation failed to balance the tree. Now there 
+is need to perform double rotation to balance the tree that is actually two single 
+rotations. Do not take double rotation as some complex function, it is simply two 
+single rotations in a special order. This order depends on the final position of the new 
+k1 
+k2 
+DA B C 
+k3 
+k1 
+k3 
+D
+A 
+B 
+C 
+k2 
+Rotate left
+k1 
+k3 
+D
+A 
+B C 
+k2 
+k1
+k3 
+D
+A 
+B 
+C 
+k2 
+Rotate right
+Right-left double rotation to fix case 3. 
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 247 of 505 
+node. Either the new node is inserted at the right subtree of the left child of α node or 
+at the left subtree of the right child of α node. In first case, we have to perform left-
+right rotation while in the second case, the right-left rotation will be carried out.  
+ 
+Let’s go back to our example and try to complete it. So far, we have 1, 2, 3, 4, 5, 6, 7 
+and 16 in the tree and inserted 15 which becomes the left child of the node 16. See the 
+figure below: 
+ 
+ 
+ 
+ 
+Here we have shown X, Y and Z in case of the double rotation. We have shown Y 
+expanded and 15 is inside it. Here we will perform the double rotation, beginning with 
+the right rotation first.  
+ 
+1 
+2 
+3 
+4 
+5 
+6 
+X 
+(null)
+Z 
+(null) Y
+15
+k1 
+k2 
+7 
+16
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 248 of 505 
+ 
+ 
+We have identified the k1, k2 and k3 nodes. This is the case where we have to perform 
+right-left double rotation. Here we want to promote k2 upwards. For this purpose, the 
+right rotation on the link of k2 and k3 i.e. 15 and 16 will be carried out. 
+ 
+ 
+ 
+ 
+The node 15 now comes up while node 16 has gone down. We have to promote k2 to 
+the top and k3 and k1 will become its right and left children respectively. Now we will 
+1 
+2 
+3 
+4 
+5 
+6 
+7 
+16
+15
+k1
+k3 
+k2Rotate left
+1 
+2 
+3 
+4 
+5 
+6 
+7 
+16
+15
+k1
+k3
+k2
+Rotate right 
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 249 of 505 
+perform left rotation on the link of k1 and k2 i.e. 7 and 15. With this left rotation, 15 
+goes up and 7 and 16 become its left and right children respectively.  
+ 
+ 
+ 
+ 
+Here we have to check two things. At first, the tree is balanced or not i.e. the AVL 
+condition is fulfilled or not. Secondly we will confirm that the inorder traversal is 
+preserved or not. The inorder traversal should be the same as that of the inorder 
+traversal of original tree. Let’s check these two conditions. The depth of the left 
+subtree of node 4 is 2 while the depth of the right subtree of node 4 is three. 
+Therefore, the difference of the levels at node 4 is one. So the AVL condition is 
+fulfilled at node 4. At node 6, we have one level on it left side while at the right side 
+of node 6, there are two levels. As the difference of levels is one, therefore node 6 is 
+also balanced according to the AVL condition. Similarly other nodes are also 
+fulfilling the AVL condition. If you see the figure above, it is clear that the tree is 
+balanced.  
+ 
+We are doing all this to avoid the link list structure. Whenever we perform rotation on 
+the tree, it becomes clear from the figure that it is balanced. If the tree is balanced, in 
+case of searching, we will not have to go very deep in the tree. After going through 
+the mathematical analysis, you will see that in the worst case scenario, the height of 
+the tree is 1.44 log2 n. This means that the searching in AVL is logarithmic. Therefore 
+if there are ten million nodes in an AVL tree, its levels will be roughly as log2(10 
+million) which is very few. So the traversal in an AVL tree is very simple.  
+ 
+Let’s insert some more nodes in our example tree. We will perform single and double 
+rotations, needed to make the tree balanced. The next number to be inserted is 14. The 
+position of node 14, according to the inorder traversal, is the right child of 7. Let’s see 
+this in the diagram as: 
+ 
+ 
+1 
+2 
+3 
+4 
+5 
+6 
+16
+k3
+15
+k2
+7 
+k1
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 250 of 505 
+ 
+ 
+ 
+The new node 14 is inserted as the right child of 7 that is the inner subtree of 15. Here 
+we have to perform double rotation again. We have identified the k1, k2 and k3. k2 
+has to become the root of this subtree. The nodes k1 and k3 will come down with their 
+subtrees while k2 is going to become the root of this subtree. After the right rotation 
+the tree will be as: 
+ 
+ 
+ 
+1 
+2 
+3 
+4 
+5 
+6 
+16 
+k3
+15
+k2
+7 
+k1
+14
+Rotate left 
+1 
+2 
+3 
+4 
+5 
+6 
+16
+k3
+15
+k2
+7 
+k1
+14
+Rotate right
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 251 of 505 
+With the right rotation, k2 has come one step up while k3 has been turned into the 
+right child of k2 but k1 is still up. Now we will perform a left rotation on the link of 
+k1 and k2 to make the k2 root of this subtree. Now think that after this rotation and 
+rearrangement of node what will be the shape of the tree.  
+ 
+After the double rotation, the final shape of the tree will be as: 
+ 
+ 
+ 
+ 
+ 
+ 
+k2 has become the root of the subtree. k1 has attained the role of the left child of k2 
+and k3 has become the right child of the k2. The other nodes 5, 14 and 16 have been 
+rearranged according to the inorder traversal. The node 7 has come up where as node 
+6 and 15 have become its left and right child. Now just by viewing the above figure, it 
+is clear that the tree is balanced according to the AVL condition. Also if we find out 
+its inorder traversal, it should be the same as the inorder traversal of original tree. The 
+inorder traversal of the above tree is 1, 2, 3, 4, 5, 6, 7, 14, 15, and 16. This is in sorted 
+order so with the rotations the inorder traversal is preserved.  
+ 
+Let’s insert some more numbers in our tree. The next number to be inserted is 13.  
+ 
+1 
+2 
+3 
+4 
+5 16
+k3
+15
+k2
+7 
+6 
+k1
+14
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 252 of 505 
+ 
+We have to perform single rotation here and rearrange the tree. It will look like as: 
+ 
+ 
+The node 7 has become the root of the tree. The nodes 4, 2, 1, 3, 6, 5 have gone to its 
+left side while the nodes 15, 14, 13, 16 are on its right side. Now try to memorize the 
+tree which we build with these sorted numbers. If you remember that it looks like a 
+link list. The root of that tree was 1. After that we have its right child as 2, the right 
+child of 2 as 3, then its right child 4 and so on up to 16. The shape of that tree looks 
+exactly like a linked list. Compare that with this tree. This tree is a balanced one. Now 
+if we have to traverse this tree for search purposes, we have to go at the most three 
+levels.  
+ 
+Now you must be clear why we need to balance the trees especially if we have to use 
+the balanced search trees. While dealing with this AVL condition, it does not matter 
+1 
+2 
+3 
+4 
+5 
+16
+15 
+7 
+6 14
+13
+13
+1 
+2 
+3 
+4 
+5 16
+15
+7 
+6 
+14
+Rotate left
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 253 of 505 
+whether the data, provided to a programmer is sorted or unsorted. The data may be 
+sorted in ascending order or descending order. It may contain alphabets or names in 
+any order. We will keep our tree balanced during the insertion and tree will be 
+balanced at each point. Our tree will not be balanced in the end, it will be balanced 
+with each insertion. It will not be completely balanced. At the maximum, if we pick 
+any node, the difference in the levels of its right subtree and left subtree will not be 
+more than 1.  
+ 
+Now if we have 9 or 10 nodes in the tree and take log of this, it will be near 3. 
+Therefore our tree has three levels after that there are its leaf nodes. Please keep this 
+in mind that originally we have thought BST as an abstract data type. We have 
+defined operations on it like insert, remove and the major method was find. The find 
+method takes a data item and searches the tree. It will also show that this data item 
+exists or not in the tree. We also right findMin and findMax methods. In case of a 
+BST, we can find the minimum and maximum value in it. The minimum will be the 
+left most node of the tree while the right most node of BST will give the maximum 
+value. You can confirm it by applying this on the above tree.  
+ 
+C++ Code for avlInsert method  
+Now let’s see the C++ code of avlinsert method. Now we have to include this 
+balancing procedure in the insert method. We have already written this insert method 
+which takes some value and adds a node in the tree. That procedure does not perform 
+balancing. Now we will include this balancing feature in our insert method so that the 
+newly created tree fulfills the AVL condition.  
+ 
+Here is the code of the function. 
+ 
+/* This is the function used to insert nodes satisfying the AVL condition.*/ 
+ 
+TreeNode<int>*   avlInsert(TreeNode<int>* root, int info) 
+{ 
+    if( info < root->getInfo() ){ 
+        root->setLeft(avlInsert(root->getLeft(), info)); 
+        int htdiff = height(root->getLeft()) – height(root->getRight()); 
+        if( htdiff == 2 ) 
+            if( info < root->getLeft()->getInfo() ) // outside insertion case 
+              root = singleRightRotation( root ); 
+            else  // inside insertion case 
+              root = doubleLeftRightRotation( root ); 
+   } 
+   else if(info > root->getInfo() ) { 
+        root->setRight(avlInsert(root->getRight(),info)); 
+        int htdiff = height(root->getRight()) – height(root->getLeft()); 
+        if( htdiff == 2 ) 
+            if( info > root->getRight()->getInfo() ) 
+                root = singleLeftRotation( root );  
+            else  
+                root = doubleRightLeftRotation( root ); 
+    } 
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 254 of 505 
+    // else a node with info is already in the tree. In 
+   // case, reset the height of this root node. 
+    int ht = Max(height(root->getLeft()), height(root->getRight())); 
+    root->setHeight( ht + 1 ); // new height for root. 
+    return root; 
+} 
+ 
+ 
+We have named the function as avlInsert. The input arguments are root node and the 
+info is of the type int. In our example, we are having a tree of int data type. But of 
+course, we can have any other data type. The return type of avlInsert method is 
+TreeNode<int>*. This info will be inserted either in the right subtree or left subtree of 
+root. The first if statement is making this decision by comparing the value of info and 
+the value of root. If the new info value is less than the info value of root, the new node 
+will be inserted in the left subtree of root. In the next statement, we have a recursive 
+call as seen in the following statement. 
+ 
+ avlInsert(root->getLeft(), info) 
+ 
+Here we are calling avlInsert method again. We are passing it the first node of the left 
+subtree and the info value. We are trying to insert this info in the left subtree of root if 
+it does not already exist in it. In the same statement, we are setting the left of root as 
+the return of the avlInsert method. Why we are doing setLeft? As we know that this is 
+an AVL tree and the new data is going to be inserted in the left subtree of root. We 
+have to balance this tree after the insertion of the node. After insertion, left subtree 
+may be rearranged to balance the tree and its root can be changed. You have seen the 
+previous example in which node 1 was the root node in the start and in the end node 7 
+was its root node. During the process of creation of that tree, the root nodes have been 
+changing. After the return from the recursive call in our method, the left node may be 
+different than the one that was before insertion. The complete call is as: 
+ 
+  root->setLeft(avlInsert(root->getLeft(), info)); 
+ 
+ Here we are inserting the new node and also getting the root of the left subtree after 
+the insertion of the new node. If the root of the left subtree has been changed after the 
+insertion, we will update our tree by assigning this new left-node to the left of the 
+root.  
+ 
+Due to the insertion of the new node if we have rearranged the tree, then the balance 
+factor of the root node can be changed. So after this, we check the balance factor of 
+the node. We call a function height to get the height of left and right subtree of the 
+root. The height function takes a node as a parameter and calculates the height from 
+that node. It returns an integer. After getting the heights of left and right subtrees, we 
+take its difference as: 
+ 
+ int htdiff = height(root->getLeft()) – height(root->getRight()); 
+ 
+Now if the difference of the heights of left and right subtrees is greater than 1, we 
+have to rebalance the tree. We are trying to balance the tree during the insertion of 
+new node in the tree. If this difference is 2, we will perform single rotation or double 
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 255 of 505 
+rotation to balance the tree. We have to deal with one of the four cases as discussed 
+earlier. This rotation will be carried out with only one node where the balance factor 
+is 2. As a result, the tree will be balanced. We do not need to rotate each node to 
+balance the tree. This is characteristic of an AVL tree.  
+ 
+We have seen these rotations in the diagrams. Now we have to perform these ones in 
+the code. We have four cases. The new node is inserted in the left or right subtree of 
+the left child of α node or the new node is inserted in the left or right subtree of the 
+right child of α node. How can we identify this in the code? We will identify this with 
+the help of the info value of the new node.  
+ 
+We can check whether the difference (htdiff) is equal to 2 or not. We have if condition 
+that checks that the info is less than the value of left node of the current node (α 
+node). If this condition is true, it shows that it is the case of outside insertion. The 
+node will be inserted as the left-most child. We have to perform single rotation. If the 
+else part is executed, it means that this is the case of inside insertion. So we have to 
+perform double rotation. We are passing α node to the rotation function. When a 
+programmer performs these rotations, he gets another node that is assigned to root. 
+This is due to the fact that the root may change during the rotations.  
+ 
+We encounter this case when the new node is inserted in the left subtree of the root. 
+The new node can be inserted in the right subtree of the root. With respect to 
+symmetry, that code is also similar. You can easily understand that. In the code, we 
+have if-else condition that checks whether the info is greater than the value of root. 
+Therefore, it will be inserted in the right subtree. Here again, we made a recursive call 
+to avlInsert by passing it the first node of the right subtree of the root. When this 
+recursive call is completed, we may have to perform rotations. We set the right node 
+of the root as the node returned by the avlInsert. After this, we check the balance 
+factor. We calculate the difference as: 
+ 
+ int htdiff = height(root->getRight()) – height(root->getLeft()); 
+ 
+In the previous case, we have subtracted the height of right tree from left tree. Here 
+we have subtraction the height of left tree from the right tree. This is due to the fact 
+that we want to avoid the -ve value. But it does not matter whether we get the -ve 
+value. We can take its absolute value and test it. If the value of htdiff is 2 , we have to 
+identify the case. We check that the new node is to be inserted in the right subtree of 
+the right child of α node or in the left subtree of the right child of α node. If the info is 
+greater than the value of the right child of root, it is the case 4. Here we will restore 
+the balance of the tree by performing single rotation. If the else part is executed, we 
+have to perform the double rotation. These rotation routines will return the root of the 
+rearranged tree that will be set as a root.  
+ 
+In the end, we have the third case. This is the case when the info is equal to the root. It 
+means that the data is already in the tree. Here we will readjust the height if it is 
+needed. We will take the maximum height between the left and right subtree and set 
+this height plus one as the height of the root. We have added one to the height after 
+adding one node to the tree. In the end, we return the root. We have included the 
+balancing functionality in our tree and it will remain balanced.  
+ 
+CS301 – Data Structures                                                                        Lecture No. 22 
+___________________________________________________________________ 
+Page 256 of 505 
+We have not seen the code of rotation routines so far. The code of these methods is 
+also very simple. We have to move some of pointers. You can easily understand that 
+code. We will discuss this in the next lecture. Please see the code of single and double 
+rotation in the book and try to understand it. 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 257 of 505 
+Data Structures

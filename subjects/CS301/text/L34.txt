@@ -1,0 +1,354 @@
+Lecture No. 34 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++    Chapter. 8 
+         8.1, 8.2, 8.3 
+Summary 
+• Equivalence Relations 
+• Disjoint Sets 
+• Dynamic Equivalence Problem 
+ 
+ 
+Equivalence Relations  
+We will continue discussion on the abstract data structure, ‘disjointSets’ in this lecture 
+with special emphasis on the mathematical concept of Equivalence Relations. You are 
+aware of the rules and examples in this regard. Let’s discuss it further and define the 
+concept of Equivalence Relations. 
+ 
+‘A binary relation R over a set S is called an equivalence relation if it has following 
+properties’: 
+1. Reflexivity: for all element x ξ S, x R x 
+2. Symmetry: for all elements x and y, x R y if and only if y R x 
+3. Transitivity: for all elements x, y and z, if x R y and y R z then x R z 
+ 
+The relation “is related to” is an equivalence relation over the set of people. This is an 
+example of Equivalence Relations. Now let’s see how the relations among people 
+satisfy the conditions of Equivalence Relation. Consider the example of Haris, Saad 
+and Ahmed. Haris and Saad are related to each other as brother. Saad and Ahmed are 
+related to each other as cousin. Here Haris “is related to” Saad and Saad “is related 
+to” Ahmed. Let’s see whether this binary relation is Equivalence Relation or not. This 
+can be ascertained by applying the above mentioned three rules.  
+ 
+First rule is reflexive i.e. for all element x ξ S, x R x. Suppose that x is Haris so Haris 
+R Haris. This is true because everyone is related to each other. Second is Symmetry: 
+for all elements x and y, x R y if and only if y R x. Suppose that y is Saad. According 
+to the rule, Haris R Saad if and only if Saad R Haris. If two persons are related, the 
+relationship is symmetric i.e. if I am cousin of someone so is he. Therefore if Haris is 
+brother of Saad, then Saad is certainly the brother of Haris. The family relationship is 
+symmetric. This is not the symmetric in terms of respect but in terms of relationship. 
+The transitivity is: ‘for all elements x, y and z. If x R y and y R z, then x R z’. Suppose 
+x is Haris, y is Saad and z is Ahmed. If Haris “is related to” Saad, Saad “is related to” 
+Ahmed. We can deduce that Haris “is related to” Ahmed. This is also true in 
+relationships. If you are cousin of someone, the cousin of that person is also related to 
+you. He may not be your first cousin but is related to you.  
+ 
+CS301 – Data Structures                                                                        Lecture No. 34 
+___________________________________________________________________ 
+Page 387 of 505 
+Now we will see an example of binary relationship that is not based on equivalence 
+relationship. The ≤ relationship is not an equivalence relation. We will prove this by 
+applying the three rules. The first rule is reflexive. It is reflexive, since x ≤ x, as x is 
+not less than x but surely is equal to x. Let’s check the transitive condition. Since x ≤ y 
+and y ≤ z implies x ≤ z., it is also true. However it is not symmetric as x ≤ y does not 
+imply y ≤ x. Two rules are satisfied but symmetric rule does not. Therefore ≤ is not an 
+equivalence relation. 
+ 
+Let’s see another example of binary relationship that is also equivalence relation. This 
+is from the electric circuit domain. Electrical connectivity, where all connections are 
+by metal wires, is an equivalence relation. You can make the circuit diagram on the 
+paper including transistor, resistors and capacitors etc. These parts are connected to 
+each other with the metal wire. Now let’s apply the rules of equivalence relations on 
+it. It is clearly reflexive, since the component is connected to itself. In a circuit, a 
+transistor is connected to itself. It is symmetric due to the fact that if component a is 
+connected to component b, then b must be electrically connected to a. Suppose we 
+have two capacitors a and b. If capacitor a is connected to b, capacitor b is also 
+connected to a. It is also transitive. If component a is connected to component b and b 
+is connected to c, then a is connected to c. This is also true in electrical connectivity. 
+All the three rules of equivalence relations satisfy in this case. Therefore this is 
+equivalence relation.  
+ 
+Disjoint Sets 
+In the beginning of the lecture, it was told that equivalence relationship partitioned the 
+set. Suppose we have a set of elements and a relation which is also equivalence 
+relation. Let’s see what it does mathematically to the set. An equivalence relation R 
+over a set S can be viewed as a partitioning of S into disjoint sets. Here we have an 
+equivalence relationship which satisfies the three conditions. Keep in mind the 
+examples of family relationships or electrical circuits. Here the second point is that 
+each set of the partition is called an equivalence class of R (all elements that are 
+related).  
+ 
+Consider the diagram below. We have a set in the shape of an ellipse.  
+ 
+ 
+ 
+This set has been partitioned into multiple sets. All these parts are disjoint sets and 
+belong to an equivalence class.  
+ 
+Let’s discuss an example to understand it. Suppose there are many people around you. 
+How can we separate those who are related to each other in this gathering? We make 
+CS301 – Data Structures                                                                        Lecture No. 34 
+___________________________________________________________________ 
+Page 388 of 505 
+groups of people who are related to each other. The people in one group will say that 
+they are related to each other. Similarly we can have many groups. So every group 
+will say that they are related to each other with family relationship and there is no 
+group that is related to any other group. The people in the group will say that there is 
+not a single person in the other group who is related to them. There is a possibility 
+that a boy from one group marries to a girl from the other group. Now a relation has 
+been established between these two groups. The people in both groups are related to 
+each other due to this marriage and become a bigger family. With the marriages 
+people living in different families are grouped together. We will do operations like 
+this in case of disjoint sets by combining two sets. You must be aware of the union 
+and intersection operations in sets.  
+ 
+Every member of S appears in exactly one equivalence class. We have divided a set 
+into many disjoint sets. One member of the set can appear in only one equivalence 
+class. Keeping in mind the example of family relations, if a person belongs to a group 
+he cannot go to some other group. The second point is to decide if a R b. For this 
+purpose, we need only to check whether a and b are in the same equivalence class. 
+Consider the example of pixels. If a pixel p1 is in a region and want to know the 
+relation of pixel p2 with it, there is only the need to confirm that these two pixels are 
+in the same region. Lastly, this provides a strategy to solve the equivalence problem. 
+With the help of second point we can get help to solve the equivalence problem. So 
+far, we have not seen the disjoint sets and its data structure. 
+ 
+Dynamic Equivalence Problem 
+Let’s talk about the data structure. Suppose we have a set and converted into disjoint 
+sets. Now we have to decide if these disjoint sets hold equivalence relation or not. 
+Keep in mind the example of family relations in which we had divided the people into 
+groups depending upon their relations. Suppose we have to decide that two persons 
+belong to the same family or not. You have to make this decision at once. We have 
+given a set of people and know the binary relation between them i.e. a person is a 
+cousin of other, a person is brother of other etc. So the relation between two persons is 
+known to us. How we can take that decision? What is the data available to us? We 
+have people (with their names) and the binary relation among them. So we have 
+names and the pair of relations. Think that Haris and Ahmed are related to each other 
+or not i.e. they belong to the same family or not. How can we solve this? One way to 
+find out the relationship is given below.  
+ 
+If the relation is stored as a two-dimensional array of booleans, this can be done in 
+constant time. The problem is that the relation is usually not explicitly defined, but 
+shown in implicit terms. Suppose we are given 1000 names of persons and relations 
+among them. Here we are not talking about the friendship as it is not a family relation. 
+We are only talking about the family relations like son-father, brother-brother, cousin-
+cousin, brother-sister, etc. Can we deduce some more relations from these given 
+relations? Make a two dimensional array, write the names of persons as the columns 
+and rows headings. Suppose Haris is the name of first column and first row. Saad is 
+the name of 2nd col and 2nd row. Similarly Ahmed, Omar, Asim and Qasim are in the 
+3rd, 4th, 5th, and 6th columns and rows respectively. The names are arranged in the 
+same way in columns and rows.  
+ 
+CS301 – Data Structures                                                                        Lecture No. 34 
+___________________________________________________________________ 
+Page 389 of 505 
+Haaris 
+Saad 
+Ahmed 
+Omar 
+Asim 
+Qasim 
+S
+a
+a
+d 
+A
+h
+m
+e
+d 
+O
+m
+a 
+r 
+A
+s
+i
+m
+Q
+a
+s
+i
+m
+T 
+T 
+T 
+T 
+T 
+T 
+T 
+T 
+T 
+T 
+H 
+a 
+a 
+r 
+i 
+s 
+ 
+ 
+Now visit each cell of matrix. If two persons are related, store T(true) in the 
+corresponding column and row. As Haris and Saad are related to each other, so we 
+take the row of Haris and column of Saad and store T in that cell. Also take the row of 
+Saad and column of Ahmed and mark it with T. By now, we do not know that Haris 
+and Ahmed are related so the entry in this regard will be false. We cannot write 
+T(True) here as this relationship has not be stated explicitly. We can deduce that but 
+cannot write it in the matrix. Take all the pairs of relations and fill the matrix. As 
+Haris is related to Haris so we will write T in the Haris row and Haris column. 
+Similarly, the same can be done in the Saad row and Saad column and so on. This will 
+be square matrix as its rows and columns are equal. All of the diagonal entries are T 
+because a person is related to himself. This is a self relation. Can we find out that 
+Haris and Ahmed are related? We can find the answer of this question with the help of 
+two relations between Haris & Saad and Saad & Ahmed. Now we can write T in the 
+Haris row and Ahmed column. The problem is that this information was not given 
+initially but we deduced this from the given information. We have 1000 people so the 
+size of the matrix will be 1000 rows * 1000 columns. Suppose if we have 100,000 
+people, then the size of the array will be 100,000*100,000. If each entry requires one 
+byte then how much storage will be required to store the whole array? Suppose if we 
+have one million people, the size will be 10 to the power 14. Do we have as much 
+memory available in the computer? We have one solution but it is not efficient in 
+terms of memory. There is always need of efficient solution in terms of space and 
+time. For having a fast algorithm, we can compromise on the space. If we want to 
+conserve memory, a slow algorithm can be used. The algorithm we discussed is fast 
+but utilized too much space.  
+ 
+Let’s try to find out some more efficient solution of this problem. Consider another 
+example. Suppose the equivalence relation is defined over the five-element set {a1, 
+CS301 – Data Structures                                                                        Lecture No. 34 
+___________________________________________________________________ 
+Page 390 of 505 
+a2 
+a3
+a1
+a5
+a4
+a2, a3, a4, a5}. These elements can be the name of people, pixels, electrical 
+components etc. How many pairs we can have in this set? We have a pair a1-a1, a1-
+a2, a1-a3, a1-a4, a1-a5, a2-a2, a2-a3 etc. The pair a1-a2 and a2-a1 are equal due to 
+symmetric. We also find some self-pairs (i.e. a1-a1, a2-a2 etc). There are 25 pairs of 
+elements, each of which is related or not (30 pairs – 5 self-pairs = 25). These are the 
+total pairs and we may not have as much relations. What will be size of array with 
+five elements? The size will be 5*5 = 25. We are also given relations i.e. 
+ 
+• a1 R a2,  
+• a3 R a4, 
+• a5 R a1, 
+• a4 R a2, 
+ 
+We have five people in the example and their relation is given in four pairs. If two 
+persons are brothers, then cousin of one brother is also the cousin of other. We can 
+find out this information with the help of a matrix. We would like to be able to infer 
+this information quickly.  
+ 
+We made nodes of each element. These five nodes are as a1, a2, a3, a4, a5.  
+ 
+ 
+ 
+ 
+As a1 R a2, so we link the nodes a1 and a2. Similarly a3 R a4, these two nodes are 
+also linked. Following this pattern, it is established that a5 R a1 and a4 R a2. So we 
+connect these nodes too. It is clear from the figure that all of these nodes are related to 
+each other. If they are related to each other as cousin, then all of these five persons 
+belong to the same family. They need to be in the same set. They are not in disjoint 
+sets. Is a3 R a5? You can easily say yes. How you get this information? This relation 
+is not provided in the given four relations. With the above tree or graph we can tell 
+that a3 is related to a5. We can get the information of relationship between different 
+persons using these nodes and may not need the matrix.  
+ 
+We want to get the information soon after the availability of the input data. So the 
+data is processed immediately. The input is initially a collection of n sets, each with 
+one element. Suppose if we have 1000 people, then there will be need of 1000 sets 
+having only one person. Are these people related to each other? No, because every 
+person is in different set. This initial representation is that all relations (except 
+reflexive relations) are false. We have made 1000 sets for 1000 people, so only the 
+reflexive relation (every person is related to himself) is true. Now mathematically 
+speaking, each set has a different element so that Si ∩ Sj = Ø which makes the sets 
+CS301 – Data Structures                                                                        Lecture No. 34 
+___________________________________________________________________ 
+Page 391 of 505 
+disjoint. A person in one set has no relation with a person in another set, therefore 
+there intersection is null. Now here we have 1000 sets each containing only one 
+person. Only the reflexive relation is true and all the 1000 sets are disjoint. If we take 
+intersection of any two sets that will be null set i.e. there is no common member in 
+them.  
+ 
+Sometimes, we are given some binary relations and are asked to find out the 
+relationship between two persons. In other words, we are not given the details of 
+every pair of 1000 persons. The names of 1000 persons and around 50 relations are 
+provided. With the help of these 50 relations, we can find out more relations between 
+other persons. Such examples were seen above while find out the relationship with the 
+help of graph.  
+ 
+There are two permissible operations in these sets i.e. find and union. In the find 
+method, we are given one element (name of the person) and asked to find which set it 
+belongs to. Initially, we have 1000 sets and asked in which set person 99 is? We can 
+say that every person is in a separate set and person 99 is in set 99. When we get the 
+information of relationships between different persons, the process of joining the sets 
+together can be started. This is the union operation. When we apply union operation 
+on two sets, the members of both sets combined together and form a new set. In this 
+case, there will be no duplicate entry in the new sets as these were disjoint. The 
+definitions of find and union are:  
+ 
+ Find returns the name of the set (equivalence class) that contains a given 
+element, i.e., Si = find(a) 
+ Union merges two sets to create a new set Sk = Si U Sj. 
+ 
+We give an element to the find method and it returns the name of the set. The method 
+union groups the member of two sets into a new set. We will have these two 
+operations in the disjoint abstract data type. If we want to add the relation a R b, there 
+is need to see whether a and b are already related. Here a and b may be two persons 
+and a relation is given between them. First of all we will see that they are already 
+related or not. This is done by performing find on both a and b to check whether they 
+are in the same set or not. At first, we will send a to the find method and get the name 
+of its set before sending b to the find method. If the name of both sets is same, it 
+means that these two belong to the same set. If they are in the same set, there is a 
+relation between them. We did not get any useful information with this relation. Let’s 
+again take the example of the Haris and Saad. We know that Haris is the brother of 
+Saad, so they can be placed into a new set. Afterwards, we get the information that 
+Saad is the brother of Haris.   
+ 
+Now the question arises, if they are not in the same set, what should we do? We will 
+not waste this information and apply union which merges the two sets a and b into a 
+new set. This information will be helpful later on. We keep on building the database 
+with this information. Let’s take the example of pixels. Suppose we have two pixels 
+and are told that these two belong to the same region, have same color or these two 
+pixels belong to the liver in CT scan. We will keep these two pixels and put them in 
+one set. We can name that set as liver. We will use union operation to merge two sets. 
+The algorithm to do this is frequently known as Union/Find for this reason.  
+ 
+CS301 – Data Structures                                                                        Lecture No. 34 
+___________________________________________________________________ 
+Page 392 of 505 
+There are certain points to note here. We do not perform any operations comparing 
+the relative values of set elements. That means that we are not considering that one 
+person is older than the other, younger or one electrical component is bigger than 
+other etc. We merely require knowledge of their location, i.e., which set an element, 
+belongs to. 
+ 
+Let’s talk about the algorithm building process. We can assume that all elements are 
+numbered sequentially from 1 to n. Initially we have Si = {i} for i = 1 through n. We 
+can give numbers to persons like person1, person2 etc. Consider the example of jail. 
+In a jail, every prisoner is given a number. He is identified by a number, not by the 
+name. So you can say that persons in a cell of jail are related. We will use these 
+numbers to make our algorithm run faster. We can give numbers to every person, 
+every pixel, each electrical component etc. Under this scheme, the member of S10 is 
+number 10. That number 10 can be of a person, a pixel or an electrical component. 
+We are concerned only with number.  
+ 
+Secondly, the name of the set returned by find is fairly arbitrary. All that really 
+matters is that find(x) = find(y) if and only if x and y are in the same set. We will now 
+discuss a solution to the union/find problem that for any sequence of at most m finds 
+and up to n-1 unions will require time proportional to (m + n). We are only storing 
+numbers in the sets and not keeping any other relevant information about the 
+elements. Similarly we are using numbers for the names of the sets. Therefore we may 
+want that the method find just returns the number of the set i.e. the person 10 belongs 
+to which set number. The answer may be that the person 10 belongs to set number 10. 
+Similarly the set number of person 99 may be set 99. So if the set numbers of two 
+persons is not equal, we can decide that these two persons do not belong to the same 
+set. With the help of this scheme, we will develop our algorithm that will run very 
+fast. In the next lecture, we will discuss this algorithm and the data structure in detail. 
+CS301 – Data Structures                                                                        Lecture No. 35 
+___________________________________________________________________ 
+Page 393 of 505 
+Data Structures

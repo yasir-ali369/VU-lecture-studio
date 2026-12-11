@@ -1,0 +1,559 @@
+Lecture No. 08 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++        Chapter. 3   
+           
+   3.3.3  
+ 
+ 
+Summary 
+ 
+• Conversion from infix to postfix 
+• C++ Templates 
+• Implementation of Stack 
+• Function Call Stack 
+ 
+ 
+ 
+Conversion from infix to postfix 
+ 
+In the previous lecture, we discussed the way to convert an infix notation into a 
+postfix notation. During the process of conversion, we saw that there may be need of 
+parenthesis in the infix especially at the times when we want to give a higher 
+precedence to an operator of lower precedence. For example, if there is a + operator 
+and * operator in an expression and a programmer wants the execution of addition 
+before the multiplication. To achieve this object, it is necessary to put parentheses 
+around the operands of + operator. Suppose, there is the expression A + B * C in 
+which we want to give the precedence to the + operator over * operator. This 
+expression will be written as (A + B) * C. Now we are going to discuss the conversion 
+of infix expression that includes parentheses to the postfix expression. We have 
+defined the return values for opening ‘(‘and closing ‘)’ parentheses in the precedence 
+function. Let’s try to understand this process with the help of an example of 
+converting the infix expression (A + B) * C into a postfix expression. We will see 
+how our algorithm, discussed earlier, converts this infix expression into a postfix 
+expression. To carry out the process of conversion we have three columns symbol, 
+postfix and stack. The column symbol has the input symbols from the expression. The 
+postfix column has the postfix string (expression) after each step and the stack is used 
+to put the operators on it. The whole process of converting the infix notation into a 
+postfix is given in the following table. This process of conversion is completed in 
+eight steps. Each of the rows of the table depicts one step.  
+ 
+ 
+Step No. Symbol Postfix Stack 
+1 (  ( 
+2 A A ( 
+CS301 – Data Structures                                                                        Lecture No. 08 
+___________________________________________________________________ 
+Page 72 of 505 
+3 + A (+ 
+4 B AB (+ 
+5 ) AB+  
+6 * AB+ * 
+7 C AB+C * 
+8  AB+C*  
+ 
+First of all, there is the input symbol ‘(‘(i.e. opening parenthesis). As this is not an 
+operand, it may be put on the stack. The next input symbol is ‘A’. Being an operand it 
+goes to the postfix string and the stack remains unchanged. Then there is + operator of 
+binary type. Moreover, there is one operand in the postfix string. We push this + 
+operator on the stack and it has to wait for its second operand. Now in the input 
+symbol, there is an operand ‘B’. We put his operand in the postfix string. Then after 
+this, there is the closing parenthesis ‘)’ in the input symbol. We know that the 
+presence of a closing parenthesis in the input means that an expression (within the 
+parentheses) has been completed. All of its operands and operators are present with in 
+the parentheses. As studied in the algorithm, we discard a closing parenthesis when it 
+comes in the input. Then the operators from the stack are popped up and put in the 
+postfix string. We also pop the opening parenthesis and discard it as we have no need 
+of opening as well as closing parenthesis in the postfix notation of an expression. This 
+process is carried out in the 5th row of the table. The + operator is put in the postfix 
+string. We also discard the opening parenthesis, as it is not needed in the postfix. 
+Now the next input symbol is *. We put this operator on the stack. There is one 
+operand for the * operator i.e. AB+. The * operator being a binary operator, has to 
+wait for the second operand. ‘C’ is the Next input symbol that is an operand. We put it 
+in the postfix string. After this, the input string (expression) ends so we come out of 
+the loop. We check if there is any thing on the stack now? There is * operator in the 
+stack. We pop the operator and put it into the postfix string. This way, we get the 
+postfix form of the given infix expression that becomes AB+C*. In this postfix 
+expression, the + operator is before the * operator. So addition operation is done 
+before the multiplication. This is mainly due to the fact that in the infix expression, 
+we have put parentheses to give + operator the precedence higher than the * operator. 
+Note that there are no parentheses in the postfix form of the given infix expression.  
+ 
+Now we apply the evaluation algorithm on this postfix expression (i.e. AB+C*). The 
+two operands A and B, will go to the stack. Then operator + will pop these operands 
+from the stack, will add them and push the result back on the stack. This result 
+becomes an operand. Next ‘C’ will go to the stack and after this * operator will pop 
+these two operands (result of addition and C). Their multiplication will lead to the 
+final result. The postfix notation is simple to evaluate as compared to the infix one. In 
+postfix, we need not to worry about what operation will be carried first. The operators 
+in this notation are in the order of evaluation. However, in the infix notation, we have 
+to force the precedence according to our requirement by putting parentheses in the 
+expression. With the help of a stack data structure, we can do the conversion and 
+evaluation of expressions easily.  
+ 
+C++ Templates 
+We can use C++ templates for stack and other data structures. We have seen that stack 
+is used to store the operands while evaluating an expression. These operands may be 
+CS301 – Data Structures                                                                        Lecture No. 08 
+___________________________________________________________________ 
+Page 73 of 505 
+integers, floating points and even variables. We push and pop the operands to and 
+from the stack. In the conversion of an expression, a programmer uses the stack for 
+storing the operators like +, *, -, and / etc which are single characters. In both cases, 
+the functionality is the same. We push and pop things on and from the stack. At times, 
+we check if the stack is empty or not. Thus identical methods are employed while 
+using stack in evaluating and converting the expressions. However, there may be a 
+difference in the type of the elements (data) used in these cases. We may define a 
+stack, which can store different types of data but for the time being we are restricting 
+ourselves to the stack that can store elements of only one type. In C++ programming, 
+we will have to create two classes FloatStack and CharStack for operands and 
+operators respectively. These classes of stack have the same implementation. Thus, 
+we write the same code twice only with the difference of data type. Is there any 
+method to write the code for the stack once and then use it for different types of data? 
+This means is there any way that we can make a stack for storing integers, floating 
+points, characters or even objects with the same code written once. The language C++ 
+provides us the facility of writing templates. A template can be understood with the 
+example of a factory that bakes biscuits. The factory may use flour, corn or starch as 
+ingredients of the product. But the process of baking biscuits is the same whatever 
+ingredients it uses. There is no difference in the machinery for producing biscuits with 
+different ingredients. So we call the factory as the template for the biscuits. Similarly 
+in C++ language, a template is a function or class that is written with a generic data 
+type. When a programmer uses this function or class, the generic data type is replaced 
+with the data type, needed to be used in the template function or in the template class. 
+We only give the data type of our choice while calling a template function or creating 
+an object of the template class. The compiler automatically creates a version of that 
+function or class with that specified data type. Thus if we write a template class for 
+stack, then later on we can use it for creating a stack for integers, floating points or 
+characters etc. So instead of writing code for different stacks of different data types, 
+we write one code as a template and reuse it for creating different stacks.  We declare 
+the template class in a separate file in addition to the main program file. This file can 
+be used in our program by including it in that file. Following is the code of the 
+template class for stack. This is written in the file Stack.h. 
+template <class T> 
+class Stack  
+{ 
+   public: 
+      Stack(); 
+      int empty(void);  // 1=true, 0=false  
+int push(T &);   // 1=successful,0=stack overflow 
+T pop(void); 
+      T peek(void); 
+      ~Stack(); 
+private: 
+int top; 
+T* nodes; 
+};  
+In the above code the line  
+ 
+ template <class T> 
+ 
+CS301 – Data Structures                                                                        Lecture No. 08 
+___________________________________________________________________ 
+Page 74 of 505 
+shows that we are going to write a template. Here T is a variable name for generic 
+data type. We can use any other name but generally T is used (T evolves from 
+template). A data type will replace this T whenever template is used in a program.  
+Then we declare member functions of the class. To begin with, there is a constructor 
+of the class with the same name as that of the class i.e. Stack. It is followed by the 
+empty () function and then function push that is declared as follows 
+ 
+   int push(T &) ; 
+ 
+We have been using the data (element) type int or some other data type in the push() 
+function. Now there is T written as the data type in the push() function. This means 
+that the function takes an argument of type T, here T is a generic data type and we will 
+use a proper data type while calling this function in our program. This data type will 
+replace T.  There are also pop and peek functions that take no arguments but return the 
+value which is of type T. The peek function is similar to the top function that returns 
+(shows) the element from the top but does not remove it from the stack.  
+In the private section of the class, there are two variables. The variable top is used to 
+point to the top of the stack. The pointer nodes is used to point to nodes of type T. We 
+allocate dynamic memory using this nodes pointer.  
+In the definition of this whole class, T is a substitution parameter. While using the 
+stack class in the program, we will replace this T with a proper data type.  
+ 
+Implementation  
+ 
+Now we will see how to implement this stack class in our program. Following is the 
+code of the program. We save this code in the file named Stack.cpp. 
+ 
+#include <iostream.h> 
+#include <stdlib.h> 
+#include "Stack.h" 
+#define MAXSTACKSIZE 50 
+ 
+template <class T> 
+Stack<T>::Stack() 
+{ 
+  top = -1; 
+     nodes = new T[MAXSTACKSIZE]; 
+} 
+ 
+template <class T> 
+Stack<T>::~Stack() 
+{ 
+ delete nodes; 
+} 
+ 
+template <class T> 
+int Stack<T>::empty(void) 
+{ 
+ if( top < 0 ) return 1; 
+CS301 – Data Structures                                                                        Lecture No. 08 
+___________________________________________________________________ 
+Page 75 of 505 
+     return 0; 
+} 
+template <class T> 
+int Stack<T>::push(T& x) 
+{ 
+     if( top < MAXSTACKSIZE )  
+ { 
+         nodes[++top] = x; 
+         return 1; 
+ } 
+     cout << "stack overflow in push.\n"; 
+     return 0; 
+} 
+template <class T> 
+T Stack<T>::pop(void) 
+{ 
+ T x; 
+     if( !empty() )  
+ { 
+         x = nodes[top--]; 
+         return x; 
+     } 
+     cout << "stack underflow in pop.\n"; 
+     return x; 
+} 
+ 
+In this code, we include different files in which one is Stack.h , written earlier to 
+declare the template class Stack. We have defined a constant size of the stack to 50 by 
+writing the line 
+ 
+   #define MAXSTACKSIZE 50 
+ 
+Next is the definition of the constructor. Here before the signature of the constructor 
+function, we have written 
+ 
+   template <class T> 
+   Stack<T> :: Stack() ; 
+ 
+This means that we are writing a template function that uses T wherever a data type is 
+written. As we have declared the Stack class as a template class, <T> will be written 
+with the class name before the access specifier (i.e. ::) while defining a method of the 
+class. Then there is the implementation of the constructor in which we assign the 
+value –1 to top and allocate memory by using the new operator for stack of size 
+MAXSTACKSIZE of type T and put its starting address in the pointer nodes. It is 
+pertinent to note that we create an array of type T (i.e. a generic type).  
+Similarly we define the destructor ~Stack, which frees the memory by deleting the 
+nodes. Then there are the different methods of the stack i.e. empty(), push(), and 
+pop(). We define all the methods in the same way as done in case of the constructor. It 
+means that while writing template <class T> at the start, we use T wherever a data 
+type can be used. The function empty() returns a Boolean parameter. It returns 1 that 
+CS301 – Data Structures                                                                        Lecture No. 08 
+___________________________________________________________________ 
+Page 76 of 505 
+means TRUE if the stack is empty i.e. if top is less than 0. Otherwise it returns zero 
+i.e. FALSE if the stack is not empty.  
+We define the push function as under 
+    
+ int Stack<T>::push(T& x) 
+ { 
+      if( top < MAXSTACKSIZE ) 
+  { 
+          nodes[++top] = x; 
+          return 1; 
+      } 
+      cout << "stack overflow in push.\n"; 
+      return 0; 
+ } 
+ 
+This function takes an argument x by reference. It checks whether there is space in the 
+stack by checking the value of the top. If top is less than the MAXSTACKSIZE, it 
+means there is space available in the stack. Then it puts the element x on the stack and 
+returns 1, indicating that push operation has succeeded. Otherwise, it displays a 
+message of stack overflow and returns zero which indicates that the element was not 
+put on the stack.  
+Next comes the pop method. Here we see that the value returned by this method is of 
+type T. In the body of the function, we define a local variable of type T and check if 
+the stack is empty. If it is not empty, we pop the value from the top in variable x and 
+return it. 
+Now let’s see the use of this template stack. Here we write the main program in a 
+separate file including the stack.cpp (we have written before shortly) to use the stack. 
+Following is the program written in the file main.cpp. This program demonstrates the 
+implementation of the stack.  
+ 
+#include "Stack.cpp" 
+int main(int argc, char *argv[])  
+{ 
+   Stack<int> intstack; 
+   Stack<char> charstack; 
+   int x=10, y=20; 
+   char c='C', d='D'; 
+   
+   intstack.push(x);   intstack.push(y); 
+   cout << "intstack: " << intstack.pop() << ", " << intstack.pop() << "\n"; 
+   charstack.push(c); charstack.push(d); 
+   cout << "charstack: " << charstack.pop() << ", " << charstack.pop() << "\n"; 
+} 
+ 
+In the above code, consider the line   
+  Stack <int> intstack ; 
+This line means that while creating an object intstack of Stack, the generic data type T 
+should be replaced by the type int, In other words, it will be a stack for integers. The 
+compiler will replace T with int wherever it exists in the code, providing a version of 
+code with data type int. The compiler does this automatically.  
+CS301 – Data Structures                                                                        Lecture No. 08 
+___________________________________________________________________ 
+Page 77 of 505 
+Similarly the next line  
+   
+  Stack <char> charstack ; 
+ 
+creates an object of Stack that has name charstack and  replaces the type T with char. 
+It shows that it will be a stack of characters. Here T is replaced with char and a 
+version of code is provided by the compiler, used for the char data type. Thus we 
+create two objects of two types (i.e. int and char) of Stack by using the same code of 
+the template class.  
+To demonstrate the implementation of Stack, we declare two variables of type int and 
+two of type char. Then we push and pop these variables on and from the proper stack. 
+We push the int values on the intstack (which we have created for int data type). The 
+values of type other than int on the stack intstack can not be pushed as we have 
+created it to store the int data type. And then we poop these values from the stack and 
+show on the screen.  Similarly we push the char values on the charstack (a stack to 
+store char values) before displaying these values on the screen with the help of the 
+pop method to get these values from the stack.  
+Now we have the three files of our code i.e. stack.h, stack.cpp and main.cpp. Having 
+these files in the same directory, we compile the main file (main.cpp) and execute it. 
+Following is the output of the above program.  
+ 
+intstack: 10, 20 
+charstack: C, D 
+ 
+In the above example, we create two objects of Stack to use for two different data 
+types. The compiler automatically provides us two versions of the template code, one 
+for int and the other for char using the same code, written as template. So it is only 
+due to the use of the template utility, provided by the C++ language only. No other 
+language including C provides this utility of templates. If we write this program in C, 
+the code of the functions of Stack has to be written repeatedly for each data type. 
+Similarly, we will have to write different versions for using different data types. But 
+in templates, a programmer writes the code once and the compiler automatically 
+produces the version of the code with the needed data type. We have implemented the 
+stack by using array. It can also be implemented with the linked list. The use of array 
+or linked list does not matter here. The implementation of the stack remains the same. 
+The templates are so important that C++ provides a library in which a large number of 
+common use functions are provided as templates. This library is a part of the official 
+standard of C++. It is called STL i.e. Standard Template Library. As a library, it is a 
+tested code base. We can use these templates and implement different concepts for 
+our own data types. STL is an important code, pre-developed for us. It is available as 
+a library. Different data structures like stack, queue etc is also there in STL. We can 
+write programs by using them. But here in this course, our goal is to know what the 
+data structures are, what is functioning and how can they be written? So we are 
+writing and discussing the stack templates. You can use data structures from STL in 
+the programming courses or in the professional life. You need not to write the stack or 
+queue from the scratch you can simply use them in your programs from STL. 
+ 
+Function Call Stack   
+ 
+Let’s talk about another example of the stack. We know the functionality of the 
+CS301 – Data Structures                                                                        Lecture No. 08 
+___________________________________________________________________ 
+Page 78 of 505 
+function calls. Whenever a programmer calls a function, he or she passes some 
+arguments or parameters to the function. The function does work on these arguments 
+and returns a value to the calling function or program. This value is known as the 
+return value of the function. We declare some variables inside the function which are 
+local variables of the function. These variables are demolished when the execution of 
+the function ends. If there are variables in the function that need to be preserved, we 
+have to take care of them. For this purpose, we use global variables or return a pointer 
+to that variable. Now let’s see how a stack is used in function calls.  
+We are using devC++ compiler that actually uses GCC (glue compiler), a public 
+domain compiler. Whenever we call a function, the compiler makes a stack that it 
+uses to fulfill this function call. The compiler puts the entries on the stack in the way 
+that first of all i.e. on the top (i.e. first entry in the stack) is the return address of the 
+function where the control will go back after executing the function. After it, the next 
+entries on the stack are the arguments of the function. The compiler pushes the last 
+argument of the call list on the stack. Thus the last argument of the call list goes to the 
+bottom of the stack after the return address. This is followed by the second last 
+argument of the call list to be pushed on the stack. In this way, the first argument of 
+the call list becomes the first element on the stack. This is shown in the following 
+figure. 
+ 
+ 
+ last argument 
+ ……… 
+ ……… 
+ second argument 
+ first argument 
+top ------> return address 
+ 
+ 
+In the calling function, after the execution of the function called, the program 
+continues its execution form the next line after the function call. The control comes 
+back here because when the execution of the function ends the compiler pops the 
+address from the stack which it has pushed when the function call was made. Thus the 
+control goes at that point in the program and the execution continues in the calling 
+function or program.  
+Consider the following code of a function that takes two integer arguments a, b and 
+returns the average of these numbers.  
+ 
+    int i_avg (int a, int b)  
+     {  
+        return (a + b) / 2;  
+     }  
+ 
+To understand the use of stack, look at the assembly language code of the above 
+function that is written as under. 
+ 
+   globl _i_avg  
+   _i_avg:  
+        movl 4(%esp), %eax  
+        addl 8(%esp), %eax   # Add the args  
+CS301 – Data Structures                                                                        Lecture No. 08 
+___________________________________________________________________ 
+Page 79 of 505 
+    sarl $1, %eax   # Divide by 2  
+       ret     # Return value is in %eax  
+ 
+The first statement is globl_i_avg which shows that it’s a global function that can be 
+called by other functions or programs. After it, there is a label, written as  _i_avg:  
+The next statement is movl 4(%esp), %eax. Here in this statement, there is the use of 
+stack. Here esp is a register in assembly language that is now a stack pointer for us 
+(i.e. top). The movl (move long) takes offset 4 from top (4 is number of bytes, we use 
+4 bytes as in C++ an integer is of 4 bytes.) that means after 4 bytes from the top in the 
+stack it gets the value and put it in the eax register. We know that the compiler pushes 
+the arguments of the function in reverse order on the stack. And pushes return address 
+at the end. Thus the order of stack will be that on the top will be the return address 
+and immediately after it will be the first argument. Here in the assembly code 
+generated by the compiler, the compiler pops first argument from offset 4 and puts it 
+in eax register. The next statement is  
+ 
+   addl 8(%esp), %eax 
+ 
+The addl takes offset 8 from the stack pointer that is second argument and adds it to 
+eax. Thus in the previous two statements, the compiler got the first argument i.e. a 
+from the stack and the second argument b from the stack, added them before putting 
+the result in eax. The next statement   
+ 
+   sarl $1, %eax   
+ 
+is the division statement of assembly language. This statement divides the value in 
+eax by 2 and thus eax has the resultant value. The last statement i.e. ret, returns the 
+value on the top of the stack to the caller function.  
+So we have seen the use of stack in the execution of a function and how the 
+arguments are passed to the function, how the functions return its return value and 
+finally how the control goes back to the caller function .All this process is executed by 
+using a stack. All the things about the functionality of the function calls are necessary 
+to understand as these will be needed while going to write our own compilers. We 
+will read this in the compilers course. The whole process we have discussed about the 
+use of stack in function calling is known as run time environment.  
+Different data structures are also used in run time environment of the computer. We 
+know that an executable program while in run, is loaded in the memory and becomes 
+a process. This process is given a block of memory which it uses during its execution. 
+Even the operating system, in which we are working, itself takes memory. Suppose 
+we are running many programs simultaneously, which for example include browser, 
+MS Word, Excel and dev-C++. We can also run programs written by us. Every 
+program which we run takes a block of memory and becomes a process. The 
+following figure shows a part of memory in which different programs occupy a block 
+of memory for their execution. 
+ 
+ 
+ 
+ 
+ 
+ 
+CS301 – Data Structures                                                                        Lecture No. 08 
+___________________________________________________________________ 
+Page 80 of 505 
+                       
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+We can also see the details of all the programs running at a specific time. If we press 
+the key combination Ctrl-Alt-Del, there appears a window task manager on the 
+screen. Following is the figure of the task manager. In the figure, there are many 
+columns i.e. PID (process ID), CPU, CPU time, Memory usage, page faults, I/O 
+Reads, I/O Writes, I/O Read Bytes. These all things we will read in the course of 
+Operating Systems in detail. 
+ 
+ 
+ 
+Here the thing of our interest is the first, second and fifth column. These columns are 
+Process 1 
+(browser) 
+Process 3 
+(Word) 
+Process 4  
+(Excel) 
+Process 2  
+(Dev-C++) 
+Windows Os 
+CS301 – Data Structures                                                                        Lecture No. 08 
+___________________________________________________________________ 
+Page 81 of 505 
+Image Name, PID and Mem Usage (i.e. memory usage). Now look at the row where 
+explorer.exe is written in the first column. The process ID (PID) of it is 888 and 
+memory usage is 4696K. This means that the process size of explorer.exe in the 
+memory is 4696 Kilo Bytes (KB). All the processes in the first column of the task 
+manager are present in the memory of the computer at that time. The column Image 
+name has the names of the processes being executed. These have extension .exe but 
+there may be other executable programs that have extension other than .exe.    
+ 
+The following figure shows the internal memory organization of a process.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+This shows that the first part of the memory of the process is for the code. This is the 
+code generated by the compiler of C++, JAVA or VB etc with respect to the language 
+in which the actual code was written. Then the static data of the program occupies the 
+memory. This holds the global variables and different variables of objects. Then in the 
+memory of the process, there is stack. After it there is heap. The stack and heap are 
+used in function calls. We have discussed the use of stack in function calls. When we 
+allocate memory dynamically in our programs, it is allocated from the heap. The use 
+of heap is a topic related to some programming course or to the operating system 
+course. 
+ 
+ 
+Process 1 
+(browser) 
+Process 3 
+(Word) 
+Process 4  
+(Excel) 
+Process 2  
+(Dev-C++) 
+Windows Os Heap 
+ 
+Static data 
+Stack 
+Code 
+CS301 – Data Structures                                                                        Lecture No. 09 
+___________________________________________________________________ 
+Page 82 of 505 
+Data Structures

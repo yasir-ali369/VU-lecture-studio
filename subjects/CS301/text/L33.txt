@@ -1,0 +1,355 @@
+Lecture No. 33 
+ 
+Reading Material 
+Data Structures and Algorithm Analysis in C++    Chapter.  6, 8 
+         6.3, 8.1 
+ 
+ 
+Summary 
+• Priority Queue Using Heap 
+• The Selection Problem 
+• Heap Sort 
+• Disjoint Set ADT 
+• Equivalence Relations 
+ 
+Priority Queue Using Heap 
+As discussed in the previous lecture, we generally prefer to employ the buildHeap to 
+construct heap instead of using insert if we have all the required data. buildHeap is 
+optimized as compared to insert method as it takes lesser time than Nlog2N . In the 
+previous discussion, we had proved a theorem that if the number of links in the tree 
+are counted, the sum of all is N-h-1. We have been iterating a lot of times that the best 
+use of heap is priority queue’s implementation. Let’s try to develop a class of priority 
+queue with the help of a heap. You are very familiar with the concept of bank 
+simulation. While explaining the bank simulation, we had used a priority queue that 
+was implemented by using an array. Now, we will implement the same queue with the 
+help of a heap. For this purpose, the code will be modified so that heap is used in 
+place of array. The interface (.h file) will remain the same. However, the 
+implementation (.cpp file) will be changed. Let’s see the following cpp code, which 
+also shows the change in the .cpp file: 
+ 
+1. #include   “Event.cpp” 
+2. #include   “Heap.cpp” 
+3. #define   PQMAX   30 
+4. class   PriorityQueue  
+5. { 
+6.  public: 
+7.   PriorityQueue() 
+8.   { 
+9.    heap   =   new   Heap <Event> ( PQMAX ); 
+10.   }; 
+11. 
+12.   ~PriorityQueue()  
+13.   { 
+14.    delete   heap; 
+15.    }; 
+16.   
+CS301 – Data Structures                                                                        Lecture No. 33 
+___________________________________________________________________ 
+Page 380 of 505 
+17.   Event *   remove() 
+18.   { 
+19.    if( !heap->isEmpty() )  
+20.    { 
+21.     Event *   e;  
+22.     heap->deleteMin( e ); 
+23.     return   e; 
+24.    } 
+25.    cout  <<  "remove - queue is empty."  <<  endl; 
+26.    return  (Event *)  NULL; 
+27.   }; 
+28.  
+29.   int   insert(Event *   e)  
+30.   { 
+31.    if( !heap->isFull() )  
+32.   { 
+33.     heap->insert( e ); 
+34.     return   1; 
+35.    } 
+36.    cout  <<  "insert queue is full."  <<  endl; 
+37.    return  0; 
+38.   }; 
+39.  
+40.   int  full(void) 
+41.   { 
+42.    return  heap->isFull(); 
+43.   }; 
+44.   
+45. int  length()  
+46. {  
+47.    return  heap->getSize();  
+48.    }; 
+49. }; 
+ 
+ 
+ 
+The first line has a file Event.cpp that contains all the events used for simulation. We 
+are including .cpp files here as done in case of templates of C++. In the second line, 
+there is heap.cpp while a constant PQMAX has been defined in third line, declaring 
+the maximum size of the priority queue to be 30. In line 4, class PriorityQueue is 
+declared. public keyword is given at line 6 indicating that all class members below 
+will be of public scope. Line 7 starts the class constructor’s definition while in the line 
+9; a new heap object is being created. This object is a collection of Event type objects 
+and the number of elements in the collection is PQMAX. The address (pointer) of the 
+newly created heap is stored in the heap object pointer. The heap is a private pointer 
+variable of PriorityQueue class. Now there is  the destructor of the class, where we 
+are deleting (deallocating the The first line is including a file Event.cpp, this is 
+containing all the events used for simulation. At the second line, we have included 
+heap.cpp. In the third line, we are defining a constant PQMAX, declaring the 
+maximum size of the priority queue to be 30. In line 4, class PriorityQueue is 
+CS301 – Data Structures                                                                        Lecture No. 33 
+___________________________________________________________________ 
+Page 381 of 505 
+declared. public keyword is given at line 6 indicating that all class members below 
+will be of public scope. Line 7 is starting the class constructor’s definition. At line 9, a 
+new heap object is being created, this object is a collection of Event type objects and 
+the number of elements in the collection is PQMAX. The address (pointer) of the 
+newly created heap is stored in the heap object pointer. The heap is a private pointer 
+variable of PriorityQueue class. Next comes the destructor of the class, where we are 
+deleting (deallocating the allocated resources) the pointer variable heap. Next is the 
+remove method that was sometimes, named as dequeue in our previous lectures. 
+remove method is returning an Event pointer. Inside remove, the first statement at line 
+19 is an if-condition; which is checking whether heap is not empty. If the condition is 
+true (i.e. the heap is not empty), a local variable (local to the block) Event* variable e 
+is declared. In the next line at line 22, we are calling deleteMin method to delete 
+(remove) an element from the heap, the removed element is assigned to the passed in 
+parameter pointer variable e. You might have noticed already that in this version of 
+deleteMin, the parameter is being passed by pointer, in the previous implementation 
+we used reference. In the next line, the retrieved value is returned, the function returns 
+by returning the pointer variable e. But if the heap was empty when checked at line 
+19, the control is transferred to the line 25. At line 25, a message is displayed to show 
+that the heap is empty and the next line returns a NULL pointer.  
+ 
+It is important to understand one thing that previously when we wrote the array based 
+remove method. We used to take an element out from the start of the array and shifted 
+the remaining elements to left. As in this implementation, we are using heap, 
+therefore, all the responsibilities of maintaining the heap elements lie with the heap. 
+When the deleteMin() is called, it returns the minimum number. 
+ 
+We now observe the insert method line by line. It is accepting a pointer type 
+parameter of type Event. As the heap may become full, if we keep on inserting 
+elements into it, so the first line inside the insert function is checking whether the 
+heap has gone full. If the heap is not full, the if-block is entered. At line 33 inside the 
+if-block, an element that is passed as a parameter to insert method of heap is inserted 
+into the queue by calling the insert method of heap. This insert call will internally 
+perform percolate up and down operations to place the new element at its correct 
+position. The returned value 1 indicates the successful insertion in the queue. If the 
+heap has gone full, a message is displayed i.e. ‘insert queue is full’. Note that we have 
+used the word queue, not heap in that message. It needs to be done this way. 
+Otherwise, the users of the PriorityQueue class are unaware of the internal 
+representation of the queue (whether it is implemented using a heap or an array). Next 
+line is returning 0 while indicating that the insert operation was not successful. Below 
+to insert, we have full() method. This method returns an int value. Internally, it is 
+calling isFull() method of heap. The full() method returns whatever is returned by the 
+isFull() method of heap. Next is length() method as the size of heap is also that of the 
+queue. Therefore, length() is internally calling the getSize() method of heap. 
+ 
+In this new implementation, the code is better readable than the PriorityQueue’s 
+implementation with array. While implementing the PriorityQueue with an array, we 
+had to sort the internal array every time at each insertion in the array. This new 
+implementation is more efficient as the heap can readjust itself in log2N times. Gain in 
+performance is the major benefit of implementing PriorityQueue with heap as 
+compared to implementation with array.  
+CS301 – Data Structures                                                                        Lecture No. 33 
+___________________________________________________________________ 
+Page 382 of 505 
+There are other significant benefits of the heap that will be covered in this course time 
+to time. At the moment, we will have some common example usages of heap to make 
+you clear about other uses of heap. The heap data structure will be covered in the 
+Algorithms course also. 
+ 
+The Selection Problem 
+− Given a list of N elements (numbers, names etc.) which can be totally ordered and 
+an integer k, find the kth smallest (or largest) element. 
+Suppose, we have list of N names (names of students or names of motor vehicles or a 
+list of numbers of motor vehicles or list of roll numbers of students or id card numbers 
+of the students, whatever). However, we are confronting the problem of finding out 
+the kth smallest element. Suppose we have a list of 1000 numbers and want to find the 
+10th smallest number in it. The sorting is applied to make the elements ordered. After 
+sorting out list of numbers, it will be very easy to find out any desired smallest 
+number. 
+ 
+− One way is to put these N elements in an array and sort it. The k
+th
+ smallest of these 
+is at the k
+th
+ position. 
+ 
+It will take Nlog2N time ,in case we use array data structure. Now, we want to see if it 
+is possible to reduce the time from Nlog2N by using some other data structure or by 
+improving the algorithm? Yes, we can apply heap data structure to make this 
+operation more efficient.  
+ 
+− A faster way is to put the N elements into an array and apply the buildHeap 
+algorithm on this array. 
+− Finally, we perform k deleteMin operations. The last element extracted from the 
+heap is our answer. 
+ 
+The buildHeap algorithm is used to construct a heap of given N elements. If we 
+construct  ‘min-heap, the minimum of the N elements, will be positioned in the root 
+node of the heap. If we take out (deleteMin) k elements from the heap, we can get the 
+Kth smallest element. BuildHeap works in linear time to make a min or a max-heap.  
+ 
+− The interesting case is k = ÀN/2Â as it is also is known as the median. 
+ 
+In Statistics, we take the average of numbers to find the minimum, maximum and 
+median. Median is defined as a number in the sequence where the half of the numbers 
+are greater than this number while the remaining half are smaller ones. Now, we can 
+come up with the mechanism to find median from a given N numbers. Suppose, we 
+want to compute the median of final marks of students of our class while the 
+maximum aggregate marks for a student are 100. We use the buildHeap to construct a 
+heap for N number of students. By calling deleteMin for N/2 times, the minimum 
+marks of the half number students will be taken out. The N/2th marks would be the 
+median of the marks of our class. The alternate methods are there to calculate median. 
+However, we are discussing the possible uses of heap. Let’s see another use of heap. 
+ 
+Heap Sort 
+To take the 100th minimum element out from the min-heap, we will call deleteMin to 
+CS301 – Data Structures                                                                        Lecture No. 33 
+___________________________________________________________________ 
+Page 383 of 505 
+take out 1st element, 2nd element, 3rd element. Eventually we will call deleteMin 100th 
+time to take out our required 100th minimum element. Suppose, if the size of the heap 
+is 100 elements, we have taken out all the elements out from the heap. Interestingly 
+the elements are sorted in ascending order. If somehow, we can store these numbers, 
+let’s say in an array, all the elements sorted (in ascending order in this min-heap case) 
+can be had. 
+Hence, 
+ 
+− If k = N, and we record the deleteMin elements as they come off the heap. We will 
+have essentially sorted the N elements. 
+ 
+− Later in the course, we will fine-tune this idea to obtain a fast sorting algorithm 
+called heapsort. 
+We conclude our discussion on the heap here. However, it will be discussed in the 
+forthcoming courses. At the moment, let’ see another Abstract Data Type. 
+ 
+Disjoint Set ADT 
+Before actually moving to an Abstract Data Type (ADT), we need to see what that 
+ADT is, how it works and in which situations it can be helpful. We are going to cover 
+Disjoint Set ADT. Firstly, we will have its introduction, examples and later the ways 
+of its implementation. 
+ 
+− Suppose we have a database of people. 
+− We want to figure out who is related to whom.Initially, we only have a list of 
+people, and information about relations is obtained by updating the form “Haaris 
+is related to Saad”.Let’s say we have a list of names of all people in a locality but 
+are not aware of their relationships to each other. After having the list of all people, 
+we start getting some information about their relationships gradually. For example, 
+“Ali Abbas is the son of Abbas”.  
+The situation becomes interesting when we have relationships like “Ali Abbas is first 
+cousin of Ayesha Ali (i.e. fathers of both are brothers) but Ayesha Ali has other 
+immediate cousins also from her mother’s side. Therefore, other immediate cousins of 
+Ayesha Ali also get related to Ali Abbas despite the fact that they are not immediate 
+to him”.  
+So as we keep on getting relationship details of the people, the direct and indirect 
+relationships can be established. 
+ 
+− Key property: If Haaris is related to Saad and Saad is related to Ahmad, then 
+Haaris is related to Ahmad. 
+See the key property line’s first part above “Harris is related to Saad and Saad is 
+related to Ahmad”. Suppose we have a program to handle this list of people and their 
+relationships. After providing all the names “Harris, Saad and Ahmad” to that 
+program and their relationships, the program might be able to determine the 
+remaining part “Harris related to Ahmad”.  
+ 
+The same problem (the intelligence required in the program) is described in the 
+sentence below: 
+ 
+− Once we have relationships information, it will be easy for us to  answer queries 
+like “Is Haaris related to Ahmad?” 
+CS301 – Data Structures                                                                        Lecture No. 33 
+___________________________________________________________________ 
+Page 384 of 505 
+ 
+To answer this kind of queries and have that intelligence in our programs, Disjoint Set 
+ADT is used. Before going for more information about Disjoint Set ADT , we see 
+another application of this ADT in image analysis. This problem is known as Blob 
+Coloring. 
+ 
+Blob Coloring 
+A well-known low-level computer vision problem for black and white images is the 
+following:  
+ 
+Put together all the picture elements (pixels) that belong to the same "blobs", and give 
+each pixel in each different blob an identical label.  
+You must have heard of robots that perform certain tasks automatically. How do they 
+know from the images provided to them that in which direction should they move? 
+They can catch things and carry them. They do different things the way human beings 
+do. Obviously, there is a software working internally in robots’ body, which is doing 
+all this controlling part and vision to the robot. This is very complex problem and 
+broad area of Computer Science and Electrical Engineering called Robotics 
+(Computer Vision in particular). 
+ 
+Consider the image below: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+   
+``             Fig 33.1 
+ 
+This image is black and white, consisting of five non-overlapping black colored 
+regions of different shapes, called blobs. These blobs are two elliptics- n and u shaped 
+(two blobs) and one arc at the bottom. We can see these five blobs. How can robot 
+identify them? So the problem is: 
+ 
+− We want to partition the pixels into disjoint sets, one set per blob. 
+ 
+If we make one set per blob, there will be five sets for the above image. To 
+understand the concept of disjoint sets, we can take an analogy with two sets- A and B 
+(as in Mathematics) where none of the elements inside set A is present in set B. The 
+sets A and B are called disjoint sets.  
+ 
+Another problem related to the Computer Vision is the image segmentation problem. 
+See the image below on the left of an old ship in gray scales. 
+ 
+ 
+ 
+ 
+
+CS301 – Data Structures                                                                        Lecture No. 33 
+___________________________________________________________________ 
+Page 385 of 505 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Fig 33.2 
+ 
+We want to find regions of different colors in this picture e.g. all regions in the picture 
+of color black and all regions in the image of color gray. The image on the right 
+represents the resultant image. 
+ 
+Different scanning processes carried out in hospitals through MRI (Magnetic 
+Resonance Imaging), CAT Scan or CT Scan views the inner parts of the whole body 
+of human beings. These scanned images in gray scales represent organs of the human 
+body. All these are applications of Disjoint Set ADT. 
+ 
+ 
+Equivalence Relations 
+ 
+Let’s discuss some Mathematics about sets. You might have realized that 
+Mathematics is handy whenever we perform analysis of some data structure.  
+ 
+− A binary relation R over a set S is called an equivalence relation if it has 
+following propertiesReflexivity: for all element x ∈ S, x R x 
+2. Symmetry: for all elements x and y, x R y if and only if y R x 
+3. Transitivity: for all elements x, y and z, if x R y and y R z then x R z 
+− The relation “is related to” is an equivalence relation over the set of people. 
+You are advised to read about equivalence relations yourself from your text books or 
+from the internet. 
+
+CS301 – Data Structures                                                                        Lecture No. 34 
+___________________________________________________________________ 
+Page 386 of 505 
+Data Structures

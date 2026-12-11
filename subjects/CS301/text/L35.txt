@@ -1,0 +1,420 @@
+Lecture No. 35 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++    Chapter. 8 
+           
+   8.2, 8.3   
+Summary 
+ 
+• Dynamic Equivalence Problem 
+• Example 1 
+• Parent Array 
+o Initialization 
+o Find (i) 
+o Union (i, j) 
+• Example 2 
+o Initialization  
+o union operation 
+o find Operation 
+• Running Time Analysis 
+ 
+Before talking about the data structure implementation in detail, we will recap the 
+things discussed in the previous lecture. The concepts that came under discussion in 
+the last lecture included the implementation of the disjoint set. It was observed that in 
+case of data elements, we assign a unique number to each element to make sets from 
+these numbers. Moreover, techniques of merger and searching in these sets by using 
+the operations union and find were, talked about. It was seen that if we send a set item 
+or a number to find method, it tells us the set of which this item is a member. It will 
+return the name of the set. This name of set may also be a number. We talked about 
+the union method in which members of two sets join together to form a new set. The 
+union method returns the name or number of this new set.  
+Now we will discuss the data structure used to implement the disjoint sets, besides 
+ascertaining whether this data structure implements the find and union operations 
+efficiently.  
+ 
+Dynamic Equivalence Problem 
+We are using sets to store the elements. For this purpose, it is essential to remember 
+which element belongs to which set. We know that the elements in a set are unique 
+and a tree is used to represent a set. Each element in a tree has the same root, so the 
+root can be used to name the set. The item (number) in the root will be unique as the 
+set has unique values of items. We use this root as the name of set for our 
+convenience. Otherwise, we can use any name of our choice. So the element in the 
+root (the number) is used as the name of the set. The find operation will return this 
+name. Due to the presence of many sets, there will be a collection of trees. In this 
+collection, each tree will be representing one set. If there are ten elements, we will 
+CS301 – Data Structures                                                                        Lecture No. 35 
+___________________________________________________________________ 
+Page 394 of 505 
+have ten sets initially. Thus there will be ten trees at the beginning. In general, we 
+have N elements and initially there will be N trees. Each tree will have one element. 
+Thus there will be N trees of one node. Now here comes a definition for this 
+collection of trees, which states that a collection of trees is called a forest.  
+The trees used for the sets are not necessarily binary trees. That means it is not 
+necessary that each node should have a maximum of two children nodes. Here a node 
+may have more than two children nodes.  
+To execute the union operation in two sets, we merge the two trees of these sets in 
+such a manner that the root of one tree points to the root of other. So there will be one 
+root, resulting in the merger of the trees. We will consider an example to explain the 
+union operation later.  
+In the find operation, when we call find (x), it helps us to know which set this x 
+belongs to. Internally, we find this x in a tree in the forest. When this x is found in a 
+tree the find returns the number at root node (the name of the set) of that tree.   
+ 
+Example 1      
+Now let’s consider an example to understand this phenomenon. Suppose, we have 
+developed a data structure and apply the union and find operations on it. There are 
+eight elements in this data structure i.e.1 to 8. These may be the names of people to 
+which we have assigned these numbers. It may be other distinct eight elements. We 
+will proceed with these numbers and make a set of each number. The following figure 
+shows these numbers in different sets. 
+ 
+  
+ 
+Now we carry out union operation on the sets 5 and 6. The call union(5,6) means, 
+merge the sets 5 and 6 and return the new set developed due to the merger of the sets- 
+5 and 6. In the following figure, we see this union. We put the set 6 below set 5, 
+which join together. 
+ 
+After the merger, the new set contains two members 5 and 6. Now the question arises 
+what will be the name of this new set. In the above union operation, the set 6 becomes 
+1 2 3 4 5
+6
+7 8 
+Figure 35.2: After union (5, 6) 
+1 2 3 4 5 6 7 8 
+Figure 35.1: Eight elements, initially in different sets 
+CS301 – Data Structures                                                                        Lecture No. 35 
+___________________________________________________________________ 
+Page 395 of 505 
+the node of 5. It may be in reverse i.e. 5 could be a node of 6. In the above figure, we 
+put 6 as node of 5. Moreover the arrow joining these is from 6 to 5. In the new set 
+formed due to the merger of 5 and 6, it seems that 5 has some superiority. So the 
+name of the new set is 5. We passed two arguments 5 and 6 to the union function. 
+And the union made 6 a member of 5. Thus, if we pass S1 and S2 to the union 
+function, the union will make S2 a member of S1. And the name of the new set will 
+be S1. That means the name of first argument will be the name of the new set.  
+Now we call union (7,8). After this call, 7 and 8 form a new set in which 8 is a 
+member of 7 and the name of this new set is 7 (that is the first argument in the call). 
+In other words, 7 is root and 8 its child. This is shown in the following figure. 
+ 
+ 
+Now we call the union function by passing it set 5 and set 7 as arguments i.e. we call 
+union (5,7).  Here the sets 5 and 7 have two members each. 5 and 6 are the members 
+of 5 and similarly the two members of 7 are 7 and 8. After merging these sets, the 
+name of the new set will be 5 as stated earlier that the new set will be named after the 
+first argument. The following figure (figure 35.4) shows that now in the set 5, there 
+are four members i.e. 5, 6, 7 and 8.  
+ 
+ 
+We can see that there are four unique set members in this set (i.e. 5). 
+We will demonstrate the union operation with the help of another example. Suppose, 
+we have made another union that is union (3,4). This call merges the set 4 with the set 
+3. The following figure shows this. 
+ 
+1 2 3 4 5
+6 7
+8
+Figure 35.4: After union (5, 7) 
+1 2 3 4 5
+6
+7
+8
+Figure 35.3: After union (7, 8) 
+CS301 – Data Structures                                                                        Lecture No. 35 
+___________________________________________________________________ 
+Page 396 of 505 
+ 
+In this figure, we see that there are four sets that are 1, 2, 3 and 5. Now we unite the 
+sets 4 and 5 and make a call union (4,5). The following figure shows the outcome of 
+this call. In this figure, the set 5 points to 3 whereas we made a call union (4,5).     
+ 
+ 
+So we conclude that it is not necessary that the caller should send the roots to union. It 
+is necessary that the union function should be such that if a caller sends elements of 
+two sets, it should find the sets of those elements, merge them and return the name of 
+new set. Thus our previous call i.e. union (4,5) was actually carried out in the way that 
+first the union finds the root of 4 that is 3. Then it looks for 5 that itself is a root of its 
+set. After this, it merges both the trees (sets). This merger is shown in the above figure 
+i.e. Figure 35.6.  
+Up to now, we have come to know that the formation of this tree is not like a binary 
+tree in which we go down ward. Moreover, a binary tree has left and right children 
+that are not seen yet in the tree we developed. This is a tree like structure with some 
+properties.  
+ 
+ 
+Let’s talk about these properties.  
+1 2 3 
+4 5
+6 7
+8
+Figure 35.6: After union (4, 5) 
+1 2 3 
+4 
+5
+6 7
+8
+Figure 35.5: After union (3, 4) 
+CS301 – Data Structures                                                                        Lecture No. 35 
+___________________________________________________________________ 
+Page 397 of 505 
+Here we see that typical tree traversal (like inorder, preorder or postorder) is not 
+required. So there is no need for pointers to point to the children. Instead, we need a 
+pointer to parent, as it’s an up-tree. We call it up-tree due to the fact that it is such a 
+tree structure in which the pointers are upward. These parent pointers can be stored in 
+an array. Here we have to keep (and find) pointer to the parent of a node unlike a 
+binary tree in which we keep pointer to child nodes. In the array, we will set the 
+parent of root to –1. We can write it as  
+ 
+Parent[i] = -1  // if i is the root  
+ 
+Now we will keep these tree structures (forest) in an array in the same manner. With 
+the merger of the trees, the parents of the nodes will be changed. There may be nodes 
+that have no parent (we have seen this in the previous example). For such nodes, we 
+will keep –1 in the array. This shows that this node has no parent. Moreover, this node 
+will be a root that may be a parent of some other node.  
+ 
+Now we will develop the algorithm for find and union. Let’s consider an example to 
+see the implementation of this disjoint set data structure with an array.  
+ 
+Parent Array 
+ 
+Initialization 
+We know that at the start we have n elements. These n elements may be the original 
+names of the elements or unique numbers assigned to them. Now we take an array and 
+with the help of a for loop, keep these n elements as root of each set in the array. 
+These numbers are used as the index of the array before storing –1 at each location 
+from index zero to n. We keep –1 to indicate a number as root. In code, this for loop is 
+written as under. 
+ 
+    for ( i = 0; i < n ; i ++) 
+     Parent [i] = -1 ;  
+ 
+Find ( i ) 
+Now look at the following code of a loop. This loop is used to find the parent of an 
+element or the name of the set that contains that element.  
+ 
+// traverse to the root (-1) 
+for(j=i; parent[j] >= 0; j=parent[j]) 
+ ; 
+return j; 
+ 
+In this loop, i is an argument passed to the find function. The execution of the loop 
+starts from the value, passed to the find function. We assign this value to a variable j 
+and check whether its parent is greater than zero. It means that it is not –1. If it is 
+greater than zero, its parent exists, necessitating the re-initialization of the j with this 
+parent of j for the next iteration. Thus this loop continues till we find parent of j 
+(parent [j]) less than zero (i.e. -1). This means that we come to the root before 
+CS301 – Data Structures                                                                        Lecture No. 35 
+___________________________________________________________________ 
+Page 398 of 505 
+returning this number j.    
+ 
+Union ( i, j ) 
+Now let’s see the code for the function of union. Here we pass two elements to the 
+function union. The union finds the roots of i and j. If i and j are disjoint sets, it will 
+merge them. Following is the code of this function. 
+ 
+root_i = find(i); 
+root_j = find(j); 
+if (root_i != root_j) 
+ parent[root_j] = root_i; 
+ 
+In the code, we see that at first it finds the root of tree in which i exists by the find(i) 
+method and similarly finds the root of the set containing j by find(j). Then there is a 
+check in if statement to see whether these sets (roots) are same or not. If these are not 
+the same, it merges them in such a fashion that the root i is set as the parent of root j. 
+Thus, in the array where the value of root j exists, the value of root i becomes there.  
+ 
+Example 2 
+To understand these concepts, let’s consider an example. We re-consider the same 
+previous example of eight numbers and see how the initialization, union and find 
+work.  
+Initialization 
+In the following figure (figure 35.7), we have shown the initialization step. Here we 
+make an array of eight locations and have initialized them with –1 as these are the 
+roots of the eight sets. This –1 indicates that there is no parent of this number. We 
+start the index of array from 1 for our convenience. Otherwise, we know that the 
+index of an array starts from zero.  
+ 
+  
+ 
+Union Operation 
+Now we come to the union operation. First of all, we call union (5,6). This union 
+operation forms an up-tree in which 5 is up and 6 down to it. Moreover 6 is pointing 
+1 2 3 4 5 6 7 8 
+Figure 35.7: Eight elements, initially in different sets 
+-1 -1 -1 -1 -1 -1 -1 -1 
+1 2 3 4 5 6 7 8 
+CS301 – Data Structures                                                                        Lecture No. 35 
+___________________________________________________________________ 
+Page 399 of 505 
+to 5. In the array, we put 5 instead of –1 at the position 6. This shows that now the 
+parent of 6 is 5. The other positions have –1 that indicates that these numbers are the 
+roots of some tree. The only number, not a root now is 6. It is now the child of 5 or in 
+other words, its parent is 5 as shown in the array in the following figure. 
+ 
+ 
+ 
+ 
+ 
+ 
+Now we carry out the same process (i.e. union) with the numbers 7 and 8 by calling 
+union (7,8). The following figure represents this operation. Here we can see that the 
+parent of 8 is 7 and 7 itself is still a root.   
+ 
+ 
+ 
+Now we execute the union (5,7). The following figure represents the tree and array 
+status after the performance of this union operation.  
+ 
+ 
+ 
+ 
+-1 -1 -1 -1 -1 5 -1 7 
+1 2 3 4 5 6 7 8 
+Figure 35.9: After union (7, 8) 
+1 2 3 4 5
+6
+7 
+8 
+-1 -1 -1 -1 -1 5 -1 -1 
+1 2 3 4 5 6 7 8 
+Figure 35.8: After union (5, 6) 
+1 2 3 4 5
+6
+7 8 
+CS301 – Data Structures                                                                        Lecture No. 35 
+___________________________________________________________________ 
+Page 400 of 505 
+ 
+ 
+ 
+ 
+The tree in the figure shows that 7 points to 5 now. In the array, we see that the value 
+at position 7 is 5. This means that the parent of 7 is 5 now. Whereas the parent of 5 is 
+still –1 that means it is still a root. Moreover, we can see that the parent of 8 is 7 as 
+before.  
+Afterwards, we call union (3,4). The effect of this call is shown in the following 
+figure. Here in the array at position 4, there is 3 instead of –1. This shows that the 
+parent of 4 is 3. 
+ 
+ 
+ 
+By looking at the array only, we can know that how many trees are there in the 
+collection (forest). The number of trees will be equal to the number of –1 in the array. 
+In the above figure, we see that there are four –1 in the array so the number of trees is 
+-1 -1 -1 3 -1 5 5 7 
+1 2 3 4 5 6 7 8 
+Figure 35.11: After union (3, 4) 
+1 2 3
+4
+5
+6 7
+8
+-1 -1 -1 -1 -1 5 5 7 
+1 2 3 4 5 6 7 8 
+Figure 35.10: After union (5, 7) 
+1 2 3 4 5
+6 7
+8
+CS301 – Data Structures                                                                        Lecture No. 35 
+___________________________________________________________________ 
+Page 401 of 505 
+four and the trees in the figure confirms this. These four trees are with the roots 1, 2 3 
+and 5 respectively.   
+Now we carry out another union operation. In this operation, we do the union of 4 and 
+5 i.e. union (4, 5). Here the number 4 is not a root. Rather, it is an element of a set. 
+We have already discussed that the union operation finds the set (root) of the element 
+passed to it before putting together those sets. So here the union finds the set 
+containing 4 that is 3. The element 5 itself is a name (root) of a set. Now the union 
+operation merges the two sets by making the second set a member of the first set. In 
+this call (union (4, 5)), the first set is 3 (that is found for the element 4) and second is 
+5. So the union joins 5 with 3 while 5 is pointing to 3. Due to this union operation, 
+now, in the array, there is 3 at position 5 instead of –1. The 3 at this position 5 
+indicates that the parent of 5 is 3. The following figure shows the tree and array after 
+the operation union (4,5).  
+ 
+ 
+ 
+These were the union operations while using parent array. Now let’s look at the find 
+operation. 
+ 
+Find Operation 
+To understand the find operation, we make a call find (8) in the above forest. This call 
+means that the caller wants to know the set in which number 8 is lying. We know that 
+the root of the tree is also the name of the set. By looking at the trees in the figure 
+below, we come to know that 8 is in the tree with 3 as root. This means 8 is in set 3.  
+ 
+ 
+-1 -1 -1 3 3 5 5 7 
+1 2 3 4 5 6 7 8 
+Figure 35.12: After union (4, 5) 
+1 2 3
+4 5
+6 7
+8
+CS301 – Data Structures                                                                        Lecture No. 35 
+___________________________________________________________________ 
+Page 402 of 505 
+ 
+ 
+ 
+Thus from the figure, we find the set containing 8. This is being implemented with the 
+parent array to ultimately find it in the array. For this find operation in the array, we 
+have discussed the algorithm in which we used a ‘for loop. This ‘for loop’ starts from 
+the position that given to the find function. Here it is 8. The condition in the for loop 
+was that as long as parent [j] is greater than zero, set this parent [j] to j. Now we 
+execute the loop with the value of j equal to 8. First of all, the loop goes to position 8 
+and looks for the value of parent of 8. This value is 7, which sets the value of j to 7 
+and goes to position 7. At that position, the value of parent of 7 is 5. It goes to 
+position 5. At position 5, the value of parent is 3. So the loop sets the value of j equal 
+to 3 and goes to the position 3. Here it finds that the parent of 3 is –1 i.e. less than 
+zero so the loop ends. This position 3 is the root and name of the set as parent of it is –
+1. Thus the name of the set that contains 8 is 3. The find will return 3 which mean that 
+8 is a member of set 3.  
+Similarly, in the above array, we can execute the operation find (6). This will also 
+return 3 as the loop execution will be at the positions 6 before going to 5 and finally to 
+3. It will end here, as the parent of 3 is –1. Thus find (6) returns 3 as the set that 
+contains 6.  
+ 
+Running Time analysis 
+Now we will discuss how the implementation of disjoint set is better. We must 
+remember that while discussing the implementation of disjoint set, we talked about 
+Boolean matrix. This is a two dimensional structure in which the equivalence 
+relations is kept as a set of Boolean values. Here in the parent array, we also are 
+keeping the same information. The union will be used when the two items are related. 
+In the two-dimensional matrix, we can easily find an item by its index. Now we are 
+-1 -1 -1 3 3 5 5 7 
+1 2 3 4 5 6 7 8 
+Figure 35.13: find (8) 
+1 2 3
+4 5
+6 7
+8
+CS301 – Data Structures                                                                        Lecture No. 35 
+___________________________________________________________________ 
+Page 403 of 505 
+using an array that is a single dimensional structure and seems better with respect to 
+space. We keep all the information in this array which is at first kept in a matrix. Now 
+think about a single dimension array versus a two dimensional array. Suppose we 
+have 1000 set members i.e. names of people. If we make a Boolean matrix for 1000 
+items, its size will be 1000 x 1000. Thus we need 1000000 locations for Boolean 
+values. In case of an array, the number of locations will be 1000. Thus this use of 
+array i.e.tree like structure is better than two-dimensional array in terms of space to 
+keep disjoint sets and doing union and find operations. Moreover, we do not use 
+pointers (addresses) that are used in C++. We use array indices as pointers. In case of 
+find, we follow some indices (pointers) to find the set containing a particular member. 
+From these points of discussion, we conclude that  
+ 
+• union is clearly a constant time operation. 
+• Running time of find(i) is proportional to the height of the tree containing 
+node i. 
+• This can be proportional to n in the worst case (but not always) 
+•  Goal: Modify union to ensure that heights stay small 
+ 
+We will discuss these points in detail in the next lecture.  
+CS301 – Data Structures                                                                        Lecture No. 36 
+___________________________________________________________________ 
+Page 404 of 505 
+Data Structures

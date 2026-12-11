@@ -1,0 +1,835 @@
+Lecture No. 23 
+ 
+Reading Material 
+ 
+Data Structures and Algorithm Analysis in C++    Chapter. 4 
+         4.4.1, 4.4.2 
+  
+Summary 
+ 
+• Single Right Rotation 
+• Single Left Rotation 
+• Double Right-Left Rotation 
+• Double Left- Right Rotation 
+• Deletion in AVL Tree 
+• Cases of Deletion in AVL Tree 
+ 
+ 
+We demonstrated how to write the insert procedure for an AVL tree in the previous 
+lecture. The single and double rotation call methods were also discussed at length. 
+While inserting a node if we see that the tree is going to be unbalanced, it means that 
+the AVL condition is being violated. We also carried out the balancing of the tree by 
+calling single or double rotation. Now let’s see the code of these routines i.e. single 
+and double rotation.  
+ 
+Single Right Rotation 
+At first, we will discuss the code of SingleRightRotation function. Its argument is 
+TreeNode, which is given the name k2. The reason of using k2 is that it alongwtih k1 
+etc was used in the earlier discussion. After the rotation, this function will return a 
+pointer, as tree will be re-organized. Resultantly, its root will be changed. Following 
+is the code of this SingleRightRotation function. 
+ 
+ 
+TreeNode<int>*  singleRightRotation(TreeNode<int>* k2) 
+{ 
+    if( k2 == NULL ) return NULL; 
+    // k1 (first node in k2's left subtree) will be the new root 
+    TreeNode<int>* k1 = k2->getLeft(); 
+     
+    // Y moves from k1's right to k2's left 
+    k2->setLeft( k1->getRight() );  
+    k1->setRight(k2); 
+     
+    // reassign heights. First k2 
+    int h = Max(height(k2->getLeft()), height(k2->getRight())); 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 258 of 505 
+    k2->setHeight( h+1 ); 
+    // k2 is now k1's right subtree  
+    h = Max( height(k1->getLeft()), k2->getHeight()); 
+    k1->setHeight( h+1 ); 
+    return k1; 
+} 
+ 
+In the function, at first, we check whether k2 is NULL. If it is NULL, the function is 
+exited by returning NULL. If it is not NULL, the rotation process starts. The figure 
+below depicts the single right rotation process. In this diagram, we see that k2 has 
+been shown as the root node to this function. We see that k1 is the left subtree of k2.  
+ 
+                                             
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+We are going to apply single right rotation on the link between k1 and k2. The node 
+k1 will be the new root node after rotation. So we get its value by the following 
+statement 
+ 
+   TreeNode <int>* k1 = k2 -> getLeft() ; 
+ 
+Due to the single right rotation, k2 has come down, resulting in the upward movement 
+of k1. The tree Y has to find its new place. The place of the trees X and Z remains 
+intact. The change of place of Y is written in the code as below. 
+ 
+    k2->setLeft( k1->getRight() );  
+    
+In the above statement, we get the right child of k1 (i.e. k1 -> getRight() ) i.e. Y and 
+pass it to setLeft function of k2. Thus it becomes the left child of k2. By the statement  
+ 
+   k1 -> setRight (k2) ; 
+ 
+We set the node k2 as right child of k1. Now after these three statements, the tree has 
+been transformed into the following figure. 
+ 
+ 
+k1 
+k2 
+Z
+Y
+X 
+Fig 23.1: Single Right Rotation 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 259 of 505 
+ 
+ 
+ 
+ 
+ 
+From the above figure, it is reflected that k1 is now the root of the tree while k2 is its 
+right child. The Y, earlier the right subtree of k1 (see fig 23.1), has now become the 
+right subtree of k2. We see that the inorder traversal of this tree is X k1 Y k2 Z. It is 
+the same as of the tree before rotation in fig 23.1 i.e. X k1 Y k2 Z.    
+Now we set the heights of k1 and k2 in this re-arranged tree. In the code, to set the 
+height of k2, we have written 
+ 
+  int h = Max(height(k2->getLeft()) , height(k2->getRight())); 
+  k2->setHeight( h+1 ); 
+ 
+Here we take an integer h and assign it a value. This value is the maximum height 
+among the two subtrees i.e. height of left subtree of k2 and height of right subtree of 
+k2. Then we add 1 to this value and set this value as the height of k2. We add 1 to h as 
+the height of root is one more than its child.  
+Similarly we set the height of k1 and get the heights of its left and right subtrees 
+before finding the higher value of these two by the Max function. Afterwards, we add 
+1 to this value and set this value as the height of k1. The following two statements 
+perform this task. 
+ 
+  h = Max( height(k1->getLeft()), k2->getHeight()); 
+      k1->setHeight( h+1 ); 
+ 
+In the end, we return the root node i.e. k1. Thus the right single rotation is completed. 
+In this routine, we saw that this routine takes root node of a tree as an argument and 
+then rearranges it, resets the heights and returns the new root node.  
+ 
+Height Function 
+In the above SingleRightRotation, we used the height routine. This routine calls the 
+getHeight function for the argument passed to it and returns the value got from that 
+function. If there is an empty tree, then by definition its height will be -1. So in this 
+routine, we return the value -1 if the argument passed to it is NULL. Following is the 
+code of this routine. 
+ 
+k1 
+k2 
+ZYX 
+ Fig 23.2: Tree after rotation 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 260 of 505 
+ 
+int height( TreeNode<int>* node ) 
+{ 
+    if( node != NULL ) return node->getHeight(); 
+    return –1; 
+} 
+ 
+Single Left Rotation 
+This rotation is almost similar to the single right rotation. We start from k1. k1 is the 
+root while k2 is its right child. Due to the left rotation, the right child k2 of the root k1 
+will become the root. The k1 will go down to the left child of k2. The following figure 
+shows that we have to change the positions of some pointers. The condition of the tree 
+before and after single left rotation is also seen. 
+ 
+                      
+ 
+ 
+   
+Following is the code of the function performing the single left rotation.  
+ 
+TreeNode<int>* singleLeftRotation( TreeNode<int>* k1 ) 
+{ 
+    if( k1 == NULL ) return NULL; 
+     
+    // k2 is now the new root 
+    TreeNode<int>* k2 = k1->getRight(); 
+    k1->setRight( k2->getLeft() ); // Y 
+    k2->setLeft( k1 );   
+    
+    // reassign heights. First k1 (demoted) 
+    int h = Max(height(k1->getLeft()), height(k1->getRight())); 
+    k1->setHeight( h+1 ); 
+ 
+    // k1 is now k2's left subtree  
+    h = Max( height(k2->getRight()), k1->getHeight()); 
+    k2->setHeight( h+1 ); 
+    return k2;  
+Z 
+k1 
+k2 
+X 
+Y 
+  Fig 23.3: Single Left Rotation 
+k1 
+k2 
+X Y Z 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 261 of 505 
+} 
+In the above code, it is evident that if the node passed to the function is not NULL 
+(that means k1 is not NULL), we assign to k2 the value of k1 -> getRight (). Now in 
+the rotation, Y tree i.e. the left subtree of k2, becomes the right subtree of k1. We 
+write it in the next statement as. 
+ 
+   k1->setRight( k2->getLeft() ); 
+ 
+In this statement, we get the left child of k2 i.e. Y and set it as the right child of k1. 
+Afterwards, k1 is set as the left child of k2. The following statement reflects this 
+process. 
+ 
+   k2->setLeft( k1 ); 
+ 
+After single left rotation, the k2 becomes the root node after going up. However, k1 
+goes down as the left child of k2. The tree Y, earlier the left child of k2 has, now 
+become the right child of k1.X and Z continue to remain at the previous positions. 
+The tree has been transformed with changes into the heights of k1 and k2. We re-
+assign the heights to these nodes in line with the process adopted in the right single 
+rotation. At first, we adjust the height of k1. We get the heights of left and right 
+subtrees of k1. The greater of these is taken and assigned to an int h. Then we add 1 to 
+this value and set it as the height of k1. The following two lines of the code execute 
+this task. 
+ 
+   int h = Max(height(k1->getLeft()), height(k1->getRight())); 
+       k1->setHeight( h+1 ); 
+ 
+Similarly, we adjust the height of k2 by getting the greater one among the heights of 
+its right subtree and its left subtree. Taking k1 as its left subtree, we get the height of 
+k1. We add 1 and set it as the height of k2. Following are the statements that perform 
+this task.  
+ 
+       h = Max( height(k2->getRight()), k1->getHeight()); 
+   k2->setHeight( h+1 ); 
+ 
+Finally, k2 is returned as the root of the tree.   
+ 
+Double Right-Left Rotation  
+As obvious from the nomenclature, in the double rotation, we at first carry out the 
+right rotation before going ahead with the left rotation. Let’s say that we pass it the 
+node k1. Look at the following figure to see what are the nodes k1, k2 and k3. The 
+figure 23.4 shows the first step (A) of double right-left rotation that is the single right 
+rotation. It shows the rearranged tree on the right side in the figure.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 262 of 505 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+In the left portion of the above figure, we see that k1 is the root of the tree. k3 is the 
+right child of k1 while k2 is the left child of k3. A, B, C and D are trees. We carry out 
+the right rotation between the link of k3 and k2. In the code, it is shown that if k1 is 
+not NULL, we go ahead and perform the rotation. The code of this double rotation is 
+given below. 
+ 
+ 
+TreeNode<int>* doubleRightLeftRotation(TreeNode<int>* k1) 
+{ 
+    if( k1 == NULL ) return NULL; 
+     
+    // single right rotate with k3 (k1's right child) 
+    k1->setRight( singleRightRotation(k1->getRight())); 
+ 
+    // now single left rotate with k1 as the root 
+    return singleLeftRotation(k1); 
+} 
+ 
+    
+We perform the right rotation with the help of k3. Now think about the single right 
+rotation. We are at k3 and its left child k2 will be involved in the rotation. In the code, 
+for the single right rotation, we have written 
+ 
+   k1->setRight( singleRightRotation(k1->getRight())); 
+ 
+Here, we are passing the right child of k1 (i.e. k3) to the single right rotation. The 
+function singleRightRotation itself will find the left child of k3 to perform the single 
+right rotation. The singleRightRotation will take k3 downward and bring up its left 
+child i.e. k2. The left subtree of k2 i.e. C, now becomes the right subtree of k3. Due to 
+this single right rotation, the tree will be transformed into the one, shown in the right 
+k2 
+k1 
+k3 
+A 
+D 
+B C 
+k1 
+k3 
+A 
+D 
+B 
+C 
+k2 
+ Fig 23. 4: Double Right-Left Rotation  (A) 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 263 of 505 
+part of the figure 23.4.  
+After this we apply the single left rotation on this tree that is got from the single right 
+rotation. This single left rotation is done by passing it k1. In this rotation, k1 goes 
+down and k2 i.e. the right child of k1, becomes the root. We return the result of single 
+left rotation. The following statement in the above code performs this task. 
+ 
+   return singleLeftRotation(k1); 
+ 
+Thus the tree gets its final form i.e. after the double right-left rotation. The following 
+figure shows the single left rotation and the final form of the tree. 
+ 
+ 
+   
+In the above figure, it was witnessed that the double rotation consists of few 
+statements. That’s why, we have had written the routines for single right and left 
+rotations. In the double right-left rotation, we just carried out a single right rotation 
+and the single left rotation to complete the double right-left rotation.  
+ 
+Double Left-Right Rotation  
+While performing the double left-right rotation, we simply carry out the single left 
+rotation at first. It is followed by the single right rotation. Following is the code of the 
+double Left-Right rotation.  
+ 
+ 
+TreeNode<int>* doubleLeftRightRotation(TreeNode<int>* k3) 
+{ 
+    if( k3 == NULL ) return NULL; 
+     
+    // single left rotate with k1 (k3's left child) 
+    k3->setLeft( singleLeftRotation(k3->getLeft())); 
+ 
+    // now single right rotate with k3 as the root 
+    return singleRightRotation(k3); 
+k2 k1 
+A 
+k1 
+D A B C 
+k3 
+k3 
+D 
+B 
+C 
+k2 
+ Fig 23.5: Double right-left rotation (B) 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 264 of 505 
+} 
+ In the above code, we receive the argument node as k3. As we have to do the left 
+rotation first, it is applied to the left child of k3. From the figure below (Fig 23.6), we 
+see that the left child of k3 is k1. However, when we send k1 to the 
+singleLeftRotation it will take the right child of k1 i.e. k2. This process will rotate the 
+link between k1and k2. The tree formed as a result of this single left rotation, is 
+shown at the right side in the figure 23.6.  
+ 
+ 
+ 
+In this new rearranged tree, k2 comes up while k1 goes down, becoming the left 
+subtree of k2. The subtree B, earlier left subtree of k2, now becomes the right subtree 
+of k1. 
+The second step in the double left-right rotation is to apply the single right rotation on 
+this new tree. We will carry out the single right rotation on k3. The pictorial 
+representation of this single right rotation on k3 is given in the figure below. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+k3 
+k1 
+D
+A 
+B C 
+k2 
+  Fig 23.6: Double left-right rotation (A) 
+k3 
+k1
+D
+A B 
+C
+k2
+k3 
+k1 
+D
+C 
+B 
+C 
+k2 
+k2 
+k3 k1
+A DB 
+A 
+  Fig 23.7: Double left-right rotation (B) 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 265 of 505 
+ 
+ In the code, we wrote the statement for this as below. 
+ 
+    return singleRightRotation(k3); 
+ 
+We pass k3 to the singleRightRotation. It is, internally applied to the left child of k3 
+ie. k2. Now due to the right rotation, k2 will come up and k3 will become its right 
+child. The node k1 will remain the left child of k2. The subtree C that was the right 
+subtree of k2, will now be the left subtree of k3.  
+ 
+By now, the discussion on the insert routine has been completed. We have written the 
+insert routine so that data item could be passed to it and inserted at a proper position 
+in the tree. After inserting a node, the routine checks the balance or height factors and 
+does the left or right rotation if needed and re-balances the tree.  
+ 
+Note that a property of the AVL tree is that while inserting a node in an AVL tree if 
+we have to balance the tree then we have to do only one single right or left rotation or 
+one double rotation to balance the tree. There is no such situation that we have to do a 
+number of rotations. We do the one single or one double rotation at the node whose 
+balance has become 2 after inserting a node.     
+ 
+Deletion in AVL Tree 
+The deletion of a data item from a data structure has always been difficult whatever 
+data structure we use. The deletion is the inverse of insertion. In deletion there is a 
+given value x and an AVL tree T. We delete the node containing the value x and 
+rebalance the tree if it becomes unbalance after deleting the node. We will see that the 
+deletion of a node is considerably more complex than the insertion of a node. It is 
+complex in the sense that we may have to do more than one rotations to rebalance the 
+tree after deleting a node. We will discuss the deletion case by case and will see that 
+about what points we have to take care in the deletion process.  
+We are not going to write the code for deletion here. If we have to use AVL tree 
+routines or class, the deletion and insertion routines of AVL tree are available in 
+standard library. We can use these routines in our program. We have no need to write 
+these routines. But here we discuss these to understand their functionality. 
+We know that insertion in a height-balanced tree requires at most one single rotation 
+or one double rotation. We do this rotation at the node whose balance violates the 
+AVL condition. We can use rotations to restore the balance when we do a deletion. If 
+the tree becomes unbalance after deleting a node then we use rotations to rebalance it. 
+We may have to do a rotation at every level of the tree. Thus in the worst case of 
+deletion we have to do log2 N rotations. As log2 N is the number of levels of a tree of 
+N nodes.  
+Let’s consider an example of deleting a node from a tree. In this example, we will 
+discuss the worst case of deletion that is we have to do rotation at each level after 
+deleting a node. Look at the following figure i.e. Fig 23.8.  In this figure the root of 
+the tree is node N and we have expanded only the left subtree of this node. The right 
+subtree of it is indicated by a triangle. We focus on the left subtree of N. The balance 
+of each non-leaf node of the left subtree of N is –1. This means that at every non-leaf 
+node the depth/height of left subtree is one shorter than the height of right subtree. For 
+example look at the node C. The left subtree of C is one level deep where as it’s right 
+subtree is two levels deep. So balance of it is 1 – 2 = -1. If we look at node I its left 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 266 of 505 
+subtree has height 2 as there are two levels where nodes G and H exists. The right 
+subtree of I has number of levels (i.e. height) 3 where exists the nodes K, L and M 
+respectively. Thus the balance of I is 2 – 3 = -1. Similarly we can see that other nodes 
+also have the balance –1. This tree is shown in the following figure.     
+ 
+ 
+ 
+ 
+Here in this tree, the deletion of node A from the left subtree causes the worst case of 
+deletion in the sense that we have to do a large number of rotations. Now we delete 
+the node A from the tree. The effect of this deletion is that if we consider the node C 
+the height of its left subtree is zero now. The height of the right subtree of C is 2. 
+Thus the balance of C is 2 now. This makes the tree unbalance. Now we will do a 
+rotation to make the tree balanced. We rotate the right subtree of C that means the link 
+between C and D so that D comes up and C goes down. This is mentioned in the 
+figure below. 
+ 
+A 
+C 
+D 
+N 
+E J 
+G 
+I 
+F 
+H 
+K 
+L 
+M 
+ Fig 23.8: Tree under consideration  
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 267 of 505 
+ 
+ 
+After this rotation the tree has transformed into the following figure. Now D becomes 
+the left child of F and C becomes the left child of D.   
+ 
+ 
+ 
+ 
+By looking at the inorder traversal of the tree, we notice that it is preserved. The 
+inorder traversal of the tree before rotation (i.e. fig 23.8) is C D E F G H I J K L M N. 
+C 
+D 
+E 
+N 
+J 
+G 
+I 
+F 
+H 
+K 
+L 
+M 
+ Fig 23.10: Tree (Fig 23.9) after rotation   
+C 
+D 
+N 
+E J 
+G 
+I 
+F 
+H 
+K 
+L 
+M 
+ Fig 23.9: Single left rotation after deleting node A 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 268 of 505 
+Now if we traverse the tree after rotation (i.e. fig 23.9) by inorder traversal we get C 
+D E F G H I J K L M N, which is the same as it was before rotation. 
+After this rotation we see that the tree having D as root is balanced. But if we see the 
+node F we notice that the height of its left subtree is 2 and height of its right subtree is 
+4. Thus the balance of F is –2 (or 2 if we take the absolute value) now. Thus the tree 
+becomes unbalance. So we have to do rotation again to balance the tree. The whole 
+left subtree of F is shorter so we do the left rotation on the link of F and I (in the tree 
+in fig 23.9) to bring F down and I up so that the difference of height could be less. 
+After rotation the tree gets the new form that is shown in the figure below. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Here we see that the nodes G and H, which were in the left subtree of I, now become 
+the right subtree of F. We see that the tree with I as root is balanced now. Now we 
+consider the node N. We have not expanded the right subtree of N. Although we have 
+not shown but there may be nodes in the right subtree of N. If the difference of 
+heights of left and right subtree of N is greater than 1 then we have to do rotation on 
+N node to balance the tree.  
+Thus we see that there may be such a tree that if we delete a node from it we have to 
+do rotation at each level of the tree. We notice that we have to do more rotations in 
+deletion as compared to insertion. In deletion when we delete a node we have to check 
+the balance at each level up to the root. We do rotation if any node at any level 
+violates the AVL condition. If nodes at a level do not violate AVL condition then we 
+do not stop here we check the nodes at each level and go up to the root. We know that 
+a binary tree has log2 N levels (where N is total number of nodes) thus we have to do 
+log2 N rotations. We have to identify the required rotations that mean we have to 
+identify that which one rotation out of the four rotations (i.e. single left rotation, 
+single right rotation, double right-left rotation and double left-right rotation) we have 
+to do. We have to identify this at each level.  
+ 
+ 
+D 
+E C 
+G 
+F 
+I 
+H 
+J 
+K 
+L 
+M 
+Fig 23.11: Tree (fig 23.10) after rotation   
+N 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 269 of 505 
+We can summarize the deletion procedure as under.  
+ 
+Delete the node as in binary search tree. We have seen in the discussion of deleting a 
+node from a BST that we have three cases, which we discussed as follows 
+ 
+Case I: The node to be deleted is the leaf node i.e. it has no right or left child. It is 
+very simple to delete such node. We make the pointer in the parent node pointing to 
+this node as NULL. If the memory for the node has been dynamically allocated, we 
+will release it.  
+ 
+Case II: The node to be deleted has either left child (subtree) or right child (subtree). 
+In this case we bypass the node in such a way that we find the inorder successor of 
+this node and then link the parent of the node to be deleted to this successor node. 
+Thus the node was deleted.  
+ 
+Case III: The node to be deleted has both the left and right children (subtree). This is 
+the most difficult case. In this case we find the inorder successor of the node. The left 
+most node of the right subtree will be the inorder successor of it. We put the value of 
+that inorder successor node into the node to be deleted. After it we delete the inorder 
+successor node recursively.  
+  
+In deletion in AVL tree, we delete the node as we delete it in a BST. In third case of 
+deletion in BST we note that the node deleted will be either a leaf or have just one 
+subtree (that will be the right subtree as node deleted is the left most subtree so it 
+cannot have a left subtree). Now we are talking about deletion in an AVL tree. Since 
+this is an AVL tree so if the deleted node has one subtree that subtree contains only 
+one node. Why it is so? Think about its reason and answer. 
+After deleting the node we traverse up the tree from the deleted node checking the 
+balance of each node at each level up to the root. Thus the deletion in AVL tree is like 
+the deletion in BST except that here in AVL tree we have to rebalance the tree using 
+rotations.  
+ 
+Cases of Deletion in AVL Tree 
+Now let’s consider the cases of deletion that will help to identify what rotation will be 
+applied at what point.  
+There are 5 cases to consider. Let’s go through the cases graphically and determine 
+what actions are needed to be taken. We will not develop the C++ code for 
+deleteNode in AVL tree. This is left as an exercise.  
+ 
+Case 1a: 
+The first case is that the parent of the deleted node had a balance of 0 and the node 
+was deleted in the parent’s left subtree.  
+In the following figure (Fig 23.12) the left portion shows the parent node with a 
+horizontal line in it. This horizontal line indicates that the left and right subtrees of 
+this node have the same heights and thus the balance of this node is 0. When we 
+delete a node from its left subtree then height of its right subtree becomes larger than 
+the left subtree. The right portion in the figure shows this. We are showing a symbol 
+instead of balance of node inside the node. The notation (symbol) in the node 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 270 of 505 
+indicates that the height of left subtree is shorter than the height of right subtree of the 
+node.   
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Now the action that will be taken in this case is that, change the balance of the parent 
+node and stop. No further effect on balance of any higher node. There is no need of 
+rotation in this case. Thus it is the easiest case of deletion.   
+ 
+Let’s consider an example to demonstrate the above case. 
+Consider the tree shown in the following figure i.e. Fig 23.13. This is a perfectly 
+balanced tree. The root of this tree is 4 and nodes 1, 2 and 3 are in its left subtree. The 
+nodes 5, 6 and 7 are in the right subtree.   
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Consider the node 2. We have shown the balance of this node with a horizontal line, 
+which indicates that the height of its left subtree is equal to that of its right subtree. 
+Similarly we have shown the balance of node 4.   
+Now we remove the node 1 which is the left subtree of node 2. After removing the left 
+child (subtree) of 2 the height of left subtree of 2 is 0. The height of right subtree of 2 
+is 1 so the balance of node 2 becomes –1. This is shown in the figure by placing a sign 
+that is down ward to right side, which indicates that height of right subtree is greater 
+ Delete on 
+  this side 
+  Fig 23.12: Deletion Case 1a 
+6 
+3 1 
+2 
+7 5 
+4 --------------------------------------  0 
+------------------  1 
+-----  2 
+     Fig 23.13: Tree under consideration 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 271 of 505 
+than left subtree. Now we check the node 4.  Here the height of left subtree of it is still 
+2. The height of its right subtree is also 2. So balance of the node 4 is 0 that is 
+indicated by the small horizontal line (minus sign) in the figure below. Here we don’t 
+need to change the balance of 4. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Case 1b: 
+This case is symmetric to case 1a. In this case, the parent of the deleted node had a 
+balance of 0 and the node was deleted in the parent’s right subtree. The following 
+figure shows that the balance of the node was zero as left and right subtree of it have 
+the same heights.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+After removing the right child the balance of it changes and it becomes 1, as the 
+height of its left subtree is 1 greater than the height of right subtree. The action 
+performed in this case is the same as that in case 1a. That is change the balance of the 
+parent node and stop. No further effect on balance of any higher node. The previous 
+example can be done for this case only with the change that remove the right child of 
+node 2 i.e. 3.  
+ 
+Case 2a: 
+   0 
+--------------------------------------- 
+  1 
+--------------------------- 
+   2 
+-------------------------
+ Fig 23.14: Tree before and after deleting node 1 
+1 
+2 
+7 5 
+4 
+3 
+6 2 
+7 5 
+4 
+3 
+6 
+Delete on  
+this side 
+ Fig23.15: Deletion Case 1b 
+CS301 – Data Structures                                                                        Lecture No. 23 
+___________________________________________________________________ 
+Page 272 of 505 
+This is the case where the parent of the deleted node had a balance of 1 and the node 
+was deleted in the parent’s left subtree. This means that the height of left subtree of 
+the parent node is 1 greater than the height of its right subtree. It is shown in the left 
+portion of the figure below. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Now if we remove a node from the left subtree of this node then the height of left 
+subtree will decrease by 1 and get equal to the height of right subtree. Thus the 
+balance of this node will be zero. In this case, the action that we will perform to 
+balance the tree is that change the balance of the parent node. This deletion of node 
+may have caused imbalance in higher nodes. So it is advised to continue up to the root 
+of the tree. We will do rotation wherever the balance of the node violates the AVL 
+condition.  
+Delete on  
+this side 
+Fig 23.16: Deletion Case 2a 
+CS301 – Data Structures                                                                        Lecture No. 24 
+___________________________________________________________________ 
+Page 273 of 505 
+Data Structures
