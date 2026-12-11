@@ -9,6 +9,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | CS302 | Digital Logic Design | lecture | teal (pink + yellow on dark teal) | 0/45 | https://genrica.com/vustuff/CS302/CS302_handouts_1_45.pdf |
 | CS403 | Database Management Systems | lecture | aurora (mint green + magenta on deep indigo) | 0/45 | https://genrica.com/vustuff/CS403/CS403_handouts_1_45.pdf |
 | CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 4/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
+| CS504 | Software Engineering - I | lecture | sky (teal + rose on light sky blue (light theme)) | 0/45 | https://genrica.com/vustuff/CS504/CS504_handouts_1_45.pdf |
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 4/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
 | CS601 | Data Communication | lecture | mint (emerald + violet on light mint (light theme)) | 0/45 | https://genrica.com/vustuff/CS601/CS601_handouts_1_45.pdf |
 | CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 4/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
@@ -53,6 +54,15 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | L04 | done 2026-12-10 (8:55) |
 
 Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS501-L01.mp4 (2026-12-10), CS501-L02.mp4 (2026-12-10), CS501-MID.mp4 (2026-12-10), CS501-L03.mp4 (2026-12-11), CS501-L04.mp4 (2026-12-11)
+
+## CS504 — Software Engineering - I
+
+- Handout: https://genrica.com/vustuff/CS504/CS504_handouts_1_45.pdf
+- Theme: sky — colours: teal + rose on light sky blue (light theme)
+- Made lecture by lecture
+- Lectures made: **0 / 45** — next: Lecture 1
+- Midterm prep: done 2026-12-11 (23:54) | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS504
 
 ## CS506 — Web Design and Development
 
@@ -155,4 +165,4 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 
 ## Storage
 
-- Repo size: 0.32 GB (GitHub limit ~5 GB)
+- Repo size: 0.39 GB (GitHub limit ~5 GB)
