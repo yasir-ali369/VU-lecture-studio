@@ -99,3 +99,4 @@
    motif) in `studio/slides.py`. For the next new subject add another new theme the same way (never reuse one).
    CS606's handout prints bold headings with doubled letters ("LLeeccttuurree  1100" = Lecture 10), so the split found
    0 lectures; `tools/split_handout.py` now falls back to that pattern.
+   MCM301 got the next new theme `coral` (navy, coral + yellow, dots motif).
