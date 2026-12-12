@@ -64,6 +64,10 @@ THEMES = {
                 line=(147, 197, 253), text=(15, 23, 42), muted=(51, 65, 85), dim=(120, 140, 165),
                 accent=(13, 148, 136), accent2=(225, 29, 72), glow1=(45, 212, 191), glow2=(251, 113, 133),
                 motif="diagonal", transition="wipe", bullet="square"),
+    "ember": dict(bg_top=(38, 24, 18), bg_bottom=(20, 12, 9), card=(58, 38, 28), card2=(74, 50, 37),
+                  line=(120, 82, 60), text=(255, 247, 240), muted=(230, 200, 180), dim=(170, 135, 115),
+                  accent=(251, 146, 60), accent2=(34, 211, 238), glow1=(251, 146, 60), glow2=(34, 211, 238),
+                  motif="blueprint", transition="slide", bullet="circle"),
 }
 THEME_ORDER = list(THEMES)
 GOOD = (74, 222, 128)
