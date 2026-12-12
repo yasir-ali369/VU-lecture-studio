@@ -20,6 +20,8 @@ from pypdf import PdfReader
 PAT = re.compile(r"^\s*(?:Lecture|Lesson|Lec\.?)\s*(?:No\.?|Number|#)?\s*[:\-]?\s*0*(\d{1,3})\b",
                  re.IGNORECASE | re.MULTILINE)
 # some PDFs (e.g. CS606) print bold headings twice per letter: "LLeeccttuurree  1100" = Lecture 10
+# others (e.g. MGT602) put it at the END of the heading line: "INTRODUCTION   Lesson 01"
+PAT3 = re.compile(r"^[A-Z][^\n]{3,120}?\s(?:Lesson|Lecture)\s+0*(\d{1,3})\s*$", re.MULTILINE)
 PAT2 = re.compile(r"^\s*LLeeccttuurree\s+((?:(\d)\2)+)\s*$", re.MULTILINE)
 
 
@@ -34,6 +36,8 @@ def main():
     marks = [(m.start(), int(m.group(1))) for m in PAT.finditer(full)]
     if not marks:
         marks = [(m.start(), int(m.group(1)[::2])) for m in PAT2.finditer(full)]
+    if not marks:
+        marks = [(m.start(), int(m.group(1))) for m in PAT3.finditer(full)]
     best = {}
     for i, (pos, num) in enumerate(marks):
         end = marks[i + 1][0] if i + 1 < len(marks) else len(full)

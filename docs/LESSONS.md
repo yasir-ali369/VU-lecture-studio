@@ -100,3 +100,4 @@
    CS606's handout prints bold headings with doubled letters ("LLeeccttuurree  1100" = Lecture 10), so the split found
    0 lectures; `tools/split_handout.py` now falls back to that pattern.
    MCM301 got the next new theme `coral` (navy, coral + yellow, dots motif).
+   MGT602 got theme `olive`; its handout puts 'Lesson NN' at the END of the heading line, so split_handout.py now has a third fallback pattern for that.
