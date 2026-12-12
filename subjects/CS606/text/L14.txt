@@ -1,0 +1,163 @@
+LLeeccttuurree  1144  
+ 
+The LL(1) Property 
+ 
+If A ? a   and A ? b both appear in the grammar, we would like  
+ 
+  FIRST(a ) ∩ FIRST(b) = ˘  
+ 
+Predictive parsers accept LL(k) grammars.  The two LL stand for Left-to-right scan of 
+input, left- most derivation. The k stands for number of look-ahead tokens of input. The 
+LL(1) Property allows the parser to make a correct choice with a look-ahead of exactly 
+one symbol! What about ε-productions? They complicate the definition of LL(1).  
+If A ? a   and A ? b and e  ˛ FIRST(a) , then we need to ensure that FIRST(b ) is 
+disjoint from FOLLOW(a ), too.  
+ 
+Definition: FOLLOW(a)  is the set of all words in the grammar that can legally appear 
+after an a.  
+ 
+For a non-terminal X,  FOLLOW(X )  is the set of symbols  that might follow the  
+derivation of X. Define FIRST+(a) as FIRST(a) ¨ FOLLOW(a), if  e  ∈ FIRST(a), 
+FIRST(a), otherwise. Then a grammar is LL(1) iff A ? a  and A ? b  implies 
+ 
+  FIRST+(a ) ˙ FIRST+(b) = ˘ 
+ 
+Given a grammar that has the is LL(1) property, we can write a simple routine to 
+recognize each lhs. The code is simple and fast. Consider  
+   A ? b1 | b2 | b3 ,  
+which satisfies the LL(1) property  FIRST+(a )∩FIRST+(b) = ˘ 
+ 
+/* find an A */ 
+if(token ˛ FIRST(b1)) 
+  find a b1 and return true 
+else if(token ˛ FIRST(b 2)) 
+  find a b2 and return true 
+if(token ˛ FIRST(b3)) 
+  find a b3 and return true 
+else error and return false 
+ 
+Grammar with the LL(1) property are called predictive grammars because the parser can 
+“predict” the correct expansion at each point in the parse. Parsers that capitalize on the 
+LL(1) property are called predictive parsers. One kind of predictive parser is the 
+recursive descent parser. 
+ 
+[[page 48]]
+Recursive Descent Parsing 
+Consider the right-recursive expression grammar 
+ 
+1 Goal ?  expr 
+2 expr ?  term  expr'  
+3 expr' ?  + term expr'  
+4     | -  term expr' 
+5     | e 
+6 term ?  factor  term'  
+7 term' ?  * factor term'  
+8     | / factor term' 
+9     | e 
+10 factor ?  number 
+11     | id 
+12     | ( expr ) 
+ 
+This leads to a parser with six mutually recursive routines: goal, expr, eprime, 
+term, tprime and factor. Each recognizes one non-terminal (NT) or terminal (T). 
+The term descent refers to the direction in which the parse tree is built. Here are some of 
+these routines written as functions: 
+ 
+Goal() { 
+  token = next_token(); 
+  if(Expr() == true && token == EOF) 
+     next compilation step 
+  else { 
+    report syntax error; 
+    return false; 
+  } 
+} 
+Expr()  
+{ 
+  if(Term() == false) 
+     return false; 
+  else  
+    return Eprime(); 
+} 
+Eprime() { 
+  token_type op = next_token(); 
+  if( op == PLUS || op == MINUS ) { 
+     if(Term() == false) 
+        return false; 
+     else  
+        return Eprime(); 
+  } 
+} 
+[[page 49]]
+ 
+Functions for other non-terminals Term, Factor and Tprime follow the same pattern. 
+ 
+Recursive Descent in C++ 
+This form of the routines is too procedural. Moreover, there is no convenient way to build 
+the parse tree. We can use C++ to code the recursive descent parser in an object oriented 
+manner. We associate a C++ class with each non-terminal symbol. An instantiated object 
+of a non-terminal class contains pointer to the parse tree. Here are the C++ code for the 
+non-terminal classes: 
+ 
+class NonTerminal { 
+public: 
+ NonTerminal(Scanner* sc) 
+ { 
+    s = sc; tree = NULL;  
+ } 
+ virtual ~NonTerminal(){} 
+ virtual bool isPresent()=0; 
+ TreeNode* AST(){  
+    return tree; 
+ } 
+ 
+protected: 
+   Scanner* s; 
+   TreeNode* tree;  
+} 
+ 
+class Expr:public NonTerminal 
+{ 
+public:  
+  Expr(Scanner* sc): NonTerminal(sc){ } 
+  virtual bool isPresent(); 
+} 
+ 
+class Eprime:public NonTerminal { 
+public:  
+ Eprime(Scanner* sc, TreeNode* t): NonTerminal(sc) 
+ { 
+        exprSofar = t;  
+ } 
+ virtual bool isPresent(); 
+protected: 
+ TreeNode* exprSofar; 
+} 
+[[page 50]]
+ 
+class Term:public NonTerminal 
+{ 
+public:  
+  Term(Scanner* sc): NonTerminal(sc){ } 
+  virtual bool isPresent(); 
+} 
+ 
+class Tprime:public NonTerminal { 
+public:  
+  Tprime(Scanner* sc, TreeNode* t): NonTerminal(sc) 
+  { 
+      exprSofar = t;  
+  } 
+  virtual bool isPresent(); 
+protected: 
+  TreeNode* exprSofar; 
+} 
+ 
+class Factor:public NonTerminal { 
+public:  
+  Factor(Scanner* sc, TreeNode* t): NonTerminal(sc){ }; 
+ 
+  virtual bool isPresent(); 
+} 
+ 
+[[page 51]]

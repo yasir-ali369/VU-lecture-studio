@@ -1,0 +1,148 @@
+LLeeccttuurree  4411  
+Flow-of-Control Statements 
+We now use backpatching to translate flow-of-control statements in one pass. We will 
+use the same list-handling procedures as before.  
+ 
+ S → if E then S 
+  |  if E then S else S 
+  |  while E do S 
+  |  begin L end 
+  |  A 
+ 
+ L  → L ; S 
+  |  S 
+ 
+The semantic actions associated with each production are 
+ 
+1. S → if E then M1 S1 N else M2 S2 
+{  
+ backpatch(E.truelist, M1.quad);  
+ backpatch(E.falselist, M2.quad);  
+ S.nextlist =  merge(S1.nextlist, merge( N.nextlist,S2.nextlist)); 
+} 
+ 
+2. N → ε  
+{  
+  N.nextlist = makelist(nextQuad());  
+  emit(‘goto_’);  
+} 
+ 
+3. M → ε  
+{  
+  M.quad = nextQuad();  
+} 
+ 
+4. S → if E then M S1  
+{  
+ backpatch(E.truelist, M.quad);  
+ S.nextlist = merge(E.falselist,S1.nextlist); 
+} 
+ 
+5. S → while M1 E do M2 S1  
+{  
+[[page 118]]
+ 
+Sohail Aslam  Compiler Construction Notes Set:6-119 
+119
+ backpatch(S1.nextlist, M1.quad);  
+ backpatch(E.truelist, M2.quad);  
+ S.nextlist = E.falselist; emit( ‘goto’ M1.quad); 
+} 
+6. S → begin L end  
+{  
+  S.nextlist = L.nextlist;  
+} 
+ 
+7. S → A 
+{  
+  S.nextlist = nil;  
+} 
+ 
+8. S → L1 ; M S  
+{  
+ backpatch(L1.nextlist, M.quad);  
+ L.nextlist = S.nextlist; 
+} 
+ 
+9. L → S 
+{  
+  L.nextlist = S.nextlist;  
+} 
+ 
+Example: Let go through the example with the following input statement 
+ 
+if a < b or c < d and e < f then x = y+z else x = y-z  
+ 
+The bottom-up parse will reduce the compound boolean expression  
+a < b or c < d and e < f to E1 or M E2 which we have already covered in the previous 
+example. We thus assume that the quads for the boolean expression have been generated. 
+The sentential form at this stage is 
+ 
+if E1 or M E2 then x = y+z else x = y-z  
+ 
+The reduction E → E1 or M E2 yields  
+ 
+if E then x = y+z else x = y-z  
+  
+The semantic actions define the synthesized attributes E.truelist=[100,104] and 
+E.falselist=[103,105]. 
+[[page 119]]
+ 
+Sohail Aslam  Compiler Construction Notes Set:6-120 
+120
+We now trace the remaining bottom up parse and execute the semantic actions: 
+ 
+ 
+if E then M1 x=y+z else x=y-z M1 → ε   
+ { M1.quad = 106 } 
+ 
+⇒ if E then M1 A else x=y-z A → x=y+z   
+ { emit(‘x=y+z’) } 
+ 
+⇒ if E then M1 S1 else A  S1 → A  
+ { S1.nextlist = nil} 
+ 
+⇒ if E then M1 S1 N else x=y-z N → ε   
+ { N.nextlist = [107] 
+  emit(‘goto _’ } 
+ 
+⇒ if E then M1 S1 N else M2 x=y-z M2 → ε   
+ { M2.quad = 108 } 
+ 
+⇒ if E then M1 S1 N else M2 A A → x=y-z 
+  { emit(‘x=y-z’) } 
+ 
+⇒ if E then M1 S1 N else M2 S2 S2 → A  
+ { S2.nextlist = nil } 
+⇒ S  
+ { backpatch([100,104],106) 
+   backpatch([103,105],108) 
+  S.nextlist=[107]} 
+ 
+ 
+The array of quadruples at this stage will contain 
+ 
+100 if a < b goto 106 
+101 goto 102 
+102 if c < d goto 104 
+103 goto 108 
+104 if e < f goto 106 
+105 goto 108 
+106 x=y+z 
+107 goto _ 
+108 x=y-z 
+109  
+ 
+[[page 120]]
+ 
+Sohail Aslam  Compiler Construction Notes Set:6-121 
+121
+Semantic Actions in YACC 
+The syntax-directed translation statements can be conveniently specified in YACC 
+The %union will require more fields because the attributes vary. The actual mechanics 
+will be covered in the handout for the syntax-directed translation phase of the course 
+project 
+ 
+ 
+[[page 121]]
+ 122

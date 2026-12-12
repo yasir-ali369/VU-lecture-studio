@@ -1,0 +1,105 @@
+LLeeccttuurree  1188  
+Computing FIRST Sets 
+Here is the algorithm for computing the FIRST sets.  
+ 
+1. For all terminal symbols b, 
+ 
+ FIRST(b) = {b} 
+ 
+2. For all productions:  X ? A1... An 
+ 
+Add FIRST(A1) - {ε} to FIRST(X), stop if ε ˇFIRST(A1) 
+Add FIRST(A2) - {ε} to FIRST(X), stop if ε ˇFIRST(A2) 
+..... 
+Add FIRST(An) - {ε} to FIRST(X), stop if ε ˇFIRST(A n) 
+Add ε to FIRST(X) 
+ 
+This strategy is encoded in the following procedure 
+ 
+for each a ∈ ( T ∪ ε ) 
+ FIRST(a) ? {a} 
+for each A ∈  NT 
+ FIRST(A) ? Ø 
+while ( FIRST sets are still changing) 
+ for each A ? b1 b2... bk ∈ P 
+  FIRST(A) ? FIRST(A) ¨ (FIRST(b1) – {ε})  
+  i ?1 
+  while ( ε ∈ FIRST(bi) and i = k-1 ) 
+    FIRST(A) ? FIRST(A) ¨ (FIRST(bi+1) – {ε})  
+    i ? i+1 
+  if (i == k and ε ∈ FIRST(bk) 
+     FIRST(A) ? FIRST(A) ¨ {ε} 
+ 
+Example : consider the expression grammar again 
+ 
+1 E ?  T  E'  
+2 E' ?  + T E'  
+3     | e 
+4 T ?  F  T'  
+5 T' ?  * F  T'  
+6     | e 
+7 F ?  ( E  ) 
+8     | Id 
+ 
+[[page 59]]
+ FIRST(id) = { id }  
+ FIRST('(' ) = { ( } 
+ FIRST(‘+' ) = { + } 
+ 
+FIRST(E ) = {FIRST(T ) − {e} } 
+FIRST(T ) = {FIRST(F ) − {e} } 
+FIRST(F ) = {FIRST( '(') − {e} } = { ( } 
+ 
+FIRST(F ) =  { '(' } + {FIRST( id ) − {e} } = { ( , id} 
+ 
+FIRST(E' ) = { +, e } 
+FIRST(T' ) = { *, e } 
+ 
+Thus,  
+FIRST(E ) =  FIRST(T ) = FIRST(F ) = { (, id } 
+FIRST(E' ) = { +, e } 
+FIRST(T' ) = { *, e } 
+ 
+FOLLOW Sets 
+Definition: 
+ 
+FOLLOW(X) = { b | S ? ∗ b Xbw} 
+ 
+Computing FOLLOW Sets: 
+ 
+1. Add $ to FOLLOW(S) where S is the start non-terminal. 
+ 
+2. If there is a production A ?  a Bb, then everything in FIRST(β) – {ε} is in 
+FOLLOW(B).  
+ 
+3. If there is a production A ?  a B, or A ?  aBb, where in ε ∈ FIRST(β) 
+(i.e., β ? ∗ ε), then everything in FOLLOW(A) is in FOLLOW(B) 
+ 
+[[page 60]]
+The following procedure encodes this strategy.  
+ 
+for each A ∈  NT 
+ FOLLOW(A) ? Ø 
+FOLLOW(S) ? {$} 
+while ( FOLLOW sets are still changing) 
+       for each A ? b1 b2... bk ∈ P 
+  FOLLOW(bk) ? FOLLOW(bk) ¨ FOLLOW(A)  
+  T ? FOLLOW(A) 
+  for i ? k downto 2 
+    if ( ε ∈ FIRST(bi)  ) 
+        FOLLOW(bi-1) ? FOLLOW(bi-1) ¨  (FIRST(bi) – {ε})  ¨ T  
+    else 
+        FOLLOW(bi-1) ? FOLLOW(bi-1) ¨FIRST(bi) 
+        T ? Ø 
+ 
+Let’s apply the algorithm to the expression grammar. 
+ 
+Put $ in FOLLOW(E ). By rule (2) applied to production  ? ( E  ), ‘)’ is also in 
+FOLLOW(E ). Thus, FOLLOW(E ) = { ), $}. By rule (3) applied to production  
+E ? T E' , $ and ‘)’ are in FOLLOW(E' ). Thus, FOLLOW(E ) =  FOLLOW (E' )  
+= {  ), $ }. Similarly, FOLLOW(T ) =  FOLLOW (T' ) = { +, ), $ } and 
+FOLLOW(F )  = { +, ∗, ), $ } 
+ 
+ 
+[[page 61]]
+Sohail Aslam  Compiler Construction Notes Set:2-1

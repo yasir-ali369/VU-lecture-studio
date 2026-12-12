@@ -19,6 +19,8 @@ from pypdf import PdfReader
 
 PAT = re.compile(r"^\s*(?:Lecture|Lesson|Lec\.?)\s*(?:No\.?|Number|#)?\s*[:\-]?\s*0*(\d{1,3})\b",
                  re.IGNORECASE | re.MULTILINE)
+# some PDFs (e.g. CS606) print bold headings twice per letter: "LLeeccttuurree  1100" = Lecture 10
+PAT2 = re.compile(r"^\s*LLeeccttuurree\s+((?:(\d)\2)+)\s*$", re.MULTILINE)
 
 
 def main():
@@ -30,6 +32,8 @@ def main():
     # page markers help when a lecture has to be checked against the handout
     (out / "full.txt").write_text("\n".join(f"[[page {i + 1}]]\n{t}" for i, t in enumerate(pages)), encoding="utf-8")
     marks = [(m.start(), int(m.group(1))) for m in PAT.finditer(full)]
+    if not marks:
+        marks = [(m.start(), int(m.group(1)[::2])) for m in PAT2.finditer(full)]
     best = {}
     for i, (pos, num) in enumerate(marks):
         end = marks[i + 1][0] if i + 1 < len(marks) else len(full)

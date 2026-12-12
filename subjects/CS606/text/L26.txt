@@ -1,0 +1,124 @@
+LLeeccttuurree  2266  
+ 
+The initial DFA state I0 we computed is the ε-closure of the set consisting of item  
+ 
+        S → •E 
+ 
+Recall the stage in the closure 
+ 
+ s = { [S → •E, $] ,  [E → •E + (E), $] , [E → •int, $] } 
+ 
+The NFA states and transitions required are 
+ 
+ 
+ 
+ 
+Algorithm:  
+  Construction of collection of canonical sets of LR(1) items. 
+Input: 
+  An augmented grammar G'  
+Output: 
+  Collection of canonical (CC) sets of LR(1) 
+[S → •E,$] 
+ε 
+[E → •E+(E),$] 
+[E → •int,$] 
+ε 
+[[page 77]]
+ 
+Sohail Aslam  Compiler Construction Notes Set:2-2 
+2
+ 
+CC(G') 
+I0 ← {closure([S' → •S, $])} 
+CC ← { I0 } 
+repeat 
+ for each unmarked set Ij ∈ CC 
+  mark Ij as processed 
+for each X following • in an item in Ij 
+  Ik ← goto(Ij,X) 
+  if Ik ∉ CC then 
+   CC ← CC ∪ Ik  
+   record transition from Ij to Ik on X 
+ until CC is not changing 
+ 
+We use the algorithm to compute the sets of LR(1) items for the augmented grammar G' 
+ 
+S → E 
+E → E + (E) | int 
+ 
+We computed I0; we now compute the sets goto(I0,X) for various values of X. X can be E, 
+int, +, ( and ) . 
+ 
+I1 = goto(I0,int): invokes closure({[E → int•,$/+]}). No additional closure is possible 
+since the dot is at the right end of the production. Thus I1 = {[E → int•, $/+]} and we 
+have the transition from I0 to I1 on int 
+ 
+ 
+I2 = goto(I0,E) 
+ m ← {} 
+ for each [X → •E, b] ∈ I0 
+   ⇔[S → •E, $]  
+   ⇔[E → •E+(E), $/+]  
+ 
+ m = m ∪ {[S → E•, $]} ∪ {[E → E•+(E), $/+]} 
+ return closure(m) 
+ 
+ 
+No further closure for the first item because • is at the end 
+In the second item, a terminal + appears after • so no further closure is possible. Thus 
+I2 = {[S → E•, $],  [E → E• +(E), $/+]}. 
+ 
+We repeat the process in similar fashion.  
+ 
+I3 = goto(I2,+) =  {[E → E + • (E), $/+]} 
+[[page 78]]
+ 
+Sohail Aslam  Compiler Construction Notes Set:2-3 
+3
+ 
+I4 = goto(I3,( )  = { [E → E + (• E), $/+], [E → • E + (E), )/+], [E → • int, 
+)/+]} 
+ 
+I3 = goto(I2,+) = {[E → E + • (E), $/+]} 
+ 
+I4 = goto(I3,( )  = {[E → E + (• E), $/+], [E → • E + (E), )/+], [E → • int, 
+)/+]} 
+ 
+I5 = goto(I4, int) = { [E → int •, )/+] } 
+ 
+I6 = goto(I4, E ) = { [E → E + (E •), $/+], [E → E • + (E), )/+] } 
+ 
+and so on. The sets and transitions so far yield the DFA 
+ 
+ 
+ 
+    
+ 
+0 
+reduce E → int on ),+ 
+int
+E 
++
+( 
+E
+int
+reduce: E → int on $,+ 
+accept on $ 
+S→ •E, $ 
+E→ •E+(E), $/+ 
+E→ •int, $/+ 
+1 E→ int •, $/+ 
+2 S→ E•, $ 
+E→ E• +(E), $/+ 3 E→ E+•(E), $/+ 
+4 E→ E+(•E), $/+ 
+E→ •E+(E), )/+ 
+E→ •int, )/+ 
+6 E→ E+(•E), $/+ 
+E→ •E+(E), )/+ 
+E→ •int, )/+ 
+5E→ int •, )/+ 
+[[page 79]]
+ 
+Sohail Aslam  Compiler Construction Notes Set:2-1 
+1

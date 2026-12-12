@@ -95,3 +95,7 @@
 37. (2026-12-11) New light theme **mint** (emerald + violet on light mint) added for CS601.
 38. (2026-12-11) New light theme **lavender** (pink + sky blue on light lavender) added for MGT503.
 39. (2026-12-11) New light theme **sky** (teal + rose on light sky blue, diagonal motif) added for CS504.
+32. (2026-12-12) All 13 themes were used, so CS606 got a NEW theme `ember` (coffee-brown, orange + cyan, blueprint
+   motif) in `studio/slides.py`. For the next new subject add another new theme the same way (never reuse one).
+   CS606's handout prints bold headings with doubled letters ("LLeeccttuurree  1100" = Lecture 10), so the split found
+   0 lectures; `tools/split_handout.py` now falls back to that pattern.

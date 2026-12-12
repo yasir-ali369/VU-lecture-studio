@@ -1,0 +1,221 @@
+LLeeccttuurree  2277  
+LR Table Construction 
+Construct CC = {I0,I1,I2, ... , In}, for G'. State i of the parser is constructed from the set Ii 
+The parsing actions for state i are determined as follows: 
+ 
+for each item Ii ∈ CC 
+  if [A → α•a β, b] ∈ Ii and   goto(Ii, a) == Ij  then  
+ Action[i,a] ← “shift j”  
+  else if [A → •, a] ∈ Ii and  A ≠ S' then  
+  Action[i,a] ← “reduce A → α ” 
+  else if [S' → S•, $] ∈ Ii then 
+  Action[i,a] ← “accept” 
+end for 
+ 
+// the goto table 
+for each non-terminal A ∈ G 
+  if  goto(Ii, A) = Ij then  
+ Goto[i, A] ← j  
+ 
+The initial state is the one that contains the item  [S' → •S, $]. All remaining entries are 
+marked “error”. Let us go through an example and construct the LR table for the 
+augmented grammar 
+ 
+1. S' →  E 
+2. E  →  T – E  
+3. E  →  T 
+4. T  →   F × T 
+5. T  →   F 
+6. F  →   id 
+ 
+The FIRST sets we would need are 
+ 
+ Symbol      FIRST 
+   S'   { id } 
+   E     { id }  
+   T    { id }  
+   F   { id }  
+   id  { id } 
+   ×  { × } 
+   –  { – } 
+ 
+[[page 80]]
+ 
+Sohail Aslam  Compiler Construction Notes Set:2-2 
+2
+We construct the canonical  collection of set of LR(1) 
+ 
+I0 = {closure([S' → •E, $])} 
+ { 
+[S' → •E, $],  
+[E → •T – E, $], [E → •T, $],  
+[T → •F×T, $], [T → •F, $] 
+[T → •F×T, –], [T → •F, –],  
+[F → •id, $], [F → •id, –],  
+[F → •id, ×]   
+} 
+ 
+I1 = {goto(I0, E)} = {[S' → E•, $] } 
+ 
+I2 = {goto(I0, T)} = {[E → T• – E,$], [E →T•,$]} 
+ 
+I3 = {goto(I0, F)} =   { 
+ [T → F• ×T, $],  
+ [T → F•, $], 
+ [T → F• ×T, –],  
+ [T → F•, –] } 
+ 
+I4 = {goto(I0, id)} =  { 
+ [F → id •, $],   
+ [F → id •, –],  
+ [F → id •, ×]  } 
+ 
+I5 = {goto(I2, –)} =  { 
+[E →T– • E, $], [E → •T–E, $], [E → •T, $],  
+[T → •F×T, $], [T → •F×T, –], [T → •F, $], [T → •F, –],  
+[F → •id, $],  [F → •id, –], [F → •id, ×]  } 
+ 
+I6 = {goto(I3, ×)} =   { 
+[T → F× •T, $], [T → F× •T, –], 
+ [T → •F×T, $], [T → •F×T, –], [T → •F, $], [T → •F, –],  
+ [F → •id, $], [F → •id, –],  [F → •id, ×]  } 
+ 
+I7 = {goto(I5, E)} =  {[E → T – E •, $] } 
+ 
+I2 = {goto(I5, T)}, i.e., goto(I5, T) yields the same set as I2. 
+ 
+I3 = {goto(I5, F)} 
+ 
+I4 = {goto(I5, id)} 
+ 
+[[page 81]]
+ 
+Sohail Aslam  Compiler Construction Notes Set:2-3 
+3
+ 
+I8 = {goto(I6, T)} = { [T → F×T •, $], [T → F×T •, –] } 
+ 
+I3 = {goto(I6, F)}  
+ 
+I4 = {goto(I6, id)}  
+ 
+We now filling the LR(1) table by applying the rules. 
+ 
+Apply 
+1.  if [A → α•aβ, b] ∈ Ii and goto(Ii, a) = Ij  
+then set Action[i,a] ← “shift j”. // here, a is a terminal. 
+ 
+ 
+I0={[S' → •E,$],[E →•T– E, $], 
+  [E → •T, $], [T → •F×T, $], 
+ [T → •F×T, –], [T → •F, $], 
+ [T → •F, –], [F → •id, $],  
+ [F → •id, –], [F → •id, ×]  } 
+   goto(I0, id) = I4  
+    ⇒ Action[0, id] ← shift 4 
+ 
+I2= {[E → T• – E, $], [E →T•,$]}, goto(I2, –) = I5  
+⇒ Action[2, –] ← shift 5 
+ 
+I3={[T → F• ×T, $], [T → F•, $],[T → F• ×T, –], [T → F•, –]}, goto(I3, ×) = I6 
+⇒ Action[3, ×] ← shift 6 
+ 
+goto(I5, id) = I4 
+⇒ Action[5, id] ← shift 4 
+ 
+goto(I6, id) = I4  
+⇒ Action[6, id] ← shift 4 
+ 
+ 
+Apply 
+2. if [A → α•, a] ∈ Ii and A ≠ S' then set action[i,a] to “reduce A → α” 
+ 
+ 
+I2 = {  [E → T• – E, $], [E →T•,$] }  
+⇒ Action[2, $] ← reduce 3 
+ 
+I3 = {[T → F• ×T, $], [T → F•, $], [T → F• ×T, –], [T → F•, –] } 
+⇒ Action[3, $] ← reduce 5 
+⇒ Action[3, –] ← reduce 5 
+[[page 82]]
+ 
+Sohail Aslam  Compiler Construction Notes Set:2-4 
+4
+ 
+I4 = {[F → id•, $],  [F → id•, –], [F → id•, ×]  } 
+⇒ Action[4, $] ← reduce 6 
+⇒ Action[4, –] ← reduce 6 
+⇒ Action[4, ×] ← reduce 6 
+ 
+I7 = {[E → T – E•, $] } 
+⇒ Action[7, $] ← reduce 2 
+ 
+I8 = { [T → F×T•, $], [T → F×T•, –] } 
+⇒ Action[8, $] ← reduce 4 
+⇒ Action[8, –] ← reduce 4 
+ 
+Apply 
+3. if [S' → S•, $] ∈ Ii  
+then set action[i,$] to “accept” 
+ 
+I1 = {[S' → E•, $] } 
+⇒ Action[1, $] ← accept 
+ 
+ 
+ 
+Apply 
+for each non-terminal A ∈ G 
+if goto(Ii, A) = Ij then  
+  goto[i, A] ← j.  
+ 
+goto(I0, E) = I1 ⇒ goto[0,E] ← 1 
+goto(I0, T) = I2 ⇒ goto[0,T] ← 2 
+goto(I0, F) = I3 ⇒ goto[0,F] ← 3 
+goto(I5, E) = I7 ⇒ goto[5,E] ← 7 
+goto(I5, T) = I2 ⇒ goto[5,T] ← 2 
+goto(I5, F) = I3 ⇒ goto[5,F] ← 3 
+goto(I6, T) = I8 ⇒ goto[6,T] ← 8 
+goto(I6, F) = I3 ⇒ goto[6,F] ← 3 
+ 
+[[page 83]]
+ 
+Sohail Aslam  Compiler Construction Notes Set:2-5 
+5
+The final table we get is 
+ 
+  Action Goto 
+ id – × $ E T F 
+0 s4    1 2 3 
+1    acc    
+2  s5  r3    
+3  r5 s6 r5    
+4  r6 r6 r6    
+5 s4    7 2 3 
+6 s4     8 3 
+7    r2    
+8  r4  r4    
+ 
+Let us parse the expression x – y × z using the LR(1) table. The scanner will encode the 
+input string as  id – id × id $ where $ is the EOF marker 
+ 
+Stack Input   
+¤0 id – id × id $s4 
+¤0id4 – id × id $r6 F→ id 
+¤0F3 – id × id $r5 T→ F 
+¤0T2 – id × id $s5 
+¤0T2–5 id × id $s4 
+¤0T2–5id4 × id $r6 F→ id 
+¤0T2–5F3 × id $s6 
+¤0T2–5F3×6 id $s4 
+¤0T2–5F3×6id4 $r6 F→ id 
+¤0T2–5F3×6F3 $r5 T→ F 
+¤0T2–5F3×6T8 $r4 T→ F×T 
+¤0T2–5T2 $r3 E→T 
+¤0T2 –5E7 $r2 E→T–E 
+¤0E1 $accept 
+    
+ 
+[[page 84]]
+ 
+Sohail Aslam  Compiler Construction Notes Set:2-1 
+1
