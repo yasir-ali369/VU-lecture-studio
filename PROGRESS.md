@@ -16,6 +16,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | CS606 | Compiler Construction | lecture | ember | 0/45 | https://genrica.com/vustuff/CS606/CS606_handouts_1_45.pdf |
 | CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 4/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
 | ENG201 | Business and Technical English Writing | lecture | crimson (gold + cyan on dark maroon) | 0/45 | https://genrica.com/vustuff/ENG201/ENG201_handouts_1_45.pdf |
+| MCM301 | Communication Skills | lecture | coral | 0/45 | https://genrica.com/vustuff/mcm301/mcm301_handouts_1_45.pdf |
 | MGT211 | Introduction to Business | lecture | sunrise (orange + blue on cream (light theme)) | 0/45 | https://genrica.com/vustuff/MGT211/MGT211_handouts_1_45.pdf |
 | MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 4/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
 | MGT503 | Principles of Management | lecture | lavender (pink + sky blue on light lavender (light theme)) | 0/45 | https://genrica.com/vustuff/MGT503/MGT503_handouts_1_45.pdf |
@@ -138,6 +139,15 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Midterm prep: done 2026-12-11 (21:45) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/ENG201
 
+## MCM301 — Communication Skills
+
+- Handout: https://genrica.com/vustuff/mcm301/mcm301_handouts_1_45.pdf
+- Theme: coral
+- Made lecture by lecture
+- Lectures made: **0 / 45** — next: Lecture 1
+- Midterm prep: done 2026-12-12 (20:25) | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/MCM301
+
 ## MGT211 — Introduction to Business
 
 - Handout: https://genrica.com/vustuff/MGT211/MGT211_handouts_1_45.pdf
@@ -185,4 +195,4 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 
 ## Storage
 
-- Repo size: 0.50 GB (GitHub limit ~5 GB)
+- Repo size: 0.54 GB (GitHub limit ~5 GB)
