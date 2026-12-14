@@ -63,7 +63,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus",
+           "ops_timeline", "replication", "register_bus", "falcon_a",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration"}
 
 
@@ -2043,6 +2043,107 @@ def register_bus(d, area, s, stage, t):
 
 
 FUNCS["register_bus"] = register_bus
+
+
+# ---------- CS501 Lecture 7: FALCON-A ----------
+def falcon_a(d, area, s, stage, t):
+    """0 programmer's view: CPU with R0-R7 (16-bit), PC, IR; memory 2^16 x 8 bits; I/O space 256 ports,
+    1 why 5 + 3 bits: 32 instructions → 5-bit op-code, 8 registers → 3-bit field, a 16-bit instruction
+    (op-code | ra | rb | rc | unused), 2 big-endian: the 16-bit word 1234h at address 100 → 12 at 100, 34 at 101."""
+    x0, y0, x1, y1 = area
+    cx = (x0 + x1) / 2
+    hh = y1 - y0
+    small = S.font("medium", 28)
+    if stage == 0:
+        a1, a2, a3 = seg(t, 0.0, 0.4), seg(t, 0.35, 0.65), seg(t, 0.6, 0.9)
+        cpu = (x0 + 30, y0 + 10, x0 + 940, y1 - 80)
+        d.rounded_rectangle(cpu, 22, outline=S.ACCENT, width=4, fill=S.CARD)
+        d.text((cpu[0] + 24, cpu[1] + 14), "CPU", font=S.font("bold", 36), fill=S.ACCENT)
+        for i in range(8):
+            k = seg(a1, i / 10, i / 10 + 0.3)
+            if k <= 0:
+                continue
+            col, row = i % 2, i // 2
+            x = cpu[0] + 70 + col * 230
+            y = cpu[1] + 90 + row * 100
+            box(d, (x, y, x + 200, y + 80), f"R{i}", sub="16 bits", fill=S.CARD_2,
+                outline=mix(S.LINE, S.ACCENT_2, k), size=30)
+        ctext(d, cpu[0] + 285, cpu[1] + 500, "Register file: 8 GPRs", small, S.MUTED)
+        if a1 > 0.8:
+            for j, (nm, sb) in enumerate((("PC", "Program Counter"), ("IR", "Instruction Register"))):
+                y = cpu[1] + 120 + j * 170
+                box(d, (cpu[0] + 540, y, cpu[2] - 30, y + 120), nm, sub=sb, fill=S.CARD_2, outline=S.GOOD, size=40)
+            ctext(d, (cpu[0] + 540 + cpu[2] - 30) / 2, cpu[1] + 450, "special-purpose", small, S.MUTED)
+        if a2 > 0:
+            mx = x0 + 1000
+            mw = 420
+            d.rounded_rectangle((mx, y0 + 10, mx + mw, y1 - 80), 22, outline=S.ACCENT_2, width=4, fill=S.CARD)
+            d.text((mx + 24, y0 + 24), "Main memory", font=S.font("bold", 34), fill=S.ACCENT_2)
+            rows = int(7 * a2)
+            for r in range(rows):
+                y = y0 + 80 + r * 56
+                lab = ["0", "1", "2", "3", "...", "65534", "65535"][r]
+                d.rounded_rectangle((mx + 140, y, mx + mw - 30, y + 50), 8, fill=S.CARD_2, outline=S.LINE, width=2)
+                d.text((mx + 24, y + 8), lab, font=small, fill=S.MUTED)
+                if lab != "...":
+                    ctext(d, (mx + 140 + mx + mw - 30) / 2, y + 8, "8 bits", small, S.TEXT)
+            ctext(d, mx + mw / 2, y1 - 180, "2¹⁶ cells × 1 byte", S.font("bold", 30), S.TEXT)
+            ctext(d, mx + mw / 2, y1 - 140, "word = 2 bytes", small, S.MUTED)
+        if a3 > 0:
+            k = pop(a3)
+            box(d, scaled(x1 - 175, y0 + hh * 0.38, 300, 230, k), "I/O space", sub="256 bytes, 8-bit ports",
+                fill=S.CARD, outline=S.GOOD, size=38)
+        msg = "Programmer's view of FALCON-A: 8 × 16-bit registers + PC + IR, 64 KB memory, 256 I/O ports"
+    elif stage == 1:
+        f = S.font("bold", 40)
+        k1, k2, k3 = seg(t, 0.0, 0.3), seg(t, 0.3, 0.6), seg(t, 0.6, 0.95)
+        box(d, (x0 + 60, y0 + 10, x0 + 840, y0 + 130), "32 instructions → 5-bit op-code", sub="2⁵ = 32",
+            fill=S.CARD_2, outline=S.ACCENT if k1 > 0 else S.LINE, size=38)
+        if k2 > 0:
+            box(d, (x1 - 840, y0 + 10, x1 - 60, y0 + 130), "8 registers → 3-bit field", sub="2³ = 8",
+                fill=S.CARD_2, outline=S.ACCENT_2, size=38)
+        fields = [("op-code", 5, S.ACCENT), ("ra", 3, S.ACCENT_2), ("rb", 3, S.GOOD), ("rc", 3, S.GOOD),
+                  ("unused", 2, S.LINE)]
+        cw = (x1 - x0 - 200) / 16
+        bx, by = x0 + 100, y0 + hh * 0.42
+        bit = 0
+        for nm, n, col in fields:
+            show = k3 > 0 or nm == "op-code" and k1 > 0.5 or nm == "ra" and k2 > 0.5
+            for b in range(n):
+                xx = bx + (bit + b) * cw
+                d.rectangle((xx, by, xx + cw - 4, by + 90), fill=S.CARD_2, outline=col if show else S.LINE, width=3)
+                ctext(d, xx + cw / 2 - 2, by - 40, str(15 - bit - b), S.font("medium", 24), S.DIM)
+            if show:
+                ctext(d, bx + (bit + n / 2) * cw, by + 110, f"{nm} ({n})", f if n > 2 else S.font("bold", 30), col if col != S.LINE else S.MUTED)
+            bit += n
+        if k3 > 0:
+            ctext(d, cx, by + 200, "e.g.  add ra, rb, rc  →  every instruction is 16 bits (fixed length)",
+                  S.font("bold", 36), mix(S.MUTED, S.TEXT, k3))
+        msg = "Op-code bits = log₂(number of instructions) • register field bits = log₂(number of registers)"
+    else:
+        k1, k2, k3 = seg(t, 0.0, 0.3), seg(t, 0.3, 0.65), seg(t, 0.65, 0.95)
+        wy = y0 + hh * 0.08
+        box(d, (cx - 380, wy, cx - 10, wy + 120), "12", sub="high byte (MSB)", fill=S.CARD_2, outline=S.ACCENT, size=52)
+        box(d, (cx + 10, wy, cx + 380, wy + 120), "34", sub="low byte (LSB)", fill=S.CARD_2, outline=S.ACCENT_2, size=52)
+        ctext(d, cx, wy - 46, "16-bit word = 1234h", S.font("bold", 34), S.TEXT)
+        my = y0 + hh * 0.48
+        for i, (adr, val, col, k) in enumerate((("100", "12", S.ACCENT, k2), ("101", "34", S.ACCENT_2, k3))):
+            y = my + i * 120
+            d.text((cx - 420, y + 28), f"address {adr}", font=S.font("bold", 34), fill=S.MUTED)
+            d.rounded_rectangle((cx - 120, y, cx + 200, y + 100), 12, fill=S.CARD_2, outline=col if k > 0.95 else S.LINE, width=4)
+            if k > 0:
+                sx = (cx - 195) if i == 0 else (cx + 195)
+                ex, ey = cx + 40, y + 50
+                px, py = sx + (ex - sx) * k, (wy + 60) + (ey - wy - 60) * k
+                ctext(d, px, py - 30, val, S.font("bold", 52), col)
+        if k1 > 0:
+            ctext(d, cx + 560, my + 80, "lower address", S.font("bold", 32), mix(S.DIM, S.GOOD, k1))
+            ctext(d, cx + 560, my + 125, "gets the BIG end", S.font("bold", 32), mix(S.DIM, S.GOOD, k1))
+        msg = "Big-endian: the most significant byte is stored at the lower address"
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 32), fill=S.MUTED)
+
+
+FUNCS["falcon_a"] = falcon_a
 
 
 def _safe_draw(d):

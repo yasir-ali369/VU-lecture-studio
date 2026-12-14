@@ -46,11 +46,11 @@ jobs:
           fi
           echo "Lectures: $list"
           echo "list=$list" >> "$GITHUB_OUTPUT"
-      - name: Script QA (must pass before any voice is made)
+      - name: Full pre-render QA (script + every frame + animations + narration/visual match; must pass before any voice is made)
         if: steps.pick.outputs.list != ''
         run: |
-          pip install -q -r requirements.txt
-          python tools/check_lecture.py ${{ steps.pick.outputs.list }}
+          pip install -q -r requirements.txt numpy
+          python tools/preqa.py ${{ steps.pick.outputs.list }}
 
   narrate:
     needs: pick

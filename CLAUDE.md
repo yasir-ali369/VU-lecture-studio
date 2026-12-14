@@ -38,7 +38,9 @@ students in between** (RULES "Clear for the voice", permanent for lectures, MID 
 2. Read `subjects/<CODE>/text/LNN.txt` **completely**. List the important topics, definitions, code,
    differences and exam points.
 3. Write `subjects/<CODE>/lectures/LNN.json` (format: `docs/SCRIPT_GUIDE.md`, rules: `docs/RULES.md`).
-4. **QA before render** (owner rule): `python tools/check_lecture.py <json>` → fix every ERROR; read every
+4. **QA before render** (owner rule, made SOLID 2026-12-14, permanent): `python tools/preqa.py <json>` → 0 PROBLEM,
+   then READ `.work/<NAME>/qa/beats.txt` (screen ↔ narration) and LOOK at every `qa/sheet_NN.png`. It runs
+   `python tools/check_lecture.py <json>` → fix every ERROR; read every
    COVERAGE warning against the handout; verify each MCQ answer; re-read all narration once only for
    language (Urdu words, no bookish Hindi, technical words in Devanagari, no typos).
 5. `python -m studio.render <json> --frames-only` → open 3-5 PNGs from `.work/<NAME>/img/` with the Read
@@ -49,7 +51,9 @@ students in between** (RULES "Clear for the voice", permanent for lectures, MID 
 7. Watch it via REST (GraphQL is blocked here):
    `gh api "repos/yasir-ali369/VU-lecture-studio/actions/runs?per_page=3" --jq '.workflow_runs[]|"\(.id) \(.status) \(.conclusion)"'`;
    logs: `gh api repos/yasir-ali369/VU-lecture-studio/actions/jobs/<job_id>/logs`.
-   **QA after render**: read the `===== VIDEO QA =====` block; any PROBLEM → fix + re-render first.
+   **QA after render**: read the `===== VIDEO QA =====` block (incl. voice level per beat / every 2 s,
+   black frames); any PROBLEM → fix + re-render first. **Voice level must stay steady through the whole video**
+   (RULES "Steady voice level", permanent).
 8. Give the owner in chat:
    - video link: `https://github.com/yasir-ali369/VU-lecture-studio/blob/videos/<CODE>/<NAME>.mp4`
      (folder: `https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/<CODE>`)

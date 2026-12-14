@@ -372,9 +372,9 @@ def slide_definition(meta, s, progress):
     y = heading(d, s.get("heading", "Definition"))
     d.rounded_rectangle((80, y, W - 80, y + 560), 28, fill=CARD)
     d.rounded_rectangle((80, y, 96, y + 560), 8, fill=ACCENT_2)
-    tf = fit_font(s["term"], "display", 76, 48, W - 280, 1)
-    d.text((140, y + 50), s["term"], font=tf, fill=ACCENT)
-    yy = text_block(d, (140, y + 170), s["meaning"], fit_font(s["meaning"], "medium", 48, 34, W - 300, 4),
+    tf = fit_font(s["term"], "display", 76, 44, W - 300, 2)       # long terms wrap to 2 lines (never cut off)
+    ty = text_block(d, (140, y + 50), s["term"], tf, ACCENT, W - 300, gap=6)
+    yy = text_block(d, (140, max(y + 170, ty + 30)), s["meaning"], fit_font(s["meaning"], "medium", 48, 34, W - 300, 4),
                     TEXT, W - 300, gap=10)
     if s.get("example"):
         d.text((140, yy + 30), "Example", font=font("bold", 32), fill=ACCENT_2)

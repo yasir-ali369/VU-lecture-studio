@@ -26,8 +26,11 @@ PARLER_CAPTION = ("Rohit speaks with a warm, confident and friendly voice, like 
                   "is very high quality, with the speaker's voice sounding clear and very close up, and no "
                   "background noise.")
 PARLER_EQ = "bass=g=3:f=110:w=0.7"
-# smooths loudness inside a line so a soft first word is not lost (2026-12-14), then a light limiter
-LEVEL = "dynaudnorm=f=150:g=11:p=0.9:m=8,alimiter=limit=0.95"
+# Owner rule 2026-12-14 (PERMANENT): the voice level must stay the SAME through the whole video.
+# dynaudnorm (rides the gain up and down) was replaced: every sentence is first set to one fixed speech level
+# (level_match, median RMS of the voiced parts), then only a gentle compressor + limiter.
+TARGET_DB = -20.0          # median RMS of voiced 20 ms frames, dBFS
+LEVEL = "acompressor=threshold=-24dB:ratio=2.5:attack=8:release=120:makeup=1,alimiter=limit=0.95"
 EDGE_VOICE = "ur-PK-AsadNeural"
 
 _P = {}
@@ -121,8 +124,10 @@ def _parler_sentence(text, caption, out_wav, seed):
                             prompt_input_ids=q.input_ids, prompt_attention_mask=q.attention_mask)
     sr = P["m"].config.sampling_rate
     a = trim(o.cpu().numpy().squeeze().astype(np.float32), sr)
+    onset = onset_ratio(a, sr)
+    a = level_match(a, sr)                       # every sentence at the same speech level
     sf.write(str(out_wav), a, sr)
-    return len(a) / sr, onset_ratio(a, sr)
+    return len(a) / sr, onset
 
 
 def _rms_frames(a, sr, win=0.02):
@@ -152,6 +157,45 @@ def trim(a, sr):
     a = a.copy()
     a[:fade] *= np.linspace(0, 1, fade, dtype=np.float32)
     return a
+
+
+def speech_db(a, sr):
+    """Speech level of a clip = median RMS (dBFS) of its voiced 20 ms frames (pauses ignored)."""
+    import numpy as np
+    r = _rms_frames(np.asarray(a, dtype=np.float32), sr)
+    v = r[r > 0.1 * (r.max() + 1e-9)]
+    if not len(v) or float(np.median(v)) <= 1e-6:
+        return None
+    return 20 * float(np.log10(np.median(v)))
+
+
+def level_match(a, sr, target=TARGET_DB):
+    """Scale a clip so its speech level is exactly `target` (one fixed loudness for every sentence/beat)."""
+    import numpy as np
+    db = speech_db(a, sr)
+    if db is None:
+        return a
+    g = 10 ** ((target - db) / 20)
+    out = np.asarray(a, dtype=np.float32) * g
+    peak = float(np.abs(out).max()) if len(out) else 0.0
+    if peak > 0.98:                               # never clip: soft-limit the rare peaks instead
+        out = np.tanh(out / 0.98 * 1.2) * 0.98 / np.tanh(1.2)
+    return out.astype(np.float32)
+
+
+def level_match_wav(path):
+    """Same, in place, on a 16-bit wav file (used on every beat before the beats are joined)."""
+    import wave
+    import numpy as np
+    with wave.open(str(path)) as w:
+        sr, ch, n = w.getframerate(), w.getnchannels(), w.getnframes()
+        a = np.frombuffer(w.readframes(n), dtype=np.int16).astype(np.float32) / 32768
+    if ch != 1:
+        a = a.reshape(-1, ch).mean(axis=1)
+    b = level_match(a, sr)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((np.clip(b, -1, 1) * 32767).astype(np.int16).tobytes())
 
 
 def onset_ratio(a, sr):
@@ -239,7 +283,7 @@ def edge_line(text, voice, rate, mp3):
 def cache_path(text, cfg):
     v = cfg.get("voice", "parler")
     if v == "parler":
-        key = f"parler|{cfg.get('caption', PARLER_CAPTION)}|{cfg.get('speed', 1.25)}|{PARLER_EQ}|{LEVEL}|v3|{text}"
+        key = f"parler|{cfg.get('caption', PARLER_CAPTION)}|{cfg.get('speed', 1.25)}|{PARLER_EQ}|{LEVEL}|{TARGET_DB}|v4|{text}"
     else:
         key = f"edge|{cfg.get('edge_voice', EDGE_VOICE)}|{cfg.get('speed', 1.25)}|{text}"
     return CACHE / (hashlib.sha1(key.encode()).hexdigest()[:24] + ".mp3")
@@ -267,4 +311,5 @@ def synth(text, out_wav, cfg, pad=0.45):
         return silence(out_wav, est_seconds(text, cfg.get("speed", 1.25)) + pad)
     mp3 = make_mp3(text, cfg)
     _run(["-i", str(mp3), "-ac", "1", "-ar", str(SR), "-af", f"apad=pad_dur={pad}", str(out_wav)])
+    level_match_wav(out_wav)                     # every beat at the same speech level too
     return duration(out_wav)

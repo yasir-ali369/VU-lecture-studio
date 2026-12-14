@@ -136,3 +136,13 @@
 48. (2026-12-14) CS621 W09: new anims cpu_vs_gpu, gpu_hierarchy, code_migration, vm_migration (tested at every t).
    When adding presets, edit PRESETS / FUNCS with an anchor check (assert) — another account had changed the
    PRESETS line (register_bus) and a silent str.replace left the new presets unregistered (QA caught it).
+49. (2026-12-14) Owner: "voice sometimes goes soft, then comes back". Causes: Parler sentences come out at
+   different levels, dynaudnorm rides the gain, and the final single-pass loudnorm is DYNAMIC (it pumps).
+   Fix: level_match every sentence and every beat to −20 dBFS speech level, compressor+limiter only, two-pass
+   loudnorm linear=true. VIDEO QA now measures the level per beat and per 2 s (loudness_qa) + blackdetect.
+50. (2026-12-14) Solid pre-render QA = `tools/preqa.py`: draws every beat + anim stage, compares each frame with
+   the clean background+chrome to find edge cut-offs / chrome overlap / blank frames / frozen anims, writes
+   beats.txt (screen ↔ narration) and contact sheets. The Action runs it before any voice.
+51. (2026-12-14) CS501 L07: preqa caught 3 real faults before render — a long definition term cut off at the right
+   edge (slide_definition now wraps the term to 2 lines), and the new falcon_a anim's I/O box touching the edge.
+   Note: `render --frames-only` wipes .work/<NAME>/ (qa/ included) — run preqa AFTER it, then read the sheets.

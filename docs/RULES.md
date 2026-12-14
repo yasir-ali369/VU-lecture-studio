@@ -108,12 +108,30 @@ Write narration the way a smart, friendly senior/teacher really talks to student
   lecture's key notes is fine (owner), as our own short points — no page screenshots, no VU logo/clips.
 - Big text, readable on a phone; ≤ 6 points per slide.
 
-## QA (owner rule: check everything before render and after render)
-- Before pushing: `tools/check_lecture.py` must show no ERROR; read every COVERAGE warning against the
-  handout; check MCQ answers yourself; open 3–5 preview PNGs; re-read all narration once only for
-  language (Urdu words, no Hindi bookish words, correct technical words, no typos).
-- After render: read the `===== VIDEO QA =====` block in the GitHub log; if any PROBLEM, fix and re-render
-  before giving the video to the owner.
+## QA (owner rule: check everything before render and after render — made SOLID 2026-12-14, PERMANENT)
+Owner 2026-12-14: "QA solid karo har lehaaz se: animation theek hai ke nahi, sentence saath mil rahi ke nahi,
+quality, frame theek, baqi sab — render se pehle achha wala QA, phir render." Every lecture, MID and FINAL:
+- Before pushing: run `python tools/preqa.py <json>` (it runs `check_lecture.py` too). It must show
+  **0 PROBLEM**. It draws EVERY beat and every animation at t = 0.15 / 0.4 / 0.7 / 1 and checks: no drawing
+  error, no blank frame, nothing cut at the left/right edge, nothing covering the SUBSCRIBE pill / progress bar /
+  top chips, every animation really moves, every anim stage looks different from the one before, every point
+  has narration, code steps highlight lines, no picture flashing by (< 1.5 s) or held too long (> 45 s).
+- Then Claude must READ `.work/<NAME>/qa/beats.txt` completely (each beat: what is ON SCREEN ↔ what is SAID)
+  and fix any line that talks about something not on screen, and LOOK at every contact sheet
+  `.work/<NAME>/qa/sheet_NN.png` (text size, overlap, colours, animation stages).
+- Still: read every COVERAGE warning against the handout; check MCQ answers yourself; re-read all narration
+  once only for language (Urdu words, no Hindi bookish words, correct technical words, no typos).
+- The GitHub Action runs the same `preqa.py` first; any PROBLEM stops the run before any voice is made.
+- After render: read the `===== VIDEO QA =====` block (beat lengths, video/audio length, black frames,
+  **voice level per beat and every 2 s**); if any PROBLEM, fix and re-render before giving the video to the owner.
+
+## Steady voice level (owner rule 2026-12-14 — PERMANENT)
+"Video mein aksar kahin jagah awaaz slow ho jaati phir theek ho jaati — consistent rakho throughout."
+- Every Parler sentence and every beat is set to ONE fixed speech level (`voice.level_match`, −20 dBFS median of
+  voiced frames); no gain-riding filters (dynaudnorm removed); only a gentle compressor + limiter.
+- The final mix uses two-pass loudnorm with `linear=true` (one constant gain, no pumping).
+- VIDEO QA flags any beat more than 3 dB away from the rest and any 2 s stretch that drops more than 6 dB.
+  A PROBLEM there = fix + re-render before delivery.
 
 ## Thumbnail (owner rule 2026-12-08)
 - High quality, engaging colours. **Exactly the same design + colours for every lecture of a subject

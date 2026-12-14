@@ -298,6 +298,57 @@ def youtube_text(lec, sub, chaps, total, cfg):
     return "\n".join(lines)
 
 
+def loudnorm_linear(wav):
+    """Two-pass loudnorm: pass 1 measures, pass 2 applies one constant gain (linear=true) -> no pumping."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(wav), "-af",
+                        "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    try:
+        m = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+        return ("loudnorm=I=-16:TP=-1.5:LRA=11:linear=true:"
+                f"measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
+                f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}")
+    except (ValueError, KeyError):
+        return "loudnorm=I=-16:TP=-1.5:LRA=11"
+
+
+def loudness_qa(wav, starts, durs, beats):
+    """VIDEO QA (owner rule 2026-12-14): the voice must not go soft and come back. Checks the speech level of
+    every beat and of every ~2 s stretch of speech against the median of the whole video."""
+    import wave
+    import numpy as np
+    with wave.open(str(wav)) as w:
+        sr = w.getframerate()
+        a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    n = int(0.02 * sr)
+    k = len(a) // n
+    r = np.sqrt(np.mean(a[:k * n].reshape(k, n) ** 2, axis=1)) + 1e-9
+    voiced = r > 0.1 * np.percentile(r, 99)
+    med = float(np.median(r[voiced]))
+    out = []
+    lv = []
+    for i, (st, d) in enumerate(zip(starts, durs)):
+        seg = slice(int(st / 0.02), int((st + d) / 0.02))
+        v = r[seg][voiced[seg]]
+        if len(v) < 25 or beats[i].get("silent"):
+            continue
+        db = 20 * np.log10(np.median(v) / med)
+        lv.append(db)
+        if abs(db) > 3:
+            out.append(f"beat {i}: voice level {db:+.1f} dB vs the rest (should be within 3 dB): "
+                       f"{beats[i]['say'][:40]}")
+    win = 100                                     # 100 x 20 ms = 2 s
+    for j in range(0, k - win, win // 2):
+        v = r[j:j + win][voiced[j:j + win]]
+        if len(v) > 50:
+            db = 20 * np.log10(np.median(v) / med)
+            if db < -6:
+                out.append(f"at {fmt_ts(j * 0.02)}: voice drops {db:.1f} dB for ~2 s")
+    if lv:
+        print(f"voice level per beat: spread {min(lv):+.1f} .. {max(lv):+.1f} dB (target within ±3)")
+    return out
+
+
 def voice_cfg(lec, cfg):
     v = dict(voice=cfg.get("voice", "parler"), speed=cfg.get("speed", 1.25))
     for k in ("voice", "speed", "caption"):
@@ -431,12 +482,17 @@ def main():
             f.write(f"file 'aud/{i:04d}.wav'\n")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "aud.txt",
                     "-c", "copy", "voice.wav"], cwd=work, check=True)
+    # owner rule 2026-12-14: one steady voice level. Single-pass loudnorm rides the gain up and down (that made
+    # the voice go soft and come back), so: measure once, then ONE fixed gain for the whole file (linear).
+    af = loudnorm_linear(work / "voice.wav")
+    if not V.preview_mode():
+        problems += loudness_qa(work / "voice.wav", starts, durs, beats)
 
     # 4) video
     mp4 = out / f"{name}.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", "seq/%06d.png",
                     "-i", "voice.wav", "-c:v", "libx264", "-preset", "veryfast", "-tune", "stillimage", "-crf", "20",
-                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-af", af,
                     "-shortest", "-movflags", "+faststart", str(mp4.resolve())], cwd=work, check=True)
 
     # 5) thumbnail + youtube text + QA report
@@ -452,6 +508,11 @@ def main():
     lens = {x.split(",")[0]: float(x.split(",")[1]) for x in r if "," in x}
     if abs(lens.get("video", 0) - lens.get("audio", 0)) > 0.5 or abs(real - total) > 1:
         problems.append(f"video {lens.get('video')}s / audio {lens.get('audio')}s / expected {total:.1f}s")
+    bd = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4), "-vf", "blackdetect=d=0.5:pix_th=0.08",
+                         "-an", "-f", "null", "-"], capture_output=True, text=True).stderr
+    for ln in bd.splitlines():
+        if "black_start" in ln:
+            problems.append("black frames in the video: " + ln.split("]")[-1].strip())
     if total > 30 * 60:
         problems.append("longer than 30 minutes")
     print("===== VIDEO QA =====")
