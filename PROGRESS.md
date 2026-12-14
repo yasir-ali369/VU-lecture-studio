@@ -15,7 +15,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 4/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
 | CS601 | Data Communication | lecture | mint (emerald + violet on light mint (light theme)) | 0/45 | https://genrica.com/vustuff/CS601/CS601_handouts_1_45.pdf |
 | CS606 | Compiler Construction | lecture | ember | 0/45 | https://genrica.com/vustuff/CS606/CS606_handouts_1_45.pdf |
-| CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 9/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
+| CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 10/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
 | ENG201 | Business and Technical English Writing | lecture | crimson (gold + cyan on dark maroon) | 0/45 | https://genrica.com/vustuff/ENG201/ENG201_handouts_1_45.pdf |
 | MCM301 | Communication Skills | lecture | coral | 0/45 | https://genrica.com/vustuff/mcm301/mcm301_handouts_1_45.pdf |
 | MGT211 | Introduction to Business | lecture | sunrise (orange + blue on cream (light theme)) | 0/45 | https://genrica.com/vustuff/MGT211/MGT211_handouts_1_45.pdf |
@@ -132,7 +132,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Handout: subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link)
 - Theme: graphite — colours: red + blue on dark grey
 - Made week by week
-- Weeks made: **9 / 15** — next: Week 10
+- Weeks made: **10 / 15** — next: Week 11
 - Midterm prep: done 2026-12-09 (26:45) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS621
 
@@ -147,6 +147,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 | W07 | done 2026-12-14 (12:21) |
 | W08 | done 2026-12-14 (12:02) |
 | W09 | done 2026-12-14 (14:09) |
+| W10 | done 2026-12-14 (11:46) |
 
 Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS621-W01.mp4 (2026-12-10), CS621-W02.mp4 (2026-12-10), CS621-MID.mp4 (2026-12-10), CS621-W03.mp4 (2026-12-11), CS621-W04.mp4 (2026-12-11)
 
