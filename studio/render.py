@@ -14,6 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from studio import humanize as HUM
 from studio import slides as S
 from studio import voice as V
 
@@ -157,6 +158,8 @@ def build_beats(lec, sub=None):
                 chap = "Wrap-up"
         if len(beats) > first and chap:
             beats[first]["chapter"] = chap
+    for b in beats:                      # owner rule: common words in English (studio/humanize.py)
+        b["say"] = HUM.english_words(b["say"])
     return beats
 
 
