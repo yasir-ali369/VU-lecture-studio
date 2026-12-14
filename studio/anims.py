@@ -1698,8 +1698,25 @@ FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem,
              ops_timeline=ops_timeline, replication=replication)
 
 
+def _safe_draw(d):
+    """Pop-in animations shrink boxes to ~0 px; PIL then fails when the corner radius is bigger than the box.
+    Clamp the radius and skip boxes smaller than 1 px (CS621 W08 render crashed on this)."""
+    orig = d.rounded_rectangle
+
+    def rr(xy, radius=0, *a, **kw):
+        x1, y1, x2, y2 = [float(v) for v in xy]
+        x1, x2 = min(x1, x2), max(x1, x2)
+        y1, y2 = min(y1, y2), max(y1, y2)
+        if x2 - x1 < 1 or y2 - y1 < 1:
+            return None
+        radius = max(0, int(min(radius, (x2 - x1) / 2, (y2 - y1) / 2)))
+        return orig((x1, y1, x2, y2), radius, *a, **kw)
+    d.rounded_rectangle = rr
+    return d
+
+
 def draw(img, s, stage, t, top):
-    d = ImageDraw.Draw(img)
+    d = _safe_draw(ImageDraw.Draw(img))
     area = (90, top, S.W - 90, S.H - 120)
     FUNCS[s["preset"]](d, area, s, stage, t)
     return img
