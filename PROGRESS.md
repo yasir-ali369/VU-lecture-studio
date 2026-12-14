@@ -49,7 +49,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Theme: stone — colours: indigo + orange on light stone grey (light theme)
 - Made lecture by lecture
 - Lectures made: **0 / 45** — next: Lecture 1
-- Midterm prep: not started | Final prep: not started
+- Midterm prep: done 2026-12-14 (27:37) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS304
 
 ## CS403 — Database Management Systems
@@ -222,3 +222,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-11 (22:33) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/PHY101
+
+## Storage
+
+- Repo size: 0.72 GB (GitHub limit ~5 GB)
