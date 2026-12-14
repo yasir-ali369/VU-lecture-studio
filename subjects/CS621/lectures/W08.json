@@ -1,0 +1,1150 @@
+{
+ "subject": "CS621",
+ "lecture": 8,
+ "unit": "week",
+ "title": "Replication & Consistency Models",
+ "thumb_title": "Replication & Consistency",
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Replication & Consistency Models",
+   "sub": "Replication • Data-Centric: Continuous, Sequential, Causal • Client-Centric: Eventual, Monotonic, Read-Your-Writes",
+   "say": "आपने वाट्सऐप पर मैसेज भेजा, और आपके लैपटॉप पर वो दिख रहा है लेकिन फ़ोन पर अभी नहीं आया। एक ही डेटा की कई कॉपीज़ हों, तो ऐसे मसले होते ही हैं। इस वीक पढ़ेंगे डेटा रेप्लिकेशन क्यों होती है, और कॉपीज़ को कंसिस्टेंट रखने के मॉडल्स, सीक्वेंशियल, कॉज़ल, ईवेंचुअल, और मोनोटोनिक वाले। हर मॉडल को टाइमलाइन पर चलता हुआ देखेंगे, ताकि हैंडआउट के डायग्राम्स भी आसानी से समझ आ जाएँ।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Week 8 Topics",
+   "chapter": "Week 8 Topics in Your Handout",
+   "handout": "Week 8 • 10 topics",
+   "points": [
+    {
+     "text": "Replication of Data • Replication and Consistency",
+     "say": "हैंडआउट में वीक एट के दस टॉपिक्स हैं। पहले दो, डेटा रेप्लिकेशन, और रेप्लिकेशन और कंसिस्टेंसी।"
+    },
+    {
+     "text": "Data-centric: Continuous Consistency",
+     "say": "फिर डेटा सेंट्रिक मॉडल्स, कंटीन्यूअस कंसिस्टेंसी।"
+    },
+    {
+     "text": "Data-centric: Sequential & Causal Consistency",
+     "say": "सीक्वेंशियल और कॉज़ल कंसिस्टेंसी।"
+    },
+    {
+     "text": "Client-centric: Eventual Consistency",
+     "say": "फिर क्लाइंट सेंट्रिक मॉडल्स, ईवेंचुअल कंसिस्टेंसी।"
+    },
+    {
+     "text": "Monotonic Reads • Monotonic Writes",
+     "say": "मोनोटोनिक रीड्स और मोनोटोनिक राइट्स।"
+    },
+    {
+     "text": "Read Your Writes • Writes Follow Reads",
+     "say": "और रीड योर राइट्स, और राइट्स फ़ॉलो रीड्स।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "What is Data Replication?",
+   "chapter": "What is Replication of Data?",
+   "handout": "Week 8 › What is replication of data?",
+   "term": "Data replication",
+   "meaning": "Data on a physical/virtual server or cloud instance is continuously copied to secondary server(s) or cloud instances.",
+   "example": "Organizations replicate data for high availability, backup or disaster recovery",
+   "say": [
+    "पहला टॉपिक। डेटा रेप्लिकेशन वो प्रोसेस है जिसमें किसी सर्वर या क्लाउड इंस्टेंस का डेटा लगातार दूसरे सेकेंडरी सर्वर्स पर कॉपी होता रहता है।",
+    "कंपनियाँ ये हाई अवेलेबिलिटी, बैकअप और डिज़ास्टर रिकवरी के लिए करती हैं। सोचिए बैंक का डेटा सिर्फ़ एक सर्वर पर हो और वो जल जाए।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "replication",
+   "heading": "Replication in Action",
+   "handout": "Week 8 › Reasons for Replication",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "पहली वजह, रिलायबिलिटी। डेटा की कॉपीज़ दूसरी जगहों पर हों, तो लोकल फ़ेलियर पर भी रिमोट साइट्स काम करती रहती हैं, और डेटा करप्शन से भी बचाव होता है।"
+    },
+    {
+     "stage": 1,
+     "say": "दूसरी वजह, परफ़ॉर्मेंस। रेप्लिकाज़ डेटा को वहाँ रखती हैं जहाँ उसका इस्तेमाल होता है। यूज़र अपने सबसे क़रीब वाली कॉपी से पढ़ता है। इसी को नंबर्स में स्केलिंग और जियोग्राफ़िकल एरिया में स्केलिंग कहते हैं।"
+    },
+    {
+     "stage": 2,
+     "say": "लेकिन क़ीमत देखिए। एक कॉपी बदली, तो बाक़ी सब तक अपडेट पहुँचाना पड़ेगा। यही अगले टॉपिक का असल मसला है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Replication as a Scaling Technique",
+   "handout": "Week 8 › Replication as Scaling Technique",
+   "points": [
+    {
+     "text": "Replication & caching are widely used scaling techniques",
+     "say": "रेप्लिकेशन और कैशिंग परफ़ॉर्मेंस के लिए स्केलिंग टेक्नीक्स के तौर पर बहुत इस्तेमाल होती हैं। डेटा को कॉपी कर के ज़रूरत की जगह के क़रीब ले जाना स्केलेबिलिटी का मसला हल करता है।"
+    },
+    {
+     "text": "Problem 1: as systems grow, they often get slower",
+     "say": "सिस्टम बड़ा हो तो पहले परफ़ॉर्मेंस के मसले आते हैं, बड़ा सिस्टम अक्सर धीमा हो जाता है।"
+    },
+    {
+     "text": "Problem 2: how to efficiently synchronize all the replicas?",
+     "say": "और दूसरा मसला, इतनी सारी रेप्लिकाज़ को एफ़िशिएंटली सिंक्रोनाइज़ कैसे रखें?"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Replication and Consistency",
+   "chapter": "Replication and Consistency",
+   "handout": "Week 8 › Replication and Consistency",
+   "points": [
+    {
+     "text": "More replicas → better scalability, but update overhead",
+     "detail": "The solution often relaxes consistency constraints",
+     "say": "दूसरा टॉपिक। रेप्लिकाज़ बढ़ाने से स्केलेबिलिटी बेहतर होती है, लेकिन उन्हें अप टू डेट रखने का ओवरहेड आता है। और इसका हल अक्सर ये होता है कि कंसिस्टेंसी की शर्तें थोड़ी ढीली कर दी जाएँ।"
+    },
+    {
+     "text": "Key question 1: how do we keep all of them up-to-date?",
+     "say": "दो बड़े सवाल। सबको अप टू डेट कैसे रखें?"
+    },
+    {
+     "text": "Key question 2: how do we keep the replicas consistent?",
+     "say": "और सबको कंसिस्टेंट कैसे रखें?"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "categories",
+   "heading": "Data Consistency Models",
+   "handout": "Week 8 › Data Consistency Models",
+   "groups": [
+    {
+     "title": "Data-Centric Models",
+     "items": [
+      "Continuous Consistency",
+      "Consistent Ordering of Operations",
+      "Causal Consistency",
+      "Grouping Operations"
+     ]
+    },
+    {
+     "title": "Client-Centric Models",
+     "items": [
+      "Eventual Consistency",
+      "Monotonic Reads • Monotonic Writes",
+      "Read Your Writes",
+      "Writes Follow Reads"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "कंसिस्टेंसी मॉडल्स दो बड़ी कैटेगरीज़ में हैं। डेटा सेंट्रिक मॉडल्स, जिनमें कंटीन्यूअस कंसिस्टेंसी, ऑपरेशन्स की कंसिस्टेंट ऑर्डरिंग, कॉज़ल कंसिस्टेंसी और ऑपरेशन्स की ग्रुपिंग आते हैं।"
+    },
+    {
+     "stage": 1,
+     "say": "और क्लाइंट सेंट्रिक मॉडल्स, ईवेंचुअल कंसिस्टेंसी, मोनोटोनिक रीड्स और राइट्स, रीड योर राइट्स, और राइट्स फ़ॉलो रीड्स। एम सी क्यू में अक्सर पूछा जाता है कि कौन सा मॉडल किस कैटेगरी में है, तो ये टेबल याद कर लीजिए।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "Consistency Model = A Contract",
+   "chapter": "Data-Centric: Continuous Consistency",
+   "handout": "Week 8 › Data Consistency Model",
+   "term": "Data consistency model",
+   "meaning": "A contract between processes and the data store: if processes agree to obey certain rules, the store promises to work correctly.",
+   "example": "Local replica → fast reads • a write to a local replica must be propagated to all remote replicas",
+   "say": [
+    "तीसरा टॉपिक। कंसिस्टेंसी मॉडल असल में एक कॉन्ट्रैक्ट है, प्रोसेसेज़ और डेटा स्टोर के दरमियान। प्रोसेसेज़ कुछ रूल्स मानें, तो स्टोर वादा करता है कि वो सही काम करेगा।",
+    "डेटा सेंट्रिक मॉडल में डेटा स्टोर को कोई भी प्रोसेस पढ़ या लिख सकता है। लोकल कॉपी से फ़ास्ट रीड्स मिलते हैं, लेकिन लोकल कॉपी पर हर राइट बाक़ी सब रिमोट रेप्लिकाज़ तक पहुँचाना पड़ता है।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Continuous Consistency: 3 Axes & Conit",
+   "handout": "Week 8 › Continuous Consistency",
+   "points": [
+    {
+     "text": "Yu & Vahdat (2002): three independent axes of inconsistency",
+     "say": "कंटीन्यूअस कंसिस्टेंसी में यू और वाहदत, दो हज़ार दो, ने इनकंसिस्टेंसी नापने के तीन अलग ऐक्सिस बताए।"
+    },
+    {
+     "text": "1. Numerical value  2. Relative staleness  3. Order of updates",
+     "say": "रेप्लिकाज़ अपनी न्यूमेरिकल वैल्यू में अलग हो सकती हैं, इसमें कि कौन कितनी पुरानी है, यानी स्टेलनेस, और अपडेट्स के ऑर्डर में।"
+    },
+    {
+     "text": "Conit = the unit over which consistency is measured",
+     "say": "और कॉनिट वो यूनिट है जिस पर कंसिस्टेंसी नापी जाती है। हैंडआउट की एग्ज़ाम्पल में कॉनिट में एक्स और वाई दो वेरिएबल्स हैं, और हर रेप्लिका एक वेक्टर क्लॉक रखती है।"
+    },
+    {
+     "text": "Example: A has 3 pending operations → order deviation = 3",
+     "say": "एग्ज़ाम्पल के नंबर्स। बी ने ए को ऑपरेशन भेजा, एक्स बराबर एक्स प्लस टू, जिसे ए ने परमानेंट कर दिया। ए के पास तीन पेंडिंग ऑपरेशन्स हैं, तो ऑर्डर डेविएशन तीन।"
+    },
+    {
+     "text": "A missed 1 operation from B → max difference 5 → (1, 5)",
+     "say": "और ए ने बी का एक ऑपरेशन मिस किया, जिससे ज़्यादा से ज़्यादा फ़र्क़ पाँच यूनिट्स, यानी न्यूमेरिकल डेविएशन वन कॉमा फ़ाइव। ये तीन और वन कॉमा फ़ाइव एम सी क्यू में आ सकते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "Sequential Consistency",
+   "chapter": "Data-Centric: Sequential Consistency",
+   "handout": "Week 8 › Sequential Consistency",
+   "term": "Sequential consistency",
+   "meaning": "The result of any execution is the same as if all processes' operations ran in ONE sequential order, with each process's operations in its program order.",
+   "example": "A weaker (relaxed) model, and much easier to implement",
+   "say": [
+    "चौथा टॉपिक, सीक्वेंशियल कंसिस्टेंसी। किसी भी एक्ज़ीक्यूशन का नतीजा ऐसा हो जैसे सब प्रोसेसेज़ के रीड और राइट एक ही सीक्वेंशियल ऑर्डर में चले हों, और हर प्रोसेस के अपने ऑपरेशन्स उसी ऑर्डर में हों जो उसके प्रोग्राम में है।",
+    "आसान ज़बान में, सबको राइट्स का एक ही ऑर्डर नज़र आना चाहिए, चाहे वो ऑर्डर असल टाइम वाला न हो। ये रिलैक्स्ड मॉडल है और इम्प्लीमेंट करना आसान है।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "ops_timeline",
+   "heading": "Sequential Consistency: Example",
+   "handout": "Week 8 › Sequential Consistency Example",
+   "stages": [
+    {
+     "rows": [
+      [
+       "P1",
+       [
+        [
+         0.05,
+         "W(x)a"
+        ]
+       ]
+      ],
+      [
+       "P2",
+       [
+        [
+         0.3,
+         "W(x)b"
+        ]
+       ]
+      ],
+      [
+       "P3",
+       [
+        [
+         0.55,
+         "R(x)b"
+        ],
+        [
+         0.85,
+         "R(x)a"
+        ]
+       ]
+      ],
+      [
+       "P4",
+       [
+        [
+         0.6,
+         "R(x)b"
+        ],
+        [
+         0.9,
+         "R(x)a"
+        ]
+       ]
+      ]
+     ],
+     "verdict": "Sequentially consistent: P3 and P4 BOTH see b, then a",
+     "good": true
+    },
+    {
+     "rows": [
+      [
+       "P1",
+       [
+        [
+         0.05,
+         "W(x)a"
+        ]
+       ]
+      ],
+      [
+       "P2",
+       [
+        [
+         0.3,
+         "W(x)b"
+        ]
+       ]
+      ],
+      [
+       "P3",
+       [
+        [
+         0.55,
+         "R(x)b"
+        ],
+        [
+         0.85,
+         "R(x)a"
+        ]
+       ]
+      ],
+      [
+       "P4",
+       [
+        [
+         0.6,
+         "R(x)a",
+         "bad"
+        ],
+        [
+         0.9,
+         "R(x)b",
+         "bad"
+        ]
+       ]
+      ]
+     ],
+     "verdict": "NOT sequentially consistent: P3 sees b→a, P4 sees a→b",
+     "good": false
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "चार प्रोसेसेज़, एक डेटा आइटम एक्स। पी वन पहले एक्स में ए लिखता है, बाद में पी टू बी लिखता है। पी थ्री और पी फ़ोर दोनों पहले बी पढ़ते हैं, फिर ए। मज़े की बात, असल टाइम में ए पहले लिखा गया, लेकिन सबको ऐसा लगा कि बी पहले हुआ। फिर भी ये सीक्वेंशियली कंसिस्टेंट है, क्योंकि सबको एक ही ऑर्डर दिखा।"
+    },
+    {
+     "stage": 1,
+     "say": "अब देखिए। पी थ्री को बी फिर ए दिखा, लेकिन पी फ़ोर को ए फिर बी। पी फ़ोर के हिसाब से आख़िरी वैल्यू बी है। सबको राइट्स का एक जैसा इंटरलीविंग नज़र नहीं आया, इसलिए ये सीक्वेंशियल कंसिस्टेंसी की वायलेशन है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Causal Consistency",
+   "chapter": "Data-Centric: Causal Consistency",
+   "handout": "Week 8 › Causal Consistency",
+   "points": [
+    {
+     "text": "Writes that are potentially causally related → same order for all",
+     "say": "पाँचवाँ टॉपिक, कॉज़ल कंसिस्टेंसी। इसकी शर्त ये है, जो राइट्स आपस में कॉज़ली रिलेटेड हो सकते हैं, उन्हें सब प्रोसेसेज़ एक ही ऑर्डर में देखें।"
+    },
+    {
+     "text": "Concurrent writes may be seen in different orders",
+     "say": "लेकिन कन्करेंट राइट्स अलग अलग मशीन्स पर अलग ऑर्डर में दिख सकते हैं।",
+     "detail": "On different machines"
+    },
+    {
+     "text": "P1 writes x; P2 reads x then writes y → causally related",
+     "detail": "y may depend on the value of x that P2 read",
+     "say": "कॉज़ली रिलेटेड कब? पी वन ने एक्स लिखा, पी टू ने एक्स पढ़ा और फिर वाई लिखा। वाई की वैल्यू शायद एक्स पर डिपेंड करती है, तो ये रिलेटेड हैं। जैसे फ़ेसबुक पर पोस्ट और उसका कमेंट, कमेंट पोस्ट के बाद ही दिखना चाहिए।"
+    },
+    {
+     "text": "Two spontaneous, simultaneous writes = concurrent (not related)",
+     "say": "और अगर दो प्रोसेसेज़ अपने आप, एक साथ, अलग डेटा आइटम्स लिखें, तो वो रिलेटेड नहीं, कन्करेंट हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "ops_timeline",
+   "heading": "Causal Consistency: Examples",
+   "handout": "Week 8 › Causal Consistency Example",
+   "stages": [
+    {
+     "rows": [
+      [
+       "P1",
+       [
+        [
+         0.05,
+         "W(x)a"
+        ],
+        [
+         0.55,
+         "W(x)c"
+        ]
+       ]
+      ],
+      [
+       "P2",
+       [
+        [
+         0.2,
+         "R(x)a"
+        ],
+        [
+         0.35,
+         "W(x)b"
+        ]
+       ]
+      ],
+      [
+       "P3",
+       [
+        [
+         0.45,
+         "R(x)a"
+        ],
+        [
+         0.7,
+         "R(x)c"
+        ],
+        [
+         0.92,
+         "R(x)b"
+        ]
+       ]
+      ],
+      [
+       "P4",
+       [
+        [
+         0.45,
+         "R(x)a"
+        ],
+        [
+         0.7,
+         "R(x)b"
+        ],
+        [
+         0.92,
+         "R(x)c"
+        ]
+       ]
+      ]
+     ],
+     "verdict": "Allowed by causal (b and c are concurrent), NOT by sequential",
+     "good": true
+    },
+    {
+     "rows": [
+      [
+       "P1",
+       [
+        [
+         0.05,
+         "W(x)a"
+        ]
+       ]
+      ],
+      [
+       "P2",
+       [
+        [
+         0.2,
+         "R(x)a"
+        ],
+        [
+         0.35,
+         "W(x)b"
+        ]
+       ]
+      ],
+      [
+       "P3",
+       [
+        [
+         0.6,
+         "R(x)b",
+         "bad"
+        ],
+        [
+         0.88,
+         "R(x)a",
+         "bad"
+        ]
+       ]
+      ],
+      [
+       "P4",
+       [
+        [
+         0.6,
+         "R(x)a"
+        ],
+        [
+         0.88,
+         "R(x)b"
+        ]
+       ]
+      ]
+     ],
+     "verdict": "Violation: W(x)b depends on a, but P3 sees b before a",
+     "good": false
+    },
+    {
+     "rows": [
+      [
+       "P1",
+       [
+        [
+         0.05,
+         "W(x)a"
+        ]
+       ]
+      ],
+      [
+       "P2",
+       [
+        [
+         0.3,
+         "W(x)b"
+        ]
+       ]
+      ],
+      [
+       "P3",
+       [
+        [
+         0.6,
+         "R(x)b"
+        ],
+        [
+         0.88,
+         "R(x)a"
+        ]
+       ]
+      ],
+      [
+       "P4",
+       [
+        [
+         0.6,
+         "R(x)a"
+        ],
+        [
+         0.88,
+         "R(x)b"
+        ]
+       ]
+      ]
+     ],
+     "verdict": "Correct: no read → a and b are concurrent, any order is fine",
+     "good": true
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "पहली एग्ज़ाम्पल। पी टू ने ए पढ़ कर बी लिखा, तो ए और बी रिलेटेड हैं, और सब इन्हें इसी ऑर्डर में देखते हैं। लेकिन बी और सी कन्करेंट हैं, तो पी थ्री को सी फिर बी, और पी फ़ोर को बी फिर सी दिख सकता है। कॉज़ल स्टोर में ये चलेगा, सीक्वेंशियल में नहीं।"
+    },
+    {
+     "stage": 1,
+     "say": "दूसरी एग्ज़ाम्पल। डब्लू टू एक्स बी शायद डब्लू वन एक्स ए पर डिपेंड करता है, क्योंकि बी उस वैल्यू से बना हो सकता है जो पी टू ने पढ़ी। तो सबको पहले ए, फिर बी दिखना चाहिए। पी थ्री ने उल्टा देखा, ये ग़लत है।"
+    },
+    {
+     "stage": 2,
+     "say": "अब रीड हटा दिया। अब ए और बी कन्करेंट राइट्स हैं, और कॉज़ल स्टोर कन्करेंट राइट्स का ग्लोबल ऑर्डर नहीं माँगता। तो ये सही है। लेकिन नोट कीजिए, सीक्वेंशियल स्टोर में ये भी क़ाबिले क़ुबूल नहीं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Client-Centric Consistency Models",
+   "chapter": "Client-Centric: Eventual Consistency",
+   "handout": "Week 8 › Client-Centric Consistency Models",
+   "points": [
+    {
+     "text": "Data stores characterized by lack of simultaneous updates",
+     "detail": "Focus: consistent view for the INDIVIDUAL client",
+     "say": "अब क्लाइंट सेंट्रिक मॉडल्स। ये ऐसे डेटा स्टोर्स हैं जिनमें एक साथ अपडेट्स कम होते हैं, और ज़ोर इस पर है कि एक इंडिविजुअल क्लाइंट को चीज़ें कंसिस्टेंट नज़र आएँ।"
+    },
+    {
+     "text": "Notation: xi = i-th version of x",
+     "say": "नोटेशन समझ लीजिए, डायग्राम्स इसी से बनते हैं। एक्स आई, यानी एक्स का आई वाँ वर्ज़न।"
+    },
+    {
+     "text": "WS(xi) = write operations at Li that lead to version xi",
+     "say": "डब्लू एस एक्स आई, यानी लोकल कॉपी एल आई पर वो राइट ऑपरेशन्स जिनसे वर्ज़न एक्स आई बना।"
+    },
+    {
+     "text": "WS(xi; xj) = operations of WS(xi) also done at Lj later",
+     "say": "और डब्लू एस एक्स आई सेमीकोलन एक्स जे का मतलब, एक्स आई वाले ऑपरेशन्स बाद में एल जे पर भी हो चुके हैं।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "Eventual Consistency",
+   "handout": "Week 8 › Eventual Consistency",
+   "term": "Eventual consistency",
+   "meaning": "When no updates occur for a long period of time, eventually all updates propagate through the system and all replicas become consistent.",
+   "example": "Only guarantee: updates are propagated to all replicas (eventually)",
+   "say": [
+    "छठा टॉपिक, ईवेंचुअल कंसिस्टेंसी। अगर लंबे वक़्त तक कोई अपडेट न हो, तो आख़िरकार सारे अपडेट्स पूरे सिस्टम में फैल जाते हैं और सब रेप्लिकाज़ कंसिस्टेंट हो जाती हैं।",
+    "क्लाइंट सेंट्रिक मॉडल्स बायू के काम से निकले हैं। बायू मोबाइल कंप्यूटिंग के लिए बना डेटाबेस सिस्टम था, जहाँ नेटवर्क कनेक्टिविटी भरोसेमंद नहीं, जैसे वायरलेस नेटवर्क्स और इंटरनेट।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Eventual Consistency: Mobile User",
+   "handout": "Week 8 › Eventual Consistency Example",
+   "points": [
+    {
+     "text": "Your notebook = front end to a distributed database",
+     "say": "एग्ज़ाम्पल, मोबाइल यूज़र। आपका लैपटॉप एक डिस्ट्रीब्यूटेड डेटाबेस का फ़्रंट एंड है।"
+    },
+    {
+     "text": "At location A: reads and updates",
+     "say": "लोकेशन ए पर आप रीड्स और अपडेट्स करते हैं।"
+    },
+    {
+     "text": "At location B (different server) you may see inconsistencies",
+     "say": "फिर लोकेशन बी पर किसी दूसरे सर्वर से काम जारी रखते हैं, तो इनकंसिस्टेंसीज़ दिख सकती हैं।"
+    },
+    {
+     "text": "Updates at A not yet at B • newer entries than at A • conflicts",
+     "say": "हो सकता है ए वाले अपडेट्स अभी बी तक न पहुँचे हों, या आप ए से भी नई एंट्रीज़ पढ़ रहे हों, या बी के अपडेट्स ए वालों से टकरा जाएँ। अगले चार मॉडल्स इन्हीं मसलों का इलाज हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "ops_timeline",
+   "heading": "Monotonic Reads",
+   "chapter": "Client-Centric: Monotonic Reads",
+   "handout": "Week 8 › Monotonic Reads",
+   "stages": [
+    {
+     "rows": [
+      [
+       "L1",
+       [
+        [
+         0.05,
+         "WS(x1)"
+        ],
+        [
+         0.3,
+         "R(x1)"
+        ]
+       ]
+      ],
+      [
+       "L2",
+       [
+        [
+         0.55,
+         "WS(x1;x2)"
+        ],
+        [
+         0.85,
+         "R(x2)",
+         "good"
+        ]
+       ]
+      ]
+     ],
+     "path": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "verdict": "Monotonic-read consistent: WS(x1) reached L2 before the second read",
+     "good": true
+    },
+    {
+     "rows": [
+      [
+       "L1",
+       [
+        [
+         0.05,
+         "WS(x1)"
+        ],
+        [
+         0.3,
+         "R(x1)"
+        ]
+       ]
+      ],
+      [
+       "L2",
+       [
+        [
+         0.55,
+         "WS(x2)",
+         "bad"
+        ],
+        [
+         0.85,
+         "R(x2)",
+         "bad"
+        ]
+       ]
+      ]
+     ],
+     "path": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "verdict": "Not monotonic reads: no guarantee WS(x2) contains WS(x1)",
+     "good": false
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "सातवाँ टॉपिक, मोनोटोनिक रीड्स। अगर किसी प्रोसेस ने एक्स की कोई वैल्यू पढ़ ली, तो आगे हर रीड वही या उससे नई वैल्यू देगा, कभी पुरानी नहीं। डायग्राम पढ़िए, ऊपर नीचे दो लोकल कॉपीज़, एल वन और एल टू, और आड़ी लाइन टाइम। हरी डैश्ड लाइन एक ही प्रोसेस पी के ऑपरेशन्स जोड़ती है। पी ने एल वन पर एक्स वन पढ़ा, फिर एल टू पर। सही होने के लिए डब्लू एस एक्स वन के सारे ऑपरेशन्स दूसरे रीड से पहले एल टू पहुँच जाने चाहिएँ, और यहाँ पहुँच गए।"
+    },
+    {
+     "stage": 1,
+     "say": "यहाँ एल टू पर सिर्फ़ डब्लू एस एक्स टू हुआ, और कोई गारंटी नहीं कि उसमें एक्स वन वाले ऑपरेशन्स भी हैं। तो पी को पुरानी वैल्यू दिख सकती है। हैंडआउट की रियल एग्ज़ाम्पल्स, अलग सर्वर्स से अपना कैलेंडर पढ़ना, या सफ़र में अलग ईमेल सर्वर्स से मेल पढ़ना। हर नया सर्वर पिछले सर्वर के सारे अपडेट्स ले कर आए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "ops_timeline",
+   "heading": "Monotonic Writes",
+   "chapter": "Client-Centric: Monotonic Writes",
+   "handout": "Week 8 › Monotonic Writes",
+   "stages": [
+    {
+     "rows": [
+      [
+       "L1",
+       [
+        [
+         0.1,
+         "W(x1)"
+        ]
+       ]
+      ],
+      [
+       "L2",
+       [
+        [
+         0.45,
+         "W(x1)",
+         "good"
+        ],
+        [
+         0.8,
+         "W(x2)"
+        ]
+       ]
+      ]
+     ],
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "verdict": "Monotonic-write consistent: W(x1) propagated to L2 before W(x2)",
+     "good": true
+    },
+    {
+     "rows": [
+      [
+       "L1",
+       [
+        [
+         0.1,
+         "W(x1)"
+        ]
+       ]
+      ],
+      [
+       "L2",
+       [
+        [
+         0.8,
+         "W(x2)",
+         "bad"
+        ]
+       ]
+      ]
+     ],
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "verdict": "Not monotonic writes: W(x1) was never propagated to L2",
+     "good": false
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "आठवाँ, मोनोटोनिक राइट्स। एक प्रोसेस का एक्स पर राइट, उसी प्रोसेस के अगले राइट से पहले मुकम्मल होना चाहिए। यानी किसी कॉपी पर नया राइट तभी हो जब वो कॉपी पिछले राइट्स से अप टू डेट हो, ज़रूरत हो तो नया राइट पुराने का इंतज़ार करे। पी ने एल वन पर डब्लू एक्स वन किया, फिर एल टू पर डब्लू एक्स टू। इसलिए डब्लू एक्स वन पहले एल टू पर पहुँचा।"
+    },
+    {
+     "stage": 1,
+     "say": "यहाँ एल टू तक डब्लू एक्स वन पहुँचा ही नहीं। एग्ज़ाम्पल्स, सर्वर एस टू पर प्रोग्राम अपडेट करते वक़्त पक्का करना कि कम्पाइलेशन और लिंकिंग की सब चीज़ें भी वहाँ हैं, और रेप्लिकेटेड फ़ाइल्स के वर्ज़न्स हर जगह सही ऑर्डर में रखना।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "ops_timeline",
+   "heading": "Read Your Writes",
+   "chapter": "Client-Centric: Read Your Writes",
+   "handout": "Week 8 › Read Your Writes",
+   "stages": [
+    {
+     "rows": [
+      [
+       "L1",
+       [
+        [
+         0.1,
+         "W(x1)"
+        ]
+       ]
+      ],
+      [
+       "L2",
+       [
+        [
+         0.5,
+         "WS(x1;x2)",
+         "good"
+        ],
+        [
+         0.82,
+         "R(x2)"
+        ]
+       ]
+      ]
+     ],
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "verdict": "Read-your-writes: W(x1) is part of WS(x2), so the read sees it",
+     "good": true
+    },
+    {
+     "rows": [
+      [
+       "L1",
+       [
+        [
+         0.1,
+         "W(x1)"
+        ]
+       ]
+      ],
+      [
+       "L2",
+       [
+        [
+         0.5,
+         "WS(x2)",
+         "bad"
+        ],
+        [
+         0.82,
+         "R(x2)",
+         "bad"
+        ]
+       ]
+      ]
+     ],
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "verdict": "Not provided: the effect of W(x1) has not reached L2",
+     "good": false
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "नवाँ, रीड योर राइट्स। एक प्रोसेस का एक्स पर राइट, उसी प्रोसेस के अगले रीड को हमेशा नज़र आए, रीड चाहे कहीं से भी हो। पी ने एल वन पर लिखा और बाद में एल टू पर पढ़ा, और डब्लू एस एक्स वन सेमीकोलन एक्स टू बताता है कि डब्लू एक्स वन, डब्लू एस एक्स टू का हिस्सा है।"
+    },
+    {
+     "stage": 1,
+     "say": "यहाँ डब्लू एक्स वन छूट गया। एग्ज़ाम्पल, आपने अपना वेब पेज अपडेट किया और ब्राउज़र कैश्ड पुराना पेज दिखा रहा है। रीड योर राइट्स गारंटी देता है कि आपको नया वर्ज़न दिखे।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "ops_timeline",
+   "heading": "Writes Follow Reads",
+   "chapter": "Client-Centric: Writes Follow Reads",
+   "handout": "Week 8 › Writes Follow Reads",
+   "stages": [
+    {
+     "rows": [
+      [
+       "L1",
+       [
+        [
+         0.05,
+         "WS(x1)"
+        ],
+        [
+         0.3,
+         "R(x1)"
+        ]
+       ]
+      ],
+      [
+       "L2",
+       [
+        [
+         0.55,
+         "WS(x1;x2)",
+         "good"
+        ],
+        [
+         0.85,
+         "W(x2)"
+        ]
+       ]
+      ]
+     ],
+     "path": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "verdict": "Writes-follow-reads: the write happens on a copy as new as what was read",
+     "good": true
+    },
+    {
+     "rows": [
+      [
+       "L1",
+       [
+        [
+         0.05,
+         "WS(x1)"
+        ],
+        [
+         0.3,
+         "R(x1)"
+        ]
+       ]
+      ],
+      [
+       "L2",
+       [
+        [
+         0.55,
+         "WS(x2)",
+         "bad"
+        ],
+        [
+         0.85,
+         "W(x2)",
+         "bad"
+        ]
+       ]
+      ]
+     ],
+     "path": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "verdict": "Not provided: L2's copy may be older than the value read at L1",
+     "good": false
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "आख़िरी, राइट्स फ़ॉलो रीड्स। प्रोसेस ने एक्स पढ़ा, तो उसका अगला राइट एक्स की उसी या उससे नई वैल्यू पर होगा। पी ने एल वन पर एक्स वन पढ़ा, और जिन राइट्स से वो वैल्यू बनी, वो एल टू के राइट सेट में भी हैं, जहाँ पी बाद में लिखता है।"
+    },
+    {
+     "stage": 1,
+     "say": "यहाँ कोई गारंटी नहीं कि एल टू की कॉपी उस वैल्यू जितनी नई है जो एल वन पर पढ़ी गई। एग्ज़ाम्पल, किसी पोस्ट पर रिएक्शन्स तभी दिखें जब असल पोस्ट भी आपके पास हो, यानी रीड, अपने से जुड़े राइट को खींच लाता है।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Four Client-Centric Guarantees at a Glance",
+   "handout": "Week 8 › Client-Centric Consistency Models",
+   "left": {
+    "title": "Reads",
+    "items": [
+     "Monotonic reads: never an OLDER value later",
+     "Read your writes: you see YOUR own write",
+     "e.g. e-mail on the move • updated web page"
+    ]
+   },
+   "right": {
+    "title": "Writes",
+    "items": [
+     "Monotonic writes: your writes in ORDER",
+     "Writes follow reads: write on a copy ≥ value read",
+     "e.g. program update • reactions to posts"
+    ]
+   },
+   "say": [
+    "एक नज़र में चारों। मोनोटोनिक रीड्स, आगे कभी पुरानी वैल्यू नहीं। रीड योर राइट्स, अपना लिखा हमेशा दिखे।",
+    "मोनोटोनिक राइट्स, अपने राइट्स सही ऑर्डर में। और राइट्स फ़ॉलो रीड्स, जो पढ़ा उससे पुरानी कॉपी पर नहीं लिखना। नाम ही अपनी डेफ़िनिशन है, बस ध्यान से पढ़िए।"
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "Which of the following is a CLIENT-centric consistency model?",
+   "options": [
+    "Causal consistency",
+    "Sequential consistency",
+    "Monotonic reads",
+    "Continuous consistency"
+   ],
+   "answer": 2,
+   "say": "चलिए क्विज़। इनमें से क्लाइंट सेंट्रिक कंसिस्टेंसी मॉडल कौन सा है?",
+   "reveal_say": "सी, मोनोटोनिक रीड्स। बाक़ी तीनों डेटा सेंट्रिक हैं।"
+  },
+  {
+   "type": "mcq",
+   "question": "The unit over which consistency is measured in continuous consistency is called:",
+   "options": [
+    "Conit",
+    "Replica",
+    "Vector clock",
+    "Write set"
+   ],
+   "answer": 0,
+   "say": "कंटीन्यूअस कंसिस्टेंसी में जिस यूनिट पर कंसिस्टेंसी नापी जाती है, उसे क्या कहते हैं?",
+   "reveal_say": "ए, कॉनिट, यानी कंसिस्टेंसी यूनिट।"
+  },
+  {
+   "type": "mcq",
+   "question": "In causal consistency, concurrent writes:",
+   "options": [
+    "Must be seen in the same order everywhere",
+    "Are not allowed",
+    "May be seen in a different order on different machines",
+    "Must be rolled back"
+   ],
+   "answer": 2,
+   "say": "कॉज़ल कंसिस्टेंसी में कन्करेंट राइट्स के बारे में क्या रूल है?",
+   "reveal_say": "सी, वो अलग मशीन्स पर अलग ऑर्डर में दिख सकते हैं। एक ही ऑर्डर सिर्फ़ कॉज़ली रिलेटेड राइट्स के लिए ज़रूरी है।"
+  },
+  {
+   "type": "mcq",
+   "question": "Client-centric consistency models originate from the work on:",
+   "options": [
+    "Omega",
+    "Bayou",
+    "Conit",
+    "Hypercube"
+   ],
+   "answer": 1,
+   "say": "क्लाइंट सेंट्रिक कंसिस्टेंसी मॉडल्स किस सिस्टम के काम से निकले?",
+   "reveal_say": "बी, बायू, जो मोबाइल कंप्यूटिंग के लिए बना डेटाबेस सिस्टम था।"
+  },
+  {
+   "type": "mcq",
+   "question": "Updating your web page and guaranteeing the browser shows the newest version (not its cached copy) is an example of:",
+   "options": [
+    "Monotonic writes",
+    "Writes follow reads",
+    "Eventual consistency",
+    "Read your writes"
+   ],
+   "answer": 3,
+   "say": "और आख़िरी। वेब पेज अपडेट करने के बाद ब्राउज़र कैश की बजाय नया वर्ज़न दिखाए, ये किस मॉडल की एग्ज़ाम्पल है?",
+   "reveal_say": "डी, रीड योर राइट्स। आपका अपना लिखा, आपको ज़रूर दिखे।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision: Week 8",
+   "points": [
+    "Replication: reliability + performance (scaling in numbers & area)",
+    "More replicas → overhead → relaxed consistency",
+    "Continuous: numerical, staleness, order • conit",
+    "Sequential: ONE order for all • causal: related writes in same order",
+    "Eventual: no updates for long → all replicas consistent (Bayou)",
+    "Monotonic reads/writes • read your writes • writes follow reads"
+   ],
+   "say": [
+    "एक नज़र में पूरा वीक। रेप्लिकेशन रिलायबिलिटी और परफ़ॉर्मेंस के लिए, नंबर्स और एरिया में स्केलिंग।",
+    "ज़्यादा रेप्लिकाज़, ज़्यादा ओवरहेड, इसलिए रिलैक्स्ड कंसिस्टेंसी।",
+    "कंटीन्यूअस में तीन ऐक्सिस, न्यूमेरिकल, स्टेलनेस और ऑर्डर, और कॉनिट।",
+    "सीक्वेंशियल में सबके लिए एक ऑर्डर, कॉज़ल में सिर्फ़ रिलेटेड राइट्स का एक ऑर्डर।",
+    "ईवेंचुअल, लंबे वक़्त अपडेट न हो तो सब कंसिस्टेंट, और ये बायू से निकला।",
+    "और चार क्लाइंट सेंट्रिक गारंटीज़, मोनोटोनिक रीड्स, मोनोटोनिक राइट्स, रीड योर राइट्स, और राइट्स फ़ॉलो रीड्स।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Week 8 Complete!",
+   "next": "Week 9: GPUs, heterogeneity & code migration",
+   "say": "इस वीक के डायग्राम्स पेपर में बार बार आते हैं, तो हैंडआउट की फ़िगर्स एक बार इसी तरह ख़ुद पढ़ कर देखिए, अब आसान लगेंगी। क्विज़ में कितने सही हुए, कमेंट में बताइए। अगले वीक जी पी यूज़, हेटेरोजेनिटी और कोड माइग्रेशन।"
+  }
+ ],
+ "youtube": {
+  "titles": [
+   "CS621 Week 8 in Urdu | Replication & Consistency Models (Sequential, Causal, Eventual) | VU",
+   "CS621 Parallel and Distributed Computing Week 8 | Easy Urdu Explanation | Virtual University",
+   "CS621 Week 8: Consistency Models with Timeline Animations, Monotonic Reads & Writes | VU"
+  ],
+  "description": "Easy Urdu explanation of CS621 Week 8 with timeline animations: what data replication is and why (reliability, performance, scaling), replication and consistency, data-centric vs client-centric consistency models, continuous consistency (three axes, conit example), sequential consistency, causal consistency (causally related vs concurrent writes), eventual consistency (Bayou, mobile user), monotonic reads, monotonic writes, read your writes and writes follow reads, each with the handout's consistent and inconsistent examples.",
+  "tags": [
+   "cs621 week 8",
+   "data replication",
+   "consistency models distributed systems",
+   "sequential consistency",
+   "causal consistency",
+   "eventual consistency",
+   "monotonic reads monotonic writes",
+   "cs621 handouts"
+  ],
+  "hashtags": [
+   "#DistributedSystems",
+   "#ConsistencyModels"
+  ]
+ }
+}

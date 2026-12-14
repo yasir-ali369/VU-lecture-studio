@@ -41,6 +41,9 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
                       hypercube (0 1-D, 1 2-D, 2 3-D, 3 distance = differing bits) | tree (0 tree, 1 routing, 2 fat tree)
   switching           0 circuit switching (establish, transfer, disconnect), 1 packet switching (store and forward)
   interconnect        0 single bus (one at a time), 1 crossbar p×m (non-blocking), 2 omega network self-routing
+  ops_timeline        data-driven consistency diagram: stages [{rows: [[name, [[pos, label, mark]]]], path, verdict,
+                      good}] — ops appear in time order, dashed path = same process, verdict at the end
+  replication         0 copies sent to replicas, 1 users read the nearest replica, 2 update propagates to all
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -53,7 +56,8 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "reliable_multicast", "recovery", "class_objects",
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
-           "topology", "switching", "interconnect"}
+           "topology", "switching", "interconnect",
+           "ops_timeline", "replication"}
 
 
 # ---------- helpers ----------
@@ -1588,6 +1592,100 @@ def interconnect(d, area, s, stage, t):
         msg = "Omega: log p = 3 stages of 2×2 switches • perfect shuffle • route by destination bits 1-1-0"
     d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
 
+
+# ---------- Week 8 (CS621): replication & consistency models ----------
+def ops_timeline(d, area, s, stage, t):
+    """Process / local-copy timelines with read/write operations appearing in time order (the handout's
+    consistency diagrams). s["stages"][stage] = {rows: [[name, [[pos 0..1, label, mark?], ...]], ...],
+    path: [[row, op], ...] (dashed line = same process), verdict, good: true/false}."""
+    x0, y0, x1, y1 = area
+    st = s["stages"][max(0, min(stage, len(s["stages"]) - 1))]
+    rows = st["rows"]
+    n = len(rows)
+    lx, rx = x0 + 190, x1 - 40
+    top = y0 + 50
+    gap = min(130 if n > 2 else 220, (y1 - y0 - 220) / max(1, n - 1)) if n > 1 else 0
+    top = top + (60 if n == 2 else 0)
+    ys = [top + i * gap + (0 if n > 1 else 120) for i in range(n)]
+    d.text((rx - 140, ys[-1] + 54), "time →", font=S.font("regular", 28), fill=S.MUTED)
+    pos_xy = {}
+    for i, (name, ops) in enumerate(rows):
+        y = ys[i]
+        ctext(d, x0 + 90, y - 20, name, S.font("bold", 36), S.TEXT)
+        d.line((lx, y, rx, y), fill=S.LINE, width=3)
+        for j, op in enumerate(ops):
+            pos, label = op[0], op[1]
+            mark = op[2] if len(op) > 2 else ""
+            x = lx + 60 + (rx - lx - 180) * pos
+            a = seg(t, pos * 0.75, pos * 0.75 + 0.12)
+            pos_xy[(i, j)] = (x, y, a)
+            if a <= 0:
+                continue
+            f = S.font("bold", 32)
+            w = f.getlength(label) + 36
+            col = S.BAD if mark == "bad" else (S.GOOD if mark == "good" else ((245, 158, 11) if label.startswith("W") else S.ACCENT_2))
+            k = pop(a)
+            d.rounded_rectangle((x - w / 2 * k, y - 30 * k, x + w / 2 * k, y + 30 * k), 10, fill=S.CARD_2,
+                                outline=col, width=4)
+            if a > 0.5:
+                ctext(d, x, y - 19, label, f, col)
+    path = st.get("path") or []
+    for (ra, oa), (rb, ob) in zip(path, path[1:]):
+        if (ra, oa) in pos_xy and (rb, ob) in pos_xy:
+            xa, ya, aa = pos_xy[(ra, oa)]
+            xb, yb, ab = pos_xy[(rb, ob)]
+            if ab > 0.5:
+                dashed = 18
+                import math
+                L = math.hypot(xb - xa, yb - ya)
+                for q in range(int(L // (dashed * 2)) + 1):
+                    f0, f1 = q * 2 * dashed / L, min(1, (q * 2 + 1) * dashed / L)
+                    if f0 < 1:
+                        d.line((xa + (xb - xa) * f0, ya + 32 + (yb - ya) * f0, xa + (xb - xa) * f1,
+                                ya + 32 + (yb - ya) * f1), fill=S.GOOD, width=4)
+    if t >= 0.85 and st.get("verdict"):
+        good = st.get("good", True)
+        d.text((x0 + 10, y1 - 50), ("✓ " if good else "✗ ") + st["verdict"], font=S.font("bold", 34),
+               fill=S.GOOD if good else S.BAD)
+
+
+def replication(d, area, s, stage, t):
+    """0 data copied from the original to replicas in other places, 1 users read from the NEAREST replica,
+    2 an update at one replica must be propagated to all others (the consistency overhead)."""
+    x0, y0, x1, y1 = area
+    cx, cy = (x0 + x1) / 2, y0 + 120
+    reps = [(x0 + 260, y0 + 360, "Lahore"), (cx, y0 + 360, "Karachi"), (x1 - 260, y0 + 360, "Dubai")]
+    k = seg(t, 0.05, 0.7)
+    box(d, (cx - 170, cy - 60, cx + 170, cy + 60), "Original data", sub="server", fill=S.CARD_2, outline=S.ACCENT,
+        size=34)
+    for i, (x, y, name) in enumerate(reps):
+        a = 1.0 if stage else seg(t, 0.1 + i * 0.15, 0.4 + i * 0.15)
+        d.line((cx, cy + 60, x, y - 50), fill=S.LINE, width=3)
+        if stage == 0 and 0 < a < 1:
+            envelope(d, cx + (x - cx) * a, cy + 60 + (y - 50 - cy - 60) * a, S.ACCENT)
+        if a >= 1 or stage:
+            box(d, (x - 150, y - 50, x + 150, y + 50), f"Replica: {name}", fill=S.CARD_2,
+                outline=S.BAD if (stage == 2 and i == 0 and t > 0.1) else S.ACCENT_2, size=30)
+    if stage == 1:
+        for i, (x, y, name) in enumerate(reps):
+            ux, uy = x + 200, y + 110
+            d.ellipse((ux - 16, uy - 16, ux + 16, uy + 16), fill=S.TEXT)
+            d.pieslice((ux - 30, uy + 18, ux + 30, uy + 72), 180, 360, fill=S.TEXT)
+            if k > 0:
+                d.line((ux, uy - 18, x + 40, y + 50), fill=S.GOOD, width=5)
+        msg = "Users read from the replica CLOSEST to them → faster (scaling in geographical area)"
+    elif stage == 2:
+        src = reps[0]
+        ctext(d, src[0], src[1] - 110, "update!", S.font("bold", 34), S.BAD)
+        for i, (x, y, name) in enumerate(reps[1:], 1):
+            ph = seg(t, 0.15, 0.85)
+            if 0 < ph < 1:
+                envelope(d, src[0] + (x - src[0]) * ph, src[1] + (y - src[1]) * ph, S.BAD)
+        msg = "One replica changes → all others must be updated: keeping replicas consistent = overhead"
+    else:
+        msg = "Data is continuously copied to secondary servers (replicas)"
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
@@ -1596,7 +1694,8 @@ FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem,
              class_objects=class_objects, static_counter=static_counter, ability_job_fit=ability_job_fit,
              array_distribution=array_distribution, master_slave=master_slave,
              concurrency=concurrency, memory_pyramid=memory_pyramid, fire_hose=fire_hose,
-             cache_effect=cache_effect, topology=topology, switching=switching, interconnect=interconnect)
+             cache_effect=cache_effect, topology=topology, switching=switching, interconnect=interconnect,
+             ops_timeline=ops_timeline, replication=replication)
 
 
 def draw(img, s, stage, t, top):

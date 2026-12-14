@@ -118,3 +118,5 @@
    The W07 handout has gaps (formulas lost in the PDF text: √p, 2^n, omega rule j = 2i or 2i+1−p): state the standard
    values (Grama et al.) that the handout's figures show. Its mesh quote actually describes a fully connected mesh —
    say so and then explain linear array → ring → 2-D mesh → torus.
+45. (2026-12-14) CS621 W08: `ops_timeline` (any consistency / timeline diagram from JSON data) + `replication`. In themes
+   whose accent is red (graphite), red write-boxes looked like "wrong" marks → writes are amber, reads blue, errors red.
