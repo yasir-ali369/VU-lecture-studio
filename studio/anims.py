@@ -52,6 +52,8 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
   vm_migration        0 push pages (+ resend modified), 1 stop-and-copy, 2 pull pages on demand
   msg_modes           0 message parts + matching receive, 1 synchronous (blocked till ack), 2 standard send,
                       3 buffered send, 4 ready send (dropped if receiver not ready)
+  thread_models       0 many-to-one, 1 one-to-one, 2 many-to-many (user → kernel threads)
+  thread_sync         0 best_cost race (→ 75, wrong), 1 with a mutex (→ 50), 2 condition variable wait / signal
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -67,7 +69,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "topology", "switching", "interconnect",
            "ops_timeline", "replication", "register_bus", "falcon_a",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
-           "msg_modes"}
+           "msg_modes", "thread_models", "thread_sync"}
 
 
 # ---------- helpers ----------
@@ -1988,6 +1990,100 @@ def msg_modes(d, area, s, stage, t):
           (S.BAD if "lost" in status_b else S.MUTED))
     d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
 
+
+# ---------- Week 11 (CS621): threads ----------
+def thread_models(d, area, s, stage, t):
+    """User threads mapped to kernel threads: 0 many-to-one, 1 one-to-one, 2 many-to-many."""
+    x0, y0, x1, y1 = area
+    cx = (x0 + x1) / 2
+    uy, ky = y0 + 120, y1 - 220
+    nu = 4
+    nk = [1, 4, 3][min(stage, 2)]
+    ux = [cx + (i - (nu - 1) / 2) * 260 for i in range(nu)]
+    kx = [cx + (i - (nk - 1) / 2) * 300 for i in range(nk)]
+    d.text((x0 + 10, uy - 20), "user threads", font=S.font("bold", 30), fill=S.ACCENT_2)
+    d.text((x0 + 10, ky - 20), "kernel threads", font=S.font("bold", 30), fill=S.ACCENT)
+    k = seg(t, 0.1, 0.7)
+    for i, x in enumerate(ux):
+        if stage == 0:
+            j = 0
+        elif stage == 1:
+            j = i
+        else:
+            j = [0, 1, 1, 2][i]
+        tx, ty = kx[j], ky - 50
+        d.line((x, uy + 50, x + (tx - x) * k, uy + 50 + (ty - uy - 50) * k), fill=S.GOOD, width=5)
+    for x in ux:
+        box(d, (x - 90, uy - 50, x + 90, uy + 50), "thread", fill=S.CARD_2, outline=S.ACCENT_2, size=30)
+    for x in kx:
+        box(d, (x - 110, ky - 50, x + 110, ky + 50), "kernel", fill=S.CARD_2, outline=S.ACCENT, size=30)
+    name = ["MANY TO ONE: all user threads share one kernel thread",
+            "ONE TO ONE: every user thread gets its own kernel thread",
+            "MANY TO MANY: many user threads on a smaller or equal set of kernel threads"][min(stage, 2)]
+    d.text((x0 + 10, y1 - 50), name, font=S.font("medium", 34), fill=S.MUTED)
+
+
+def thread_sync(d, area, s, stage, t):
+    """0 race on best_cost (100) by t1 = 50 and t2 = 75 → wrong result 75, 1 the same with a mutex lock → 50,
+    2 condition variable: consumer waits on an empty buffer, producer adds a task and signals, consumer wakes."""
+    x0, y0, x1, y1 = area
+    cx = (x0 + x1) / 2
+    k = seg(t, 0.05, 0.92)
+    T1, T2 = (x0 + 260, y0 + 330), (x1 - 260, y0 + 330)
+    if stage <= 1:
+        lock = stage == 1
+        if not lock:
+            steps = [(0.05, "A", "t1: 50 < 100 ? yes"), (0.2, "B", "t2: 75 < 100 ? yes"),
+                     (0.45, "A", "t1 writes 50"), (0.7, "B", "t2 writes 75")]
+            val = 100 if k < 0.45 else (50 if k < 0.7 else 75)
+        else:
+            steps = [(0.05, "A", "t1 locks, 50 < 100 ? yes"), (0.25, "A", "t1 writes 50, unlocks"),
+                     (0.5, "B", "t2 locks, 75 < 50 ? no"), (0.75, "B", "t2 unlocks")]
+            val = 100 if k < 0.25 else 50
+        box(d, (cx - 190, y0 + 60, cx + 190, y0 + 200), None, fill=S.CARD_2, outline=S.LINE)
+        ctext(d, cx, y0 + 74, "best_cost", S.font("medium", 30), S.MUTED)
+        ctext(d, cx, y0 + 112, str(val), S.font("bold", 56), S.TEXT)
+        if lock and 0.05 < k < 0.9:
+            ctext(d, cx + 330, y0 + 110, "MUTEX: " + ("t1" if k < 0.45 else "t2"), S.font("bold", 34), S.GOOD)
+        for (x, y), name, col in [(T1, "Thread t1", S.ACCENT), (T2, "Thread t2", S.ACCENT_2)]:
+            box(d, (x - 170, y - 50, x + 170, y + 50), name, sub="my_cost = " + ("50" if x == T1[0] else "75"),
+                fill=S.CARD_2, outline=col, size=32)
+            d.line((x, y - 50, cx + (-140 if x == T1[0] else 140), y0 + 200), fill=S.LINE, width=3)
+        row = {"A": 0, "B": 0}
+        for i, (at, who, txt) in enumerate(steps):
+            if k >= at:
+                x = x0 + 60 if who == "A" else x1 - 520
+                d.text((x, y0 + 420 + row[who] * 50), f"{i + 1}. {txt}", font=S.font("medium", 32),
+                       fill=S.ACCENT if who == "A" else S.ACCENT_2)
+                row[who] += 1
+        if k >= 0.9:
+            msg, col = (("With a mutex the critical segment runs one thread at a time → 50, correct", S.GOOD)
+                        if lock else ("No lock: best_cost ends as 75, but the right answer is 50 (incoherent)", S.BAD))
+            d.text((x0 + 10, y1 - 50), msg, font=S.font("bold", 34), fill=col)
+        return
+    P, C = (x0 + 240, y0 + 260), (x1 - 240, y0 + 260)
+    box(d, (P[0] - 160, P[1] - 60, P[0] + 160, P[1] + 60), "Producer", fill=S.CARD_2, outline=S.ACCENT, size=34)
+    waiting = k < 0.6
+    box(d, (C[0] - 160, C[1] - 60, C[0] + 160, C[1] + 60), "Consumer", sub="waiting..." if waiting else "working",
+        fill=S.CARD_2, outline=S.MUTED if waiting else S.GOOD, size=34)
+    bx = cx
+    d.rounded_rectangle((bx - 150, P[1] - 60, bx + 150, P[1] + 60), 14, outline=(245, 158, 11), width=4)
+    ctext(d, bx, P[1] - 100, "shared buffer", S.font("bold", 28), (245, 158, 11))
+    put = seg(t, 0.15, 0.4)
+    take = seg(t, 0.65, 0.9)
+    if 0 < put and take < 1:
+        x = P[0] + 160 + (bx - P[0] - 160) * put if put < 1 else bx + (C[0] - 160 - bx) * take
+        d.rounded_rectangle((x - 40, P[1] - 24, x + 40, P[1] + 24), 8, fill=S.ACCENT)
+        ctext(d, x, P[1] - 16, "task", S.font("bold", 24), S.BG_BOTTOM)
+    if 0.42 < k < 0.62:
+        ph = seg(t, 0.42, 0.6)
+        envelope(d, P[0] + (C[0] - P[0]) * ph, P[1] + 140, S.GOOD)
+        ctext(d, P[0] + (C[0] - P[0]) * ph, P[1] + 172, "signal", S.font("bold", 26), S.GOOD)
+    msg = ("Consumer blocks with pthread_cond_wait until the buffer has a task" if k < 0.42 else
+           ("Producer adds a task and calls pthread_cond_signal" if k < 0.62 else
+            "Consumer wakes up and takes the task, one at a time"))
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
@@ -1999,7 +2095,8 @@ FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem,
              cache_effect=cache_effect, topology=topology, switching=switching, interconnect=interconnect,
              ops_timeline=ops_timeline, replication=replication,
              cpu_vs_gpu=cpu_vs_gpu, gpu_hierarchy=gpu_hierarchy, code_migration=code_migration,
-             vm_migration=vm_migration, msg_modes=msg_modes)
+             vm_migration=vm_migration, msg_modes=msg_modes,
+             thread_models=thread_models, thread_sync=thread_sync)
 
 
 

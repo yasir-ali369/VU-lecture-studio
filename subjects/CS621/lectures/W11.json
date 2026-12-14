@@ -1,0 +1,525 @@
+{
+ "subject": "CS621",
+ "lecture": 11,
+ "unit": "week",
+ "title": "Threads, Pthreads & Synchronization",
+ "thumb_title": "Threads & Mutex Locks",
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Threads, Pthreads & Synchronization",
+   "sub": "What is a Thread • Thread Models • POSIX API • Why Threads • Mutex Locks • Condition Variables",
+   "say": "आप वर्ड में टाइप कर रहे हैं, और साथ साथ स्पेलिंग भी चेक हो रही है, और फ़ाइल का बैकअप भी बन रहा है। ये सब एक ही प्रोग्राम में एक साथ कैसे? जवाब है थ्रेड्स। इस वीक हम थ्रेड्स, उनके मॉडल्स, पॉज़िक्स थ्रेड्स, और म्यूटेक्स और कंडीशन वेरिएबल्स पढ़ेंगे। आख़िर में क्विज़ भी है।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Week 11 Topics",
+   "chapter": "Week 11 Topics in Your Handout",
+   "handout": "Week 11 • 7 topics",
+   "points": [
+    {
+     "text": "What is Thread? • Thread Model",
+     "say": "हैंडआउट में वीक इलेवन के सात टॉपिक्स हैं। पहले थ्रेड क्या है, और थ्रेड मॉडल्स।"
+    },
+    {
+     "text": "Thread API (POSIX)",
+     "say": "फिर थ्रेड ए पी आई, यानी पॉज़िक्स थ्रेड्स।"
+    },
+    {
+     "text": "Why Thread?",
+     "say": "फिर ये सवाल कि थ्रेड्स आख़िर इस्तेमाल ही क्यों करें।"
+    },
+    {
+     "text": "Thread Synchronization",
+     "say": "फिर थ्रेड सिंक्रोनाइज़ेशन, यानी थ्रेड्स आपस में टकराएँ नहीं।"
+    },
+    {
+     "text": "Mutex Locks",
+     "say": "फिर म्यूटेक्स लॉक्स, जो इस टकराव का सबसे आम हल हैं।"
+    },
+    {
+     "text": "Conditional Variable",
+     "say": "और आख़िर में कंडीशन वेरिएबल। आख़िरी तीन टॉपिक्स आपस में जुड़े हैं, और पेपर में सबसे ज़्यादा यहीं से आता है।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "What is a Thread?",
+   "chapter": "What is Thread?",
+   "handout": "Week 11 › What is Thread?",
+   "term": "Thread",
+   "meaning": "In computing: a sequence of linked instructions. A thread is a basic unit of CPU utilization.",
+   "example": "In general English: a long, thin strand of cotton or fibers",
+   "say": [
+    "तो पहला टॉपिक, थ्रेड। आम ज़बान में थ्रेड यानी धागा, कपास का एक लंबा पतला रेशा। कंप्यूटिंग में थ्रेड है इंस्ट्रक्शन्स का एक जुड़ा हुआ सिलसिला।",
+    "और सी पी यू के हिसाब से, थ्रेड सी पी यू यूटिलाइज़ेशन की बेसिक यूनिट है। हैंडआउट में तीन असेंबली इंस्ट्रक्शन्स की एग्ज़ाम्पल है, दो मूव और एक ऐड, यही धागे की तरह एक के बाद एक चलती हैं।"
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "A Thread Has… and Lives Inside a Process",
+   "handout": "Week 11 › Threads in context of CPU Utilization / Process",
+   "left": {
+    "title": "A thread has",
+    "items": [
+     "Thread ID",
+     "CPU context",
+     "Stack",
+     "Priority",
+     "Errno"
+    ]
+   },
+   "right": {
+    "title": "In a process, a thread",
+    "items": [
+     "Is a piece of code within the process",
+     "Runs in the process's address space",
+     "Is a lightweight process",
+     "Is scheduled as an independent unit",
+     "Many can run simultaneously"
+    ]
+   },
+   "say": [
+    "हर थ्रेड के पास पाँच चीज़ें होती हैं। थ्रेड आई डी, सी पी यू कॉन्टेक्स्ट, स्टैक, प्रायोरिटी, और एरर नंबर। ये पाँच पेपर में लिस्ट की शक्ल में आती हैं।",
+    "और प्रोसेस के लिहाज़ से, थ्रेड प्रोसेस के अंदर कोड का एक टुकड़ा है, जो प्रोसेस के एड्रेस स्पेस में चलता है। इसे लाइटवेट प्रोसेस भी कहते हैं। ये सी पी यू पर एक आज़ाद यूनिट की तरह शेड्यूल होता है, और कई थ्रेड्स एक साथ चल सकते हैं।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Example: A Word Processor",
+   "handout": "Week 11 › Threads Example",
+   "points": [
+    {
+     "text": "Foreground thread processes user input (keystrokes)",
+     "say": "अब वही वर्ड प्रोसेसर वाली एग्ज़ाम्पल। एक फ़ोरग्राउंड थ्रेड आपके कीस्ट्रोक्स, यानी यूज़र इनपुट, संभालता है।"
+    },
+    {
+     "text": "Background thread checks spelling and grammar",
+     "say": "एक बैकग्राउंड थ्रेड स्पेलिंग और ग्रामर चेक करता है।"
+    },
+    {
+     "text": "Another thread makes periodic automatic backups",
+     "say": "एक और थ्रेड वक़्तन फ़वक़्तन फ़ाइल का ऑटोमैटिक बैकअप बनाता है।"
+    },
+    {
+     "text": "A third thread loads images from the hard drive",
+     "say": "और तीसरा थ्रेड हार्ड ड्राइव से इमेजेज़ लोड करता है। सोचिए, अगर ये सब एक ही थ्रेड में होता, तो बैकअप के दौरान आपकी टाइपिंग रुक जाती।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "thread_models",
+   "heading": "Thread Models",
+   "chapter": "Thread Model",
+   "handout": "Week 11 › Thread Models",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "दूसरा टॉपिक, थ्रेड मॉडल्स। ऊपर यूज़र थ्रेड्स हैं, नीचे कर्नेल थ्रेड्स। पहला मॉडल, मेनी टू वन, यानी बहुत से यूज़र थ्रेड्स एक ही कर्नेल थ्रेड पर।"
+    },
+    {
+     "stage": 1,
+     "say": "दूसरा, वन टू वन, यानी हर यूज़र थ्रेड का अपना कर्नेल थ्रेड।"
+    },
+    {
+     "stage": 2,
+     "say": "और तीसरा, मेनी टू मेनी, यानी बहुत से यूज़र थ्रेड्स, कर्नेल थ्रेड्स के एक सेट पर बँटे हुए। तीनों नाम याद कर लीजिए, यही सवाल बनता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Logical Machine Model of Threads",
+   "handout": "Week 11 › Logical Machine Model of Threads",
+   "points": [
+    {
+     "text": "All memory is globally accessible to every thread",
+     "say": "थ्रेड्स का लॉजिकल मशीन मॉडल। इसमें सारी मेमरी हर थ्रेड के लिए ग्लोबली एक्सेसिबल है। यही इसकी ताक़त भी है, और आगे चल कर मसला भी।"
+    },
+    {
+     "text": "Threads are invoked as function calls",
+     "say": "और थ्रेड्स फ़ंक्शन कॉल्स की तरह इनवोक होते हैं, यानी एक फ़ंक्शन को थ्रेड बना कर चला दिया।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "The POSIX Thread API (Pthreads)",
+   "chapter": "Thread API",
+   "handout": "Week 11 › The POSIX Thread API",
+   "points": [
+    {
+     "text": "Vendor-specific thread APIs: NT, Solaris, Java threads",
+     "say": "तीसरा टॉपिक, थ्रेड ए पी आई। बहुत से वेंडर्स के अपने थ्रेड ए पी आईज़ हैं, जैसे एन टी थ्रेड्स, सोलारिस थ्रेड्स, जावा थ्रेड्स।"
+    },
+    {
+     "text": "IEEE standard 1003.1c-1995 = POSIX API = Pthreads",
+     "say": "आई ट्रिपल ई ने एक स्टैंडर्ड बनाया, टेन ज़ीरो थ्री पॉइंट वन सी, उन्नीस सौ पंचानवे। इसे पॉज़िक्स ए पी आई, या पी थ्रेड्स कहते हैं।"
+    },
+    {
+     "text": "POSIX = the standard threads API, supported by most vendors",
+     "say": "और पॉज़िक्स ही थ्रेड्स का स्टैंडर्ड ए पी आई बन गया, जिसे ज़्यादातर वेंडर्स सपोर्ट करते हैं। ये नंबर और साल ध्यान से याद रखिए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "categories",
+   "heading": "Why Threads?",
+   "chapter": "Why Thread?",
+   "handout": "Week 11 › Why Thread?",
+   "groups": [
+    {
+     "title": "Portability & Latency",
+     "items": [
+      {
+       "label": "Portability",
+       "sub": "same software on Windows XP, 7, 10, PC games"
+      },
+      {
+       "label": "Latency hiding",
+       "sub": "multithreading reduces / hides latency"
+      }
+     ]
+    },
+    {
+     "title": "Ease & Use",
+     "items": [
+      {
+       "label": "Ease of programming",
+       "sub": "easier than message passing programs"
+      },
+      {
+       "label": "Widespread use",
+       "sub": "POSIX tools widely available and stable"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "चौथा टॉपिक, थ्रेड्स क्यों? पहली वजह, पोर्टेबिलिटी, यानी एक ही सॉफ़्टवेयर अलग अलग माहौल में, जैसे विंडोज़ एक्स पी, सेवन, टेन, या कोई पी सी गेम। दूसरी, लेटेंसी हाइडिंग, यानी जब एक थ्रेड इंतज़ार कर रहा हो, दूसरा काम कर ले।"
+    },
+    {
+     "stage": 1,
+     "say": "तीसरी, ईज़ ऑफ़ प्रोग्रामिंग। थ्रेडेड प्रोग्राम्स लिखना मैसेज पासिंग वाले प्रोग्राम्स से काफ़ी आसान है। और चौथी, वाइडस्प्रेड यूज़, पॉज़िक्स थ्रेड्स के टूल्स हर जगह मौजूद और स्टेबल हैं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "The Biggest Challenge with Threads",
+   "chapter": "Thread Synchronization",
+   "handout": "Week 11 › Thread Synchronization",
+   "points": [
+    {
+     "text": "Communication is implicit in shared-address-space programming",
+     "say": "पाँचवाँ टॉपिक, सिंक्रोनाइज़ेशन। थ्रेड्स का सबसे बड़ा चैलेंज क्या है? शेयर्ड एड्रेस स्पेस में कम्युनिकेशन इम्प्लिसिट है, यानी सब एक ही मेमरी को छू रहे हैं।"
+    },
+    {
+     "text": "Most effort: synchronizing threads' data accesses or scheduling",
+     "say": "इसलिए सही थ्रेडेड प्रोग्राम लिखने की ज़्यादातर मेहनत इसी में जाती है कि थ्रेड्स डेटा को कैसे और कब एक्सेस करें।"
+    },
+    {
+     "text": "No proper synchronization → incoherent results",
+     "say": "और अगर ख़याल न रखा जाए, तो एक ही डेटा पर कई थ्रेड्स के काम से नतीजे बेतुके, यानी इनकोहेरेंट, हो सकते हैं। अगली एग्ज़ाम्पल देखिए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "thread_sync",
+   "heading": "The best_cost Example",
+   "handout": "Week 11 › Synchronization Primitives of threads",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "हैंडआउट का सवाल ये है। बेस्ट कॉस्ट सौ है, थ्रेड वन की कॉस्ट पचास, थ्रेड टू की पचहत्तर। दोनों चेक करते हैं, क्या मेरी कॉस्ट सौ से कम है? दोनों का जवाब हाँ। फिर टी वन पचास लिखता है, और बाद में टी टू पचहत्तर लिख देता है। नतीजा पचहत्तर, जबकि सही जवाब पचास है।"
+    },
+    {
+     "stage": 1,
+     "say": "अब म्यूटेक्स लॉक के साथ। टी वन लॉक लेता है, चेक करता है, पचास लिखता है, और लॉक छोड़ता है। फिर टी टू लॉक लेता है, पचहत्तर को पचास से मिलाता है, जो कम नहीं, तो कुछ नहीं लिखता। जवाब पचास, बिल्कुल सही।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Mutual Exclusion & Critical Segment",
+   "handout": "Week 11 › Mutual Exclusion",
+   "points": [
+    {
+     "text": "Critical segment: executed by only one thread at any time",
+     "say": "ये जो कोड था, यानी इफ़ माय कॉस्ट कम है तो बेस्ट कॉस्ट बदलो, ये क्रिटिकल सेगमेंट है। यानी ऐसा कोड जिसे एक वक़्त में सिर्फ़ एक थ्रेड चलाए।"
+    },
+    {
+     "text": "In Pthreads: implemented with mutex locks",
+     "say": "पी थ्रेड्स में क्रिटिकल सेगमेंट्स म्यूटेक्स लॉक्स से बनते हैं।"
+    },
+    {
+     "text": "Two states: locked and unlocked • only one thread can lock it",
+     "say": "म्यूटेक्स की दो हालतें हैं, लॉक्ड और अनलॉक्ड, और किसी भी वक़्त सिर्फ़ एक थ्रेड उसे लॉक कर सकता है।"
+    },
+    {
+     "text": "Locking is atomic; a thread enters only after the lock is granted",
+     "say": "लॉक लेना एक एटॉमिक ऑपरेशन है। क्रिटिकल सेगमेंट में जाने वाला थ्रेड पहले लॉक माँगता है, और लॉक मिलने पर ही आगे बढ़ता है। बिल्कुल एक ही चाबी वाले वॉशरूम की तरह।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Pthreads: best_cost with a Mutex",
+   "chapter": "Mutex Locks",
+   "handout": "Week 11 › Mutex Locks",
+   "lang": "c",
+   "compile": false,
+   "code": "#include <pthread.h>\n#include <stdio.h>\nint best_cost = 100;\npthread_mutex_t cost_lock;\n\nvoid *find_best(void *arg) {\n    int my_cost = *(int *)arg;\n    pthread_mutex_lock(&cost_lock);\n    if (my_cost < best_cost)\n        best_cost = my_cost;\n    pthread_mutex_unlock(&cost_lock);\n    return NULL;\n}\nint main() {\n    pthread_t t1, t2;  int c1 = 50, c2 = 75;\n    pthread_mutex_init(&cost_lock, NULL);\n    pthread_create(&t1, NULL, find_best, &c1);\n    pthread_create(&t2, NULL, find_best, &c2);\n    pthread_join(t1, NULL);  pthread_join(t2, NULL);\n    printf(\"best_cost = %d\\n\", best_cost);\n    return 0;\n}",
+   "steps": [
+    {
+     "lines": [
+      [
+       8,
+       11
+      ]
+     ],
+     "note": "lock → critical segment → unlock",
+     "say": "छठा टॉपिक, म्यूटेक्स लॉक्स, अब कोड में। ये फ़ंक्शन हर थ्रेड चलाएगा। पहले म्यूटेक्स लॉक, फिर क्रिटिकल सेगमेंट, यानी कम्पेयर और अपडेट, फिर म्यूटेक्स अनलॉक।"
+    },
+    {
+     "lines": [
+      16
+     ],
+     "note": "pthread_mutex_init: create the lock",
+     "say": "मेन में पहले म्यूटेक्स इनिट, यानी लॉक बनाना। यही तीन फ़ंक्शन्स हैंडआउट में हैं, लॉक, अनलॉक और इनिट।"
+    },
+    {
+     "lines": [
+      17,
+      18
+     ],
+     "note": "pthread_create: thread creation (runs find_best)",
+     "say": "फिर पी थ्रेड क्रिएट से दो थ्रेड्स बनते हैं, दोनों फ़ाइंड बेस्ट चलाते हैं, एक पचास के साथ, एक पचहत्तर के साथ। यानी थ्रेड एक फ़ंक्शन कॉल की तरह इनवोक हुआ।"
+    },
+    {
+     "lines": [
+      19,
+      20
+     ],
+     "note": "pthread_join: wait for the threads to terminate",
+     "output": "best_cost = 50",
+     "say": "फिर पी थ्रेड जॉइन, यानी दोनों थ्रेड्स के ख़त्म होने का इंतज़ार। और आउटपुट हमेशा पचास, क्योंकि लॉक ने रेस ख़त्म कर दी।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Producer-Consumer & Types of Mutex",
+   "handout": "Week 11 › Producer-Consumer Using Mutex Locks",
+   "points": [
+    {
+     "text": "Producer must not overwrite a task not yet picked up",
+     "say": "अब प्रोड्यूसर कंज़्यूमर, जो म्यूटेक्स लॉक्स से हल होता है। तीन शर्तें हैं। पहली, प्रोड्यूसर शेयर्ड बफ़र को तब तक ओवरराइट न करे जब तक पिछला टास्क कंज़्यूमर ने उठा न लिया हो।"
+    },
+    {
+     "text": "Consumers must not pick up tasks from an empty structure",
+     "say": "दूसरी, कंज़्यूमर तब तक टास्क न उठाएँ जब तक शेयर्ड डेटा स्ट्रक्चर में कुछ हो।"
+    },
+    {
+     "text": "Consumers pick up tasks one at a time",
+     "say": "और तीसरी, हर कंज़्यूमर एक वक़्त में एक ही टास्क उठाए।"
+    },
+    {
+     "text": "Types of mutex: normal, recursive, error check",
+     "say": "और म्यूटेक्स की तीन क़िस्में हैं, नॉर्मल म्यूटेक्स, रिकर्सिव म्यूटेक्स, और एरर चेक म्यूटेक्स।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Locking Overhead & trylock",
+   "chapter": "Conditional Variable",
+   "handout": "Week 11 › Locking Overhead",
+   "points": [
+    {
+     "text": "Locks cause a performance issue and a serialization issue",
+     "say": "आख़िरी टॉपिक, कंडीशन वेरिएबल। पहले लॉक्स की क़ीमत समझिए। लॉक्स से परफ़ॉर्मेंस का इश्यू और सीरियलाइज़ेशन का इश्यू आता है, क्योंकि थ्रेड्स क़तार में खड़े हो जाते हैं।"
+    },
+    {
+     "text": "pthread_mutex_trylock reduces idling overhead",
+     "detail": "Typically much faster than pthread_mutex_lock",
+     "say": "आइडल रहने का ओवरहेड कम करने के लिए एक और फ़ंक्शन है, पी थ्रेड म्यूटेक्स ट्राई लॉक, जो आम तौर पर लॉक से काफ़ी तेज़ है। ये लॉक न मिले तो रुकता नहीं, फ़ौरन वापस आ जाता है।"
+    },
+    {
+     "text": "Problem: trylock adds the overhead of POLLING",
+     "detail": "Solution: condition variable",
+     "say": "लेकिन ट्राई लॉक का मसला ये है कि बार बार पूछना पड़ता है, लॉक मिला, लॉक मिला, यानी पोलिंग का ओवरहेड। और इसका हल है कंडीशन वेरिएबल।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "Condition Variable",
+   "handout": "Week 11 › What is conditional variable?",
+   "term": "Condition variable",
+   "meaning": "A data object used for synchronizing threads. It allows a thread to block itself until specified data reaches a predefined state.",
+   "example": "Always associated with a mutex • associated with a predicate",
+   "say": [
+    "कंडीशन वेरिएबल थ्रेड्स को सिंक्रोनाइज़ करने वाला एक डेटा ऑब्जेक्ट है। इससे एक थ्रेड ख़ुद को तब तक रोक सकता है, जब तक डेटा एक तय हालत में न आ जाए।",
+    "ये एक प्रेडिकेट, यानी एक शर्त, से जुड़ा होता है। शर्त सच हो जाए, तो कंडीशन वेरिएबल इंतज़ार करने वाले थ्रेड्स को सिग्नल करता है। एक कंडीशन वेरिएबल कई प्रेडिकेट्स से जुड़ा हो सकता है, और उसके साथ हमेशा एक म्यूटेक्स होता है।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "thread_sync",
+   "heading": "Condition Variable: Wait & Signal",
+   "handout": "Week 11 › Conditional Variable in Synchronization",
+   "steps": [
+    {
+     "stage": 2,
+     "say": "देखिए कैसे काम करता है। थ्रेड म्यूटेक्स लॉक करता है और शर्त चेक करता है। बफ़र ख़ाली है, यानी शर्त सच नहीं, तो कंज़्यूमर पी थ्रेड कॉन्ड वेट से इंतज़ार करता है, बग़ैर बार बार पूछे। प्रोड्यूसर टास्क डालता है और सिग्नल भेजता है। कंज़्यूमर जाग कर टास्क उठा लेता है। पोलिंग ख़त्म।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Pthreads Functions for Condition Variables",
+   "handout": "Week 11 › Pthreads functions for condition variables",
+   "points": [
+    {
+     "text": "pthread_cond_wait(cond, mutex)",
+     "detail": "Wait on the condition (releases the mutex while waiting)",
+     "say": "कंडीशन वेरिएबल के पाँच फ़ंक्शन्स। पहला, कॉन्ड वेट, जिसमें कंडीशन और म्यूटेक्स दोनों जाते हैं।"
+    },
+    {
+     "text": "pthread_cond_signal(cond)",
+     "detail": "Wake up one waiting thread",
+     "say": "दूसरा, कॉन्ड सिग्नल, यानी इंतज़ार करने वाले एक थ्रेड को जगाना।"
+    },
+    {
+     "text": "pthread_cond_broadcast(cond)",
+     "detail": "Wake up ALL waiting threads",
+     "say": "तीसरा, कॉन्ड ब्रॉडकास्ट, यानी सब इंतज़ार करने वाले थ्रेड्स को जगाना।"
+    },
+    {
+     "text": "pthread_cond_init(cond, attr) • pthread_cond_destroy(cond)",
+     "say": "और कॉन्ड इनिट और कॉन्ड डिस्ट्रॉय, यानी बनाना और ख़त्म करना। सिग्नल एक को, ब्रॉडकास्ट सबको, ये डिफ़रेंस पेपर में ज़रूर आता है।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "Which of the following is NOT listed in the handout as part of a thread?",
+   "options": [
+    "Thread ID",
+    "Stack",
+    "Separate address space",
+    "Priority"
+   ],
+   "answer": 2,
+   "say": "चलिए क्विज़। पहला सवाल। इनमें से कौन सी चीज़ हैंडआउट के मुताबिक़ थ्रेड का हिस्सा नहीं?",
+   "reveal_say": "जवाब है सी, अलग एड्रेस स्पेस। थ्रेड प्रोसेस के एड्रेस स्पेस में चलता है। उसके पास आई डी, कॉन्टेक्स्ट, स्टैक, प्रायोरिटी और एरर नंबर होते हैं।"
+  },
+  {
+   "type": "mcq",
+   "question": "The IEEE standard for the POSIX thread API (Pthreads) is:",
+   "options": [
+    "1003.1c-1995",
+    "802.11",
+    "1394",
+    "754-1985"
+   ],
+   "answer": 0,
+   "say": "अगला। पॉज़िक्स थ्रेड ए पी आई का आई ट्रिपल ई स्टैंडर्ड कौन सा है?",
+   "reveal_say": "ए, टेन ज़ीरो थ्री पॉइंट वन सी, उन्नीस सौ पंचानवे।"
+  },
+  {
+   "type": "mcq",
+   "question": "A segment of code that must be executed by only one thread at any time is called a:",
+   "options": [
+    "Predicate",
+    "Critical segment",
+    "Condition variable",
+    "Thread API"
+   ],
+   "answer": 1,
+   "say": "वो कोड जो किसी भी वक़्त सिर्फ़ एक थ्रेड चलाए, उसे क्या कहते हैं?",
+   "reveal_say": "बी, क्रिटिकल सेगमेंट, और पी थ्रेड्स में ये म्यूटेक्स लॉक्स से बनता है।"
+  },
+  {
+   "type": "mcq",
+   "question": "The main problem with pthread_mutex_trylock is:",
+   "options": [
+    "It is slower than pthread_mutex_lock",
+    "It cannot be used with mutexes",
+    "It always deadlocks",
+    "It introduces the overhead of polling"
+   ],
+   "answer": 3,
+   "say": "पी थ्रेड म्यूटेक्स ट्राई लॉक का असल मसला क्या है?",
+   "reveal_say": "डी, पोलिंग का ओवरहेड, यानी बार बार चेक करना। और ये लॉक से तेज़ होता है, धीमा नहीं।"
+  },
+  {
+   "type": "mcq",
+   "question": "Which function wakes up ALL threads waiting on a condition variable?",
+   "options": [
+    "pthread_cond_signal",
+    "pthread_cond_broadcast",
+    "pthread_cond_wait",
+    "pthread_mutex_unlock"
+   ],
+   "answer": 1,
+   "say": "और आख़िरी। कौन सा फ़ंक्शन कंडीशन वेरिएबल पर इंतज़ार करने वाले सब थ्रेड्स को जगाता है?",
+   "reveal_say": "बी, कॉन्ड ब्रॉडकास्ट। कॉन्ड सिग्नल सिर्फ़ एक को जगाता है।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision: Week 11",
+   "points": [
+    "Thread: basic unit of CPU use • ID, context, stack, priority, errno",
+    "Models: many-to-one, one-to-one, many-to-many",
+    "Pthreads = IEEE 1003.1c-1995 (POSIX)",
+    "Why: portability, latency hiding, ease, widespread use",
+    "Critical segment → mutex (locked / unlocked, atomic)",
+    "trylock → polling • condition variable: wait, signal, broadcast"
+   ],
+   "say": [
+    "तो एक नज़र में पूरा वीक। थ्रेड, सी पी यू यूटिलाइज़ेशन की बेसिक यूनिट, और उसकी पाँच चीज़ें।",
+    "तीन मॉडल्स, मेनी टू वन, वन टू वन, और मेनी टू मेनी।",
+    "पी थ्रेड्स, यानी आई ट्रिपल ई टेन ज़ीरो थ्री पॉइंट वन सी।",
+    "थ्रेड्स की चार वजहें, पोर्टेबिलिटी, लेटेंसी हाइडिंग, आसान प्रोग्रामिंग, और हर जगह इस्तेमाल।",
+    "क्रिटिकल सेगमेंट के लिए म्यूटेक्स, जिसकी दो हालतें, लॉक्ड और अनलॉक्ड।",
+    "और ट्राई लॉक की पोलिंग का हल, कंडीशन वेरिएबल, यानी वेट, सिग्नल और ब्रॉडकास्ट।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Week 11 Complete!",
+   "next": "Week 12: Principles of parallel algorithm design",
+   "say": "बेस्ट कॉस्ट वाली एग्ज़ाम्पल एक बार ख़ुद काग़ज़ पर चला कर देखिए, फिर म्यूटेक्स की ज़रूरत हमेशा के लिए समझ आ जाएगी। क्विज़ में कितने सही हुए, कमेंट में बताइए। अगले वीक पैरेलल एल्गोरिदम डिज़ाइन के प्रिंसिपल्स, यानी टास्क डिपेंडेंसी ग्राफ़ और डीकम्पोज़िशन।"
+  }
+ ],
+ "youtube": {
+  "titles": [
+   "CS621 Week 11 in Urdu | Threads, Pthreads, Mutex Locks & Condition Variables | VU",
+   "CS621 Parallel and Distributed Computing Week 11 | Easy Urdu Explanation | Virtual University",
+   "CS621 Week 11: Thread Models, Race Condition & Mutex with Animations | VU"
+  ],
+  "description": "Easy Urdu explanation of CS621 Week 11 with animations: what a thread is (basic unit of CPU utilization: ID, context, stack, priority, errno), threads inside a process, the word processor example, thread models (many-to-one, one-to-one, many-to-many), the logical machine model, the POSIX thread API (IEEE 1003.1c-1995), why threads, thread synchronization with the best_cost example, critical segments and mutex locks with a Pthreads C program, producer-consumer, types of mutex, locking overhead and trylock, and condition variables (wait, signal, broadcast).",
+  "tags": [
+   "cs621 week 11",
+   "threads in parallel computing",
+   "pthreads tutorial urdu",
+   "mutex lock",
+   "condition variable",
+   "thread models many to one",
+   "critical section race condition",
+   "cs621 handouts"
+  ],
+  "hashtags": [
+   "#ParallelComputing",
+   "#Pthreads"
+  ]
+ }
+}
