@@ -75,6 +75,9 @@ title slide. Start the title `say` with what we learn today.
 | `memory_pyramid` | 0 registers → cache → main memory → disk → archival, 1 arrows: capacity & access time grow down, cost per bit grows up |
 | `fire_hose` | 0 latency (water front takes 2 s), 1 bandwidth (5 gallons/s) |
 | `cache_effect` | 0 no cache: 100-cycle wait per word, 1 cache: first DRAM fetch then 1-cycle hits, 2 4-word blocks |
+| `topology` | `shape`: star (0 build, 1 centre bottleneck) • mesh (0 linear, 1 ring, 2 2-D mesh, 3 2-D torus) • hypercube (0 1-D, 1 2-D, 2 3-D, 3 distance = differing bits) • tree (0 tree, 1 routing via smallest subtree root, 2 fat tree) |
+| `switching` | 0 circuit switching (establish, transfer, disconnect), 1 packet switching (store and forward) |
+| `interconnect` | 0 single bus (one processor at a time), 1 crossbar p×m (non-blocking), 2 omega network (3 stages, perfect shuffle, self-routing 010→110) |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

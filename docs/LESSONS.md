@@ -114,3 +114,7 @@
 43. (2026-12-14) CS621 W06: new anims concurrency, memory_pyramid, fire_hose, cache_effect. Anim layouts must be
    computed from the area height (y1 - y0 ≈ 700 px with a heading), not fixed pixel offsets, and looping motion must
    end in a sensible state at t = 1 (that frame is the still used in transitions).
+44. (2026-12-14) CS621 W07: new anims topology (star/mesh/hypercube/tree), switching, interconnect (bus/crossbar/omega).
+   The W07 handout has gaps (formulas lost in the PDF text: √p, 2^n, omega rule j = 2i or 2i+1−p): state the standard
+   values (Grama et al.) that the handout's figures show. Its mesh quote actually describes a fully connected mesh —
+   say so and then explain linear array → ring → 2-D mesh → torus.

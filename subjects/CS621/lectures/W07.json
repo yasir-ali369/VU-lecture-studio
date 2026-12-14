@@ -1,0 +1,208 @@
+{
+  "subject": "CS621",
+  "lecture": 7,
+  "unit": "week",
+  "title": "Interconnection Networks & Topologies",
+  "thumb_title": "Networks & Topologies",
+  "slides": [
+    {"type": "title", "heading": "Interconnection Networks & Topologies",
+     "sub": "Static vs Dynamic • Switching • Star, Mesh, Hypercube, Tree • Bus, Crossbar, Omega • Metrics",
+     "say": "प्रोसेसर्स कितने भी तेज़ हों, अगर वो आपस में तेज़ी से बात न कर सकें तो सब बेकार। इस वीक यही पढ़ेंगे कि प्रोसेसर्स और मेमरीज़ आपस में कैसे जुड़ते हैं। स्टैटिक और डायनामिक नेटवर्क्स, स्विचिंग, स्टार, मेश, हाइपरक्यूब और ट्री, फिर बस, क्रॉसबार और ओमेगा नेटवर्क, और आख़िर में इन्हें नापने के पैमाने। शेप्स बहुत हैं, इसलिए हर एक को एनिमेशन में बनता हुआ देखेंगे।"},
+
+    {"type": "points", "heading": "Your Handout: Week 7 Topics", "chapter": "Week 7 Topics in Your Handout", "handout": "Week 7 • 12 topics",
+     "points": [
+       {"text": "Interconnection Networks • Control Strategy", "detail": "Static vs dynamic • centralized vs decentralized", "say": "हैंडआउट में वीक सेवन के बारह छोटे टॉपिक्स हैं। शुरुआत इंटरकनेक्शन नेटवर्क्स और कंट्रोल स्ट्रैटेजी से।"},
+       {"text": "Switching Techniques", "detail": "Circuit vs packet switching", "say": "फिर स्विचिंग टेक्नीक्स।"},
+       {"text": "Network Topologies + properties", "say": "फिर नेटवर्क टोपोलॉजीज़ और उनकी प्रॉपर्टीज़।"},
+       {"text": "Static: Star, Mesh, Hypercube, Tree, Fat Tree", "say": "स्टैटिक टोपोलॉजीज़, स्टार, मेश, हाइपरक्यूब और ट्री।"},
+       {"text": "Dynamic: Buses, Switch-based, Crossbar", "say": "डायनामिक टोपोलॉजीज़, बसेज़, स्विच बेस्ड नेटवर्क्स और क्रॉसबार।"},
+       {"text": "Analysis & Performance Metrics", "detail": "Diameter, bisection width, cost", "say": "और आख़िर में एनालिसिस और परफ़ॉर्मेंस मेट्रिक्स, जहाँ से फ़ॉर्मूले वाले एम सी क्यूज़ बनते हैं।"}
+     ]},
+
+    {"type": "definition", "heading": "Interconnection Networks", "chapter": "Interconnection Networks", "handout": "Week 7 › Interconnection Networks",
+     "term": "Interconnection network",
+     "meaning": "Provides mechanisms for data transfer between processing nodes or between processors and memory modules.",
+     "example": "Made of switches and links • efficient, correct, robust message passing between nodes",
+     "say": ["पहला टॉपिक। इंटरकनेक्शन नेटवर्क वो मैकेनिज़्म है जो प्रोसेसिंग नोड्स के दरमियान, या प्रोसेसर्स और मेमरी मॉड्यूल्स के दरमियान डेटा ट्रांसफ़र करता है।",
+             "ये स्विचेज़ और लिंक्स से बनते हैं, और इनका काम है दो अलग नोड्स के बीच एफ़िशिएंट, सही और मज़बूत मैसेज पासिंग।"]},
+
+    {"type": "compare", "heading": "LAN vs WAN", "handout": "Week 7 › Interconnection Networks",
+     "left": {"title": "Local Area Network (LAN)", "items": ["Nodes in a single building", "Fast & reliable", "Twisted-pair, coax, fiber", "Bandwidth: 10-100 MB/s"]},
+     "right": {"title": "Wide Area Network (WAN)", "items": ["Nodes across a large geographic area", "Fiber, microwave, satellite channels", "1.544 MB/s (T1), 45 MB/s (T3)"]},
+     "say": ["लैन एक ही बिल्डिंग के नोड्स जोड़ता है, तेज़ और रिलायबल, मीडिया ट्विस्टेड पेयर, कोएक्स या फ़ाइबर, और बैंडविड्थ दस से सौ एम बी पर सेकंड।",
+             "वैन बड़े जियोग्राफ़िक एरिया में फैला होता है, फ़ाइबर, माइक्रोवेव और सैटेलाइट से, और बैंडविड्थ टी वन में एक पॉइंट पाँच चार चार, और टी थ्री में पैंतालीस एम बी पर सेकंड।"]},
+
+    {"type": "compare", "heading": "Static vs Dynamic Networks", "handout": "Week 7 › Static Network & Dynamic Network",
+     "left": {"title": "Static (direct) network", "items": ["Point-to-point links among nodes", "Direct FIXED links → fixed network", "Also called direct networks"]},
+     "right": {"title": "Dynamic (indirect) network", "items": ["Built using switches + links", "Connections made WHEN NEEDED", "Also called indirect networks"]},
+     "say": ["इंटरकनेक्शन नेटवर्क्स की दो कैटेगरीज़ हैं। स्टैटिक नेटवर्क में नोड्स के बीच पॉइंट टू पॉइंट, फ़िक्स्ड लिंक्स होते हैं, इसलिए इन्हें डायरेक्ट नेटवर्क्स भी कहते हैं।",
+             "डायनामिक नेटवर्क स्विचेज़ और लिंक्स से बनता है, और कनेक्शन ज़रूरत के वक़्त स्विचेज़ जोड़ते हैं, इसलिए इन्हें इनडायरेक्ट नेटवर्क्स कहते हैं। याद रखने की ट्रिक, स्टैटिक यानी डायरेक्ट, डायनामिक यानी इनडायरेक्ट।"]},
+
+    {"type": "compare", "heading": "Control Strategy: Centralized vs Decentralized", "chapter": "Control Strategy", "handout": "Week 7 › Control Strategy",
+     "left": {"title": "Centralized", "items": ["One central control unit", "Non-autonomous components", "Usually homogeneous technology", "Users share resources all the time", "Single point of control & of failure"]},
+     "right": {"title": "Decentralized", "items": ["Control distributed among components", "Autonomous components", "Mostly heterogeneous technology", "Components may be used exclusively", "Concurrent processes • multiple points of failure"]},
+     "say": ["दूसरा टॉपिक, कंट्रोल स्ट्रैटेजी। फ़ैसले कहाँ होते हैं और कितनी मेज़रमेंट्स इस्तेमाल होती हैं, इस बुनियाद पर दो क़िस्में हैं। सेंट्रलाइज़्ड में एक सेंट्रल कंट्रोल यूनिट सब कंट्रोल करता है, कंपोनेंट्स ख़ुदमुख़्तार नहीं, टेक्नोलॉजी आम तौर पर होमोजीनियस, और सिंगल पॉइंट ऑफ़ कंट्रोल के साथ सिंगल पॉइंट ऑफ़ फ़ेलियर।",
+             "डीसेंट्रलाइज़्ड में नेटवर्क से जुड़े कंप्यूटर्स पर टाइटली कपल्ड प्रोग्राम्स मिल कर कोऑर्डिनेट करते हैं, कंट्रोल बँटा हुआ है, कंपोनेंट्स ऑटोनॉमस, टेक्नोलॉजी ज़्यादातर हेटेरोजीनियस, कन्करेंट प्रोसेसेज़ चल सकते हैं, और मल्टिपल पॉइंट्स ऑफ़ फ़ेलियर।"]},
+
+    {"type": "points", "heading": "Switching Techniques", "chapter": "Switching Techniques", "handout": "Week 7 › Switching Techniques",
+     "points": [
+       {"text": "Switching = forward packets from an input port towards the destination", "say": "तीसरा टॉपिक, स्विचिंग। स्विचिंग वो प्रोसेस है जो एक पोर्ट पर आने वाले पैकेट्स को उस पोर्ट की तरफ़ भेजता है जो डेस्टिनेशन की तरफ़ जाता है।"},
+       {"text": "Degree of a switch = total number of ports", "say": "स्विच के टोटल पोर्ट्स को उसकी डिग्री कहते हैं। स्विचेज़ इंटरनल बफ़रिंग, रूटिंग और मल्टीकास्ट भी सपोर्ट कर सकते हैं।"},
+       {"text": "Switch cost grows as the SQUARE of its degree", "detail": "Peripheral hardware: linear in degree • packaging: linear in pins", "say": "और कॉस्ट वाला पॉइंट याद रखिए। स्विच की कॉस्ट डिग्री के स्क्वेयर के हिसाब से बढ़ती है, पेरिफ़ेरल हार्डवेयर डिग्री के साथ लीनियर, और पैकेजिंग पिन्स की तादाद के साथ लीनियर।"},
+       {"text": "End devices are stations: computer, terminal, phone", "say": "आख़िरी डिवाइसेज़, जैसे कंप्यूटर, टर्मिनल, फ़ोन, स्टेशन्स कहलाते हैं। और स्विचिंग की दो टेक्नोलॉजीज़ हैं, सर्किट और पैकेट स्विचिंग।"}
+     ]},
+
+    {"type": "anim", "preset": "switching", "heading": "Circuit vs Packet Switching", "handout": "Week 7 › Circuit Switching & Packet Switching",
+     "steps": [
+       {"stage": 0, "say": "सर्किट स्विचिंग में बात शुरू होने से पहले सोर्स से डेस्टिनेशन तक पूरा रास्ता बनाया जाता है, यानी डेडिकेटेड पाथ, पुरानी लैंडलाइन कॉल की तरह। तीन फ़ेज़ेज़, एस्टैब्लिश, ट्रांसफ़र, और डिस्कनेक्ट। इसके लिए स्विचिंग और चैनल कैपेसिटी, और रूटिंग निकालने की इंटेलिजेंस चाहिए।"},
+       {"stage": 1, "say": "पैकेट स्विचिंग में मैसेज छोटे पैकेट्स में टूटता है, आम तौर पर हज़ार ऑक्टेट्स के। हर पैकेट में यूज़र डेटा का हिस्सा और कंट्रोल इन्फ़ॉर्मेशन, यानी एड्रेस। हर नोड पैकेट लेता है, थोड़ी देर बफ़र में रखता है, फिर आगे भेज देता है। इसे स्टोर एंड फ़ॉरवर्ड कहते हैं।"}
+     ]},
+
+    {"type": "points", "heading": "Network Topologies", "chapter": "Network Topologies", "handout": "Week 7 › Network Topologies",
+     "points": [
+       {"text": "Physical & logical arrangement of nodes and connections", "detail": "How processors & memories connect to each other", "say": "चौथा टॉपिक, नेटवर्क टोपोलॉजी, यानी नेटवर्क में नोड्स और कनेक्शन्स की फ़िज़िकल और लॉजिकल तरतीब, कि प्रोसेसर्स और मेमरीज़ आपस में कैसे जुड़े हैं।"},
+       {"text": "Topologies trade off performance for cost", "detail": "Commercial machines often use hybrids", "say": "हर टोपोलॉजी परफ़ॉर्मेंस और कॉस्ट का सौदा है, इसलिए कमर्शियल मशीन्स अक्सर कई टोपोलॉजीज़ का मिक्स इस्तेमाल करती हैं।"},
+       {"text": "Connection impacts: communication time, fault tolerance, expense", "say": "नोड्स कैसे जुड़े हैं, इसका असर पड़ता है मैक्सिमम और एवरेज कम्युनिकेशन टाइम, फ़ॉल्ट टॉलरेंस और ख़र्चे पर।"},
+       {"text": "Static: ring, mesh, torus, tree, hypercube", "say": "स्टैटिक टोपोलॉजीज़ में रिंग, मेश, टोरस, ट्री और हाइपरक्यूब।"},
+       {"text": "Dynamic: bus-based, switch-based", "say": "और डायनामिक में बस बेस्ड और स्विच बेस्ड।"}
+     ]},
+
+    {"type": "anim", "preset": "categories", "heading": "Network Properties", "handout": "Week 7 › Network Properties",
+     "groups": [
+       {"title": "Distance", "items": [{"label": "Diameter", "sub": "maximum shortest path between any two nodes"}, {"label": "Degree of a node", "sub": "number of connections of that node"}]},
+       {"title": "Speed", "items": [{"label": "Latency", "sub": "total time to send a message"}, {"label": "Bandwidth", "sub": "bits transmitted per unit time"}]},
+       {"title": "Robustness", "items": [{"label": "Bisection", "sub": "links to cut to split the network in 2"}]}
+     ],
+     "steps": [
+       {"stage": 0, "say": "नेटवर्क की प्रॉपर्टीज़। डायमीटर, यानी किन्हीं भी दो नोड्स के बीच के शॉर्टेस्ट पाथ्स में से सबसे लंबा। और नोड की डिग्री, यानी उसके कितने कनेक्शन्स हैं।"},
+       {"stage": 1, "say": "लेटेंसी, मैसेज भेजने का टोटल वक़्त, और बैंडविड्थ, एक यूनिट टाइम में कितने बिट्स।"},
+       {"stage": 2, "say": "और बाइसेक्शन, यानी नेटवर्क को दो हिस्सों में बाँटने के लिए कितने कनेक्शन्स काटने पड़ेंगे। ये जितना ज़्यादा, नेटवर्क उतना मज़बूत।"}
+     ]},
+
+    {"type": "anim", "preset": "topology", "shape": "star", "heading": "Static Topology: Star", "chapter": "Static Topologies: Star", "handout": "Week 7 › Static Topologies: Star",
+     "steps": [
+       {"stage": 0, "say": "अब स्टैटिक टोपोलॉजीज़, एक एक कर के। पहली, स्टार। हर डिवाइस एक सेंट्रल स्विच से जुड़ा है, इसलिए नया नोड जोड़ना आसान है, बाक़ियों को रीबूट किए बग़ैर। लॉजिकली ये मास्टर स्लेव मॉडल है। हैंडआउट की फ़िगर में नौ नोड्स का स्टार है।"},
+       {"stage": 1, "say": "किन्हीं भी दो नोड्स का फ़ासला ओ ऑफ़ वन है, यानी कॉन्स्टेंट। लेकिन सारा ट्रैफ़िक सेंटर से गुज़रता है, तो सेंट्रल नोड बॉटलनेक बन जाता है। इसी लिए स्टार नेटवर्क्स को बस का स्टैटिक काउंटरपार्ट कहा जाता है। सस्ता है, कभी कभी लैन में इस्तेमाल होता है।"}
+     ]},
+
+    {"type": "anim", "preset": "topology", "shape": "mesh", "heading": "Static Topology: Linear Array, Ring, Mesh, Torus", "chapter": "Static Topologies: Mesh", "handout": "Week 7 › Static Topologies: Mesh",
+     "steps": [
+       {"stage": 0, "say": "अगली, मेश। हैंडआउट की पहली लाइन फ़ुली कनेक्टेड मेश की बात करती है, जहाँ हर नोड हर दूसरे से जुड़ा है, बहुत रिलायबल, लेकिन केबल बहुत और मैनेज करना मुश्किल। अब असल स्ट्रक्चर देखिए। पहले लीनियर ऐरे, हर नोड के दो पड़ोसी, एक बाएँ, एक दाएँ।"},
+       {"stage": 1, "say": "दोनों सिरे जोड़ दो, तो ये बन गया वन डी टोरस, जिसे रिंग भी कहते हैं।"},
+       {"stage": 2, "say": "टू डी मेश लीनियर ऐरे का दो डाइमेंशन्स में फैलाव है। इसकी ख़ूबी ये है कि इसे टू डी स्पेस में आसानी से बिछाया जा सकता है, तो वायरिंग के लिहाज़ से अच्छा है।"},
+       {"stage": 3, "say": "और हर रो और कॉलम के सिरे जोड़ दो, यानी रैप अराउंड लिंक्स, तो ये टू डी टोरस है। हैंडआउट में थ्री डी मेश भी है, यानी यही चीज़ तीन डाइमेंशन्स में।"}
+     ]},
+
+    {"type": "anim", "preset": "topology", "shape": "hypercube", "heading": "Static Topology: Hypercube", "chapter": "Static Topologies: Hypercube", "handout": "Week 7 › Static Topologies: Hypercube",
+     "steps": [
+       {"stage": 0, "say": "अब हाइपरक्यूब, जिसे बाइनरी एन क्यूब भी कहते हैं। इसमें एन ईक्वल टू टू की पावर एन प्रोसेसर्स एक एन डाइमेंशनल बाइनरी क्यूब में जुड़े होते हैं। बनाने का तरीक़ा देखिए। वन डी, दो नोड्स, ज़ीरो और वन।"},
+       {"stage": 1, "say": "दो वन डी क्यूब्स जोड़ो, टू डी बन गया। हर नोड को बाइनरी एड्रेस ऐसे मिलता है कि दो पड़ोसियों के एड्रेस सिर्फ़ एक बिट में अलग हों।"},
+       {"stage": 2, "say": "दो टू डी क्यूब्स जोड़ो, थ्री डी बन गया, आठ नोड्स। हाइपरक्यूब डी डाइमेंशनल मेश का एक ख़ास केस है, जहाँ डी बराबर लॉग पी। और हर नोड के लॉग पी पड़ोसी, यहाँ तीन।"},
+       {"stage": 3, "say": "और दो नोड्स का फ़ासला उतना है जितने बिट्स में उनके एड्रेस अलग हैं। ज़ीरो ज़ीरो ज़ीरो और वन ज़ीरो वन दो बिट्स में अलग, तो दो हॉप्स। और मैक्सिमम फ़ासला लॉग पी। ये बिट्स गिनने वाला सवाल पेपर में ज़रूर आता है।"}
+     ]},
+
+    {"type": "anim", "preset": "topology", "shape": "tree", "heading": "Static Topology: Tree & Fat Tree", "chapter": "Static Topologies: Tree", "handout": "Week 7 › Static Topologies: Tree",
+     "steps": [
+       {"stage": 0, "say": "ट्री नेटवर्क में किन्हीं भी दो नोड्स के बीच सिर्फ़ एक रास्ता होता है, और फ़ासला टू लॉग पी से ज़्यादा नहीं। लीनियर ऐरे और स्टार दोनों ट्री के ही ख़ास केसेज़ हैं, और ट्री को टू डी में बग़ैर वायर क्रॉसिंग के बिछाया जा सकता है, ये इसकी अच्छी ख़ूबी है।"},
+       {"stage": 1, "say": "राउटिंग कैसे होती है? सोर्स मैसेज को ऊपर भेजता है, जब तक वो उस सबसे छोटे सबट्री के रूट तक न पहुँच जाए जिसमें सोर्स और डेस्टिनेशन दोनों हों, फिर वहाँ से नीचे।"},
+       {"stage": 2, "say": "मसला ये है कि ऊपर वाले लिंक्स पर ट्रैफ़िक ज़्यादा होता है। इसलिए फ़ैट ट्री में ऊपर जाते जाते लिंक्स मोटे कर दिए जाते हैं। हैंडआउट में सोलह प्रोसेसिंग नोड्स का फ़ैट ट्री है।"}
+     ]},
+
+    {"type": "points", "heading": "Dynamic Topologies: Buses", "chapter": "Dynamic Topologies: Buses", "handout": "Week 7 › Dynamic Topologies: Bus",
+     "points": [
+       {"text": "All devices on one central cable: bus / backbone / trunk", "say": "अब डायनामिक टोपोलॉजीज़। पहली, बस, जिसे लाइन टोपोलॉजी भी कहते हैं। सब डिवाइसेज़ एक सेंट्रल केबल से जुड़े हैं, जिसे बस, बैकबोन या ट्रंक कहते हैं। शुरू की सादा पैरेलल मशीन्स बस ही इस्तेमाल करती थीं।"},
+       {"text": "Cost scales LINEARLY with number of nodes p", "say": "इसकी अच्छी ख़ूबी, कॉस्ट नोड्स की तादाद के साथ लीनियरली बढ़ती है।"},
+       {"text": "Distance O(1) + convenient broadcast medium", "say": "दो नोड्स का फ़ासला ओ ऑफ़ वन, और ब्रॉडकास्ट के लिए आसान।"},
+       {"text": "Shared bus bandwidth = major bottleneck", "detail": "Limited to dozens of nodes: Sun Enterprise, Intel Pentium shared-bus", "say": "लेकिन शेयर्ड बस की बैंडविड्थ बड़ा बॉटलनेक है, इसलिए बस वाली मशीन्स दर्जनों नोड्स तक महदूद रहती हैं, जैसे सन एंटरप्राइज़ सर्वर्स और इंटेल पेंटियम शेयर्ड बस मल्टी प्रोसेसर्स।"}
+     ]},
+
+    {"type": "anim", "preset": "interconnect", "heading": "Single Bus: One at a Time", "handout": "Week 7 › Dynamic Topologies: Single Bus",
+     "steps": [
+       {"stage": 0, "say": "बस बेस्ड टोपोलॉजीज़ दो क़िस्म की हैं, सिंगल बस और मल्टी बस। सिंगल बस मल्टी प्रोसेसर्स जोड़ने का सबसे सादा तरीक़ा है, दो से पचास प्रोसेसर्स तक। देखिए, एक वक़्त में सिर्फ़ एक प्रोसेसर बस इस्तेमाल कर सकता है, और एक वक़्त में सिर्फ़ एक मेमरी एक्सेस। लोकल कैशेज़ प्रोसेसर मेमरी ट्रैफ़िक कम करती हैं।"}
+     ]},
+
+    {"type": "points", "heading": "Multi-Bus: 4 Connection Schemes", "handout": "Week 7 › Dynamic Topologies: Multi Bus",
+     "points": [
+       {"text": "Several parallel buses: many processors + memory modules", "say": "मल्टी बस में कई पैरेलल बसेज़ बहुत से प्रोसेसर्स और मेमरी मॉड्यूल्स को जोड़ती हैं। कनेक्शन की चार स्कीम्स हैं, नाम याद कर लीजिए।"},
+       {"text": "MBFBMC: Multiple Bus with Full Bus-Memory Connection", "say": "एक, मल्टिपल बस विद फ़ुल बस मेमरी कनेक्शन।"},
+       {"text": "MBSBMC: Multiple Bus with Single Bus-Memory Connection", "say": "दो, मल्टिपल बस विद सिंगल बस मेमरी कनेक्शन।"},
+       {"text": "MBPBMC: Multiple Bus with Partial Bus-Memory Connection", "say": "तीन, मल्टिपल बस विद पार्शियल बस मेमरी कनेक्शन।"},
+       {"text": "MBCBMC: Multiple Bus with Class-based Bus-Memory Connection", "say": "और चार, मल्टिपल बस विद क्लास बेस्ड बस मेमरी कनेक्शन। शॉर्ट में, फ़ुल, सिंगल, पार्शियल, क्लास बेस्ड।"}
+     ]},
+
+    {"type": "points", "heading": "Switch-Based Networks", "chapter": "Dynamic Topologies: Switch Based Networks", "handout": "Week 7 › Switch Based Networks",
+     "points": [
+       {"text": "Single-stage: one stage of switching elements (SE)", "detail": "A 2×2 SE can be set straight (pass-through) or cross-over", "say": "अब स्विच बेस्ड नेटवर्क्स। सिंगल स्टेज में इनपुट्स और आउटपुट्स के बीच स्विचिंग एलिमेंट्स की एक ही स्टेज होती है, और टू बाय टू एस ई सीधा या क्रॉस हो सकता है।"},
+       {"text": "Crossbar: great performance scalability, poor cost scalability", "say": "अब एक इम्पॉर्टेंट कम्पैरिज़न। क्रॉसबार की परफ़ॉर्मेंस स्केलेबिलिटी बेहतरीन, लेकिन कॉस्ट स्केलेबिलिटी ख़राब।"},
+       {"text": "Bus: great cost scalability, poor performance scalability", "say": "बस बिल्कुल उल्टी, कॉस्ट स्केलेबिलिटी बेहतरीन, परफ़ॉर्मेंस ख़राब।"},
+       {"text": "Multistage (MIN): compromise between the two", "detail": "Stages of 2×2 SEs joined by Inter-Stage Connection (ISC) patterns", "say": "और मल्टी स्टेज इंटरकनेक्शन नेटवर्क दोनों के बीच का समझौता है। इसमें टू बाय टू एस ईज़ की कई स्टेजेज़ होती हैं, जो इंटर स्टेज कनेक्शन पैटर्न से जुड़ी होती हैं।"},
+       {"text": "Routing by destination address = self-routing", "say": "और एम आई एन में मैसेज की राउटिंग डेस्टिनेशन एड्रेस से होती है, इसे सेल्फ़ राउटिंग कहते हैं।"}
+     ]},
+
+    {"type": "anim", "preset": "interconnect", "heading": "Omega Network (Multistage)", "handout": "Week 7 › Multi-Stage Switch: Omega Network",
+     "steps": [
+       {"stage": 2, "say": "सबसे आम मल्टी स्टेज नेटवर्क ओमेगा नेटवर्क है। इसमें लॉग पी स्टेजेज़ होती हैं, जहाँ पी इनपुट्स या आउटपुट्स की तादाद है, यहाँ आठ, तो तीन स्टेजेज़। हर स्टेज परफ़ेक्ट शफ़ल करती है, यानी इनपुट के बिट्स को एक जगह बाएँ घुमा देती है। फिर सेल्फ़ राउटिंग देखिए, मैसेज ज़ीरो वन ज़ीरो से वन वन ज़ीरो जा रहा है, और हर स्टेज पर डेस्टिनेशन का अगला बिट बताता है, ज़ीरो हो तो ऊपर वाला आउटपुट, वन हो तो नीचे वाला।"}
+     ]},
+
+    {"type": "anim", "preset": "interconnect", "heading": "Crossbar Network", "chapter": "Dynamic Topologies: Cross Bar", "handout": "Week 7 › Dynamic Topologies: Cross Bar",
+     "steps": [
+       {"stage": 1, "say": "आख़िर में क्रॉसबार। पी प्रोसेसर्स को मेमरी बैंक्स से जोड़ने का सादा तरीक़ा। स्विचेज़ का एक ग्रिड, और हर आड़ी और खड़ी लाइन के मिलने की जगह एक स्विचिंग एलिमेंट। ये नॉन ब्लॉकिंग है, यानी सब इनपुट्स और आउटपुट्स के कनेक्शन एक साथ हो सकते हैं। लेकिन कॉस्ट ओ ऑफ़ पी स्क्वेयर्ड बढ़ती है, इसलिए बड़े पी के लिए स्केल करना मुश्किल। एग्ज़ाम्पल्स, सन अल्ट्रा एच पी सी टेन थाउज़ंड और फ़ूजित्सु वी पी पी फ़ाइव हंड्रेड।"}
+     ]},
+
+    {"type": "points", "heading": "Evaluating Interconnection Networks", "chapter": "Analysis and Performance Metrics", "handout": "Week 7 › Analysis and Performance Metrics",
+     "points": [
+       {"text": "Diameter: distance between the farthest two nodes", "say": "आख़िरी टॉपिक, नेटवर्क्स को नापने के पैमाने। डायमीटर, सबसे दूर के दो नोड्स का फ़ासला।"},
+       {"text": "Bisection width: minimum wires to cut into two equal halves", "say": "बाइसेक्शन विड्थ, नेटवर्क को दो बराबर हिस्सों में बाँटने के लिए कम से कम कितने वायर्स काटने पड़ें।"},
+       {"text": "Cost: number of links or switches (whichever is higher)", "detail": "Also: ability to lay out the network, wire length...", "say": "और कॉस्ट, लिंक्स या स्विचेज़ की तादाद, जो भी एसिम्प्टोटिकली ज़्यादा हो। साथ में नेटवर्क बिछाने की आसानी और वायर्स की लंबाई भी कॉस्ट में आते हैं।"}
+     ]},
+
+    {"type": "compare", "heading": "Diameter & Bisection Width (exam table)", "handout": "Week 7 › Evaluating Interconnection Networks",
+     "left": {"title": "Diameter", "items": ["Linear array: p − 1", "2-D mesh: 2(√p − 1)", "Tree & hypercube: log p", "Completely connected: O(1)"]},
+     "right": {"title": "Bisection width", "items": ["Linear array & tree: 1", "2-D mesh: √p", "Hypercube: p / 2", "Completely connected: p² / 4"]},
+     "say": ["ये टेबल पेपर का पसंदीदा है। डायमीटर, लीनियर ऐरे का पी माइनस वन, मेश का टू इनटू रूट पी माइनस वन, ट्री और हाइपरक्यूब का लॉग पी, और कम्प्लीटली कनेक्टेड का ओ ऑफ़ वन।",
+             "बाइसेक्शन विड्थ, लीनियर ऐरे और ट्री का वन, मेश का रूट पी, हाइपरक्यूब का पी बटा दो, और कम्प्लीटली कनेक्टेड का पी स्क्वेयर्ड बटा चार। ट्री और हाइपरक्यूब का डायमीटर एक जैसा है, लेकिन बाइसेक्शन में ज़मीन आसमान का फ़र्क़, यही ट्रैप है।"]},
+
+    {"type": "mcq", "question": "Static interconnection networks are also referred to as:",
+     "options": ["Indirect networks", "Direct networks", "Switch-based networks", "Multistage networks"], "answer": 1,
+     "say": "चलिए क्विज़। स्टैटिक इंटरकनेक्शन नेटवर्क्स को और क्या कहते हैं?",
+     "reveal_say": "बी, डायरेक्ट नेटवर्क्स, क्योंकि नोड्स के बीच डायरेक्ट फ़िक्स्ड लिंक्स हैं। डायनामिक को इनडायरेक्ट कहते हैं।"},
+    {"type": "mcq", "question": "In a hypercube, the distance between nodes 000 and 101 is:",
+     "options": ["1", "2", "3", "5"], "answer": 1,
+     "say": "हाइपरक्यूब में नोड ज़ीरो ज़ीरो ज़ीरो और वन ज़ीरो वन का फ़ासला कितना है?",
+     "reveal_say": "बी, दो। दोनों एड्रेस दो बिट्स में अलग हैं, और फ़ासला अलग बिट्स की गिनती है।"},
+    {"type": "mcq", "question": "Which network has excellent cost scalability but poor performance scalability?",
+     "options": ["Crossbar", "Omega network", "Hypercube", "Bus"], "answer": 3,
+     "say": "किस नेटवर्क की कॉस्ट स्केलेबिलिटी बेहतरीन है लेकिन परफ़ॉर्मेंस स्केलेबिलिटी ख़राब?",
+     "reveal_say": "डी, बस। क्रॉसबार इसका उल्टा है, और मल्टी स्टेज दोनों के बीच।"},
+    {"type": "mcq", "question": "The cost of a crossbar network of p processors grows as:",
+     "options": ["O(p²)", "O(log p)", "O(p)", "O(1)"], "answer": 0,
+     "say": "पी प्रोसेसर्स के क्रॉसबार की कॉस्ट किस हिसाब से बढ़ती है?",
+     "reveal_say": "ए, ओ ऑफ़ पी स्क्वेयर्ड। इसी लिए बड़े पी पर क्रॉसबार स्केल नहीं होता।"},
+    {"type": "mcq", "question": "The bisection width of a hypercube with p nodes is:",
+     "options": ["1", "√p", "p / 2", "p² / 4"], "answer": 2,
+     "say": "और आख़िरी। पी नोड्स वाले हाइपरक्यूब की बाइसेक्शन विड्थ कितनी है?",
+     "reveal_say": "सी, पी बटा दो। वन लीनियर ऐरे और ट्री का है, रूट पी मेश का, और पी स्क्वेयर्ड बटा चार कम्प्लीटली कनेक्टेड का।"},
+
+    {"type": "summary", "heading": "Quick Revision: Week 7",
+     "points": ["Static = direct (fixed links) • dynamic = indirect (switches)", "Centralized: single point of failure • decentralized: autonomous",
+                "Circuit: establish-transfer-disconnect • packet: store & forward", "Star O(1) but centre bottleneck • ring = 1-D torus",
+                "Hypercube: log p neighbours, distance = differing bits", "Bus cheap/slow • crossbar O(p²) • omega: log p stages"],
+     "say": ["एक नज़र में पूरा वीक। स्टैटिक यानी डायरेक्ट फ़िक्स्ड लिंक्स, डायनामिक यानी इनडायरेक्ट, स्विचेज़ से।",
+             "सेंट्रलाइज़्ड में सिंगल पॉइंट ऑफ़ फ़ेलियर, डीसेंट्रलाइज़्ड में ऑटोनॉमस कंपोनेंट्स।",
+             "सर्किट स्विचिंग के तीन फ़ेज़, और पैकेट स्विचिंग स्टोर एंड फ़ॉरवर्ड।",
+             "स्टार में फ़ासला ओ ऑफ़ वन लेकिन सेंटर बॉटलनेक, और रिंग यानी वन डी टोरस।",
+             "हाइपरक्यूब में लॉग पी पड़ोसी, और फ़ासला यानी अलग बिट्स की गिनती।",
+             "बस सस्ती लेकिन धीमी, क्रॉसबार ओ ऑफ़ पी स्क्वेयर्ड, और ओमेगा में लॉग पी स्टेजेज़।"]},
+
+    {"type": "outro", "heading": "Week 7 Complete!", "next": "Week 8: Replication & consistency models",
+     "say": "इस वीक शेप्स और फ़ॉर्मूले बहुत थे, तो डायमीटर और बाइसेक्शन वाला टेबल एक बार काग़ज़ पर लिख लीजिए, पक्का हो जाएगा। क्विज़ में कितने सही हुए, कमेंट में बताइए। अगले वीक रेप्लिकेशन और कंसिस्टेंसी मॉडल्स पढ़ेंगे।"}
+  ],
+  "youtube": {
+    "titles": ["CS621 Week 7 in Urdu | Interconnection Networks, Topologies, Bus, Crossbar & Omega | VU",
+               "CS621 Parallel and Distributed Computing Week 7 | Easy Urdu Explanation | Virtual University",
+               "CS621 Week 7: Star, Mesh, Hypercube, Tree & Switching with Animations | VU"],
+    "description": "Easy Urdu explanation of CS621 Week 7 with animations: interconnection networks (LAN vs WAN, static/direct vs dynamic/indirect), centralized vs decentralized control strategy, switching techniques (circuit vs packet switching), network topologies and properties (diameter, degree, latency, bandwidth, bisection), static topologies (star, linear array, ring, 2-D mesh, torus, hypercube, tree, fat tree), dynamic topologies (single bus, multi-bus schemes, switch-based, multistage and omega network, crossbar) and performance metrics (diameter, bisection width, cost).",
+    "tags": ["cs621 week 7", "interconnection networks", "static and dynamic networks", "hypercube topology", "omega network", "crossbar network", "circuit vs packet switching", "cs621 handouts"],
+    "hashtags": ["#ParallelComputing", "#NetworkTopology"]
+  }
+}

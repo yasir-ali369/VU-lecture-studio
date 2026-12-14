@@ -37,6 +37,10 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
   fire_hose           0 latency (water front takes 2 s), 1 bandwidth (5 gallons/s flow)
   cache_effect        0 no cache: 100-cycle wait per word, 1 cache: first DRAM fetch then 1-cycle hits,
                       2 block size 4 words: one access fetches 4 consecutive words
+  topology            shape star (0 build, 1 centre bottleneck) | mesh (0 linear, 1 ring, 2 2-D mesh, 3 torus) |
+                      hypercube (0 1-D, 1 2-D, 2 3-D, 3 distance = differing bits) | tree (0 tree, 1 routing, 2 fat tree)
+  switching           0 circuit switching (establish, transfer, disconnect), 1 packet switching (store and forward)
+  interconnect        0 single bus (one at a time), 1 crossbar p×m (non-blocking), 2 omega network self-routing
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -48,7 +52,8 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "parallel_vs_distributed", "wora", "layers", "cycle", "categories", "commit_2pc",
            "reliable_multicast", "recovery", "class_objects",
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
-           "concurrency", "memory_pyramid", "fire_hose", "cache_effect"}
+           "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
+           "topology", "switching", "interconnect"}
 
 
 # ---------- helpers ----------
@@ -1293,6 +1298,296 @@ def cache_effect(d, area, s, stage, t):
         msg = "Bigger block → more bandwidth (latency unchanged) • uses spatial locality"
     d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
 
+
+# ---------- Week 7 (CS621): topologies, switching, buses / crossbar / omega ----------
+def _node(d, x, y, r, label=None, col=None, k=1.0, fs=26):
+    if k <= 0:
+        return
+    rr = r * k
+    d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=S.CARD_2, outline=col or S.ACCENT, width=4)
+    if label and k > 0.6:
+        ctext(d, x, y - fs * 0.62, label, S.font("bold", fs), S.TEXT)
+
+
+def _link(d, a, b, col=None, w=4, frac=1.0):
+    if frac <= 0:
+        return
+    d.line((a[0], a[1], a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac), fill=col or S.LINE, width=w)
+
+
+def topology(d, area, s, stage, t):
+    """shape = star | mesh | hypercube | tree. Stages:
+    star: 0 build, 1 all traffic through the centre (bottleneck)
+    mesh: 0 linear array, 1 ring (1-D torus), 2 2-D mesh, 3 2-D torus (wraparound)
+    hypercube: 0 1-D, 1 2-D, 2 3-D (binary labels), 3 distance = differing bits (000 → 101 = 2 hops)
+    tree: 0 complete binary tree, 1 message goes up to the root of the smallest common subtree, 2 fat tree"""
+    x0, y0, x1, y1 = area
+    shape = s.get("shape", "star")
+    cx, cy = (x0 + x1) / 2, (y0 + y1 - 60) / 2
+    k = seg(t, 0.05, 0.6)
+    msg = ""
+    if shape == "star":
+        n = 8
+        import math
+        R = min(300, (y1 - y0 - 140) / 2)
+        pts = [(cx + R * math.cos(2 * math.pi * i / n), cy + R * math.sin(2 * math.pi * i / n)) for i in range(n)]
+        for i, p_ in enumerate(pts):
+            _link(d, (cx, cy), p_, frac=1.0 if stage else k)
+        busy = stage >= 1 and t > 0.3
+        _node(d, cx, cy, 70, "centre", col=S.BAD if busy else S.ACCENT_2, fs=28)
+        for i, p_ in enumerate(pts):
+            _node(d, p_[0], p_[1], 44, str(i + 1), k=1.0 if stage else pop(seg(t, i * 0.06, i * 0.06 + 0.3)))
+        if stage >= 1:
+            for j in range(4):
+                ph = (t * 1.5 + j * 0.25) % 1
+                a, b = pts[j], pts[(j + 4) % n]
+                if ph < 0.5:
+                    x, y = a[0] + (cx - a[0]) * ph * 2, a[1] + (cy - a[1]) * ph * 2
+                else:
+                    x, y = cx + (b[0] - cx) * (ph - 0.5) * 2, cy + (b[1] - cy) * (ph - 0.5) * 2
+                envelope(d, x, y, S.ACCENT)
+            msg = "Any two nodes: just 2 hops = O(1) • but the centre node is the BOTTLENECK"
+        else:
+            msg = "Every node is connected only to one common node at the centre (master-slave)"
+    elif shape == "mesh":
+        if stage <= 1:
+            n = 6
+            gap = (x1 - x0 - 240) / (n - 1)
+            pts = [(x0 + 120 + i * gap, cy) for i in range(n)]
+            for i in range(n - 1):
+                _link(d, pts[i], pts[i + 1], frac=1.0 if stage else k)
+            if stage == 1:
+                kk = seg(t, 0.1, 0.6)
+                if kk > 0:
+                    yb = cy + 130
+                    d.line((pts[0][0], cy + 44, pts[0][0], yb), fill=S.ACCENT_2, width=5)
+                    d.line((pts[0][0], yb, pts[0][0] + (pts[-1][0] - pts[0][0]) * kk, yb), fill=S.ACCENT_2, width=5)
+                    if kk >= 1:
+                        d.line((pts[-1][0], yb, pts[-1][0], cy + 44), fill=S.ACCENT_2, width=5)
+            for i, p_ in enumerate(pts):
+                _node(d, p_[0], p_[1], 44, str(i), k=1.0 if stage else pop(seg(t, i * 0.06, i * 0.06 + 0.3)))
+            msg = ["Linear array: each node has 2 neighbours (left and right)",
+                   "Connect the two ends → 1-D torus, also called a RING"][stage]
+        else:
+            n = 4
+            gap = min(150, (y1 - y0 - 260) / (n - 1))
+            gx0, gy0 = cx - gap * (n - 1) / 2, cy - gap * (n - 1) / 2
+            pts = [[(gx0 + c * gap, gy0 + r * gap) for c in range(n)] for r in range(n)]
+            for r in range(n):
+                for c in range(n):
+                    if c < n - 1:
+                        _link(d, pts[r][c], pts[r][c + 1])
+                    if r < n - 1:
+                        _link(d, pts[r][c], pts[r + 1][c])
+            if stage == 3:
+                kk = seg(t, 0.1, 0.6)
+                off = 70
+                for r in range(n):
+                    a, b = pts[r][0], pts[r][-1]
+                    d.arc((a[0] - off, a[1] - 34, b[0] + off, a[1] + 34), 180, 360, fill=mix(S.BG_BOTTOM, S.ACCENT_2, kk),
+                          width=3)
+                for c in range(n):
+                    a, b = pts[0][c], pts[-1][c]
+                    d.arc((a[0] - 34, a[1] - off, a[0] + 34, b[1] + off), 90, 270, fill=mix(S.BG_BOTTOM, S.ACCENT_2, kk),
+                          width=3)
+            for r in range(n):
+                for c in range(n):
+                    _node(d, pts[r][c][0], pts[r][c][1], 30, k=1.0 if stage == 3 else pop(seg(t, (r * n + c) * 0.03,
+                                                                                         (r * n + c) * 0.03 + 0.3)))
+            msg = ["2-D mesh: a linear array extended to two dimensions • easy to lay out in 2-D",
+                   "2-D torus: wraparound links join the ends of every row and column"][stage - 2]
+    elif shape == "hypercube":
+        dim = min(stage, 2) + 1
+        L = min(230, (y1 - y0 - 220) / 2)
+        base = {0: (0, 0), 1: (L, 0), 2: (0, L), 3: (L, L)}
+        off3 = (L * 0.55, -L * 0.45)
+        nodes = {}
+        for i in range(2 ** dim):
+            b0, b1, b2 = i & 1, (i >> 1) & 1, (i >> 2) & 1
+            x = cx - L / 2 + b0 * L + (b2 * off3[0] if dim == 3 else 0) - (off3[0] / 2 if dim == 3 else 0)
+            y = cy - (L / 2 if dim > 1 else 0) + b1 * L + (b2 * off3[1] if dim == 3 else 0) - (off3[1] / 2 if dim == 3 else 0)
+            nodes[i] = (x, y)
+        path = []
+        if stage == 3:
+            path = [(0b000, 0b001), (0b001, 0b101)]
+        kk = seg(t, 0.1, 0.6)
+        for i in nodes:
+            for bit in range(dim):
+                j = i ^ (1 << bit)
+                if j > i:
+                    hot = (i, j) in path or (j, i) in path
+                    newest = (bit == dim - 1 and stage < 3 and stage == dim - 1)
+                    _link(d, nodes[i], nodes[j], col=S.GOOD if hot else (S.ACCENT_2 if newest else S.LINE),
+                          w=8 if hot else 4, frac=kk if newest else 1.0)
+        for i, (x, y) in nodes.items():
+            lab = format(i, f"0{dim}b")[::-1][::-1]
+            lab = "".join(str((i >> b) & 1) for b in range(dim - 1, -1, -1))
+            hot = stage == 3 and i in (0b000, 0b101)
+            _node(d, x, y, 46, lab, col=S.GOOD if hot else S.ACCENT, fs=26)
+        msg = ["1-D hypercube: 2 nodes, addresses 0 and 1",
+               "2-D: two 1-D cubes joined; neighbours differ in exactly ONE bit",
+               "3-D: two 2-D cubes joined • p = 8 nodes, each has log p = 3 neighbours",
+               "Distance = number of differing bits: 000 → 101 differ in 2 bits = 2 hops"][min(stage, 3)]
+    elif shape == "tree":
+        levels = 4
+        H = (y1 - y0 - 160) / (levels - 1)
+        pos = {}
+        for lv in range(levels):
+            cnt = 2 ** lv
+            for j in range(cnt):
+                pos[(lv, j)] = (x0 + 60 + (x1 - x0 - 120) * (j + 0.5) / cnt, y0 + 40 + lv * H)
+        fat = stage == 2
+        for (lv, j), p_ in pos.items():
+            if lv < levels - 1:
+                for c in (2 * j, 2 * j + 1):
+                    w = (2 ** (levels - 1 - lv)) * 2 + 2 if fat else 4
+                    _link(d, p_, pos[(lv + 1, c)], col=S.ACCENT_2 if fat else S.LINE, w=int(w))
+        route = [(3, 1), (2, 0), (1, 0), (2, 1), (3, 2)]
+        if stage == 1:
+            for a, b in zip(route, route[1:]):
+                _link(d, pos[a], pos[b], col=S.GOOD, w=8)
+            seglen = len(route) - 1
+            ph = seg(t, 0.1, 0.9) * seglen
+            i = min(int(ph), seglen - 1)
+            f = ph - i
+            a, b = pos[route[i]], pos[route[i + 1]]
+            envelope(d, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f - 40, S.ACCENT)
+        for (lv, j), p_ in pos.items():
+            leaf = lv == levels - 1
+            hot = stage == 1 and (lv, j) in (route[0], route[-1], route[2])
+            _node(d, p_[0], p_[1], 30 if not leaf else 34, f"P{j}" if leaf else None,
+                  col=S.GOOD if hot else (S.ACCENT if leaf else S.ACCENT_2), fs=24)
+        msg = ["Tree: only ONE path between any pair of nodes • distance ≤ 2 log p",
+               "Message goes UP to the root of the smallest subtree containing both nodes, then down",
+               "Fat tree: links get fatter going up, because upper links carry more traffic"][min(stage, 2)]
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
+
+def switching(d, area, s, stage, t):
+    """0 circuit switching: establish → transfer → disconnect on a dedicated path,
+    1 packet switching: message split into packets, store-and-forward hop by hop."""
+    x0, y0, x1, y1 = area
+    cy = (y0 + y1 - 60) / 2
+    xs = [x0 + 120 + i * (x1 - x0 - 240) / 4 for i in range(5)]
+    names = ["Station A", "Node 1", "Node 2", "Node 3", "Station B"]
+    for i in range(4):
+        d.line((xs[i] + 60, cy, xs[i + 1] - 60, cy), fill=S.LINE, width=5)
+    if stage == 0:
+        est = seg(t, 0.05, 0.3)
+        xfer = seg(t, 0.35, 0.75)
+        disc = seg(t, 0.8, 0.95)
+        lit = 1 - disc
+        if est > 0:
+            xe = xs[0] + (xs[-1] - xs[0]) * est
+            d.line((xs[0], cy, xe, cy), fill=mix(S.BG_BOTTOM, S.GOOD, lit), width=14)
+        if 0 < xfer < 1:
+            for j in range(6):
+                ph = (xfer * 2 + j / 6) % 1
+                d.ellipse((xs[0] + (xs[-1] - xs[0]) * ph - 10, cy - 10, xs[0] + (xs[-1] - xs[0]) * ph + 10, cy + 10),
+                          fill=S.ACCENT)
+        phase = "1. ESTABLISH the complete path" if xfer == 0 else ("2. TRANSFER on the dedicated path" if disc == 0
+                                                                     else "3. DISCONNECT")
+        d.text((x0 + 10, y0 + 10), phase, font=S.font("bold", 40), fill=S.GOOD)
+        msg = "Circuit switching: complete dedicated path set up BEFORE communication starts"
+    else:
+        k = seg(t, 0.05, 0.95)
+        npk = 3
+        for j in range(npk):
+            pk = max(0.0, min(1.0, k * 1.6 - j * 0.3))
+            pos = pk * 4
+            hop = int(pos)
+            f = pos - hop
+            f = max(0.0, (f - 0.35) / 0.65)       # wait (stored / buffered) at each node, then forward
+            if hop >= 4:
+                x = xs[4]
+            else:
+                x = xs[hop] + (xs[hop + 1] - xs[hop]) * ease(f)
+            d.rounded_rectangle((x - 34, cy - 80 - j * 0, x + 34, cy - 36), 8, fill=[S.ACCENT, S.ACCENT_2, S.GOOD][j])
+            ctext(d, x, cy - 74, f"P{j + 1}", S.font("bold", 26), S.BG_BOTTOM)
+        d.text((x0 + 10, y0 + 10), "Message → packets (≈1000 octets) + control info (address)", font=S.font("bold", 36),
+               fill=S.TEXT)
+        msg = "Packet switching: each packet is received, stored briefly, then passed on (store and forward)"
+    for i, x in enumerate(xs):
+        st = i in (0, 4)
+        box(d, (x - 70, cy - 32, x + 70, cy + 32), None, fill=S.CARD_2, outline=S.ACCENT_2 if st else S.LINE)
+        ctext(d, x, cy + 46, names[i], S.font("semibold", 28), S.TEXT)
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
+
+def interconnect(d, area, s, stage, t):
+    """0 single bus: one processor at a time (bottleneck), 1 crossbar p×m grid of switches: many simultaneous
+    connections, 2 omega network (8 inputs, log p = 3 stages of 2×2 switches, perfect shuffle, self-routing)."""
+    x0, y0, x1, y1 = area
+    if stage == 0:
+        n = 5
+        by = y0 + 330
+        xs = [x0 + 140 + i * (x1 - x0 - 560) / (n - 1) for i in range(n)]
+        d.rounded_rectangle((x0 + 60, by - 14, x1 - 60, by + 14), 10, fill=S.LINE)
+        ctext(d, (x0 + x1) / 2, by + 26, "shared BUS", S.font("bold", 30), S.MUTED)
+        box(d, (x1 - 300, by + 90, x1 - 80, by + 200), "Memory", fill=S.CARD_2, outline=S.ACCENT_2, size=34)
+        d.line((x1 - 190, by + 14, x1 - 190, by + 90), fill=S.LINE, width=5)
+        turn = int(seg(t, 0.0, 0.999) * n * 2) % n
+        for i, x in enumerate(xs):
+            on = i == turn
+            d.line((x, y0 + 200, x, by - 14), fill=S.GOOD if on else S.LINE, width=6 if on else 3)
+            box(d, (x - 80, y0 + 110, x + 80, y0 + 200), f"P{i + 1}", sub="using bus" if on else "waiting",
+                fill=S.CARD_2, outline=S.GOOD if on else S.LINE, size=32)
+        msg = "Single bus: only ONE processor can use the bus at a time → bandwidth bottleneck"
+    elif stage == 1:
+        p, m = 4, 4
+        gx0, gy0 = x0 + 330, y0 + 60
+        cw = min(300, (x1 - gx0 - 160) / m)
+        ch = min(118, (y1 - gy0 - 120) / p)
+        for i in range(p):
+            yy = gy0 + i * ch + ch / 2
+            box(d, (x0 + 120, yy - 40, x0 + 280, yy + 40), f"P{i}", fill=S.CARD_2, outline=S.ACCENT, size=32)
+            d.line((x0 + 280, yy, gx0 + m * cw, yy), fill=S.LINE, width=3)
+        for j in range(m):
+            xx = gx0 + j * cw + cw / 2
+            d.line((xx, gy0, xx, gy0 + p * ch), fill=S.LINE, width=3)
+            ctext(d, xx, gy0 + p * ch + 10, f"M{j}", S.font("bold", 30), S.ACCENT_2)
+        conn = [(0, 2), (1, 0), (2, 3), (3, 1)]
+        kk = seg(t, 0.1, 0.6)
+        for i in range(p):
+            for j in range(m):
+                xx, yy = gx0 + j * cw + cw / 2, gy0 + i * ch + ch / 2
+                on = (i, j) in conn and kk > 0.2
+                r = 14 if on else 9
+                d.ellipse((xx - r, yy - r, xx + r, yy + r), fill=S.GOOD if on else S.CARD_2, outline=S.LINE, width=2)
+        msg = "Crossbar: p × m grid of switches, all pairs at once (non-blocking) • cost grows as O(p²)"
+    else:
+        p, st = 8, 3
+        colx = [x0 + 180 + c * (x1 - x0 - 400) / (st * 2) for c in range(st * 2 + 1)]
+        rows = [y0 + 40 + r * (y1 - y0 - 160) / (p - 1) for r in range(p)]
+        src, dst = 2, 6
+        pos = src
+        hot = []
+        for c in range(st):
+            sh = ((pos << 1) | (pos >> 2)) & 7
+            bit = (dst >> (st - 1 - c)) & 1
+            out = (sh & ~1) | bit
+            hot.append((c, pos, sh, out))
+            pos = out
+        for c in range(st):
+            xa, xb = colx[2 * c], colx[2 * c + 1]
+            for i in range(p):
+                j = ((i << 1) | (i >> 2)) & 7
+                is_hot = any(h[0] == c and h[1] == i for h in hot)
+                d.line((xa, rows[i], xb, rows[j]), fill=S.GOOD if is_hot else S.LINE, width=6 if is_hot else 2)
+            for k2 in range(p // 2):
+                yt, yb2 = rows[2 * k2] - 22, rows[2 * k2 + 1] + 22
+                d.rounded_rectangle((xb, yt, colx[2 * c + 2] - 10, yb2), 10, fill=S.CARD_2, outline=S.ACCENT, width=3)
+            for h in hot:
+                if h[0] == c:
+                    d.line((xb, rows[h[2]], colx[2 * c + 2] - 10, rows[h[3]]), fill=S.GOOD, width=6)
+        for i in range(p):
+            ctext(d, colx[0] - 70, rows[i] - 16, format(i, "03b"), S.font("bold", 26),
+                  S.GOOD if i == src else S.TEXT)
+            ctext(d, colx[-1] + 50, rows[i] - 16, format(i, "03b"), S.font("bold", 26),
+                  S.GOOD if i == dst else S.TEXT)
+        msg = "Omega: log p = 3 stages of 2×2 switches • perfect shuffle • route by destination bits 1-1-0"
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
@@ -1301,7 +1596,7 @@ FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem,
              class_objects=class_objects, static_counter=static_counter, ability_job_fit=ability_job_fit,
              array_distribution=array_distribution, master_slave=master_slave,
              concurrency=concurrency, memory_pyramid=memory_pyramid, fire_hose=fire_hose,
-             cache_effect=cache_effect)
+             cache_effect=cache_effect, topology=topology, switching=switching, interconnect=interconnect)
 
 
 def draw(img, s, stage, t, top):
