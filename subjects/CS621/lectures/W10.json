@@ -1,0 +1,702 @@
+{
+ "subject": "CS621",
+ "lecture": 10,
+ "unit": "week",
+ "title": "Message Passing & MPI",
+ "thumb_title": "Message Passing & MPI",
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Message Passing & MPI",
+   "sub": "Message Passing Model • MPI & its History • 6 Basic Functions • Blocking, Synchronous, Buffered • Benefits",
+   "say": "सोचिए दो दफ़्तर हैं, और दोनों की अपनी अपनी अलमारियाँ। एक दफ़्तर को दूसरे की फ़ाइल चाहिए, तो वो चिट्ठी भेजेगा। डिस्ट्रीब्यूटेड मेमरी वाले कंप्यूटर्स भी यही करते हैं। इस वीक हम मैसेज पासिंग और एम पी आई पढ़ेंगे, उसके छह बेसिक फ़ंक्शन्स, और मैसेज भेजने के अलग अलग मोड्स। आख़िर में क्विज़ भी है।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Week 10 Topics",
+   "chapter": "Week 10 Topics in Your Handout",
+   "handout": "Week 10 • 7 topics",
+   "points": [
+    {
+     "text": "Introduction to Message Passing",
+     "say": "हैंडआउट में वीक टेन के सात टॉपिक्स हैं। पहला, मैसेज पासिंग का इंट्रोडक्शन।"
+    },
+    {
+     "text": "What is MPI? • History and Versions of MPI",
+     "say": "फिर एम पी आई क्या है, और उसकी हिस्ट्री और वर्ज़न्स।"
+    },
+    {
+     "text": "Library Interface (MPI basics)",
+     "say": "फिर लाइब्रेरी इंटरफ़ेस, यानी एम पी आई के बेसिक्स।"
+    },
+    {
+     "text": "Message Passing Programming Modes",
+     "say": "फिर मैसेज पासिंग प्रोग्रामिंग के मोड्स।"
+    },
+    {
+     "text": "Asynchronous / Synchronous Message Passing",
+     "say": "फिर सिंक्रोनस और एसिंक्रोनस मैसेज पासिंग।"
+    },
+    {
+     "text": "Benefits of MPI",
+     "say": "और आख़िर में एम पी आई के फ़ायदे।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "What is Message Passing?",
+   "chapter": "Introduction to Message Passing",
+   "handout": "Week 10 › Introduction to Message Passing",
+   "term": "Message passing",
+   "meaning": "A method of communication in distributed systems where processes or objects exchange messages to share information or coordinate activities.",
+   "example": "Most commonly used parallel programming approach in distributed memory systems",
+   "say": [
+    "तो पहला टॉपिक। मैसेज पासिंग डिस्ट्रीब्यूटेड सिस्टम्स में बात चीत का एक तरीक़ा है, जिसमें प्रोसेसेज़ या ऑब्जेक्ट्स मैसेजेज़ भेज कर इन्फ़ॉर्मेशन शेयर करते हैं, या अपने काम कोऑर्डिनेट करते हैं।",
+    "डिस्ट्रीब्यूटेड मेमरी सिस्टम्स में ये सबसे ज़्यादा इस्तेमाल होने वाला पैरेलल प्रोग्रामिंग अप्रोच है। यहाँ पैरेललिज़्म प्रोग्रामर को ख़ुद तय करनी होती है। हर प्रोसेसर की अपनी लोकल मेमरी है, और डेटा कम्युनिकेशन नेटवर्क से जाता है।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "msg_modes",
+   "heading": "The Message Passing Model",
+   "handout": "Week 10 › Message Passing Model",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "देखिए, दो प्रोसेसेज़, दोनों की अपनी लोकल मेमरी। डेटा के साथ मैसेज में छह चीज़ें होती हैं। पहली, भेजने वाले प्रोसेसर का एड्रेस। दूसरी, भेजने वाले के पास डेटा कहाँ से शुरू होता है। फिर डेटा का टाइप, और डेटा का साइज़। फिर लेने वाले प्रोसेसर का एड्रेस, और आख़िर में लेने वाले के पास डेटा कहाँ रखना है। ये छह पॉइंट्स लिस्ट की शक्ल में पेपर में आ सकते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Characteristics of the Model",
+   "handout": "Week 10 › Message Passing Model",
+   "points": [
+    {
+     "text": "Tasks use their own local memory during computation",
+     "detail": "Many tasks can be on one machine or on many machines",
+     "say": "इस मॉडल की तीन ख़ूबियाँ। टास्क्स कम्प्यूटेशन के दौरान अपनी अपनी लोकल मेमरी इस्तेमाल करते हैं। कई टास्क्स एक ही मशीन पर भी हो सकते हैं, और बहुत सी मशीन्स पर भी।"
+    },
+    {
+     "text": "Tasks exchange data by sending and receiving messages",
+     "say": "टास्क्स डेटा मैसेजेज़ भेज कर और ले कर एक्सचेंज करते हैं।"
+    },
+    {
+     "text": "Transfer needs cooperation: every send has a matching receive",
+     "say": "और डेटा ट्रांसफ़र में दोनों प्रोसेसेज़ का साथ ज़रूरी है। हर सेंड के लिए एक मैचिंग रिसीव होना चाहिए। मैसेज पासिंग की दो क़िस्में हैं, सिंक्रोनस और एसिंक्रोनस, जो आगे आएँगी।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "What is MPI?",
+   "chapter": "What is Message Passing Interface (MPI)?",
+   "handout": "Week 10 › Message Passing Interface",
+   "points": [
+    {
+     "text": "A process = a program counter + an address space",
+     "say": "दूसरा टॉपिक, एम पी आई। पहले प्रोसेस समझिए। एक प्रोसेस यानी एक प्रोग्राम काउंटर और एक एड्रेस स्पेस।"
+    },
+    {
+     "text": "Threads share one address space",
+     "say": "एक प्रोसेस में कई थ्रेड्स हो सकते हैं, जो एक ही एड्रेस स्पेस शेयर करते हैं। लेकिन एम पी आई उन प्रोसेसेज़ के लिए है जिनके एड्रेस स्पेसेज़ अलग अलग हैं।",
+     "detail": "MPI is for processes with SEPARATE address spaces"
+    },
+    {
+     "text": "Inter-process communication = synchronization + data movement",
+     "say": "और प्रोसेसेज़ के बीच कम्युनिकेशन में दो चीज़ें हैं, सिंक्रोनाइज़ेशन, और एक प्रोसेस के एड्रेस स्पेस से दूसरे में डेटा ले जाना।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "categories",
+   "heading": "Types of Parallel Computing Models",
+   "handout": "Week 10 › Types of Parallel Computing Models",
+   "groups": [
+    {
+     "title": "Data Parallel (SIMD)",
+     "items": [
+      {
+       "label": "Same instructions",
+       "sub": "on many data items at once"
+      },
+      {
+       "label": "HPF",
+       "sub": "an example SIMD interface"
+      }
+     ]
+    },
+    {
+     "title": "Task Parallel (MIMD)",
+     "items": [
+      {
+       "label": "Different instructions",
+       "sub": "on different data"
+      }
+     ]
+    },
+    {
+     "title": "SPMD",
+     "items": [
+      {
+       "label": "Single program, multiple data",
+       "sub": "not synced per operation"
+      },
+      {
+       "label": "≈ MIMD",
+       "sub": "MPI is for MIMD / SPMD"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "पैरेलल कम्प्यूटिंग के मॉडल्स। डेटा पैरेलल, यानी एक ही इंस्ट्रक्शन्स बहुत से डेटा आइटम्स पर एक साथ, ये सिम्ड है। एच पी एफ़ इसका इंटरफ़ेस है।"
+    },
+    {
+     "stage": 1,
+     "say": "टास्क पैरेलल, यानी अलग इंस्ट्रक्शन्स अलग डेटा पर, ये मिम्ड है।"
+    },
+    {
+     "stage": 2,
+     "say": "और एस पी एम डी, एक प्रोग्राम, बहुत सा डेटा, जो हर ऑपरेशन पर सिंक नहीं होता। ये मिम्ड के बराबर है, क्योंकि हर मिम्ड प्रोग्राम को एस पी एम डी बनाया जा सकता है। और याद रखिए, मैसेज पासिंग और एम पी आई मिम्ड और एस पी एम डी पैरेललिज़्म के लिए हैं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "MPI: A Standard Library Specification",
+   "handout": "Week 10 › Message Passing Interface",
+   "points": [
+    {
+     "text": "Standardized message passing library specification (IEEE)",
+     "detail": "For parallel computers, clusters, heterogeneous networks",
+     "say": "तो एम पी आई क्या है? ये एक स्टैंडर्डाइज़्ड मैसेज पासिंग लाइब्रेरी स्पेसिफ़िकेशन है, पैरेलल कंप्यूटर्स, क्लस्टर्स और हेटेरोजीनियस नेटवर्क्स के लिए।"
+    },
+    {
+     "text": "Not a specific product or compiler specification",
+     "say": "ये कोई ख़ास प्रोडक्ट या कम्पाइलर स्पेसिफ़िकेशन नहीं है।"
+    },
+    {
+     "text": "Many implementations: MPICH, LAM, OpenMPI",
+     "say": "इसकी बहुत सी इम्प्लीमेंटेशन्स हैं, जैसे एम पी आई सी एच, लैम, और ओपन एम पी आई।"
+    },
+    {
+     "text": "Portable: Fortran and C/C++ interfaces, many functions",
+     "say": "ये पोर्टेबल है, इसके फ़ोरट्रान और सी, सी प्लस प्लस इंटरफ़ेसेज़ हैं, और बहुत से फ़ंक्शन्स।"
+    },
+    {
+     "text": "Real parallel programming, notoriously difficult to debug",
+     "say": "असली पैरेलल प्रोग्रामिंग है, लेकिन डीबग करना बदनाम हद तक मुश्किल। तो अगर आपको पहली बार में एम पी आई मुश्किल लगे, तो घबराइए नहीं, सबको लगता है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "timeline",
+   "heading": "History and Versions of MPI",
+   "chapter": "History and Versions of MPI",
+   "handout": "Week 10 › History and Versions of MPI",
+   "items": [
+    {
+     "label": "1980s",
+     "sub": "many different libraries"
+    },
+    {
+     "label": "1992",
+     "sub": "MPI Forum formed"
+    },
+    {
+     "label": "1994",
+     "sub": "MPI Part 1 released"
+    },
+    {
+     "label": "1996",
+     "sub": "MPI-2 released"
+    },
+    {
+     "label": "Today",
+     "sub": "de facto standard"
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "तीसरा टॉपिक, एम पी आई की हिस्ट्री। उन्नीस सौ अस्सी के बाद से बहुत सी मैसेज पासिंग लाइब्रेरीज़ थीं, लेकिन सब एक दूसरे से बहुत अलग, तो पोर्टेबल प्रोग्राम्स बनाना मुश्किल था।"
+    },
+    {
+     "stage": 1,
+     "say": "उन्नीस सौ बानवे में एम पी आई फ़ोरम बना, ताकि मैसेज पासिंग का एक स्टैंडर्ड इंटरफ़ेस बने।"
+    },
+    {
+     "stage": 2,
+     "say": "उन्नीस सौ चौरानवे में एम पी आई का पहला हिस्सा आया।"
+    },
+    {
+     "stage": 3,
+     "say": "और उन्नीस सौ छियानवे में दूसरा हिस्सा, एम पी आई टू।"
+    },
+    {
+     "stage": 4,
+     "say": "आज एम पी आई इंडस्ट्री का डी फ़ैक्टो स्टैंडर्ड है, जिसने तक़रीबन सब पुरानी लाइब्रेरीज़ की जगह ले ली। और दिलचस्प बात, शेयर्ड मेमरी मशीन्स पर एम पी आई नेटवर्क की बजाय मेमरी कॉपीज़ इस्तेमाल करता है, परफ़ॉर्मेंस के लिए। ये चार साल पेपर में ज़रूर पूछे जाते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Library Interface",
+   "chapter": "Library Interface",
+   "handout": "Week 10 › Library Interface",
+   "points": [
+    {
+     "text": "MPI is NOT a library: it is the specification of one",
+     "say": "चौथा टॉपिक, और यहाँ एक बहुत इम्पॉर्टेंट ट्रैप है। एम पी आई ख़ुद कोई लाइब्रेरी नहीं, बल्कि इस बात की स्पेसिफ़िकेशन है कि लाइब्रेरी कैसी होनी चाहिए।"
+    },
+    {
+     "text": "Not a language, compiler spec, implementation or product",
+     "say": "ये न लैंग्वेज है, न कम्पाइलर स्पेसिफ़िकेशन, न कोई ख़ास प्रोडक्ट।"
+    },
+    {
+     "text": "Powerful, efficient, portable way to express parallel programs",
+     "say": "ये पैरेलल प्रोग्राम्स लिखने का ताक़तवर, एफ़िशिएंट और पोर्टेबल तरीक़ा है, और ऐसी लाइब्रेरीज़ बनाने के लिए डिज़ाइन हुआ कि बहुत से यूज़र्स को ज़्यादा एम पी आई सीखना ही न पड़े।"
+    },
+    {
+     "text": "Point-to-point + collective operations",
+     "detail": "Barrier, gather/scatter, broadcast, reductions",
+     "say": "इसमें पॉइंट टू पॉइंट कम्युनिकेशन है, और कलेक्टिव ऑपरेशन्स भी, जैसे बैरियर सिंक्रोनाइज़ेशन, गैदर और स्कैटर, ब्रॉडकास्ट और रिडक्शन्स।"
+    },
+    {
+     "text": "Predefined & derived datatypes • virtual topologies",
+     "detail": "C/C++ and Fortran bindings",
+     "say": "साथ में प्रीडिफ़ाइन्ड और डिराइव्ड डेटा टाइप्स, वर्चुअल टोपोलॉजीज़, और सी, सी प्लस प्लस और फ़ोरट्रान बाइंडिंग्स।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "How Big Is MPI, and Where to Get It",
+   "handout": "Week 10 › Library Interface",
+   "left": {
+    "title": "Size of the library",
+    "items": [
+     "Huge: 125 functions",
+     "Basic: only 6 functions",
+     "Over 115 routines in MPI-1 alone"
+    ]
+   },
+   "right": {
+    "title": "Where to get it",
+    "items": [
+     "MPICH (Windows / Unix)",
+     "Open MPI (Unix)",
+     "Best of several previous libraries"
+    ]
+   },
+   "say": [
+    "तो एम पी आई कितनी बड़ी है? पूरी लाइब्रेरी बहुत बड़ी है, एक सौ पच्चीस फ़ंक्शन्स। लेकिन बेसिक सिर्फ़ छह फ़ंक्शन्स हैं, और बहुत से प्रोग्राम्स इन्हीं छह से लिखे जा सकते हैं।",
+    "और ये कहाँ से मिलती है? एम पी आई सी एच, विंडोज़ और यूनिक्स दोनों के लिए, और ओपन एम पी आई, यूनिक्स के लिए। एक सौ पच्चीस और छह, ये दो नंबर्स याद रखिए।"
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "MPI Basics: The 6 Functions",
+   "handout": "Week 10 › MPI Basics",
+   "lang": "c",
+   "compile": false,
+   "code": "#include \"mpi.h\"\n#include <stdio.h>\n\nint main(int argc, char *argv[]) {\n    int rank, size, x = 42;\n    MPI_Init(&argc, &argv);\n    MPI_Comm_size(MPI_COMM_WORLD, &size);\n    MPI_Comm_rank(MPI_COMM_WORLD, &rank);\n    if (rank == 0)\n        MPI_Send(&x, 1, MPI_INT, 1, 0, MPI_COMM_WORLD);\n    else if (rank == 1)\n        MPI_Recv(&x, 1, MPI_INT, 0, 0, MPI_COMM_WORLD,\n                 MPI_STATUS_IGNORE);\n    printf(\"Process %d of %d, x = %d\\n\", rank, size, x);\n    MPI_Finalize();\n    return 0;\n}",
+   "steps": [
+    {
+     "lines": [
+      6
+     ],
+     "note": "MPI_Init: start MPI (must be first)",
+     "say": "अब ये छह फ़ंक्शन्स एक प्रोग्राम में देखते हैं। सबसे पहले एम पी आई इनिट, ये एम पी आई शुरू करता है।"
+    },
+    {
+     "lines": [
+      7,
+      8
+     ],
+     "note": "MPI_Comm_size: how many processes • MPI_Comm_rank: who am I (0, 1, 2...)",
+     "say": "फिर कॉम साइज़, यानी कुल कितने प्रोसेसेज़ हैं। और कॉम रैंक, यानी मैं कौन सा प्रोसेस हूँ, ज़ीरो, वन, टू वग़ैरह।"
+    },
+    {
+     "lines": [
+      [
+       9,
+       13
+      ]
+     ],
+     "note": "MPI_Send / MPI_Recv: the two non-trivial ones",
+     "say": "अब असल काम। रैंक ज़ीरो वाला प्रोसेस एक्स की वैल्यू रैंक वन को सेंड करता है, और रैंक वन उसे रिसीव करता है। हैंडआउट कहता है छह में से सिर्फ़ यही दो नॉन ट्रिवियल हैं, यानी असली मेहनत वाले।"
+    },
+    {
+     "lines": [
+      15
+     ],
+     "note": "MPI_Finalize: clean up (must be last)",
+     "output": "Process 0 of 2, x = 42\nProcess 1 of 2, x = 42",
+     "say": "और आख़िर में एम पी आई फ़ाइनलाइज़। दो प्रोसेसेज़ के साथ चलाएँ, तो दोनों के पास एक्स की वैल्यू बयालीस होगी। और हैंडआउट वाला हेलो वर्ल्ड प्रोग्राम भी यही ढाँचा है, बस बीच में एक प्रिंट।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Message Passing Programming",
+   "chapter": "Message Passing Programming Modes",
+   "handout": "Week 10 › Message Passing Programming",
+   "points": [
+    {
+     "text": "Processes access only local data",
+     "detail": "Sender calls send, receiver calls a matching receive",
+     "say": "पाँचवाँ टॉपिक। डिस्ट्रीब्यूटेड मेमरी में हर प्रोसेस सिर्फ़ अपना लोकल डेटा देख सकता है। भेजने वाला सेंड कॉल करता है, और लेने वाला मैचिंग रिसीव।"
+    },
+    {
+     "text": "Logical view: p processes, each with its own exclusive address space",
+     "say": "लॉजिकल व्यू ये है, पी प्रोसेसेज़, हर एक का अपना एक्सक्लूसिव एड्रेस स्पेस।"
+    },
+    {
+     "text": "Data must be explicitly partitioned and placed",
+     "say": "हर डेटा एलिमेंट किसी एक पार्टिशन का होना चाहिए, तो डेटा को ख़ुद बाँटना और रखना पड़ता है।"
+    },
+    {
+     "text": "Every interaction needs the cooperation of two processes",
+     "detail": "Onerous, but makes the costs very explicit",
+     "say": "और हर इंटरैक्शन में दो प्रोसेसेज़ का साथ चाहिए, जिसके पास डेटा है और जिसे चाहिए। ये पाबंदियाँ मुश्किल तो हैं, लेकिन इनसे कॉस्ट्स प्रोग्रामर को बिल्कुल साफ़ नज़र आती हैं।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Blocking vs Non-blocking",
+   "handout": "Week 10 › Message Passing Programming Modes",
+   "left": {
+    "title": "Non-blocking",
+    "items": [
+     "Guaranteed to complete whatever other processes do",
+     "e.g. a send that returns whether or not there is a matching receive"
+    ]
+   },
+   "right": {
+    "title": "Blocking",
+    "items": [
+     "Completion may depend on an external event",
+     "e.g. a send that does not return until a matching receive"
+    ]
+   },
+   "say": [
+    "तीन जोड़ियाँ हैं, सिंक्रोनस और एसिंक्रोनस, ब्लॉकिंग और नॉन ब्लॉकिंग, बफ़र्ड और अनबफ़र्ड। पहले ब्लॉकिंग। नॉन ब्लॉकिंग रूटीन हर हाल में पूरी होती है, बाक़ी प्रोसेसर्स कुछ भी करें। जैसे सेंड वापस आ जाए, चाहे मैचिंग रिसीव हो या न हो।",
+    "ब्लॉकिंग रूटीन का पूरा होना किसी बाहरी इवेंट पर डिपेंड कर सकता है। जैसे सेंड तब तक वापस न आए जब तक मैचिंग रिसीव न हो जाए।"
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Synchronous vs Asynchronous • Buffered vs Unbuffered",
+   "handout": "Week 10 › Message Passing Programming Modes",
+   "left": {
+    "title": "Asynchronous / Synchronous",
+    "items": [
+     "Async: operation happens OUTSIDE the caller's flow",
+     "→ may need to check for completion later",
+     "Sync: happens WITHIN the caller's flow of control"
+    ]
+   },
+   "right": {
+    "title": "Buffered / Unbuffered",
+    "items": [
+     "Buffered: messages queued in a buffer",
+     "Unbuffered: sent and received immediately",
+     "Unbuffered → useful for low latency"
+    ]
+   },
+   "say": [
+    "अब सिंक्रोनस और एसिंक्रोनस। एसिंक्रोनस रूटीन ऐसा ऑपरेशन शुरू करती है जो कॉल करने वाले प्रोसेस के फ़्लो से बाहर चलता है। तो हो सकता है आगे बढ़ने से पहले चेक करना पड़े कि काम पूरा हुआ या नहीं। सिंक्रोनस रूटीन का काम कॉलर के अपने फ़्लो के अंदर ही होता है।",
+    "बफ़र्ड में मैसेजेज़ बफ़र में क़तार में रहते हैं, जब तक भेजने या लेने के लिए तैयार न हों। अनबफ़र्ड में कोई बफ़र नहीं, मैसेज फ़ौरन जाता और आता है, ये तब अच्छा है जब कम लेटेंसी चाहिए।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Asynchronous vs Loosely Synchronous Paradigms",
+   "chapter": "Asynchronous/Synchronous Message Passing",
+   "handout": "Week 10 › Asynchronous/Synchronous Message Passing",
+   "points": [
+    {
+     "text": "Programs are often asynchronous or loosely synchronous",
+     "say": "छठा टॉपिक। मैसेज पासिंग प्रोग्राम्स अक्सर दो पैराडाइम्स में लिखे जाते हैं, एसिंक्रोनस, या लूज़ली सिंक्रोनस।"
+    },
+    {
+     "text": "Asynchronous: all concurrent tasks run asynchronously",
+     "say": "एसिंक्रोनस में सारे कन्करेंट टास्क्स एसिंक्रोनसली चलते हैं।"
+    },
+    {
+     "text": "Loosely synchronous: tasks sync only to interact",
+     "detail": "Between interactions they run completely asynchronously",
+     "say": "और लूज़ली सिंक्रोनस में टास्क्स सिर्फ़ इंटरैक्शन के लिए सिंक होते हैं, और इंटरैक्शन्स के बीच बिल्कुल आज़ाद चलते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "msg_modes",
+   "heading": "Synchronous Message Passing",
+   "handout": "Week 10 › Synchronous Message Passing",
+   "steps": [
+    {
+     "stage": 1,
+     "say": "अब सिंक्रोनस कम्युनिकेशन देखिए। ये तब तक पूरी नहीं होती जब तक मैसेज रिसीव न हो जाए, और भेजने वाले को एकनॉलेजमेंट न मिल जाए। तब तक सेंडर रुका हुआ है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Synchronous Message Passing: Key Points",
+   "handout": "Week 10 › Synchronous Message Passing",
+   "points": [
+    {
+     "text": "Complete only after receipt; ack received by sender",
+     "say": "सिंक्रोनस की ख़ूबियाँ। ये रिसीव होने के बाद पूरी होती है, जब सेंडर को एक मिल जाए। कम्युनिकेशन, सिंक्रोनाइज़ेशन पर होती है।"
+    },
+    {
+     "text": "Hoare's Communicating Sequential Processes (1978)",
+     "say": "इसकी बुनियाद होर का कम्युनिकेटिंग सीक्वेंशियल प्रोसेसेज़ है, उन्नीस सौ अठहत्तर।"
+    },
+    {
+     "text": "BLOCKING send and receive • unbuffered",
+     "say": "इसमें सेंड और रिसीव दोनों ब्लॉकिंग हैं, और कम्युनिकेशन अनबफ़र्ड।"
+    },
+    {
+     "text": "Steps: synchronization, data movement, completion",
+     "detail": "Delays the participating processes",
+     "say": "प्रोटोकॉल में कई स्टेप्स हैं, सिंक्रोनाइज़ेशन, डेटा मूवमेंट और कम्प्लीशन। और नुक़सान ये कि हिस्सा लेने वाले प्रोसेसेज़ रुकते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "msg_modes",
+   "heading": "Asynchronous: Standard, Buffered, Ready Send",
+   "handout": "Week 10 › Asynchronous Message Passing",
+   "steps": [
+    {
+     "stage": 2,
+     "say": "एसिंक्रोनस कम्युनिकेशन मैसेज रिसीव होने से पहले ही पूरी हो जाती है, और इसके तीन मोड्स हैं। पहला, स्टैंडर्ड सेंड। ये तब पूरा होता है जब मैसेज भेज दिया गया, चाहे वो अभी पहुँचा हो या नहीं।"
+    },
+    {
+     "stage": 3,
+     "say": "दूसरा, बफ़र्ड सेंड। ये फ़ौरन पूरा होता है। अगर रिसीवर तैयार नहीं, तो एम पी आई मैसेज को लोकल बफ़र में रख लेता है, और सेंडर आगे चल पड़ता है।"
+    },
+    {
+     "stage": 4,
+     "say": "और तीसरा, रेडी सेंड। ये भी फ़ौरन पूरा होता है। रिसीवर तैयार है तो उसे मिल जाएगा, वरना मैसेज चुपचाप ड्रॉप हो जाता है, और किसी को ख़बर भी नहीं होती। एम सी क्यू में ये ड्रॉप्ड साइलेंटली वाला पॉइंट बहुत पसंद किया जाता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Buffered Communication: Send & Receive",
+   "handout": "Week 10 › Asynchronous Message Passing",
+   "points": [
+    {
+     "text": "May increase concurrency (producer/consumer)",
+     "detail": "But may increase transit time",
+     "say": "बफ़र्ड कम्युनिकेशन कन्करेंसी बढ़ा सकती है, जैसे प्रोड्यूसर और कंज़्यूमर, लेकिन मैसेज का रास्ते का वक़्त बढ़ सकता है।"
+    },
+    {
+     "text": "Send completes when the message is fully copied to the buffer",
+     "say": "सेंड तब पूरा होता है जब मैसेज पूरा बफ़र में कॉपी हो जाए।"
+    },
+    {
+     "text": "Send is generally non-blocking, but blocks if the buffer is full",
+     "say": "सेंड आम तौर पर नॉन ब्लॉकिंग है, लेकिन अगर बफ़र भरा हुआ हो तो ब्लॉक हो जाता है। ये ट्विस्ट याद रखिए।"
+    },
+    {
+     "text": "Receive, blocking: completes when the message is delivered",
+     "say": "रिसीव की दो क़िस्में। ब्लॉकिंग रिसीव तब पूरा होता है जब मैसेज डिलीवर हो जाए।"
+    },
+    {
+     "text": "Receive, non-blocking: gives a location, notified later",
+     "detail": "By a flag or an interrupt",
+     "say": "और नॉन ब्लॉकिंग रिसीव सिर्फ़ मैसेज की जगह बता देता है, और काम पूरा होने पर फ़्लैग या इंटरप्ट से ख़बर मिलती है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "categories",
+   "heading": "Benefits of MPI",
+   "chapter": "Benefits of the Message Passing Interface",
+   "handout": "Week 10 › Benefits of the Message Passing Interface",
+   "groups": [
+    {
+     "title": "Standard & Portable",
+     "items": [
+      {
+       "label": "Standardization",
+       "sub": "the only real standard, on all HPC platforms"
+      },
+      {
+       "label": "Portability",
+       "sub": "no source change on another MPI platform"
+      }
+     ]
+    },
+    {
+     "title": "Fast & Rich",
+     "items": [
+      {
+       "label": "Performance opportunities",
+       "sub": "vendors use native hardware features"
+      },
+      {
+       "label": "Functionality",
+       "sub": "over 115 routines in MPI-1 alone"
+      }
+     ]
+    },
+    {
+     "title": "Big & Available",
+     "items": [
+      {
+       "label": "Scalability",
+       "sub": "large numbers of processors"
+      },
+      {
+       "label": "Availability",
+       "sub": "vendor and public domain versions"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "आख़िरी टॉपिक, एम पी आई के फ़ायदे, कुल छह। स्टैंडर्डाइज़ेशन, एम पी आई अकेली मैसेज पासिंग लाइब्रेरी है जिसे स्टैंडर्ड कहा जा सकता है। और पोर्टेबिलिटी, दूसरे प्लेटफ़ॉर्म पर ले जाओ तो सोर्स कोड बदलने की ज़रूरत नहीं।"
+    },
+    {
+     "stage": 1,
+     "say": "परफ़ॉर्मेंस, यानी वेंडर्स अपने हार्डवेयर के फ़ीचर्स इस्तेमाल कर के इसे तेज़ बना सकते हैं। और फ़ंक्शनैलिटी, सिर्फ़ एम पी आई वन में एक सौ पंद्रह से ज़्यादा रूटीन्स।"
+    },
+    {
+     "stage": 2,
+     "say": "स्केलेबिलिटी, यानी बहुत ज़्यादा प्रोसेसर्स तक चलना। और अवेलेबिलिटी, वेंडर और पब्लिक डोमेन, दोनों तरह की इम्प्लीमेंटेशन्स मौजूद।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "Which statement about MPI is correct?",
+   "options": [
+    "MPI is a programming language",
+    "MPI is a specification of what a message passing library should be",
+    "MPI is a specific compiler",
+    "MPI works only on shared memory machines"
+   ],
+   "answer": 1,
+   "say": "चलिए क्विज़। पहला सवाल। एम पी आई के बारे में कौन सी बात सही है?",
+   "reveal_say": "जवाब है बी। एम पी आई ख़ुद लाइब्रेरी नहीं, बल्कि इस बात की स्पेसिफ़िकेशन है कि मैसेज पासिंग लाइब्रेरी कैसी हो।"
+  },
+  {
+   "type": "mcq",
+   "question": "The MPI Forum was formed in:",
+   "options": [
+    "1978",
+    "1994",
+    "1992",
+    "1996"
+   ],
+   "answer": 2,
+   "say": "अगला। एम पी आई फ़ोरम किस साल बना?",
+   "reveal_say": "सी, उन्नीस सौ बानवे। चौरानवे में एम पी आई वन, और छियानवे में एम पी आई टू।"
+  },
+  {
+   "type": "mcq",
+   "question": "How many basic MPI functions are enough to write many parallel programs?",
+   "options": [
+    "6",
+    "2",
+    "115",
+    "125"
+   ],
+   "answer": 0,
+   "say": "कितने बेसिक एम पी आई फ़ंक्शन्स से बहुत से पैरेलल प्रोग्राम्स लिखे जा सकते हैं?",
+   "reveal_say": "ए, छह। इनिट, फ़ाइनलाइज़, कॉम साइज़, कॉम रैंक, सेंड और रिसीव। एक सौ पच्चीस पूरी लाइब्रेरी है।"
+  },
+  {
+   "type": "mcq",
+   "question": "In ready send, if the receiver is not ready for the message:",
+   "options": [
+    "The sender blocks",
+    "MPI buffers it locally",
+    "The message is resent later",
+    "The message is dropped silently"
+   ],
+   "answer": 3,
+   "say": "रेडी सेंड में अगर रिसीवर तैयार न हो, तो मैसेज का क्या होता है?",
+   "reveal_say": "डी, मैसेज चुपचाप ड्रॉप हो जाता है। लोकल बफ़र में रखना बफ़र्ड सेंड का काम है।"
+  },
+  {
+   "type": "mcq",
+   "question": "A synchronous communication is complete when:",
+   "options": [
+    "The message has been received (ack back to the sender)",
+    "The message is copied to a buffer",
+    "The send function is called",
+    "The receiver is ready"
+   ],
+   "answer": 0,
+   "say": "और आख़िरी। सिंक्रोनस कम्युनिकेशन कब पूरी होती है?",
+   "reveal_say": "ए, जब मैसेज रिसीव हो जाए और सेंडर को एक मिल जाए। इसी लिए ये ब्लॉकिंग है।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision: Week 10",
+   "points": [
+    "Message passing: own local memory, send ↔ matching receive",
+    "MPI = specification, not a library • MIMD / SPMD",
+    "1992 Forum • 1994 MPI-1 • 1996 MPI-2 • de facto standard",
+    "125 functions, 6 basic: Init, Finalize, Comm_size/rank, Send, Recv",
+    "Synchronous: blocking, unbuffered, ack (Hoare, 1978)",
+    "Async sends: standard, buffered, ready (dropped silently)"
+   ],
+   "say": [
+    "तो एक नज़र में पूरा वीक। मैसेज पासिंग में हर प्रोसेस की अपनी मेमरी, और हर सेंड का मैचिंग रिसीव।",
+    "फिर एम पी आई, जो स्पेसिफ़िकेशन है, लाइब्रेरी नहीं, और ये मिम्ड और एस पी एम डी के लिए है।",
+    "बानवे में फ़ोरम, चौरानवे में एम पी आई वन, छियानवे में एम पी आई टू।",
+    "एक सौ पच्चीस फ़ंक्शन्स, जिनमें छह बेसिक।",
+    "सिंक्रोनस यानी ब्लॉकिंग, अनबफ़र्ड, और एक के बाद पूरा।",
+    "और एसिंक्रोनस सेंड के तीन मोड्स, स्टैंडर्ड, बफ़र्ड, और रेडी, जिसमें मैसेज चुपचाप ड्रॉप हो सकता है।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Week 10 Complete!",
+   "next": "Week 11: Threads, thread models & synchronization",
+   "say": "इस वीक के साल और फ़ंक्शन्स के नाम एक बार ख़ुद लिख कर देखिए, फिर पक्के हो जाएँगे। क्विज़ में कितने सही हुए, कमेंट में ज़रूर बताइए। अगले वीक थ्रेड्स पढ़ेंगे, थ्रेड मॉडल्स और थ्रेड सिंक्रोनाइज़ेशन।"
+  }
+ ],
+ "youtube": {
+  "titles": [
+   "CS621 Week 10 in Urdu | Message Passing & MPI (Blocking, Synchronous, Buffered) | VU",
+   "CS621 Parallel and Distributed Computing Week 10 | Easy Urdu Explanation | Virtual University",
+   "CS621 Week 10: MPI History, 6 Basic Functions & Send Modes with Animations | VU"
+  ],
+  "description": "Easy Urdu explanation of CS621 Week 10 with animations: message passing and the message passing model (6 parts of a message, matching send and receive), what MPI is (processes vs threads, SIMD/MIMD/SPMD), MPI history and versions (1992 forum, MPI-1 1994, MPI-2 1996), the library interface (specification not a library, 125 functions, 6 basic functions with a C example), message passing programming modes (blocking/non-blocking, synchronous/asynchronous, buffered/unbuffered), synchronous message passing, asynchronous standard, buffered and ready send, and the benefits of MPI.",
+  "tags": [
+   "cs621 week 10",
+   "message passing interface",
+   "mpi tutorial urdu",
+   "blocking non blocking communication",
+   "synchronous asynchronous message passing",
+   "mpi basic functions",
+   "history of mpi",
+   "cs621 handouts"
+  ],
+  "hashtags": [
+   "#ParallelComputing",
+   "#MPI"
+  ]
+ }
+}

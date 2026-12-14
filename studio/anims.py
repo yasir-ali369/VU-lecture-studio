@@ -50,6 +50,8 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
   gpu_hierarchy       0 grid of blocks, 1 threads (registers, local memory), 2 shared / global / constant / texture + host
   code_migration      0 code/resource/execution segments, 1 weak mobility, 2 strong mobility, 3 dynamic client config
   vm_migration        0 push pages (+ resend modified), 1 stop-and-copy, 2 pull pages on demand
+  msg_modes           0 message parts + matching receive, 1 synchronous (blocked till ack), 2 standard send,
+                      3 buffered send, 4 ready send (dropped if receiver not ready)
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -64,7 +66,8 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
            "ops_timeline", "replication", "register_bus", "falcon_a",
-           "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration"}
+           "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
+           "msg_modes"}
 
 
 # ---------- helpers ----------
@@ -1895,6 +1898,96 @@ def vm_migration(d, area, s, stage, t):
     arrow(d, L[0] + 270, L[1] + 20, R[0] - 270, R[1] + 20, S.LINE, width=6, head=22)
     d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
 
+
+# ---------- Week 10 (CS621): message passing modes ----------
+def msg_modes(d, area, s, stage, t):
+    """0 two processes with OWN memory; a message (6 parts) goes from send to the matching receive,
+    1 synchronous: sender BLOCKED until the receiver has it and the ack comes back,
+    2 standard send: completes once the message has been sent, sender continues,
+    3 buffered send: copied into a local buffer, sender continues at once, delivered later,
+    4 ready send: receiver not ready → message dropped silently."""
+    x0, y0, x1, y1 = area
+    A = (x0 + 260, y0 + 230)
+    B = (x1 - 260, y0 + 230)
+    k = seg(t, 0.05, 0.92)
+    recv_ready = stage != 4
+    for (cx, cy), name, sub in [(A, "Process 0", "sender"), (B, "Process 1", "receiver")]:
+        d.rounded_rectangle((cx - 200, cy - 150, cx + 200, cy + 150), 22, fill=S.CARD_2, outline=S.LINE, width=3)
+        ctext(d, cx, cy - 140, name, S.font("bold", 36), S.TEXT)
+        ctext(d, cx, cy - 96, sub, S.font("medium", 26), S.MUTED)
+        d.rounded_rectangle((cx - 150, cy + 60, cx + 150, cy + 120), 12, fill=S.BG_BOTTOM, outline=S.LINE, width=2)
+        ctext(d, cx, cy + 72, "own local memory", S.font("medium", 26), S.MUTED)
+    lane = A[1] - 10
+    d.line((A[0] + 200, lane, B[0] - 200, lane), fill=S.LINE, width=4)
+    sx, ex = A[0] + 200, B[0] - 200
+
+    def env(f, col, label=None):
+        x = sx + (ex - sx) * f
+        envelope(d, x, lane, col)
+        if label:
+            ctext(d, x, lane - 70, label, S.font("bold", 24), col)
+
+    status_a, status_b, col_a = "", "", S.MUTED
+    if stage == 0:
+        env(k, S.ACCENT)
+        status_a, status_b = "send(...)", ("receive(...) ✓" if k >= 1 else "receive(...)")
+        parts = ["sender address", "start address of data (sender)", "data type", "data size",
+                 "receiver address", "start address for data (receiver)"]
+        shown = int(seg(t, 0.0, 0.9) * len(parts) + 0.999)
+        for i, ptxt in enumerate(parts[:shown]):
+            d.text((x0 + 40 + (i // 3) * 760, y1 - 250 + (i % 3) * 44), f"{i + 1}. {ptxt}",
+                   font=S.font("medium", 30), fill=S.TEXT)
+        msg = "A message carries the data + 6 parts • every send needs a matching receive"
+    elif stage == 1:
+        go, ack = seg(t, 0.05, 0.5), seg(t, 0.55, 0.9)
+        if 0 < go < 1:
+            env(go, S.ACCENT, "message")
+        if 0 < ack < 1:
+            x = ex + (sx - ex) * ack
+            envelope(d, x, lane + 60, S.GOOD)
+            ctext(d, x, lane + 92, "ack", S.font("bold", 24), S.GOOD)
+        done = ack >= 1
+        status_a, col_a = ("send complete ✓", S.GOOD) if done else ("BLOCKED: waiting...", S.BAD)
+        status_b = "received ✓" if go >= 1 else "receive(...)"
+        msg = "Synchronous: not complete until received + ack • blocking, unbuffered, delays both"
+    elif stage == 2:
+        env(k, S.ACCENT)
+        status_a, col_a = ("send complete ✓", S.GOOD) if k > 0.35 else ("sending...", S.MUTED)
+        status_b = "received ✓" if k >= 1 else "not yet..."
+        msg = "Standard send: completes once the message is SENT (maybe not yet arrived)"
+    elif stage == 3:
+        cp = seg(t, 0.05, 0.3)
+        bx = A[0]
+        d.rounded_rectangle((bx - 130, A[1] + 170, bx + 130, A[1] + 230), 12, outline=(245, 158, 11), width=3)
+        ctext(d, bx, A[1] + 180, "MPI buffer", S.font("bold", 26), (245, 158, 11))
+        if cp < 1:
+            envelope(d, bx, A[1] + 40 + 160 * cp, S.ACCENT)
+        dl = seg(t, 0.55, 0.92)
+        if cp >= 1 and dl <= 0:
+            envelope(d, bx, A[1] + 200, S.ACCENT)
+        if 0 < dl:
+            env(dl, S.ACCENT)
+        status_a, col_a = ("send complete ✓ (continues)", S.GOOD) if cp >= 1 else ("copying to buffer", S.MUTED)
+        status_b = "received ✓" if dl >= 1 else "not ready yet"
+        msg = "Buffered send: completes immediately, MPI keeps the message in a local buffer"
+    else:
+        f = seg(t, 0.05, 0.6)
+        if f < 1:
+            env(f, S.ACCENT)
+        else:
+            drop = seg(t, 0.6, 0.9)
+            x = ex - 30
+            envelope(d, x, lane + 200 * drop, S.BAD)
+            d.line((x - 40, lane - 30, x + 40, lane + 30), fill=S.BAD, width=8)
+            d.line((x - 40, lane + 30, x + 40, lane - 30), fill=S.BAD, width=8)
+        status_a, col_a = "send complete ✓", S.GOOD
+        status_b = "NOT ready → lost" if f >= 1 else "not ready"
+        msg = "Ready send: if the receiver is not ready, the message is dropped SILENTLY"
+    ctext(d, A[0], A[1] - 40, status_a, S.font("bold", 28), col_a)
+    ctext(d, B[0], B[1] - 40, status_b, S.font("bold", 28), S.GOOD if "✓" in status_b else
+          (S.BAD if "lost" in status_b else S.MUTED))
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
@@ -1906,7 +1999,7 @@ FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem,
              cache_effect=cache_effect, topology=topology, switching=switching, interconnect=interconnect,
              ops_timeline=ops_timeline, replication=replication,
              cpu_vs_gpu=cpu_vs_gpu, gpu_hierarchy=gpu_hierarchy, code_migration=code_migration,
-             vm_migration=vm_migration)
+             vm_migration=vm_migration, msg_modes=msg_modes)
 
 
 

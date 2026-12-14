@@ -86,6 +86,7 @@ title slide. Start the title `say` with what we learn today.
 | `gpu_hierarchy` | 0 grid of blocks, 1 threads (registers, local memory), 2 shared / global / constant / texture memory + host |
 | `code_migration` | 0 code / resource / execution segments, 1 weak mobility (code only), 2 strong (all segments), 3 dynamically configuring a client |
 | `vm_migration` | 0 push pages (+ resend modified), 1 stop-and-copy, 2 pull pages on demand |
+| `msg_modes` | 0 message parts + matching receive, 1 synchronous (blocked till ack), 2 standard send, 3 buffered send (MPI buffer), 4 ready send (dropped silently) |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.
