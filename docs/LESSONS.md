@@ -101,3 +101,6 @@
    0 lectures; `tools/split_handout.py` now falls back to that pattern.
    MCM301 got the next new theme `coral` (navy, coral + yellow, dots motif).
    MGT602 got theme `olive`; its handout puts 'Lesson NN' at the END of the heading line, so split_handout.py now has a third fallback pattern for that.
+40. (2026-12-14) MGT301 handout uses 'Lesson – 1' (en dash) headings: split_handout.py PAT now accepts – and — too.
+   All 16 themes were taken, so MGT301 got the new light theme **lemon** (blue + magenta on light lemon, dots).
+   New owner rules (interaction lines + common words in English) live in studio/humanize.py — see RULES "Sound human".

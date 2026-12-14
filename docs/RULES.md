@@ -70,6 +70,15 @@ Write narration the way a smart, friendly senior/teacher really talks to student
 - Confident and warm, never over-excited, no fake praise, no filler.
 - Before pushing, read the whole narration once ONLY asking "would a real teacher say it like this?" and rewrite
   every line that sounds generated.
+- **Talk to the students in between (owner rule 2026-12-14):** a few short, natural lines in every video, e.g. ask them
+  to subscribe if the video is helping, ask how many they got right so far / which question was hardest (comment),
+  a small break ("एक सेकंड पानी पी लीजिए"), share with a class fellow. Different wording per subject so it never
+  sounds copied: `studio/humanize.py` `engage_lines(code)` gives the set; MID generators put them at the start of
+  sections 2, 3, 4 and the share line in the outro. Never more than one such line in a row.
+- **Common words in ENGLISH (owner rule 2026-12-14):** say them the way students speak: इम्पॉर्टेंट (not अहम),
+  एग्ज़ाम्पल (not मिसाल), डिफ़रेंस (not फ़र्क़), डिटेल, बेसिक, समरी, ऑब्जेक्टिव्स, इन्फ़ॉर्मेशन, प्रॉब्लम ...
+  `studio/render.py` runs `humanize.english_words()` on every narration line automatically; add new words to its
+  `EN` dict when you notice one. Write scripts with the English word in the first place.
 
 ## On screen
 - Short English notes/keywords, diagrams (flow), comparisons, code with highlights, MCQs. Showing the
