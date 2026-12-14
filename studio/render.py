@@ -160,6 +160,8 @@ def build_beats(lec, sub=None):
             beats[first]["chapter"] = chap
     for b in beats:                      # owner rule: common words in English (studio/humanize.py)
         b["say"] = HUM.english_words(b["say"])
+    if sub is not None:                  # owner rule: subscribe in the middle AND at the end of every video
+        HUM.ensure_subscribe(beats, f"{lec.get('subject')}-{lec.get('lecture')}")
     return beats
 
 

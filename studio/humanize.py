@@ -57,7 +57,52 @@ SHARE = [
 
 
 def engage_lines(code):
-    """Three different lines for the starts of sections 2, 3 and 4 (subscribe, score, break) + one share line."""
+    """Lines for the starts of sections 2, 3 and 4 (score, SUBSCRIBE = the video's centre, break) + one share line."""
     k = sum(map(ord, code))
-    return [SUBSCRIBE[k % len(SUBSCRIBE)], SCORE[(k // 3) % len(SCORE)], BREAK[(k // 7) % len(BREAK)],
+    return [SCORE[(k // 3) % len(SCORE)], SUBSCRIBE[k % len(SUBSCRIBE)], BREAK[(k // 7) % len(BREAK)],
             SHARE[k % len(SHARE)]]
+
+
+# Owner rule 2026-12-14 (2): EVERY video (lecture or prep) asks for a subscribe in the MIDDLE and again at the END,
+# in a natural, varying way. render.build_beats calls ensure_subscribe() so no video can miss it.
+MID_SUB = [
+    "चलिए, आधा रास्ता तय हो गया। अगर अब तक बात समझ आ रही है, तो एक काम कीजिए, चैनल सब्सक्राइब कर लीजिए, ताकि अगली वीडियो आपसे मिस न हो।",
+    "यहाँ एक सेकंड रुकते हैं। जो लोग अब तक साथ हैं, शुक्रिया। अगर वीडियो फ़ायदेमंद लग रही है तो सब्सक्राइब का बटन दबा दीजिए, फिर आगे चलते हैं।",
+    "बीच में एक छोटी सी बात, अगर आपने अभी तक सब्सक्राइब नहीं किया, तो अभी कर लीजिए, आपकी एक क्लिक से और स्टूडेंट्स तक ये वीडियोज़ पहुँचती हैं।",
+    "अच्छा, आधी वीडियो हो गई। कमेंट में बताइए अब तक कैसी लगी, और अगर पसंद आ रही है तो सब्सक्राइब ज़रूर कर लीजिए।",
+    "थोड़ी देर का ब्रेक लेते हैं। अगर ये तरीक़ा आपको समझने में मदद दे रहा है, तो वीडियो लाइक कीजिए और चैनल सब्सक्राइब कर लीजिए। चलिए, आगे बढ़ते हैं।",
+]
+END_SUB = [
+    "और हाँ, अगर अभी तक सब्सक्राइब नहीं किया, तो अभी कर लीजिए, बेल आइकन के साथ, ताकि अगली वीडियो सबसे पहले आप तक पहुँचे।",
+    "आख़िर में बस इतना, वीडियो अच्छी लगी हो तो सब्सक्राइब कर लीजिए और कमेंट में बताइए अगला टॉपिक कौन सा चाहिए।",
+    "चैनल को सब्सक्राइब कर लीजिए, और कोई सवाल हो तो कमेंट में पूछिए, मैं जवाब देने की पूरी कोशिश करता हूँ।",
+    "अगर इस वीडियो से कुछ भी नया सीखा, तो सब्सक्राइब कर के सपोर्ट कीजिए, और अपने दोस्तों के साथ शेयर कर दीजिए।",
+]
+_SUB_WORD = "सब्सक्राइब"
+
+
+def ensure_subscribe(beats, key):
+    """Add a subscribe line near the middle (a slide start, never on an MCQ answer) and at the end, unless the
+    script already has one there. key (e.g. 'CS621-W06') picks the wording so videos don't sound copied."""
+    if not beats:
+        return beats
+    h = sum(ord(c) * (i + 1) for i, c in enumerate(key))
+    lens = [len(b.get("say") or "") for b in beats]
+    total = sum(lens) or 1
+    starts, acc = [], 0
+    for n in lens:
+        starts.append(acc / total)
+        acc += n
+    middle = [i for i, f in enumerate(starts) if 0.35 <= f <= 0.65]
+    if not any(_SUB_WORD in (beats[i].get("say") or "") for i in middle):
+        cands = [i for i in middle if (i == 0 or beats[i]["slide"] != beats[i - 1]["slide"])
+                 and beats[i]["draw"][0] not in ("mcq", "mcqp", "title", "outro", "summary")
+                 and beats[i].get("say")]
+        if cands:
+            i = min(cands, key=lambda j: abs(starts[j] - 0.5))
+            beats[i]["say"] = MID_SUB[h % len(MID_SUB)] + " " + beats[i]["say"]
+    tail = [b for b in beats[-3:]]
+    if not any(_SUB_WORD in (b.get("say") or "") for b in tail):
+        last = max(i for i, b in enumerate(beats) if b.get("say"))
+        beats[last]["say"] = beats[last]["say"] + " " + END_SUB[(h // 7) % len(END_SUB)]
+    return beats

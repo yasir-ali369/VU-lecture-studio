@@ -111,3 +111,6 @@
    16 blocks with growing work → per-process totals) and `master_slave` (centralized pool, chunk scheduling, bottleneck,
    distributed exchange). Week handouts repeat the first page (W05 starts twice) — count topics from the
    "Objectives" headings, not lines.
+43. (2026-12-14) CS621 W06: new anims concurrency, memory_pyramid, fire_hose, cache_effect. Anim layouts must be
+   computed from the area height (y1 - y0 ≈ 700 px with a heading), not fixed pixel offsets, and looping motion must
+   end in a sensible state at t = 1 (that frame is the still used in transitions).

@@ -71,6 +71,10 @@ title slide. Start the title `say` with what we learn today.
 | `ability_job_fit` | bars employee ability vs job requirement: 0 high fit, 1 ability too low (likely to fail), 2 ability far above (adequate, inefficiency, lower satisfaction) |
 | `array_distribution` | 16 blocks (work grows →) on 4 processes: 0 block (P3 overloaded), 1 block-cyclic round-robin (balanced), 2 randomized (balanced) |
 | `master_slave` | 0 idle slave takes a task from the master's pool, 1 chunk scheduling, 2 many slaves → master bottleneck, 3 distributed: processes exchange work |
+| `concurrency` | 0 one CPU: A/B interleave (context switching), 1 two CPUs same instant, 2 shared balance, no control → 150 (corruption), 3 with a lock → 200 |
+| `memory_pyramid` | 0 registers → cache → main memory → disk → archival, 1 arrows: capacity & access time grow down, cost per bit grows up |
+| `fire_hose` | 0 latency (water front takes 2 s), 1 bandwidth (5 gallons/s) |
+| `cache_effect` | 0 no cache: 100-cycle wait per word, 1 cache: first DRAM fetch then 1-cycle hits, 2 4-word blocks |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

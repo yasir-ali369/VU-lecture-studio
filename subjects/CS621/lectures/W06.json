@@ -1,0 +1,566 @@
+{
+ "subject": "CS621",
+ "lecture": 6,
+ "unit": "week",
+ "title": "Concurrency Control & Memory Hierarchies",
+ "thumb_title": "Concurrency & Memory Hierarchy",
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Concurrency Control & Memory Hierarchies",
+   "sub": "Concurrency • Van Roy's 4 Models • Memory Hierarchy • Latency vs Bandwidth • Caches",
+   "say": "आप एक ही वक़्त में खाना भी खा रहे हैं और फ़ोन पर बात भी कर रहे हैं। ये कन्करेंसी है। लेकिन अगर दो लोग एक ही बैंक अकाउंट में एक साथ पैसे डालें और हिसाब बिगड़ जाए, तो ये कन्करेंसी का मसला है। इस वीक कन्करेंसी कंट्रोल पढ़ेंगे, और फिर मेमरी की दुनिया, यानी रजिस्टर्स से डिस्क तक, लेटेंसी, बैंडविड्थ और कैश। आख़िर में क्विज़ भी है।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Week 6 Topics",
+   "chapter": "Week 6 Topics in Your Handout",
+   "handout": "Week 6 • 7 topics",
+   "points": [
+    {
+     "text": "Concurrency Control",
+     "detail": "Concurrency, synchronization, coordination, benefits",
+     "say": "हैंडआउट में वीक सिक्स के सात टॉपिक्स हैं। पहला, कन्करेंसी कंट्रोल।"
+    },
+    {
+     "text": "Basic Approaches to Achieving Concurrency",
+     "detail": "Parallel vs distributed programming",
+     "say": "दूसरा, कन्करेंसी हासिल करने के दो बेसिक तरीक़े।"
+    },
+    {
+     "text": "Models for Programming Concurrency",
+     "detail": "Van Roy's four approaches",
+     "say": "तीसरा, वैन रॉय के चार मॉडल्स।"
+    },
+    {
+     "text": "Memory Hierarchies",
+     "detail": "Five memory types + characteristics",
+     "say": "चौथा, मेमरी हायरार्की।"
+    },
+    {
+     "text": "Limitations of Memory System Performance",
+     "detail": "Latency, bandwidth, latency example",
+     "say": "पाँचवाँ, मेमरी सिस्टम परफ़ॉर्मेंस की लिमिटेशन्स।"
+    },
+    {
+     "text": "Improving Effective Memory Latency Using Caches",
+     "say": "छठा, कैश से लेटेंसी बेहतर करना।"
+    },
+    {
+     "text": "Effect of Memory Bandwidth",
+     "say": "और सातवाँ, मेमरी बैंडविड्थ का असर। आख़िरी तीन टॉपिक्स में कैलकुलेशन वाली एग्ज़ाम्पल्स हैं, उन्हें ग़ौर से देखिएगा।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "What is Concurrency?",
+   "chapter": "Concurrency Control",
+   "handout": "Week 6 › Concurrency Control",
+   "term": "Concurrency",
+   "meaning": "The task of running two or more computations over the same time interval. Two events are concurrent if they occur within the same time interval.",
+   "example": "Concurrent ≠ at the same exact instant (e.g. same second, different fractions of it)",
+   "say": [
+    "पहला टॉपिक। कन्करेंसी का मतलब है दो या ज़्यादा कम्प्यूटेशन्स को एक ही टाइम इंटरवल में चलाना। और दो इवेंट्स कन्करेंट हैं अगर वो एक ही टाइम इंटरवल के अंदर हों।",
+    "ट्रिक वाली बात ये है कि कन्करेंट का मतलब बिल्कुल एक ही लम्हे पर होना नहीं। दो टास्क्स एक ही सेकंड में हों, लेकिन उस सेकंड के अलग अलग हिस्सों में, तब भी वो कन्करेंट हैं।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "concurrency",
+   "heading": "Concurrency on One vs Many Processors",
+   "handout": "Week 6 › What is Concurrency?",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "देखिए, एक ही प्रोसेसर है, और ए और बी बारी बारी चल रहे हैं। इसे कॉन्टेक्स्ट स्विचिंग कहते हैं। दोनों एक ही टाइम पीरियड में मौजूद हैं और चल रहे हैं, यानी कन्करेंट हैं, लेकिन बिल्कुल एक ही लम्हे पर नहीं।"
+    },
+    {
+     "stage": 1,
+     "say": "मल्टी प्रोसेसर में अगर काफ़ी प्रोसेसर्स फ़्री हों, तो ए और बी सच में एक ही लम्हे पर चल सकते हैं। और कौन सा टाइम पीरियड कन्करेंसी के लिए क़ाबिले क़ुबूल है, ये एप्लिकेशन पर डिपेंड करता है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "concurrency",
+   "heading": "Why Concurrency Needs Control",
+   "handout": "Week 6 › Concurrency Control",
+   "steps": [
+    {
+     "stage": 2,
+     "say": "अब कंट्रोल क्यों ज़रूरी है? दो एक्टिविटीज़ एक ही डेटा पर बग़ैर किसी तरतीब के काम करें, तो डेटा करप्ट हो जाता है। दोनों ने बैलेंस सौ पढ़ा, दोनों ने पचास जोड़ कर लिखा, और नतीजा दो सौ की जगह डेढ़ सौ। हैंडआउट इसे हैज़र्डस और अनसेफ़ कहता है।"
+    },
+    {
+     "stage": 3,
+     "say": "अब लॉक के साथ। ए ने लॉक लिया, काम किया, छोड़ा, फिर बी की बारी। आर्डर्ड और एक्सक्लूसिव एक्सेस, और जवाब दो सौ, बिल्कुल सही। यही सिंक्रोनाइज़ेशन है।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Synchronization vs Coordination",
+   "handout": "Week 6 › Concurrency Control",
+   "left": {
+    "title": "Synchronization",
+    "items": [
+     "Controls access to SHARED resources",
+     "Enforces exclusive & ordered access",
+     "e.g. a lock on the bank balance"
+    ]
+   },
+   "right": {
+    "title": "Coordination",
+    "items": [
+     "Orchestrates COLLABORATING activities",
+     "Agreement on their common progress",
+     "e.g. team members dividing a project"
+    ]
+   },
+   "say": [
+    "कन्करेंसी के चैलेंज से निपटने के दो बेसिक तरीक़े हैं। सिंक्रोनाइज़ेशन शेयर्ड रिसोर्सेज़ पर एक्सेस कंट्रोल करता है, और एक्सक्लूसिवनेस और ऑर्डर्ड एक्सेस लागू करता है।",
+    "कोऑर्डिनेशन का मक़सद है मिल कर काम करने वाली एक्टिविटीज़ का ऑर्केस्ट्रेशन, यानी उन्हें आपस में तालमेल से चलाना। एग्ज़ाम ट्रिक, शेयर्ड रिसोर्स का लफ़्ज़ हो तो सिंक्रोनाइज़ेशन, कोलैबोरेशन हो तो कोऑर्डिनेशन।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Benefits of Concurrency",
+   "handout": "Week 6 › Benefits of Concurrency",
+   "points": [
+    {
+     "text": "Overall time for a series of tasks is reduced",
+     "say": "कन्करेंसी के फ़ायदे। टास्क्स की पूरी सीरीज़ का टोटल टाइम कम होता है।"
+    },
+    {
+     "text": "Concurrent processes can reduce duplication in code",
+     "say": "कोड में डुप्लिकेशन कम हो सकती है।"
+    },
+    {
+     "text": "Overall runtime of the algorithm significantly reduced",
+     "say": "एल्गोरिदम का रनटाइम काफ़ी कम हो सकता है।"
+    },
+    {
+     "text": "Increases scalability of parallel & distributed systems",
+     "say": "पैरेलल और डिस्ट्रीब्यूटेड सिस्टम्स की स्केलेबिलिटी बढ़ती है।"
+    },
+    {
+     "text": "Redundancy makes systems more reliable",
+     "say": "रिडंडेंसी से सिस्टम ज़्यादा रिलायबल बनता है।"
+    },
+    {
+     "text": "More real-world problems can be solved",
+     "detail": "Than with sequential algorithms alone",
+     "say": "और सिर्फ़ सीक्वेंशियल एल्गोरिदम्स के मुक़ाबले ज़्यादा रियल वर्ल्ड प्रॉब्लम्स हल होती हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "parallel_vs_distributed",
+   "heading": "Two Basic Approaches to Concurrency",
+   "chapter": "Basic Approaches to Achieving Concurrency",
+   "handout": "Week 6 › Basic Approaches to Achieving Concurrency",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "दूसरा टॉपिक, कन्करेंसी हासिल करने के दो बेसिक तरीक़े। पैरेलल प्रोग्रामिंग में प्रोग्राम का काम एक ही फ़िज़िकल या वर्चुअल कंप्यूटर के अंदर दो या ज़्यादा प्रोसेसर्स को दिया जाता है। हैंडआउट की एग्ज़ाम्पल में एक प्रोग्राम चार टास्क्स में बँटा है, हर टास्क अलग प्रोसेसर पर, और टास्क प्रोसेस भी हो सकता है और थ्रेड भी।"
+    },
+    {
+     "stage": 1,
+     "say": "डिस्ट्रीब्यूटेड प्रोग्रामिंग में काम दो या ज़्यादा प्रोसेसेज़ को दिया जाता है, जो एक ही कंप्यूटर पर हों भी सकते हैं और नहीं भी। हैंडआउट की एग्ज़ाम्पल में तीन अलग प्रोग्राम्स तीन कंप्यूटर्स पर हैं।"
+    },
+    {
+     "stage": 2,
+     "say": "और एक ट्रिकी पॉइंट। प्रोग्राम थ्री के टास्क ए और डी एक ही कंप्यूटर पर हैं, फिर भी डिस्ट्रीब्यूटेड हैं, क्योंकि वो दो अलग प्रोसेसेज़ हैं। यानी डिस्ट्रीब्यूटेड होने के लिए अलग मशीन ज़रूरी नहीं, अलग प्रोसेस काफ़ी है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "categories",
+   "heading": "Van Roy: 4 Approaches to Programming Concurrency",
+   "chapter": "Models for Programming Concurrency",
+   "handout": "Week 6 › Models for Programming Concurrency",
+   "groups": [
+    {
+     "title": "No / hidden concurrency",
+     "items": [
+      {
+       "label": "Sequential Programming",
+       "sub": "deterministic, no concurrency"
+      },
+      {
+       "label": "Declarative Concurrency",
+       "sub": "implicit, data/demand-driven"
+      }
+     ]
+    },
+    {
+     "title": "Explicit concurrency",
+     "items": [
+      {
+       "label": "Message-passing",
+       "sub": "isolated, talk only via messages"
+      },
+      {
+       "label": "Shared-state",
+       "sub": "access shared resources & states"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "तीसरा टॉपिक। वैन रॉय ने कन्करेंसी प्रोग्राम करने के चार अप्रोचेज़ बताए हैं। पहला, सीक्वेंशियल प्रोग्रामिंग, एक डिटर्मिनिस्टिक मॉडल जिसमें कन्करेंसी है ही नहीं। सबसे स्ट्रॉन्ग शक्ल में सारे ऑपरेशन्स का एक टोटल ऑर्डर होता है। दूसरा, डिक्लेरेटिव कन्करेंसी, जहाँ कंट्रोल फ़्लो सीधा नहीं लिखा जाता, प्रोग्राम की लॉजिक से निकलता है, और कन्करेंसी इम्प्लिसिट होती है, डेटा ड्रिवन या डिमांड ड्रिवन। कुछ नॉन डिटर्मिनिज़्म आता है, लेकिन बाहर से नज़र नहीं आता।"
+    },
+    {
+     "stage": 1,
+     "say": "तीसरा, मैसेज पासिंग कन्करेंसी। एक्टिविटीज़ बिल्कुल अलग थलग हैं, और आपस में सिर्फ़ मैसेजेज़ से बात करती हैं, सिंक्रोनस या एसिंक्रोनस। और चौथा, शेयर्ड स्टेट कन्करेंसी, जहाँ कई एक्टिविटीज़ एक ही रिसोर्सेज़ और स्टेट्स को एक्सेस करती हैं। इसमें सिंक्रोनाइज़ेशन और कोऑर्डिनेशन के ख़ास मैकेनिज़्म्स चाहिएँ, वरना कंसिस्टेंसी के मसले, जैसा अभी बैलेंस वाली एग्ज़ाम्पल में देखा।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "Memory Hierarchy",
+   "chapter": "Memory Hierarchies",
+   "handout": "Week 6 › Memory Hierarchies",
+   "term": "Memory hierarchy",
+   "meaning": "An enhancement in computer system design that organizes memory so as to minimize the access time.",
+   "example": "It was developed on a program behavior known as locality of references",
+   "say": [
+    "अब चौथा टॉपिक, और टॉपिक की लाइन बदलती है, मेमरी हायरार्की। ये कंप्यूटर सिस्टम डिज़ाइन की एक इनहैंसमेंट है जो मेमरी को ऐसे ऑर्गनाइज़ करती है कि एक्सेस टाइम कम से कम हो।",
+    "और याद रखिए, ये प्रोग्राम्स के एक बिहेवियर पर बनी है जिसे लोकैलिटी ऑफ़ रेफ़रेंसेज़ कहते हैं। ये लफ़्ज़ आगे कैश में फिर आएगा।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "memory_pyramid",
+   "heading": "Five Types of Memory",
+   "handout": "Week 6 › Memory Hierarchies",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "पाँच क़िस्म की मेमरी। सबसे ऊपर रजिस्टर्स, सबसे तेज़, प्रोसेसर के अंदर, ऑपरेंड्स की टेम्परेरी स्टोरेज, एम आई पी एस में एक वर्ड, यानी बत्तीस बिट्स के। फिर कैश, बहुत तेज़, प्रोसेसर के अंदर या बाहर, मेन मेमरी से आए डेटा ब्लॉक्स रखती है। फिर मेन मेमरी, एक बड़ा लीनियर ऐरे, जिसमें प्रोग्राम का डेटा और इंस्ट्रक्शन्स होते हैं। फिर डिस्क स्टोरेज, मेन मेमरी से बहुत धीमी लेकिन कैपेसिटी बहुत ज़्यादा। और आख़िर में आर्काइवल स्टोरेज, ऑफ़लाइन, जैसे सी डी रॉम ज्यूकबॉक्स या पुराने ज़माने की मैग्नेटिक टेप्स के कमरे, एक्सेस टाइम बहुत लंबा।"
+    },
+    {
+     "stage": 1,
+     "say": "अब कैरेक्टरिस्टिक्स। ऊपर से नीचे जाएँ तो कैपेसिटी बढ़ती है, और एक्सेस टाइम भी बढ़ता है। लेकिन कॉस्ट पर बिट नीचे से ऊपर बढ़ती है, यानी एक्सटर्नल मेमरी इंटरनल से सस्ती है। ये तीनों डायरेक्शन्स एम सी क्यू में उलट कर पूछी जाती हैं, ध्यान से याद कीजिए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Characteristics: Performance",
+   "handout": "Week 6 › Characteristics of Memory Hierarchy",
+   "points": [
+    {
+     "text": "Without hierarchy: big speed gap, CPU registers vs main memory",
+     "say": "चौथी कैरेक्टरिस्टिक, परफ़ॉर्मेंस। पहले जब मेमरी हायरार्की के बग़ैर सिस्टम बनते थे, तो सी पी यू रजिस्टर्स और मेन मेमरी की स्पीड में बहुत बड़ा गैप था।"
+    },
+    {
+     "text": "Result: lower system performance",
+     "say": "नतीजा, सिस्टम की परफ़ॉर्मेंस कम।"
+    },
+    {
+     "text": "Memory hierarchy design increased performance",
+     "detail": "Minimize how much the hierarchy is traversed to manipulate data",
+     "say": "मेमरी हायरार्की डिज़ाइन ने ये गैप भरा और परफ़ॉर्मेंस बढ़ी। और परफ़ॉर्मेंस बढ़ाने का एक बड़ा तरीक़ा है कि डेटा के लिए हायरार्की में कम से कम ऊपर नीचे जाना पड़े।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Limitations of Memory System Performance",
+   "chapter": "Limitations of Memory System Performance",
+   "handout": "Week 6 › Limitations of Memory System Performance",
+   "points": [
+    {
+     "text": "Often the MEMORY, not processor speed, is the bottleneck",
+     "say": "पाँचवाँ टॉपिक। बहुत सी एप्लिकेशन्स में बॉटलनेक प्रोसेसर की स्पीड नहीं, बल्कि मेमरी सिस्टम होता है। तेज़ इंजन का क्या फ़ायदा अगर पेट्रोल धीरे पहुँचे।"
+    },
+    {
+     "text": "Latency: request issued → data available at the processor",
+     "say": "मेमरी परफ़ॉर्मेंस दो पैरामीटर्स से नापी जाती है। लेटेंसी, यानी मेमरी रिक्वेस्ट से ले कर डेटा प्रोसेसर तक पहुँचने का वक़्त।"
+    },
+    {
+     "text": "Bandwidth: rate at which data is pumped to the processor",
+     "say": "और बैंडविड्थ, यानी किस रेट से मेमरी डेटा प्रोसेसर तक पंप करती है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "fire_hose",
+   "heading": "Latency vs Bandwidth: The Fire-Hose",
+   "handout": "Week 6 › Limitations of Memory System Performance",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "हैंडआउट की बेहतरीन एग्ज़ाम्पल, फ़ायर होज़। हाइड्रेंट खोला, और पानी दो सेकंड बाद पाइप से बाहर आया। ये दो सेकंड लेटेंसी है।"
+    },
+    {
+     "stage": 1,
+     "say": "अब पानी बह रहा है, पाँच गैलन पर सेकंड के रेट से। ये बैंडविड्थ है। फ़ौरी रिस्पॉन्स चाहिए तो लेटेंसी कम करो, और बड़ी आग बुझानी है तो हाई बैंडविड्थ चाहिए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Memory Latency Example",
+   "handout": "Week 6 › Memory Latency Example",
+   "points": [
+    {
+     "text": "Processor: 1 GHz (1 ns clock), DRAM latency 100 ns, no caches",
+     "say": "अब लेटेंसी की एग्ज़ाम्पल, पेपर के लिए बहुत इम्पॉर्टेंट। प्रोसेसर वन गीगा हर्ट्ज़, यानी एक नैनो सेकंड का क्लॉक, और डी रैम की लेटेंसी सौ नैनो सेकंड, कोई कैश नहीं।"
+    },
+    {
+     "text": "2 multiply-add units, 4 instructions per 1 ns cycle",
+     "say": "प्रोसेसर में दो मल्टिप्लाई ऐड यूनिट्स हैं, और हर साइकल में चार इंस्ट्रक्शन्स चला सकता है।"
+    },
+    {
+     "text": "Peak processor rating = 4 GFLOPS",
+     "say": "तो पीक रेटिंग, चार गीगा फ़्लॉप्स।"
+    },
+    {
+     "text": "Latency = 100 cycles, block = 1 word → wait 100 cycles per request",
+     "say": "लेकिन मेमरी लेटेंसी सौ साइकल्स के बराबर है और ब्लॉक साइज़ एक वर्ड, तो हर मेमरी रिक्वेस्ट पर प्रोसेसर को सौ साइकल्स इंतज़ार करना पड़ता है। यानी चार गीगा फ़्लॉप्स का इंजन, लेकिन ज़्यादातर वक़्त ख़ाली बैठा है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "cache_effect",
+   "heading": "How a Cache Hides Latency",
+   "chapter": "Improving Effective Memory Latency Using Caches",
+   "handout": "Week 6 › Improving Effective Memory Latency Using Caches",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "छठा टॉपिक। बग़ैर कैश के हर वर्ड के लिए सी पी यू सौ साइकल्स रुकता है।"
+    },
+    {
+     "stage": 1,
+     "say": "अब बीच में कैश आ गई, छोटी और तेज़ मेमरी, जो लो लेटेंसी और हाई बैंडविड्थ स्टोरेज का काम करती है। डेटा पहली बार डी रैम से आता है, लेकिन बार बार इस्तेमाल हो तो कैश से एक साइकल में मिलता है। एक ही डेटा का बार बार इस्तेमाल टेम्पोरल लोकैलिटी कहलाता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Cache Hit Ratio & Temporal Locality",
+   "handout": "Week 6 › Effect of Cache",
+   "points": [
+    {
+     "text": "Cache hit ratio = fraction of data references satisfied by the cache",
+     "say": "कैश हिट रेशियो, यानी डेटा रेफ़रेंसेज़ का वो हिस्सा जो कैश से पूरा हो जाए। और किसी कोड की परफ़ॉर्मेंस अक्सर इसी हिट रेशियो से तय होती है।"
+    },
+    {
+     "text": "Repeated references to the same item = temporal locality",
+     "say": "एक ही आइटम के बार बार रेफ़रेंस को टेम्पोरल लोकैलिटी कहते हैं।"
+    },
+    {
+     "text": "Matrix multiply: O(n²) data accesses, O(n³) computation",
+     "detail": "This asymptotic difference makes it ideal for caches",
+     "say": "और मैट्रिक्स मल्टिप्लिकेशन में डेटा एक्सेसेज़ एन स्क्वेयर्ड के ऑर्डर पर हैं, लेकिन कम्प्यूटेशन एन क्यूब के ऑर्डर पर। यानी हर डेटा कई बार इस्तेमाल होता है, इसी लिए ये कैश के लिए बेहतरीन है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Cache Example: 32 × 32 Matrix Multiply",
+   "handout": "Week 6 › Effect of Cache Example",
+   "points": [
+    {
+     "text": "Cache 32 KB, latency 1 ns; A, B = 32 × 32 (1K words each)",
+     "say": "अब कैश की एग्ज़ाम्पल, यही सेटअप, बस बत्तीस के बी की कैश जिसकी लेटेंसी एक नैनो सेकंड। ए और बी बत्तीस बाय बत्तीस की मैट्रिसेज़, हर एक वन के वर्ड्स, और कैश इतनी बड़ी है कि ए, बी और रिज़ल्ट सी तीनों आ जाएँ।"
+    },
+    {
+     "text": "Fetch 2K words into cache ≈ 200 µs",
+     "say": "दोनों मैट्रिसेज़ यानी टू के वर्ड्स कैश में लाने में तक़रीबन दो सौ माइक्रो सेकंड लगते हैं।"
+    },
+    {
+     "text": "2n³ = 64K operations → 16K cycles = 16 µs",
+     "say": "मल्टिप्लिकेशन में टू एन क्यूब ऑपरेशन्स, यानी चौंसठ के, जो चार इंस्ट्रक्शन्स पर साइकल से सोलह के साइकल्स, यानी सोलह माइक्रो सेकंड में।"
+    },
+    {
+     "text": "Total ≈ 200 + 16 µs → 64K / 216 µs ≈ 303 MFLOPS",
+     "say": "टोटल वक़्त दो सौ सोलह माइक्रो सेकंड, और रेट चौंसठ के बटा दो सौ सोलह, यानी तक़रीबन तीन सौ तीन मेगा फ़्लॉप्स। ये नंबर पेपर में सीधा पूछा जा सकता है, तीन सौ तीन याद रखिए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "cache_effect",
+   "heading": "Bigger Blocks = More Bandwidth",
+   "chapter": "Effect of Memory Bandwidth",
+   "handout": "Week 6 › Effect of Memory Bandwidth",
+   "steps": [
+    {
+     "stage": 2,
+     "say": "आख़िरी टॉपिक, मेमरी बैंडविड्थ का असर। बैंडविड्थ मेमरी बस और मेमरी यूनिट्स की बैंडविड्थ से तय होती है, और इसे बढ़ाने का तरीक़ा है मेमरी ब्लॉक्स का साइज़ बढ़ाना। अब एक एक्सेस एक की बजाय चार लगातार वर्ड्स ले आती है। और सी पी यू या जी पी यू की परफ़ॉर्मेंस भी बैंडविड्थ पर असर डालती है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Bandwidth Example: Block of 4 Words",
+   "handout": "Week 6 › Effect of Memory Bandwidth Example",
+   "points": [
+    {
+     "text": "Same setup, block size 4 words, dot-product",
+     "say": "एग्ज़ाम्पल। वही सेटअप, लेकिन ब्लॉक साइज़ चार वर्ड्स, और डॉट प्रोडक्ट का कम्प्यूटेशन।"
+    },
+    {
+     "text": "8 FLOPs (4 multiply-adds) in 200 cycles",
+     "detail": "2 accesses fetch 4 elements of each vector",
+     "say": "दो एक्सेसेज़, यानी दो सौ साइकल्स में दोनों वेक्टर्स के चार चार एलिमेंट्स आ जाते हैं, तो आठ फ़्लॉप्स, यानी चार मल्टिप्लाई ऐड।"
+    },
+    {
+     "text": "One FLOP every 25 ns → 40 MFLOPS",
+     "say": "मतलब हर पच्चीस नैनो सेकंड में एक फ़्लॉप, और पीक स्पीड चालीस मेगा फ़्लॉप्स। एक वर्ड वाले ब्लॉक में हर दो सौ नैनो सेकंड में सिर्फ़ एक मल्टिप्लाई ऐड होता, यानी दस मेगा फ़्लॉप्स, तो बैंडविड्थ बढ़ने से रफ़्तार चार गुना।"
+    },
+    {
+     "text": "Increasing block size does NOT change latency",
+     "say": "और सबसे इम्पॉर्टेंट लाइन, ब्लॉक साइज़ बढ़ाने से लेटेंसी नहीं बदलती, सिर्फ़ बैंडविड्थ बढ़ती है। ये ट्रैप पेपर में आता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Wide Buses & Spatial Locality",
+   "handout": "Week 6 › Effect of Memory Bandwidth",
+   "points": [
+    {
+     "text": "Physically: wide bus (4 words = 128 bits) + multiple banks",
+     "say": "फ़िज़िकली इसे ऐसे समझिए, चार वर्ड्स, यानी एक सौ अट्ठाईस बिट्स की चौड़ी डेटा बस, जो कई मेमरी बैंक्स से जुड़ी है।"
+    },
+    {
+     "text": "Wide buses are expensive to construct",
+     "say": "लेकिन ऐसी चौड़ी बसें बनाना महँगा है।"
+    },
+    {
+     "text": "Practical: consecutive words on subsequent bus cycles",
+     "say": "इसलिए प्रैक्टिकल सिस्टम में पहला वर्ड आने के बाद अगले वर्ड्स बस के अगले साइकल्स में भेजे जाते हैं।"
+    },
+    {
+     "text": "Consecutive words used by successive instructions = spatial locality",
+     "detail": "Reorder computations to enhance spatial locality",
+     "say": "और ये सब इस मफ़रूज़े पर था कि मेमरी के लगातार वर्ड्स लगातार इंस्ट्रक्शन्स में इस्तेमाल हों, इसे स्पेशियल लोकैलिटी कहते हैं। डेटा लेआउट के नज़रिए से कम्प्यूटेशन्स को ऐसे री ऑर्डर करना चाहिए कि स्पेशियल लोकैलिटी बढ़े। टेम्पोरल यानी वही डेटा बार बार, स्पेशियल यानी पास पास का डेटा।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "Two events are said to be concurrent if they occur:",
+   "options": [
+    "At exactly the same instant only",
+    "Within the same time interval",
+    "On different computers only",
+    "One after the other in sequence"
+   ],
+   "answer": 1,
+   "say": "चलिए क्विज़। पहला सवाल। दो इवेंट्स को कन्करेंट कब कहा जाता है?",
+   "reveal_say": "बी, जब वो एक ही टाइम इंटरवल के अंदर हों। बिल्कुल एक ही लम्हा ज़रूरी नहीं।"
+  },
+  {
+   "type": "mcq",
+   "question": "The mechanism that controls access to shared resources and enforces exclusive, ordered access is:",
+   "options": [
+    "Coordination",
+    "Declarative concurrency",
+    "Synchronization",
+    "Context switching"
+   ],
+   "answer": 2,
+   "say": "अगला। शेयर्ड रिसोर्सेज़ पर एक्सेस कंट्रोल करने और एक्सक्लूसिव, ऑर्डर्ड एक्सेस लागू करने वाला मैकेनिज़्म कौन सा है?",
+   "reveal_say": "सी, सिंक्रोनाइज़ेशन। कोऑर्डिनेशन कोलैबोरेटिंग एक्टिविटीज़ के ऑर्केस्ट्रेशन के लिए है।"
+  },
+  {
+   "type": "mcq",
+   "question": "Moving from the TOP to the BOTTOM of the memory hierarchy:",
+   "options": [
+    "Capacity and access time both increase",
+    "Capacity decreases, access time increases",
+    "Cost per bit increases",
+    "Access time decreases"
+   ],
+   "answer": 0,
+   "say": "ये बताइए। मेमरी हायरार्की में ऊपर से नीचे जाएँ तो क्या होता है?",
+   "reveal_say": "ए, कैपेसिटी भी बढ़ती है और एक्सेस टाइम भी। कॉस्ट पर बिट उल्टी तरफ़, नीचे से ऊपर बढ़ती है।"
+  },
+  {
+   "type": "mcq",
+   "question": "In the fire-hose example, water coming out 2 seconds after the hydrant is turned on represents:",
+   "options": [
+    "Bandwidth",
+    "Cache hit ratio",
+    "Throughput",
+    "Latency"
+   ],
+   "answer": 3,
+   "say": "फ़ायर होज़ में पानी हाइड्रेंट खोलने के दो सेकंड बाद निकला, ये दो सेकंड क्या है?",
+   "reveal_say": "डी, लेटेंसी। पाँच गैलन पर सेकंड वाला रेट बैंडविड्थ था।"
+  },
+  {
+   "type": "mcq",
+   "question": "Increasing the memory block size from 1 word to 4 words:",
+   "options": [
+    "Reduces the latency of the system",
+    "Increases bandwidth but does not change latency",
+    "Has no effect on performance",
+    "Decreases the cache hit ratio"
+   ],
+   "answer": 1,
+   "say": "और आख़िरी। ब्लॉक साइज़ एक वर्ड से चार वर्ड्स करने का क्या असर होता है?",
+   "reveal_say": "बी, बैंडविड्थ बढ़ती है, लेकिन लेटेंसी नहीं बदलती। इसी से रफ़्तार दस से चालीस मेगा फ़्लॉप्स हुई।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision: Week 6",
+   "points": [
+    "Concurrency = same time INTERVAL, not the same instant",
+    "Synchronization (shared resources) vs coordination (collaboration)",
+    "Van Roy: sequential, declarative, message-passing, shared-state",
+    "Hierarchy ↓: capacity & access time up • cost per bit up ↑",
+    "Latency = delay, bandwidth = rate • cache example = 303 MFLOPS",
+    "4-word blocks → 40 MFLOPS, latency unchanged • spatial locality"
+   ],
+   "say": [
+    "एक नज़र में पूरा वीक। कन्करेंसी यानी एक ही टाइम इंटरवल, एक ही लम्हा ज़रूरी नहीं।",
+    "सिंक्रोनाइज़ेशन शेयर्ड रिसोर्सेज़ के लिए, कोऑर्डिनेशन मिल कर काम करने के लिए।",
+    "वैन रॉय के चार मॉडल्स, सीक्वेंशियल, डिक्लेरेटिव, मैसेज पासिंग और शेयर्ड स्टेट।",
+    "हायरार्की में नीचे जाओ तो कैपेसिटी और एक्सेस टाइम बढ़ते हैं, और कॉस्ट पर बिट ऊपर जाते हुए बढ़ती है।",
+    "लेटेंसी यानी देर, बैंडविड्थ यानी रेट, और कैश वाली एग्ज़ाम्पल में तीन सौ तीन मेगा फ़्लॉप्स।",
+    "चार वर्ड के ब्लॉक से चालीस मेगा फ़्लॉप्स, लेटेंसी वही, और स्पेशियल लोकैलिटी।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Week 6 Complete!",
+   "next": "Week 7: Interconnection networks & topologies",
+   "say": "इस वीक की कैलकुलेशन्स, तीन सौ तीन और चालीस मेगा फ़्लॉप्स वाली, एक बार ख़ुद काग़ज़ पर कर के देखिए, फिर कभी नहीं भूलेंगी। क्विज़ में पाँच में से कितने सही हुए, कमेंट में ज़रूर लिखिए। अगले वीक इंटरकनेक्शन नेटवर्क्स और टोपोलॉजीज़, यानी स्टार, मेश, हाइपरक्यूब और ट्री।"
+  }
+ ],
+ "youtube": {
+  "titles": [
+   "CS621 Week 6 in Urdu | Concurrency Control & Memory Hierarchy, Latency vs Bandwidth | VU",
+   "CS621 Parallel and Distributed Computing Week 6 | Easy Urdu Explanation | Virtual University",
+   "CS621 Week 6: Concurrency, Van Roy Models, Caches & Bandwidth with Animations | VU"
+  ],
+  "description": "Easy Urdu explanation of CS621 Week 6 with animations: what concurrency is (same time interval vs same instant, context switching), why concurrency needs control (data corruption), synchronization vs coordination, benefits of concurrency, parallel vs distributed programming techniques, Van Roy's four models (sequential, declarative, message-passing, shared-state), the memory hierarchy (registers, cache, main memory, disk, archival storage) and its characteristics, latency vs bandwidth (fire-hose example), the memory latency example, caches, hit ratio and temporal locality (303 MFLOPS example), and the effect of memory bandwidth (4-word blocks, 40 MFLOPS, spatial locality).",
+  "tags": [
+   "cs621 week 6",
+   "concurrency control",
+   "synchronization vs coordination",
+   "van roy concurrency models",
+   "memory hierarchy",
+   "latency vs bandwidth",
+   "cache hit ratio temporal locality",
+   "cs621 handouts"
+  ],
+  "hashtags": [
+   "#ParallelComputing",
+   "#MemoryHierarchy"
+  ]
+ }
+}

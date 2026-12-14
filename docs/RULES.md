@@ -75,6 +75,11 @@ Write narration the way a smart, friendly senior/teacher really talks to student
   a small break ("एक सेकंड पानी पी लीजिए"), share with a class fellow. Different wording per subject so it never
   sounds copied: `studio/humanize.py` `engage_lines(code)` gives the set; MID generators put them at the start of
   sections 2, 3, 4 and the share line in the outro. Never more than one such line in a row.
+- **Subscribe in the MIDDLE and at the END of EVERY video (owner rule 2026-12-14)** — lectures and prep alike, in a
+  natural, interactive way (not the same sentence every time). `studio/render.py` → `humanize.ensure_subscribe()` adds
+  it automatically (middle ≈ 35-65 % of the narration, at a slide start, never on an MCQ answer; end = last beat)
+  unless the script already says सब्सक्राइब there. MID generators: section 2 = score line, section 3 (the centre) =
+  subscribe line, section 4 = break.
 - **Common words in ENGLISH (owner rule 2026-12-14):** say them the way students speak: इम्पॉर्टेंट (not अहम),
   एग्ज़ाम्पल (not मिसाल), डिफ़रेंस (not फ़र्क़), डिटेल, बेसिक, समरी, ऑब्जेक्टिव्स, इन्फ़ॉर्मेशन, प्रॉब्लम ...
   `studio/render.py` runs `humanize.english_words()` on every narration line automatically; add new words to its

@@ -31,6 +31,12 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
                       (balanced), 2 randomized blocks (balanced)
   master_slave        0 idle slave takes a task from the master's pool, 1 chunk scheduling, 2 many slaves → master
                       bottleneck, 3 distributed scheme: processes exchange work
+  concurrency         0 one CPU: A/B interleave (context switch), 1 two CPUs same instant, 2 shared balance without
+                      control → corruption (150), 3 with a lock → 200
+  memory_pyramid      0 registers → cache → main memory → disk → archival build up, 1 capacity/access time ↓, cost ↑
+  fire_hose           0 latency (water front takes 2 s), 1 bandwidth (5 gallons/s flow)
+  cache_effect        0 no cache: 100-cycle wait per word, 1 cache: first DRAM fetch then 1-cycle hits,
+                      2 block size 4 words: one access fetches 4 consecutive words
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -41,7 +47,8 @@ from studio import slides as S
 PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_balance", "distributed_system",
            "parallel_vs_distributed", "wora", "layers", "cycle", "categories", "commit_2pc",
            "reliable_multicast", "recovery", "class_objects",
-           "static_counter", "ability_job_fit", "array_distribution", "master_slave"}
+           "static_counter", "ability_job_fit", "array_distribution", "master_slave",
+           "concurrency", "memory_pyramid", "fire_hose", "cache_effect"}
 
 
 # ---------- helpers ----------
@@ -1092,13 +1099,209 @@ def master_slave(d, area, s, stage, t):
            "Distributed scheme: processes exchange work at run time"][max(0, min(3, stage))]
     d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.BAD if stage == 2 else S.MUTED)
 
+
+# ---------- Week 6 (CS621): concurrency, memory hierarchy, latency/bandwidth, caches ----------
+def concurrency(d, area, s, stage, t):
+    """0 single CPU: tasks A and B interleave by context switching, 1 two CPUs: same instant,
+    2 two activities update a shared balance without control → data corruption, 3 with a lock → correct."""
+    x0, y0, x1, y1 = area
+    ca, cb = S.ACCENT, S.ACCENT_2
+    if stage <= 1:
+        lx, rx = x0 + 260, x1 - 60
+        rows = [("CPU", None)] if stage == 0 else [("CPU 1", "A"), ("CPU 2", "B")]
+        k = seg(t, 0.05, 0.9)
+        ys = [y0 + 220] if stage == 0 else [y0 + 170, y0 + 330]
+        # time axis
+        ay = ys[-1] + 130
+        arrow(d, lx, ay, rx, ay, S.MUTED, width=4)
+        d.text((rx - 300, ay + 14), "same time interval →", font=S.font("regular", 30), fill=S.MUTED)
+        for (name, only), yy in zip(rows, ys):
+            d.text((x0 + 20, yy + 18), name, font=S.font("bold", 38), fill=S.TEXT)
+            d.rounded_rectangle((lx, yy, rx, yy + 90), 14, outline=S.LINE, width=2)
+            nsl = 10
+            w = (rx - lx) / nsl
+            for i in range(nsl):
+                if (i + 1) / nsl > k + 1e-6:
+                    break
+                who = only or ("A" if i % 2 == 0 else "B")
+                col = ca if who == "A" else cb
+                d.rounded_rectangle((lx + i * w + 3, yy + 6, lx + (i + 1) * w - 3, yy + 84), 10, fill=col)
+                ctext(d, lx + i * w + w / 2, yy + 22, who, S.font("bold", 38), S.BG_BOTTOM)
+        msg = ["One processor: A and B take turns (context switching) → concurrent, not simultaneous",
+               "Enough free processors: A and B run at the same instant"][stage]
+        d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+        return
+    # shared balance
+    cx = (x0 + x1) / 2
+    lock = stage == 3
+    box(d, (cx - 200, y0 + 60, cx + 200, y0 + 200), None, fill=S.CARD_2, outline=S.LINE)
+    k = seg(t, 0.05, 0.9)
+    if not lock:
+        val = 100 if k < 0.55 else 150
+        steps = [("A reads 100", 0.1), ("B reads 100", 0.25), ("A writes 100+50", 0.45), ("B writes 100+50", 0.65)]
+    else:
+        val = 100 if k < 0.35 else (150 if k < 0.75 else 200)
+        steps = [("A locks, reads 100", 0.1), ("A writes 150, unlocks", 0.3), ("B locks, reads 150", 0.55),
+                 ("B writes 200, unlocks", 0.75)]
+    ctext(d, cx, y0 + 78, "shared balance", S.font("medium", 30), S.MUTED)
+    ctext(d, cx, y0 + 116, str(val), S.font("bold", 56), S.TEXT)
+    if lock and 0.05 < k < 0.95:
+        holder = "A" if k < 0.45 else "B"
+        ctext(d, cx + 300, y0 + 110, f"LOCK: {holder}", S.font("bold", 36), S.GOOD)
+    for j, (who, xx) in enumerate([("A", x0 + 260), ("B", x1 - 260)]):
+        box(d, (xx - 170, y0 + 300, xx + 170, y0 + 400), f"Activity {who}", sub="adds +50", fill=S.CARD_2,
+            outline=ca if who == "A" else cb, size=34)
+        d.line((xx, y0 + 300, cx + (-120 if who == "A" else 120), y0 + 200), fill=S.LINE, width=3)
+    row = {"A": 0, "B": 0}
+    for i, (txt, at) in enumerate(steps):
+        if k >= at:
+            who = txt[0]
+            d.text((x0 + 60 if who == "A" else x1 - 520, y0 + 430 + row[who] * 52), f"{i + 1}. {txt}",
+                   font=S.font("medium", 32), fill=ca if who == "A" else cb)
+            row[who] += 1
+    if k >= 0.9:
+        if lock:
+            msg, col = "Synchronization (ordered, exclusive access) → 200, correct", S.GOOD
+        else:
+            msg, col = "No control: expected 200, got 150 → data corruption", S.BAD
+        d.text((x0 + 10, y1 - 50), msg, font=S.font("bold", 34), fill=col)
+
+
+def memory_pyramid(d, area, s, stage, t):
+    """0 the five memory levels build from the top (fastest) down, 1 arrows: capacity & access time grow
+    downwards, cost per bit grows upwards."""
+    x0, y0, x1, y1 = area
+    lv = [("Registers", "in the CPU, fastest"), ("Cache", "very fast, small"),
+          ("Main Memory", "program data + instructions"), ("Disk Storage", "much slower, much bigger"),
+          ("Archival Storage", "offline: tapes, CD-ROM jukebox")]
+    cx = x0 + 540
+    top_y = y0 + 10
+    h = int((y1 - 150 - top_y) / 5) - 10
+    cols = [S.ACCENT, mix(S.ACCENT, S.ACCENT_2, 0.25), mix(S.ACCENT, S.ACCENT_2, 0.5),
+            mix(S.ACCENT, S.ACCENT_2, 0.75), S.ACCENT_2]
+    for i, (name, sub) in enumerate(lv):
+        a = 1.0 if stage >= 1 else seg(t, i * 0.14, i * 0.14 + 0.3)
+        if a <= 0:
+            continue
+        hw = 170 + i * 80
+        yy = top_y + i * (h + 10)
+        k = pop(a)
+        d.rounded_rectangle((cx - hw * k, yy, cx + hw * k, yy + h), 14, fill=mix(S.CARD_2, cols[i], 0.85))
+        if a > 0.6:
+            ctext(d, cx, yy + h / 2 - 40, name, S.font("bold", 38), S.BG_BOTTOM)
+            ctext(d, cx, yy + h / 2 + 6, sub, S.font("medium", 26), S.BG_BOTTOM)
+    if stage >= 1:
+        k = seg(t, 0.05, 0.6)
+        ax = [x1 - 560, x1 - 340, x1 - 120]
+        labels = [("Capacity", True), ("Access time", True), ("Cost per bit", False)]
+        yb, ye = top_y + 10, top_y + 5 * (h + 10) - 90
+        for (lab, down), xx in zip(labels, ax):
+            if down:
+                arrow(d, xx, yb, xx, yb + (ye - yb) * k, S.ACCENT_2, width=8, head=26)
+            else:
+                arrow(d, xx, ye, xx, ye - (ye - yb) * k, S.ACCENT, width=8, head=26)
+            if k > 0.5:
+                ctext(d, xx, ye + 14, lab, S.font("bold", 30), S.TEXT)
+                ctext(d, xx, ye + 52, "increases ↓" if down else "increases ↑", S.font("medium", 26), S.MUTED)
+    msg = "Five levels: fastest & smallest at the top, slowest & biggest at the bottom" if stage == 0 else \
+        "Going DOWN: more capacity, longer access time • going UP: higher cost per bit"
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
+
+def fire_hose(d, area, s, stage, t):
+    """0 latency: water front needs 2 s to come out after the hydrant opens, 1 bandwidth: rate of flow."""
+    x0, y0, x1, y1 = area
+    hy = y0 + 260
+    hx0, hx1 = x0 + 260, x1 - 300
+    # hydrant
+    d.rounded_rectangle((x0 + 120, hy - 120, x0 + 240, hy + 160), 20, fill=S.BAD)
+    d.rounded_rectangle((x0 + 100, hy - 140, x0 + 260, hy - 100), 14, fill=S.BAD)
+    ctext(d, x0 + 180, hy + 175, "hydrant", S.font("medium", 28), S.MUTED)
+    wide = 34 if stage == 0 else 70
+    d.rounded_rectangle((hx0, hy - wide / 2 - 10, hx1, hy + wide / 2 + 10), 20, outline=S.LINE, width=4)
+    water = (56, 189, 248)
+    if stage == 0:
+        k = seg(t, 0.05, 0.75)
+        d.rounded_rectangle((hx0 + 6, hy - wide / 2, hx0 + 6 + (hx1 - hx0 - 12) * k, hy + wide / 2), 12, fill=water)
+        secs = 2.0 * k
+        d.text((x0 + 10, y0 + 6), f"time since hydrant opened: {secs:.1f} s", font=S.font("bold", 38), fill=S.TEXT)
+        if k >= 1:
+            for j in range(6):
+                d.ellipse((hx1 + 20 + j * 40, hy - 14 + (j % 2) * 18, hx1 + 46 + j * 40, hy + 12 + (j % 2) * 18),
+                          fill=water)
+            msg, col = "LATENCY = 2 s: time from turning it on until water comes out", S.GOOD
+        else:
+            msg, col = "Water is still on its way...", S.MUTED
+    else:
+        d.rounded_rectangle((hx0 + 6, hy - wide / 2, hx1 - 6, hy + wide / 2), 14, fill=water)
+        ph = (t * 3) % 1
+        for j in range(14):
+            xx = hx1 + 20 + ((j * 0.07 + ph) % 1) * 260
+            d.ellipse((xx, hy - 30 + (j % 3) * 22, xx + 30, hy + (j % 3) * 22), fill=water)
+        gal = int(5 * 6 * seg(t, 0.0, 1.0))
+        d.text((x0 + 10, y0 + 6), f"water delivered: {gal} gallons", font=S.font("bold", 38), fill=S.TEXT)
+        msg, col = "BANDWIDTH = 5 gallons/second: the RATE once the water flows", S.GOOD
+    tip = ["Want an immediate response? → reduce latency", "Want to fight big fires? → high bandwidth"][min(stage, 1)]
+    d.text((x0 + 10, y1 - 110), tip, font=S.font("medium", 32), fill=S.MUTED)
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("bold", 34), fill=col)
+
+
+def cache_effect(d, area, s, stage, t):
+    """0 no cache: every word waits 100 cycles from DRAM, 1 cache: first fetch from DRAM, repeats hit in 1 cycle,
+    2 block size 4 words: one access brings 4 consecutive words."""
+    x0, y0, x1, y1 = area
+    cpu = (x0 + 40, y0 + 140, x0 + 330, y0 + 320)
+    dram = (x1 - 330, y0 + 140, x1 - 40, y0 + 320)
+    box(d, cpu, "CPU", sub="1 GHz", fill=S.CARD_2, outline=S.ACCENT, size=44)
+    box(d, dram, "DRAM", sub="100 ns latency", fill=S.CARD_2, outline=S.ACCENT_2, size=44)
+    cyy = (cpu[1] + cpu[3]) / 2
+    if stage >= 1:
+        cache = ((x0 + x1) / 2 - 150, y0 + 160, (x0 + x1) / 2 + 150, y0 + 300)
+        box(d, cache, "Cache", sub="1 ns (1 cycle)", fill=S.CARD_2, outline=S.GOOD, size=40)
+        d.line((cpu[2], cyy, cache[0], cyy), fill=S.LINE, width=4)
+        d.line((cache[2], cyy, dram[0], cyy), fill=S.LINE, width=4)
+    else:
+        d.line((cpu[2], cyy, dram[0], cyy), fill=S.LINE, width=4)
+    k = seg(t, 0.05, 0.95)
+    if stage == 0:
+        ph = 1.0 if k >= 1 else (k * 3) % 1
+        x = dram[0] + (cpu[2] - dram[0]) * ph
+        d.rounded_rectangle((x - 30, cyy - 22, x + 30, cyy + 22), 8, fill=S.ACCENT_2)
+        d.text((x0 + 10, y0 + 400), f"CPU waiting: {int(ph * 100)} of 100 cycles", font=S.font("bold", 40),
+               fill=S.BAD)
+        msg = "No cache, 1-word blocks: every memory request = wait 100 cycles"
+    elif stage == 1:
+        hits = int(k * 12)
+        if k < 0.25:
+            ph = k / 0.25
+            x = dram[0] + ((x0 + x1) / 2 + 150 - dram[0]) * ph
+            d.rounded_rectangle((x - 30, cyy - 22, x + 30, cyy + 22), 8, fill=S.ACCENT_2)
+        else:
+            ph = 1.0 if k >= 1 else ((k - 0.25) * 8) % 1
+            x = (x0 + x1) / 2 - 150 + (cpu[2] - (x0 + x1) / 2 + 150) * ph
+            d.rounded_rectangle((x - 30, cyy - 22, x + 30, cyy + 22), 8, fill=S.GOOD)
+        d.text((x0 + 10, y0 + 400), f"first fetch from DRAM, then cache hits: {max(0, hits - 2)}",
+               font=S.font("bold", 40), fill=S.GOOD)
+        msg = "Repeated use of the same data (temporal locality) → served by the cache"
+    else:
+        ph = 1.0 if k >= 1 else (k * 2) % 1
+        x = dram[0] - 120 + (cpu[2] + 120 - dram[0]) * ph
+        for j in range(4):
+            d.rounded_rectangle((x - 100 + j * 52, cyy - 22, x - 56 + j * 52, cyy + 22), 8, fill=S.ACCENT_2)
+        d.text((x0 + 10, y0 + 400), "one access = 4 consecutive words (128-bit wide bus)", font=S.font("bold", 40),
+               fill=S.TEXT)
+        msg = "Bigger block → more bandwidth (latency unchanged) • uses spatial locality"
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
              categories=categories, commit_2pc=commit_2pc,
              reliable_multicast=reliable_multicast, recovery=recovery,
              class_objects=class_objects, static_counter=static_counter, ability_job_fit=ability_job_fit,
-             array_distribution=array_distribution, master_slave=master_slave)
+             array_distribution=array_distribution, master_slave=master_slave,
+             concurrency=concurrency, memory_pyramid=memory_pyramid, fire_hose=fire_hose,
+             cache_effect=cache_effect)
 
 
 def draw(img, s, stage, t, top):
