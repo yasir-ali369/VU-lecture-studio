@@ -107,3 +107,7 @@
 41. (2026-12-14) CS304 got the new light theme **stone** (indigo + orange on light stone grey, diagonal motif).
    On MID reveal slides a 3-line question + 2-line WHY + twist reaches the SUBSCRIBE badge: keep WHY to one line
    when the question is long, and keep every Last-Minute Revision point to ONE line (7 two-line points overflow).
+42. (2026-12-14) CS621 W05 (load balancing): new anim presets `array_distribution` (block / block-cyclic / randomized,
+   16 blocks with growing work → per-process totals) and `master_slave` (centralized pool, chunk scheduling, bottleneck,
+   distributed exchange). Week handouts repeat the first page (W05 starts twice) — count topics from the
+   "Objectives" headings, not lines.

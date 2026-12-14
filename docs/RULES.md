@@ -158,3 +158,9 @@ Write narration the way a smart, friendly senior/teacher really talks to student
 - Thumbnail: its own design (thumbnail_prep): huge bold subject code, MIDTERM PREPARATION ribbon, the range in bold
   ("WEEKS 1-6" / "LECTURES 1-18"), and a "50 MOST IMPORTANT MCQs" stamp; subject colours.
 - The owner may sometimes send an MCQ file: then use / repeat those MCQs.
+
+## Order of work after midterms (owner rule 2026-12-14)
+- Midterm prep is over. Now **complete ONE subject's lectures at a time**, playlist by playlist.
+- **First CS621** (week-wise, short: 15 weeks). Every "agla banao" = next CS621 week, until all 15 weeks are done.
+  When CS621 is complete, **tell the owner** and ask which subject's lectures come next (one at a time again).
+- **Final-term prep videos** (finals ≈ February): start them early, before the finals, so every subject is covered.

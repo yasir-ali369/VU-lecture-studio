@@ -27,6 +27,10 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
                       → object removed, finalize() → counter 1 (opts: cls, counter)
   ability_job_fit     bars "employee ability" vs "job requirement": 0 high fit (performance up), 1 ability far
                       below → likely to fail, 2 ability far above → adequate work but inefficiency + low satisfaction
+  array_distribution  16 blocks with growing work → 4 processes: 0 block (P3 overloaded), 1 block-cyclic round robin
+                      (balanced), 2 randomized blocks (balanced)
+  master_slave        0 idle slave takes a task from the master's pool, 1 chunk scheduling, 2 many slaves → master
+                      bottleneck, 3 distributed scheme: processes exchange work
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -37,7 +41,7 @@ from studio import slides as S
 PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_balance", "distributed_system",
            "parallel_vs_distributed", "wora", "layers", "cycle", "categories", "commit_2pc",
            "reliable_multicast", "recovery", "class_objects",
-           "static_counter", "ability_job_fit"}
+           "static_counter", "ability_job_fit", "array_distribution", "master_slave"}
 
 
 # ---------- helpers ----------
@@ -973,12 +977,128 @@ def ability_job_fit(d, area, s, stage, t):
                 d.text((bx[0] + 36, bx[1] + 130 + i * 70), ln, font=S.font("medium", 38), fill=S.TEXT)
 
 
+
+# ---------- Week 5 (CS621): data distributions & dynamic load balancing schemes ----------
+def _pcols():
+    return [S.ACCENT, S.ACCENT_2, S.GOOD, (245, 158, 11)]
+
+
+def array_distribution(d, area, s, stage, t):
+    """16 blocks whose work grows to the right (like a triangular matrix) are mapped onto 4 processes.
+    0 block (contiguous) → last process overloaded, 1 block-cyclic (round robin) → balanced,
+    2 randomized blocks → balanced too."""
+    x0, y0, x1, y1 = area
+    nb, npr = 16, 4
+    work = list(range(1, nb + 1))
+    rnd = [2, 0, 3, 1, 1, 3, 0, 2, 3, 2, 1, 0, 0, 1, 2, 3]
+    owner = [[i // (nb // npr) for i in range(nb)], [i % npr for i in range(nb)], rnd][max(0, min(2, stage))]
+    cols = _pcols()
+    title = ["Block distribution: each process gets ONE contiguous block",
+             "Block-cyclic: many blocks, given out round-robin (wraparound)",
+             "Randomized blocks: blocks given out uniformly at random"][max(0, min(2, stage))]
+    d.text((x0 + 10, y0 + 6), title, font=S.font("medium", 36), fill=S.MUTED)
+    # the array: one cell per block, bar = work in that block
+    cw = (x1 - x0 - 40) / nb
+    base = y0 + 360
+    unit = 13
+    fill_k = seg(t, 0.05, 0.7)
+    for i in range(nb):
+        cx = x0 + 20 + i * cw
+        shown = fill_k * nb > i
+        col = cols[owner[i]] if shown else S.CARD_2
+        hgt = work[i] * unit
+        d.rounded_rectangle((cx + 4, base - hgt, cx + cw - 4, base), 8, fill=mix(S.CARD_2, col, 0.9 if shown else 0.0))
+        d.rounded_rectangle((cx + 4, base + 10, cx + cw - 4, base + 70), 8, fill=col if shown else S.CARD_2,
+                            outline=S.LINE, width=2)
+        if shown:
+            ctext(d, cx + cw / 2, base + 22, f"P{owner[i]}", S.font("bold", 28), S.BG_BOTTOM)
+    d.text((x0 + 20, base - nb * unit - 50), "work in each block grows →", font=S.font("regular", 28), fill=S.MUTED)
+    # total work per process
+    tot_k = seg(t, 0.7, 0.95)
+    totals = [sum(work[i] for i in range(nb) if owner[i] == p) for p in range(npr)]
+    by = y1 - 70
+    bw = (x1 - x0 - 300) / npr
+    mx = 58
+    for p in range(npr):
+        bx = x0 + 150 + p * bw
+        L = (bw - 90) * totals[p] / mx * tot_k
+        d.text((bx - 70, by - 128), f"P{p}", font=S.font("bold", 32), fill=cols[p])
+        d.rounded_rectangle((bx, by - 130, bx + max(6, L), by - 90), 10, fill=cols[p])
+        if tot_k > 0.9:
+            d.text((bx + L + 10, by - 132), str(totals[p]), font=S.font("bold", 32), fill=S.TEXT)
+    if tot_k > 0.9:
+        ok = max(totals) - min(totals) <= 14
+        msg = "Balanced: every process gets light AND heavy blocks" if ok else \
+            "Imbalanced: P3 has 58 units of work, P0 only 10 → P0 waits idle"
+        d.text((x0 + 10, y1 - 50), msg, font=S.font("bold", 34), fill=S.GOOD if ok else S.BAD)
+
+
+def master_slave(d, area, s, stage, t):
+    """0 idle slave takes work from the master's pool, 1 chunk scheduling (several tasks at once),
+    2 many slaves → master becomes the bottleneck, 3 distributed scheme: processes exchange work directly."""
+    x0, y0, x1, y1 = area
+    cx = (x0 + x1) / 2
+    n = 6 if stage == 2 else 4
+    sy = y1 - 190
+    xs = [x0 + (x1 - x0) * (i + 0.5) / n for i in range(n)]
+    my = y0 + 120
+    if stage <= 2:
+        # master + task pool
+        box(d, (cx - 200, my - 70, cx + 200, my + 70), "Master", sub="pool of tasks", fill=S.CARD_2,
+            outline=S.BAD if (stage == 2 and t > 0.3) else S.ACCENT, size=40)
+        pool = 6 - (int(seg(t, 0.2, 0.8) * (3 if stage == 1 else 1)) if stage < 2 else 0)
+        for j in range(max(0, pool)):
+            d.rounded_rectangle((cx + 230 + j * 44, my - 30, cx + 264 + j * 44, my + 30), 6, fill=S.ACCENT_2)
+        for i, x in enumerate(xs):
+            d.line((cx, my + 70, x, sy - 60), fill=S.LINE, width=3)
+            busy = (stage == 0 and i != 1) or stage == 1 and i != 2 or stage == 2
+            if stage == 0 and i == 1 and t > 0.8:
+                busy = True
+            if stage == 1 and i == 2 and t > 0.8:
+                busy = True
+            box(d, (x - 120, sy - 60, x + 120, sy + 60), f"Slave {i + 1}", sub="busy" if busy else "idle!",
+                fill=S.CARD_2, outline=S.GOOD if busy else S.ACCENT_2, size=32)
+        k = seg(t, 0.15, 0.8)
+        if stage in (0, 1) and 0 < k < 1:
+            tx = xs[1 if stage == 0 else 2]
+            for c in range(1 if stage == 0 else 3):
+                px, py = cx + (tx - cx) * k + c * 40 - (40 if stage == 1 else 0), my + 70 + (sy - 130 - my) * k
+                d.rounded_rectangle((px - 17, py - 22, px + 17, py + 22), 6, fill=S.ACCENT_2)
+        if stage == 2:
+            for i, x in enumerate(xs):
+                ph = (t * 1.8 + i * 0.17) % 1.0
+                _msg(d, x + (cx - x) * ph * 0.85, sy - 60 + (my + 70 - sy + 60) * ph * 0.85, "need work", S.ACCENT_2)
+            if t > 0.3:
+                ctext(d, cx, my - 130, "BOTTLENECK", S.font("bold", 44), S.BAD)
+    else:
+        # distributed: no master, processes pair up and send work to each other
+        ys = (y0 + y1) / 2 - 30
+        loads = [5, 1, 4, 2]
+        k = seg(t, 0.2, 0.8)
+        cur = [loads[0] - 2 * k, loads[1] + 2 * k, loads[2] - k, loads[3] + k]
+        for i, x in enumerate(xs):
+            box(d, (x - 140, ys - 70, x + 140, ys + 70), f"Process {i + 1}", sub=f"{cur[i]:.0f} tasks",
+                fill=S.CARD_2, outline=S.ACCENT, size=34)
+        for a, b in [(0, 1), (2, 3)]:
+            xa, xb = xs[a] + 150, xs[b] - 150
+            d.line((xa, ys, xb, ys), fill=S.LINE, width=4)
+            if 0 < k < 1:
+                d.rounded_rectangle((xa + (xb - xa) * k - 17, ys - 60, xa + (xb - xa) * k + 17, ys - 16), 6,
+                                    fill=S.ACCENT_2)
+        ctext(d, cx, y0 + 60, "No master: each process can SEND or RECEIVE work", S.font("bold", 38), S.TEXT)
+    msg = ["Centralized: an idle slave takes work from the master's pool",
+           "Chunk scheduling: a process picks up several tasks at once",
+           "More and more processes → the master becomes the bottleneck",
+           "Distributed scheme: processes exchange work at run time"][max(0, min(3, stage))]
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.BAD if stage == 2 else S.MUTED)
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
              categories=categories, commit_2pc=commit_2pc,
              reliable_multicast=reliable_multicast, recovery=recovery,
-             class_objects=class_objects, static_counter=static_counter, ability_job_fit=ability_job_fit)
+             class_objects=class_objects, static_counter=static_counter, ability_job_fit=ability_job_fit,
+             array_distribution=array_distribution, master_slave=master_slave)
 
 
 def draw(img, s, stage, t, top):

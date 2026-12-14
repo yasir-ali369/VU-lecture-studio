@@ -69,6 +69,8 @@ title slide. Start the title `say` with what we learn today.
 | `class_objects` | 0 class card (fields + methods, "blueprint"), 1 objects pop out of it with own values (opts: cls, fields, methods, objects [{name, values}]) |
 | `static_counter` | shared static counter: 0 first object → 1, 1 second → 2, 2 s1 = null + System.gc() → finalize() → 1 (opts: cls, counter) |
 | `ability_job_fit` | bars employee ability vs job requirement: 0 high fit, 1 ability too low (likely to fail), 2 ability far above (adequate, inefficiency, lower satisfaction) |
+| `array_distribution` | 16 blocks (work grows →) on 4 processes: 0 block (P3 overloaded), 1 block-cyclic round-robin (balanced), 2 randomized (balanced) |
+| `master_slave` | 0 idle slave takes a task from the master's pool, 1 chunk scheduling, 2 many slaves → master bottleneck, 3 distributed: processes exchange work |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

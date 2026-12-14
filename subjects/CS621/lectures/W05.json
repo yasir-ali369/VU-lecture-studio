@@ -1,0 +1,239 @@
+{
+  "subject": "CS621",
+  "lecture": 5,
+  "unit": "week",
+  "title": "Load Balancing: Static & Dynamic Mapping",
+  "thumb_title": "Load Balancing & Mapping",
+  "slides": [
+    {"type": "title", "heading": "Load Balancing: Static & Dynamic Mapping",
+     "sub": "Load Balancing • Mapping Techniques • Static Schemes • Dynamic Schemes",
+     "say": "सोचिए चार दोस्त मिल कर असाइनमेंट बना रहे हैं, और सारा काम एक के सिर पर आ गया। बाक़ी तीन बैठे हैं, और असाइनमेंट उसी एक की रफ़्तार से पूरी होगी। पैरेलल कंप्यूटिंग में इसी मसले का नाम है लोड बैलेंसिंग। इस वीक हम सीखेंगे काम को प्रोसेसर्स में कैसे बाँटते हैं, स्टैटिक और डायनामिक मैपिंग, और उनकी स्कीम्स। आख़िर में क्विज़ भी है, तो आख़िर तक रहिए।"},
+
+    {"type": "points", "heading": "Your Handout: Week 5 Topics", "chapter": "Week 5 Topics in Your Handout", "handout": "Week 5 • 6 topics",
+     "points": [
+       {"text": "Introduction to Load Balancing", "detail": "Goal + issues in load balancing", "say": "हैंडआउट में वीक फ़ाइव के छह टॉपिक्स हैं। पहला, लोड बैलेंसिंग का इंट्रोडक्शन, और उसके इश्यूज़।"},
+       {"text": "Mapping Techniques for Load Balancing", "detail": "Overheads, quality, static vs dynamic", "say": "दूसरा, मैपिंग टेक्नीक्स, यानी टास्क्स को प्रोसेसेज़ पर कैसे रखें।"},
+       {"text": "Static Mapping", "detail": "Advantages & disadvantages", "say": "तीसरा, स्टैटिक मैपिंग, उसके फ़ायदे और नुक़सान।"},
+       {"text": "Schemes for Static Mapping", "detail": "Data, task & hierarchical partitioning", "say": "चौथा, स्टैटिक मैपिंग की स्कीम्स, डेटा, टास्क और हायरार्किकल।"},
+       {"text": "Dynamic Mapping", "detail": "Advantages & disadvantages", "say": "पाँचवाँ, डायनामिक मैपिंग।"},
+       {"text": "Schemes for Dynamic Mapping", "detail": "Centralized & distributed", "say": "और आख़िर में डायनामिक मैपिंग की स्कीम्स, सेंट्रलाइज़्ड और डिस्ट्रीब्यूटेड।"}
+     ]},
+
+    {"type": "definition", "heading": "Goal of Load Balancing", "chapter": "Introduction to Load Balancing", "handout": "Week 5 › Introduction to Load Balancing",
+     "term": "Load balancing (goal of partitioning)",
+     "meaning": "Distribute the computation load to each processing element so that none is overloaded or idle, and all finish at about the same time.",
+     "example": "Deals with distributing processes among processors connected by a network",
+     "say": ["पहला टॉपिक, लोड बैलेंसिंग का इंट्रोडक्शन। हैंडआउट की डेफ़िनिशन याद रखने वाली है। पार्टिशनिंग का गोल है कि हर प्रोसेसिंग एलिमेंट को काम ऐसे दिया जाए कि कोई न ओवरलोडेड हो, न आइडल, और सब तक़रीबन एक ही वक़्त पर अपना काम ख़त्म करें।",
+             "यानी तीन चीज़ें, न ओवरलोड, न आइडल, और सबका साथ ख़त्म होना। डिस्ट्रीब्यूटेड कंप्यूटिंग सिस्टम हाई प्रोसेसिंग पावर देता है, और लोड बैलेंसिंग का ताल्लुक़ नेटवर्क से जुड़े प्रोसेसर्स में प्रोसेसेज़ बाँटने से है।"]},
+
+    {"type": "anim", "preset": "load_balance", "heading": "Overloaded vs Idle Processors", "handout": "Week 5 › Introduction to Load Balancing",
+     "loads": [9, 2, 6, 3],
+     "steps": [
+       {"stage": 0, "say": "ये देखिए, चार सी पी यूज़। पहले वाले पर नौ यूनिट काम, दूसरे पर सिर्फ़ दो। दूसरा जल्दी फ़ारिग़ हो कर बैठ जाएगा, और पूरा जॉब पहले वाले के ख़त्म होने का इंतज़ार करेगा।"},
+       {"stage": 1, "say": "अब काम आइडल सी पी यूज़ की तरफ़ शिफ़्ट हो रहा है, और सब बराबर हो गए। अब चारों साथ ख़त्म करेंगे। बस, यही लोड बैलेंसिंग है।"}
+     ]},
+
+    {"type": "compare", "heading": "Homogeneous vs Heterogeneous Systems", "handout": "Week 5 › Introduction to Load Balancing",
+     "left": {"title": "Homogeneous parallel system", "items": ["All processors are the same", "Load distributed as EVENLY as possible"]},
+     "right": {"title": "Heterogeneous parallel system", "items": ["Processors have different power", "Load distributed according to the computing power of each"]},
+     "say": ["अब एक इम्पॉर्टेंट डिफ़रेंस। अगर सिस्टम होमोजीनियस है, यानी सारे प्रोसेसर्स एक जैसे, तो काम जितना हो सके बराबर बाँटो।",
+             "लेकिन हेटेरोजीनियस में प्रोसेसर्स की ताक़त अलग अलग है, तो काम हर प्रोसेसर की कम्प्यूटिंग पावर के मुताबिक़ बाँटा जाता है। तेज़ वाले को ज़्यादा, धीमे को कम। यहाँ बराबर बाँटना ही ग़लत होगा।"]},
+
+    {"type": "points", "heading": "Issues in Load Balancing", "handout": "Week 5 › Issues in Load Balancing",
+     "points": [
+       {"text": "What load information (measurements) can be used", "say": "किसी भी लोड बैलेंसिंग स्ट्रैटेजी को पाँच सवालों का जवाब देना पड़ता है। पहला, लोड की कौन सी इन्फ़ॉर्मेशन, यानी कौन से मेज़रमेंट्स इस्तेमाल करें।"},
+       {"text": "When to invoke balancing (conditions)", "say": "दूसरा, बैलेंसिंग कब शुरू करें, किन कंडीशन्स पर।"},
+       {"text": "Which nodes make the balancing decision", "say": "तीसरा, फ़ैसला कौन से नोड्स करेंगे।"},
+       {"text": "How old data should be handled", "say": "चौथा, पुराना डेटा कैसे हैंडल हो।"},
+       {"text": "How load migrations are managed", "say": "और पाँचवाँ, लोड का एक जगह से दूसरी जगह जाना, यानी माइग्रेशन, कैसे मैनेज हो। ये पाँच इश्यूज़ लिस्ट की शक्ल में पेपर में आ सकते हैं, तो याद कर लीजिए, व्हाट, व्हेन, विच, ओल्ड डेटा, और माइग्रेशन।"}
+     ]},
+
+    {"type": "points", "heading": "Mapping Techniques for Load Balancing", "chapter": "Mapping Techniques", "handout": "Week 5 › Mapping Techniques for Load Balancing",
+     "points": [
+       {"text": "Domain split into subdomains, mapped onto processors", "detail": "Goal: all tasks complete in the shortest elapsed time", "say": "अब दूसरा टॉपिक, मैपिंग टेक्नीक्स। कम्प्यूटेशन डोमेन को कई सब डोमेन्स में बाँटा जाता है, और फिर उन्हें प्रोसेसर्स पर मैप किया जाता है, ताकि सारे टास्क्स कम से कम वक़्त में पूरे हों।"},
+       {"text": "Usually: number of subdomains = number of processors", "say": "आम तौर पर जितने प्रोसेसर्स, उतने ही सब डोमेन्स।"},
+       {"text": "Overheads of parallel execution must be minimized", "say": "और कम एक्ज़ीक्यूशन टाइम के लिए पैरेलल चलाने के ओवरहेड्स कम से कम होने चाहिएँ।"}
+     ]},
+
+    {"type": "anim", "preset": "categories", "heading": "Overheads & Quality of Mapping", "handout": "Week 5 › Mapping Techniques for Load Balancing",
+     "groups": [
+       {"title": "2 Sources of Overhead", "items": [{"label": "Inter-process interaction", "sub": "time spent talking to each other"}, {"label": "Idle time", "sub": "some processes wait doing nothing"}]},
+       {"title": "Twin Objectives of Good Mapping", "items": [{"label": "Reduce interaction time", "sub": "less talking between processes"}, {"label": "Reduce idle time", "sub": "while others are still working"}]},
+       {"title": "Quality of LB Algorithm", "items": [{"label": "Number of steps", "sub": "to reach the balanced state"}, {"label": "Extent of loads", "sub": "moved over the links"}]}
+     ],
+     "steps": [
+       {"stage": 0, "say": "ओवरहेड के दो बड़े सोर्सेज़ हैं। एक, प्रोसेसेज़ का आपस में इंटरैक्शन, यानी बात चीत में लगने वाला वक़्त। दूसरा, आइडल टाइम, जब कुछ प्रोसेसेज़ ख़ाली बैठे हैं।"},
+       {"stage": 1, "say": "इसी लिए अच्छी मैपिंग के ट्विन ऑब्जेक्टिव्स हैं, यानी दो जुड़वाँ मक़सद। इंटरैक्शन का वक़्त कम करो, और आइडल टाइम कम करो।"},
+       {"stage": 2, "say": "और लोड बैलेंसिंग एल्गोरिदम की क्वालिटी दो चीज़ों से नापते हैं। बैलेंस्ड स्टेट तक पहुँचने में कितने स्टेप्स लगे, और लिंक्स पर कितना लोड इधर उधर करना पड़ा। कम स्टेप्स और कम लोड मूवमेंट, मतलब बेहतर एल्गोरिदम।"}
+     ]},
+
+    {"type": "compare", "heading": "Two Categories of Mapping", "handout": "Week 5 › Mapping Techniques for Load Balancing",
+     "left": {"title": "Static Mapping", "items": ["Tasks distributed BEFORE execution", "Decided at compile time"]},
+     "right": {"title": "Dynamic Mapping", "items": ["Work distributed DURING execution", "Decided at run time"]},
+     "say": ["मैपिंग टेक्नीक्स दो बड़ी कैटेगरीज़ में हैं, स्टैटिक और डायनामिक। स्टैटिक में काम चलने से पहले बाँट दिया जाता है, डायनामिक में चलते चलते।",
+             "कौन सी बेहतर है? हैंडआउट कहता है ये पैरेलल प्रोग्रामिंग पैराडाइम, टास्क्स की नेचर और उनके आपस के इंटरैक्शन पर डिपेंड करता है।"]},
+
+    {"type": "definition", "heading": "Static Mapping", "chapter": "Static Mapping", "handout": "Week 5 › Static Mapping for Load Balancing",
+     "term": "Static mapping",
+     "meaning": "Static mapping techniques distribute the tasks among processes prior to the execution of the algorithm.",
+     "example": "Like a timetable made before the semester starts: once fixed, it doesn't change",
+     "say": ["अब तीसरा टॉपिक, स्टैटिक मैपिंग। इसमें टास्क्स एल्गोरिदम चलने से पहले ही प्रोसेसेज़ में बाँट दिए जाते हैं।",
+             "बिल्कुल सेमेस्टर के टाइम टेबल की तरह, जो पहले बन गया तो बन गया, बीच में नहीं बदलता।"]},
+
+    {"type": "points", "heading": "Static Mapping: Key Properties", "handout": "Week 5 › Static Mapping for Load Balancing",
+     "points": [
+       {"text": "Processes assigned to processors at compile time", "say": "इसकी ख़ूबियाँ देखिए। प्रोसेसेज़ कम्पाइल टाइम पर प्रोसेसर्स को दे दिए जाते हैं।"},
+       {"text": "No reassignment possible at run time", "say": "एक बार असाइन हो गए तो रन टाइम पर कोई तब्दीली नहीं।"},
+       {"text": "Needs a good estimate of task sizes", "say": "इसके लिए टास्क्स के साइज़ का अच्छा अंदाज़ा होना चाहिए, वरना बँटवारा ग़लत होगा।"},
+       {"text": "Number of jobs on each node is fixed", "say": "हर नोड पर जॉब्स की तादाद फ़िक्स है।"},
+       {"text": "Scheduling decisions are made probabilistically", "say": "और शेड्यूलिंग के फ़ैसले प्रोबेबिलिस्टिकली होते हैं, यानी अंदाज़े और इमकान की बुनियाद पर।"}
+     ]},
+
+    {"type": "compare", "heading": "Static Mapping: Pros & Cons", "handout": "Week 5 › Advantages & Disadvantages of Static Mapping",
+     "left": {"title": "Advantages", "items": ["Easier to design and program", "No communication needed to decide allocation", "Less network traffic (fewer LB messages)"]},
+     "right": {"title": "Disadvantages", "items": ["Hard to compute a-priori execution time", "No fault tolerance: node fails → downtime", "Allocation can't change during execution"]},
+     "say": ["फ़ायदे, ऐसे एल्गोरिदम्स डिज़ाइन और प्रोग्राम करना आसान है। मैपिंग फ़िक्स है तो नोड्स को आपस में पूछने की ज़रूरत नहीं कि कौन क्या करेगा, इससे कम्युनिकेशन ओवरहेड कम और परफ़ॉर्मेंस बेहतर, और नेटवर्क ट्रैफ़िक भी कम।",
+             "नुक़सान, पहले से एक्ज़ीक्यूशन टाइम का अंदाज़ा लगाना बहुत मुश्किल है। फ़ॉल्ट टॉलरेंस नहीं है, कोई नोड गिरा तो सिस्टम डाउन। और चलते हुए एलोकेशन बदल नहीं सकते। एग्ज़ाम में लैक ऑफ़ फ़ॉल्ट टॉलरेंस वाला पॉइंट अक्सर पूछा जाता है।"]},
+
+    {"type": "points", "heading": "Schemes for Static Mapping", "chapter": "Schemes for Static Mapping", "handout": "Week 5 › Schemes for Static Mapping",
+     "points": [
+       {"text": "Often used with decomposition based on data partitioning", "say": "चौथा टॉपिक, स्टैटिक मैपिंग की स्कीम्स। स्टैटिक मैपिंग अक्सर डेटा पार्टिशनिंग वाली डीकम्पोज़िशन के साथ इस्तेमाल होती है।"},
+       {"text": "Also for problems with a static task-dependency graph", "say": "और उन प्रॉब्लम्स के लिए भी जो क़ुदरती तौर पर एक स्टैटिक टास्क डिपेंडेंसी ग्राफ़ की शक्ल में होती हैं।"},
+       {"text": "1. Mappings based on data partitioning", "say": "तो तीन स्कीम्स हैं। एक, डेटा पार्टिशनिंग पर बेस्ड मैपिंग।"},
+       {"text": "2. Mappings based on task partitioning", "say": "दो, टास्क पार्टिशनिंग पर बेस्ड।"},
+       {"text": "3. Hierarchical mappings", "say": "और तीन, हायरार्किकल मैपिंग। एक एक कर के देखते हैं।"}
+     ]},
+
+    {"type": "points", "heading": "Mappings Based on Data Partitioning", "handout": "Week 5 › Mappings Based on Data Partitioning",
+     "points": [
+       {"text": "Data is usually arrays or graphs", "say": "डेटा पार्टिशनिंग की मैपिंग डेटा की दो सबसे आम शक्लों पर होती है, ऐरेज़ और ग्राफ़्स।"},
+       {"text": "Block array distributions", "detail": "Combined with the 'owner-computes' rule", "say": "पहली, ब्लॉक ऐरे डिस्ट्रीब्यूशन। इसे ओनर कम्प्यूट्स रूल के साथ जोड़ा जाता है, यानी जिसके पास डेटा का हिस्सा है, वही उसका कम्प्यूटेशन करेगा। डेंस मैट्रिसेज़ के लिए सबसे सादा तरीक़ा वन डी ब्लॉक डिस्ट्रीब्यूशन है, और हायर डाइमेंशन की डीकम्पोज़िशन से ज़्यादा प्रोसेसेज़ इस्तेमाल हो सकते हैं।"},
+       {"text": "Cyclic and block-cyclic distributions", "say": "दूसरी, साइक्लिक और ब्लॉक साइक्लिक डिस्ट्रीब्यूशन।"},
+       {"text": "Randomized block distributions", "say": "और तीसरी, रैंडमाइज़्ड ब्लॉक डिस्ट्रीब्यूशन। इन तीनों का डिफ़रेंस अब एनिमेशन में देखते हैं, समझ में आसानी से आ जाएगा।"}
+     ]},
+
+    {"type": "anim", "preset": "array_distribution", "heading": "Block vs Block-Cyclic vs Randomized", "handout": "Week 5 › Cyclic, Block-Cyclic & Randomized Distributions",
+     "steps": [
+       {"stage": 0, "say": "मान लीजिए एक ऐरे के सोलह ब्लॉक्स हैं, और दाईं तरफ़ के ब्लॉक्स में काम ज़्यादा है। सादा ब्लॉक डिस्ट्रीब्यूशन में हर प्रोसेस को एक साथ जुड़ा हुआ हिस्सा मिलता है। नतीजा देखिए, पी थ्री के पास अट्ठावन यूनिट काम, और पी ज़ीरो के पास सिर्फ़ दस। पी ज़ीरो जल्दी फ़ारिग़ हो कर बैठा रहेगा।"},
+       {"stage": 1, "say": "अब ब्लॉक साइक्लिक। इसका सेंट्रल आइडिया हैंडआउट में साफ़ लिखा है, ऐरे को प्रोसेसेज़ से कहीं ज़्यादा ब्लॉक्स में बाँटो, और राउंड रॉबिन तरीक़े से बाँटो, यानी ताश के पत्तों की तरह, एक तुझे, एक मुझे। हर प्रोसेस को कई नॉन एडजेसेंट ब्लॉक्स मिलते हैं, हल्के भी और भारी भी, तो काम तक़रीबन बराबर हो गया।"},
+       {"stage": 2, "say": "और रैंडमाइज़्ड ब्लॉक डिस्ट्रीब्यूशन में भी प्रोसेसेज़ से ज़्यादा ब्लॉक्स बनते हैं, लेकिन उन्हें यूनिफ़ॉर्मली और रैंडमली बाँटा जाता है। मक़सद वही है, लोड बैलेंस।"}
+     ]},
+
+    {"type": "points", "heading": "Block-Cyclic: The Exam Details", "handout": "Week 5 › Cyclic and Block-Cyclic Distributions",
+     "points": [
+       {"text": "Many more blocks than processes, round-robin", "detail": "Each process gets several non-adjacent blocks", "say": "ब्लॉक साइक्लिक की डिटेल्स पेपर के लिए। प्रोसेसेज़ से कहीं ज़्यादा ब्लॉक्स, और राउंड रॉबिन असाइनमेंट, ताकि हर प्रोसेस को कई नॉन एडजेसेंट ब्लॉक्स मिलें।"},
+       {"text": "1-D: rows of n × n matrix → αp groups of n/(αp) rows", "say": "वन डी ब्लॉक साइक्लिक में पी प्रोसेसेज़ के लिए एन बाय एन मैट्रिक्स की रोज़ को अल्फ़ा पी ग्रुप्स में बाँटा जाता है, हर ग्रुप में एन बटा अल्फ़ा पी रोज़।"},
+       {"text": "Example: blocks of 2 rows → 8 blocks to 4 processes", "detail": "Distributed in a wraparound fashion", "say": "हैंडआउट की एग्ज़ाम्पल, दो दो रोज़ के ब्लॉक्स, यानी आठ ब्लॉक्स, चार प्रोसेसेज़ में रैप अराउंड तरीक़े से।"},
+       {"text": "2-D: 16 blocks of 4 × 4 on a 2 × 2 process grid", "say": "और टू डी में सोलह ब्लॉक्स, हर एक फ़ोर बाय फ़ोर, जो टू बाय टू प्रोसेस ग्रिड पर मैप होते हैं।"},
+       {"text": "Randomized example: 12 blocks onto 4 processes (α = 3)", "say": "रैंडमाइज़्ड वाली एग्ज़ाम्पल में बारह ब्लॉक्स चार प्रोसेसेज़ पर, यानी अल्फ़ा बराबर तीन। ये नंबर्स एम सी क्यू में बन सकते हैं।"}
+     ]},
+
+    {"type": "points", "heading": "Mappings Based on Task Partitioning", "handout": "Week 5 › Mappings Based on Task Partitioning",
+     "points": [
+       {"text": "Partition a task-dependency graph across processes", "say": "अब दूसरी स्कीम, टास्क पार्टिशनिंग। यहाँ डेटा नहीं, बल्कि टास्क डिपेंडेंसी ग्राफ़ को प्रोसेसेज़ में बाँटा जाता है।"},
+       {"text": "Optimal mapping for a general graph = NP-complete", "say": "और एक बहुत इम्पॉर्टेंट पॉइंट, किसी आम टास्क डिपेंडेंसी ग्राफ़ के लिए ऑप्टिमल मैपिंग ढूँढना एन पी कम्प्लीट प्रॉब्लम है, यानी बहुत मुश्किल। ये लाइन पेपर में ज़रूर याद रखिए।"},
+       {"text": "Excellent heuristics exist for structured graphs", "say": "लेकिन स्ट्रक्चर्ड ग्राफ़्स के लिए अच्छे ह्यूरिस्टिक्स मौजूद हैं, यानी आज़मूदा शॉर्टकट तरीक़े।"},
+       {"text": "Binary tree: quick-sort graph mapped onto a hypercube", "say": "जैसे क्विक सॉर्ट का बाइनरी ट्री डिपेंडेंसी ग्राफ़, जिसे हाइपरक्यूब के प्रोसेसेज़ पर असाइन किया जाता है।"},
+       {"text": "Sparse graph: sparse matrix-vector multiplication", "detail": "Partition the task-interaction graph to cut interaction overhead", "say": "और स्पार्स ग्राफ़ की एग्ज़ाम्पल, स्पार्स मैट्रिक्स वेक्टर मल्टिप्लिकेशन, जहाँ टास्क इंटरैक्शन ग्राफ़ को पार्टिशन कर के इंटरैक्शन ओवरहेड कम किया जाता है।"}
+     ]},
+
+    {"type": "points", "heading": "Hierarchical Mappings", "handout": "Week 5 › Hierarchical Mappings",
+     "points": [
+       {"text": "Many layers; different techniques suit different layers", "say": "तीसरी स्कीम, हायरार्किकल मैपिंग। इसमें कई लेयर्स होती हैं, और हर लेयर के लिए अलग डीकम्पोज़िशन और मैपिंग तकनीक बेहतर हो सकती है।"},
+       {"text": "Large tasks → decompose further into subtasks", "say": "अगर टास्क्स काफ़ी बड़े हैं, तो उन्हें छोटे सब टास्क्स में और तोड़ कर बेहतर मैपिंग मिलती है।"},
+       {"text": "A single mapping is inadequate", "say": "यानी एक अकेली मैपिंग काफ़ी नहीं होती।"},
+       {"text": "Task mapping at the top layer, data partitioning within each level", "say": "ऊपर वाली लेयर पर टास्क मैपिंग, और हर लेवल के अंदर डेटा पार्टिशनिंग। हैंडआउट की एग्ज़ाम्पल में हर नोड एक सुपर टास्क है, और उसके हिस्से आठ प्रोसेसेज़ पर मैप होते हैं।"},
+       {"text": "Used in scientific simulations, machine learning, image processing", "say": "इसका इस्तेमाल साइंटिफ़िक सिमुलेशन्स, मशीन लर्निंग और इमेज प्रोसेसिंग में होता है।"}
+     ]},
+
+    {"type": "definition", "heading": "Dynamic Mapping", "chapter": "Dynamic Mapping", "handout": "Week 5 › Dynamic Mapping for Load Balancing",
+     "term": "Dynamic mapping",
+     "meaning": "Dynamic mapping techniques distribute the work among processes during the execution of the algorithm.",
+     "example": "Like a restaurant manager giving the next order to whichever waiter is free",
+     "say": ["अब पाँचवाँ टॉपिक, डायनामिक मैपिंग। इसमें काम एल्गोरिदम चलने के दौरान बाँटा जाता है।",
+             "बिल्कुल रेस्टोरेंट के मैनेजर की तरह, जो नया ऑर्डर उसी वेटर को देता है जो उस वक़्त ख़ाली है।"]},
+
+    {"type": "points", "heading": "When Is Dynamic Mapping Needed?", "handout": "Week 5 › Dynamic Mapping for Load Balancing",
+     "points": [
+       {"text": "Tasks generated dynamically → map them dynamically", "say": "डायनामिक मैपिंग कब ज़रूरी है? पहली सूरत, अगर टास्क्स ख़ुद चलते चलते बनते हैं, तो उनकी मैपिंग भी डायनामिक होगी।"},
+       {"text": "Task sizes unknown → static may cause serious imbalance", "say": "दूसरी, अगर टास्क्स के साइज़ पता ही नहीं, तो स्टैटिक मैपिंग से सख़्त लोड इम्बैलेंस हो सकता है, यहाँ डायनामिक ज़्यादा इफ़ेक्टिव है।"},
+       {"text": "Large amount of data associated with tasks", "say": "और तीसरी सूरत जो हैंडआउट लिखता है, जब टास्क्स के साथ जुड़ा डेटा बहुत ज़्यादा हो।"}
+     ]},
+
+    {"type": "compare", "heading": "Dynamic Mapping: Pros & Cons", "handout": "Week 5 › Advantages & Disadvantages of Dynamic Mapping",
+     "left": {"title": "Advantages", "items": ["Greater resource utilization", "Enhanced load balancing", "Allocation can change during execution", "Scalability: scale up or down with workload"]},
+     "right": {"title": "Disadvantages", "items": ["More complicated algorithms (esp. message passing)", "Greater overhead: process redistribution", "Lack of determinism (non-deterministic)"]},
+     "say": ["फ़ायदे, रिसोर्सेज़ का ज़्यादा अच्छा इस्तेमाल, बेहतर लोड बैलेंसिंग, चलते हुए एलोकेशन बदल सकते हैं, और स्केलेबिलिटी, यानी वर्कलोड के हिसाब से सिस्टम ऊपर नीचे।",
+             "नुक़सान, एल्गोरिदम्स ज़्यादा पेचीदा, ख़ास तौर पर मैसेज पासिंग पैराडाइम में। प्रोसेसेज़ को दोबारा बाँटने का ओवरहेड। और नॉन डिटर्मिनिज़्म, यानी हर बार एक जैसा नतीजा और ऑर्डर पक्का नहीं।",
+             "ग़ौर कीजिए, ये स्टैटिक का बिल्कुल उल्टा है। स्टैटिक आसान लेकिन सख़्त, डायनामिक लचकदार लेकिन पेचीदा। एग्ज़ाम में यही कम्पैरिज़न सबसे ज़्यादा आता है।"]},
+
+    {"type": "points", "heading": "Schemes for Dynamic Mapping", "chapter": "Schemes for Dynamic Mapping", "handout": "Week 5 › Schemes for Dynamic Mapping",
+     "points": [
+       {"text": "Centralized schemes", "detail": "Master process + slave processes", "say": "आख़िरी टॉपिक, डायनामिक मैपिंग की स्कीम्स। दो क़िस्में हैं। सेंट्रलाइज़्ड स्कीम्स, जिनमें एक मास्टर प्रोसेस और बाक़ी स्लेव प्रोसेसेज़ होते हैं।"},
+       {"text": "Distributed schemes", "detail": "Processes exchange work among themselves", "say": "और डिस्ट्रीब्यूटेड स्कीम्स, जिनमें प्रोसेसेज़ आपस में काम का लेन देन करते हैं।"}
+     ]},
+
+    {"type": "anim", "preset": "master_slave", "heading": "Centralized Dynamic Load Balancing", "handout": "Week 5 › Centralized Dynamic Load Balancing Scheme",
+     "steps": [
+       {"stage": 0, "say": "सेंट्रलाइज़्ड स्कीम में सारे एक्ज़ीक्यूटेबल टास्क्स एक कॉमन सेंट्रल डेटा स्ट्रक्चर में होते हैं, या एक ख़ास प्रोसेस के पास, जिसे मास्टर कहते हैं। जो प्रोसेस ख़ाली हुआ, वो मास्टर से काम का हिस्सा ले लेता है। और नया टास्क बने तो मास्टर को रिपोर्ट होता है।"},
+       {"stage": 1, "say": "इसकी एक शक्ल है चंक शेड्यूलिंग, यानी प्रोसेस एक बार में कई टास्क्स उठा लेता है। लेकिन चंक बहुत बड़ा हो तो ख़ुद इम्बैलेंस पैदा होता है, इसलिए ऐसी स्कीम्स हैं जो कम्प्यूटेशन आगे बढ़ने के साथ चंक साइज़ आहिस्ता आहिस्ता कम करती हैं।"},
+       {"stage": 2, "say": "ये स्कीम इम्प्लीमेंट करना आसान है, लेकिन मसला देखिए। प्रोसेसेज़ बढ़ते गए तो सब मास्टर के दरवाज़े पर लाइन लगा कर खड़े हैं। मास्टर बॉटलनेक बन जाता है।"}
+     ]},
+
+    {"type": "anim", "preset": "master_slave", "heading": "Distributed Dynamic Load Balancing", "handout": "Week 5 › Distributed Dynamic Load Balancing Scheme",
+     "steps": [
+       {"stage": 3, "say": "इसी बॉटलनेक का हल है डिस्ट्रीब्यूटेड स्कीम। यहाँ एक्ज़ीक्यूटेबल टास्क्स प्रोसेसेज़ में बँटे होते हैं, और वो रन टाइम पर आपस में टास्क्स एक्सचेंज करते हैं। हर प्रोसेस किसी भी दूसरे प्रोसेस को काम भेज भी सकता है और ले भी सकता है। कोई मास्टर नहीं, तो कोई बॉटलनेक भी नहीं।"}
+     ]},
+
+    {"type": "points", "heading": "Distributed Scheme: 4 Critical Parameters", "handout": "Week 5 › Distributed Dynamic Load Balancing Scheme",
+     "points": [
+       {"text": "How are sending and receiving processes paired?", "say": "डिस्ट्रीब्यूटेड स्कीम के चार क्रिटिकल पैरामीटर्स हैं। पहला, भेजने और लेने वाले प्रोसेसेज़ की जोड़ी कैसे बने।"},
+       {"text": "Is transfer initiated by the sender or the receiver?", "say": "दूसरा, काम का ट्रांसफ़र भेजने वाला शुरू करेगा या लेने वाला।"},
+       {"text": "How much work is transferred in each exchange?", "say": "तीसरा, हर एक्सचेंज में कितना काम जाए।"},
+       {"text": "When is the work transfer performed?", "say": "और चौथा, ट्रांसफ़र कब हो। शॉर्ट में याद रखिए, हाउ पेयर्ड, हू इनिशिएट्स, हाउ मच, और व्हेन।"}
+     ]},
+
+    {"type": "mcq", "question": "In a heterogeneous parallel system, the computation load is distributed:",
+     "options": ["Equally among all processors", "According to the computing power of each processor", "Only to the master processor", "Randomly at compile time"], "answer": 1,
+     "say": "चलिए क्विज़। पहला सवाल। हेटेरोजीनियस पैरेलल सिस्टम में काम कैसे बाँटा जाता है?",
+     "reveal_say": "बी, हर प्रोसेसर की कम्प्यूटिंग पावर के मुताबिक़। बराबर बाँटना होमोजीनियस सिस्टम में होता है।"},
+    {"type": "mcq", "question": "Determining an optimal mapping for a general task-dependency graph is:",
+     "options": ["A linear-time problem", "Always done at run time", "An NP-complete problem", "Not required in static mapping"], "answer": 2,
+     "say": "अगला। किसी आम टास्क डिपेंडेंसी ग्राफ़ के लिए ऑप्टिमल मैपिंग निकालना कैसा प्रॉब्लम है?",
+     "reveal_say": "सी, एन पी कम्प्लीट। इसी लिए स्ट्रक्चर्ड ग्राफ़्स पर ह्यूरिस्टिक्स इस्तेमाल होते हैं।"},
+    {"type": "mcq", "question": "Partitioning an array into many more blocks than processes and assigning them round-robin is:",
+     "options": ["Block-cyclic distribution", "1-D block distribution", "Hierarchical mapping", "Centralized scheme"], "answer": 0,
+     "say": "ये बताइए। ऐरे को प्रोसेसेज़ से कहीं ज़्यादा ब्लॉक्स में बाँट कर राउंड रॉबिन तरीक़े से देना, क्या कहलाता है?",
+     "reveal_say": "ए, ब्लॉक साइक्लिक डिस्ट्रीब्यूशन। अगर ब्लॉक्स रैंडमली बाँटे जाएँ तो वो रैंडमाइज़्ड ब्लॉक डिस्ट्रीब्यूशन होगा।"},
+    {"type": "mcq", "question": "Which is a disadvantage of static mapping?",
+     "options": ["Greater overhead due to process redistribution", "Lack of determinism", "Lack of fault tolerance", "More network traffic"], "answer": 2,
+     "say": "स्टैटिक मैपिंग का नुक़सान कौन सा है?",
+     "reveal_say": "सी, लैक ऑफ़ फ़ॉल्ट टॉलरेंस, नोड फ़ेल हुआ तो डाउनटाइम। बाक़ी दो, रीडिस्ट्रीब्यूशन ओवरहेड और नॉन डिटर्मिनिज़्म, डायनामिक मैपिंग के नुक़सान हैं।"},
+    {"type": "mcq", "question": "In a centralized dynamic load balancing scheme, as the number of processes increases:",
+     "options": ["The master may become the bottleneck", "Load balancing becomes unnecessary", "Slaves stop needing the master", "Chunk size must always increase"], "answer": 0,
+     "say": "और आख़िरी। सेंट्रलाइज़्ड डायनामिक स्कीम में प्रोसेसेज़ बढ़ते जाएँ तो क्या मसला होता है?",
+     "reveal_say": "ए, मास्टर बॉटलनेक बन सकता है। और इसी का हल डिस्ट्रीब्यूटेड स्कीम है।"},
+
+    {"type": "summary", "heading": "Quick Revision: Week 5",
+     "points": ["Goal: no processor overloaded or idle, all finish together", "Homogeneous → evenly • heterogeneous → by computing power",
+                "Overheads: interaction + idle time • quality: steps, extent of loads", "Static: before execution, compile time, no fault tolerance",
+                "Block, block-cyclic (round-robin), randomized • task graph = NP-complete", "Dynamic: during execution • centralized (master) vs distributed"],
+     "say": ["एक नज़र में पूरा वीक। लोड बैलेंसिंग का गोल, न कोई ओवरलोडेड, न आइडल, और सब साथ ख़त्म।",
+             "होमोजीनियस में बराबर, हेटेरोजीनियस में कम्प्यूटिंग पावर के हिसाब से।",
+             "ओवरहेड के दो सोर्सेज़, इंटरैक्शन और आइडल टाइम, और क्वालिटी के दो पैमाने, स्टेप्स और लोड का फैलाव।",
+             "स्टैटिक मैपिंग, चलने से पहले, कम्पाइल टाइम पर, आसान लेकिन फ़ॉल्ट टॉलरेंस नहीं।",
+             "डेटा पार्टिशनिंग में ब्लॉक, ब्लॉक साइक्लिक और रैंडमाइज़्ड, और टास्क ग्राफ़ की ऑप्टिमल मैपिंग एन पी कम्प्लीट।",
+             "डायनामिक मैपिंग, चलते चलते, सेंट्रलाइज़्ड में मास्टर, और डिस्ट्रीब्यूटेड में आपस का लेन देन।"]},
+
+    {"type": "outro", "heading": "Week 5 Complete!", "next": "Week 6: Concurrency control & memory hierarchies",
+     "say": "स्टैटिक और डायनामिक मैपिंग का कम्पैरिज़न इस वीक का सबसे इम्पॉर्टेंट हिस्सा है, उसे एक बार और देख लीजिए। कमेंट में बताइए क्विज़ में पाँच में से कितने सही हुए। अगले वीक कन्करेंसी कंट्रोल और मेमरी हायरार्कीज़ पढ़ेंगे। वीडियो फ़ायदेमंद लगी हो तो सब्सक्राइब कर लीजिए, और क्लास ग्रुप में शेयर कर दीजिए।"}
+  ],
+  "youtube": {
+    "titles": ["CS621 Week 5 in Urdu | Load Balancing, Static & Dynamic Mapping | VU",
+               "CS621 Parallel and Distributed Computing Week 5 | Easy Urdu Explanation | Virtual University",
+               "CS621 Short Lecture Week 5: Load Balancing, Block-Cyclic & Master-Slave with Animations | VU"],
+    "description": "Easy Urdu explanation of CS621 Week 5 with animations: the goal of load balancing, homogeneous vs heterogeneous systems, issues in load balancing, mapping techniques (overheads, twin objectives, quality of load balancing algorithms), static mapping and its advantages and disadvantages, static schemes (block, block-cyclic and randomized block distributions, task partitioning, hierarchical mappings), dynamic mapping, and centralized (master-slave, chunk scheduling) vs distributed dynamic load balancing schemes.",
+    "tags": ["cs621 week 5", "load balancing in parallel computing", "static and dynamic mapping", "block cyclic distribution", "centralized vs distributed load balancing", "master slave load balancing", "mapping techniques for load balancing", "cs621 handouts"],
+    "hashtags": ["#ParallelComputing", "#LoadBalancing"]
+  }
+}
