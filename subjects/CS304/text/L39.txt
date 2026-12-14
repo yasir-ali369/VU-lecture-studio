@@ -1,0 +1,338 @@
+Lecture No.39  
+ 
+39.1. Templates & Static Members 
+ 
+We have studied in case of general classes that their static members are created and 
+initialized at class scope, meaning that memory is reserved for them when a class is 
+compiled and they are initialized as well at that time, they are not dependent on the 
+creation of any object of a class, all these tings are true in case of static members of 
+template classes as well with different that  they are created when a template class is 
+instantiated for each date type, each instantiation of template class has its own copy 
+of static data members, suppose we have template class with static members, 
+compiler will create this template class implementation for different date types as 
+required, and each implementation will have its own copy of static data members.16 
+ 
+Consider the class A with a public static data member and a static member function. 
+(It is not good practice to make any data member public but it is declared as public 
+here to demonstrate that separate copy of this data member will be created for each 
+data type). 
+  
+#include <cstdlib> 
+#include <iostream> 
+ 
+using namespace std; 
+ 
+template< class T > 
+class A { 
+public: 
+ static int data; 
+ static void doSomething( T & ); 
+}; 
+template<class T> 
+int A<T>::data = 0; 
+ 
+int main() { 
+ A< int > ia; 
+ A< char > ca; 
+ ia.data = 5; 
+ ca.data = 7; 
+ cout << "ia.data = " << ia.data  << endl  <<  "ca.data = " << ca.data; 
+ system("PAUSE"); 
+ return 0; 
+} 
+ 
+Output 
+              
+             ia.data = 5 
+ ca.data = 7 
+ 
+                                                 
+16 We can take each implementation of template class for a particular data type as a general class 
+written explicitly for that data type. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 304
+ 
+This output clearly shows that we have two separate copies of data for int and char 
+types. 
+ 
+Also note that each date type instantiation will have single copy of static members as 
+demonstrated below, here objects ia,ib and ic will have single copy of data being 
+shared by all of them as was the case for static members of a general class, 
+ 
+ 
+#include <cstdlib> 
+#include <iostream> 
+ 
+using namespace std; 
+template< class T > 
+class A { 
+public: 
+ static int data; 
+ static void doSomething( T & ); 
+}; 
+ 
+template<class T> 
+int A<T>::data = 0; 
+ 
+int main() { 
+ A< int > ia, ib , ic; 
+  
+    ia.data = 5; 
+ ib.data = 7; 
+    ic.data = 9; 
+ cout << "ia.data = " << ia.data  << endl  <<  "ib.data = " << ib.data << endl << 
+"ic.data = " << ic.data << endl; 
+ system("PAUSE"); 
+ return 0; 
+} 
+ 
+Output 
+ 
+              
+             ia.data = 9 
+ ib.data = 9 
+             ic.data = 9 
+ 
+ 
+As same data member is being shared so same member value is being changed 
+ 
+39.2. Templates – Conclusion 
+Advantages: 
+Templates provide 
+• Reusability 
+• Writability 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       305
+Disadvantages: 
+• Can consume memory if used without care. 
+• Templates may affect reliability of a program as they give same type of 
+implementation for all data types with may not be correct for a particular 
+data type like isEqual function given below may give incorrect result for char 
+*. 
+ template< typename T > 
+ bool isEqual( T x, T y ) { 
+  return ( x == y ); 
+ } 
+• As we are free to give any kind of implementation for a particular data type 
+we may given incorrect implementation, considering the above isEqual 
+function, it will produce incorrect result for char * (char arrays ) as it will 
+compare first value of both arrays only, 
+ 
+ int main() { 
+  char* str1 = “Hello ”; 
+  char* str2 = “World!”; 
+  isEqual( str1, str2 ); 
+   // Compiler accepts! 
+ } 
+ 
+39.3. Generic Algorithms Revisited 
+ 
+We studied the concept of Generic Algorithms before that made our code type 
+independent as well as independent of underlying data structure, 
+ For this we developed step by step the following find algorithm that is so generic 
+that it works for all containers, 
+ 
+template< typename P, typename T > 
+P find( P start, P beyond, const T& x ) { 
+ while ( start != beyond && *start != x ) 
+  ++start; 
+ return start; 
+} 
+ 
+ 
+int main() { 
+ int iArray[5]; 
+ iArray[0] = 15; 
+ iArray[1] = 7; 
+ iArray[2] = 987; 
+ … 
+ int* found; 
+ found = find(iArray, iArray + 5, 7); 
+ return 0; 
+} 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 306
+39.4. Generic Algorithms Revisited 
+We claimed that this algorithm is generic, because it works for any aggregate object 
+(container) that defines following three operations 
+ 
+a. Increment operator (++) 
+b. Dereferencing operator (*) 
+c. Inequality operator (!=) 
+ 
+Let us now try to apply this generic algorithms to our template Vector class to 
+examine whether our generic algorithm find works on this container (our template 
+Vector class can store in it data of all types), for this our Vector class need to support 
+the three operations given above and we will have to add one more integer data 
+member index to track the traversal when we will apply increment operation (++), 
+we will also add its setter and getter members to access its value. 
+So now our modified Vector class is as follows, 
+ 
+Example – Vector 
+ 
+template< class T > 
+class Vector { 
+private: 
+ T* ptr; 
+ int size; 
+ int index; // initialized with zero 
+public: 
+ Vector( int = 10 ); 
+     Vector( const Vector< T >& ); 
+ T& operator [](int); 
+ int getIndex() const; 
+ void setIndex( int i ); 
+ T& operator *(); 
+ bool operator !=( const Vector< T >& v ); 
+ Vector< T >& operator ++(); 
+}; 
+template< class T > 
+int Vector< T >::getIndex() const { 
+ return index; 
+} 
+template< class T > 
+void Vector< T >::setIndex( int i ) { 
+ if ( index >= 0 && index < size ) 
+  index = i; 
+} 
+template< class T > 
+Vector<T>& Vector<T>::operator ++() { 
+ if ( index < size ) 
+  ++index; 
+ return *this; 
+} 
+template< class T > 
+T& Vector< T >::operator *() { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       307
+ return ptr[index]; 
+} 
+template< class T > 
+bool Vector<T>::operator !=(  Vector<T>& v ) { 
+ if ( size != v.size || index != v.index ) 
+  return true; 
+ 
+ for ( int i = 0; i < size; i++ ) 
+  if ( ptr[i] != v.ptr[i] ) 
+   return true; 
+ 
+ return false; 
+} 
+ 
+ 
+Now we want to apply our generic find method on this Vector container, as our 
+generic find algorithm is taking three parameters we will create three instances of 
+our Vector class as follows, 
+1. First Vector instance to store our data (integers in this case). 
+2. Second Vector instance to pass address of beyond (One position next to first 
+Vector instance) 
+3. Third Vector instance to get result  
+ 
+int main() { 
+ Vector<int> iv( 3 );   
+     // First Vector instance to store integer values from which we need to find 
+integer  
+     // value 
+ iv[0] = 10; 
+ iv[1] = 20; 
+ iv[2] = 30; 
+  
+    Vector<int> beyond( iv ),found( 3 );   
+      // declaring Second (beyond) and third (found) instance in same 
+statement 
+      // beyond is initialized with first Vector instance iv  
+      // third vector instance of length 3 will be used to store the result  
+ beyond.setIndex( iv.getSize() ); // We have set index of beyond to 3 
+where no  
+      // element exists in it so it is behaving as pointing to one element next to 
+iv.  
+ found = find( iv, beyond, 20 ); 
+ cout<<“Index: ”<<found.getIndex(); 
+ return 0; 
+} 
+ 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 308
+ 
+39.5. Generic Algorithm 
+Now, we want to apply our generic algorithm find on this Vector container, 
+ 
+template< typename P, typename T > 
+P find( P start, P beyond, const T& x ) { 
+ while ( start != beyond && *start != x ) 
+  ++start; 
+ 
+ return start; 
+} 
+ 
+This algorithm will run as follows, 
+First iteration: 
+Iteration No 
+# 
+iv 
+size 
+beyond 
+size  
+iv 
+index 
+beyond 
+index 
+start != 
+beyond 
+*start != x 
+1 3 3 0 3 true true 
+2 3 3 1 3 true true 
+3 3 3 2 3 true true 
+4 3 3 3 3 false undefined 
+ 
+In above scenario this algorithm will run till second iteration only as element 20 will 
+be found iv will be returned with index equal to 1 pointing to second element (20). 
+As you can see our generic algorithm is working fine with our container Vector class 
+instance. 
+However there are some other things to consider with this generic algorithm 
+implementation. 
+ 
+39.6. Problems 
+ 
+a. Our algorithm doesn’t support multiple traversals  
+We can move forward in single steps that may be very inefficient approach in case of 
+huge Vector object with large number of values, there is no facility to make multiple 
+movements like one in forward direction and at the same time once in reverse 
+direction,  
+b. Our algorithm shows inconsistent behavior 
+We generally use pointers to mark a position in a data structure of some primitive 
+type and then return it but here we are using whole container as marker and return it 
+e.g. we returned whole found object of Vector class to tell whether we find the value 
+or not we could have done that using single pointer value. 
+c. Supports only a single traversal strategy 
+Also there is no way to change traversal strategy (moving beyond more than one 
+value in single step). 
+ 
+ 
+ 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       309

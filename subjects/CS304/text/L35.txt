@@ -1,0 +1,325 @@
+Lecture No.35  
+ 
+35.1. Member Templates: 
+Member functions of a template class implicitly become functions templates; they 
+work for instantiations (int, char, float, double so on…) of that class, however there 
+are some situations where we need explicit template functions in our class taking 
+more template parameters other than one implicit template parameter (parameter 
+given to this class as parameter while creating its object). 
+A class or class template can have member functions that are themselves templates 
+ 
+template<typename T> class Complex { 
+ T real, imag; 
+public: 
+ // Complex<T>( T r, T im ) 
+ Complex( T r, T im ) : 
+  real(r), imag(im) {} 
+ // Complex<T>(const Complex<T>& c)  
+Complex(const Complex<T>& c) : 
+   real( c.real ), imag( c.imag ) {} 
+ … 
+}; 
+ 
+ 
+Note that in C++ while declaring class there is no need to mention template 
+parameter for class member functions as compiler implicitly understand it, however 
+if we are using some other template parameter like we are doing for copy constructor 
+then we need to give its name as well. 
+Now see that main function for this class in which we are assigning Complex class 
+float instance to double, it will result in an error, 
+ 
+int main() { 
+ Complex< float > fc( 0, 0 ); 
+ Complex< double > dc = fc; // Error 
+ return 0;  
+} 
+ 
+ 
+Because, our Complex copy constructor is taking argument of same template type T 
+so this copy constructor will work for statements like, 
+ 
+ Complex< float > f1c( 0, 0 ); 
+ Complex< float > f2c = f1c;  
+ 
+ Complex< double > d1c( 0, 0 ); 
+ Complex< double > d2c = d1c;  
+ 
+But will not work for statements like, 
+ 
+Complex< float > fc( 0, 0 ); 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       277
+ Complex< double > dc = fc;  
+ 
+ Complex< double > d1c( 0, 0 ); 
+ Complex< float > d2c = d1c;  
+ 
+ 
+When we created Complex object for double compiler generated class for double like 
+shown below, 
+ 
+ 
+class Complex<double> { 
+ double real, imag; 
+public: 
+ Complex( double r, double im ) :real(r), imag(im)  
+{} 
+ Complex(const Complex<double>& c) :real( c.real ), imag( c.imag )  
+{} 
+ … 
+}; 
+ 
+So, there is need of some sort of overloading of copy constructor such that we can 
+assign two instances of Complex class for two different data types.  
+ 
+Now we change copy constructor as function template explicitly, so that it may work 
+for copy of different types of data types as well,  
+ 
+template<typename T> class Complex { 
+ T real, imag; 
+public: 
+ Complex( T r, T im ) : 
+  real(r), imag(im) {} 
+ template <typename U>  
+// this copy constructor is now taking two template parameters one implicit T 
+// and other explicit U 
+ Complex(const Complex<U>& c) : 
+   real( c.real ), imag( c.imag ) {} 
+ … 
+}; 
+ 
+Now assignment of float Complex instance to double instance will fine, 
+ 
+int main() { 
+ Complex< float > fc( 0, 0 ); 
+ Complex< double > dc = fc; // OK 
+ return 0;  
+} 
+ 
+Because, here copy constructor  
+Complex(const Complex<U>& c) : 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 278
+Will be instantiated for implicit template type (T) double and explicit template type 
+(U) float because now our Copy constructor is acting as explicity template function 
+written for two different parameters. 
+ 
+Important points to Note: 
+ 
+1. Only that instantiation of copy constructor is generated that is required. 
+2. Good compilers only generate required template function instances for 
+Complex class instantiation for a particular data type as shown below, 
+ 
+For statement:  Complex< double > dc = fc;  
+the functions that will be generated for float and double instance of complex class are 
+shown below, 
+ 
+<double> Instantiation 
+ 
+class Complex<double> { 
+ double real, imag; 
+public: 
+ Complex( double r, double im ) : 
+  real(r), imag(im) {} 
+ template <typename U> 
+ Complex(const Complex<U>& c) : 
+   real( c.real ), imag( c.imag ) {} 
+ … 
+}; 
+ 
+<float> Instantiation 
+ 
+class Complex<float> { 
+ float real, imag; 
+public: 
+ Complex( float r, float im ) : 
+  real(r), imag(im) {} 
+// No Copy Constructor code is generated as there is no need for it 
+ … 
+}; 
+ 
+This approach avoid code bloat (unnecessary code generation). 
+ 
+ 
+35.2. Class Template Specialization 
+ 
+Like function templates a class template may also not handle all the types 
+successfully, for example for char arrays (char *) the behaviour of template class 
+vector may be not be as desired as shown below,  
+ 
+Vector class to store integers 
+int main() { 
+ Vector< int > iv1( 2 ); 
+ iv1[0] = 15; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       279
+ iv1[1] = 27; 
+ Vector< int > iv2( iv1 ); 
+ Vector< int > iv3( 2 ); 
+ iv3 = iv1; 
+ return 0; 
+} 
+ 
+ 
+Vector class to store char arrays (char *) 
+int main() { 
+ Vector< char* > sv1( 2 ); 
+ sv1[0] = "Aamir";  
+// compiler will generate a const C String having value Aamir and will assign its 
+//pointer to sv1[0] 
+ sv1[1] = "Nasir"; 
+ Vector< char* > sv2( sv1 );  // issue of shallow copy 
+ Vector< char* > sv3( 2 );   
+ sv3 = sv1;  // issue of shallow copy 
+ return 0; 
+} 
+ 
+ 
+We can write explicit specialization for Vector class for char arrays as we wrote for 
+template function isEqual, 
+ 
+template<> 
+class Vector< char* > { 
+private: 
+ int size; 
+ char** ptr; 
+public: 
+ // Vector< char* >( int = 10 ); 
+ Vector( int = 10 ); 
+ Vector( const Vector< char* >& ); 
+ virtual ~Vector(); 
+ int getSize() const; 
+ const Vector< char* >& operator =( const Vector< char* >& ); 
+ const char*& operator []( int ); 
+ void insert( char*, int ); 
+}; 
+template<> 
+Vector<char*>::Vector(int s) { 
+ size = s; 
+ if ( size != 0 ) { 
+  ptr = new char*[size]; 
+  for (int i = 0; i < size; i++)  ptr[i] = 0; 
+ } 
+ else 
+  ptr = 0; 
+} 
+template<> 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 280
+Vector< char* >::Vector( const Vector<char*>& copy ) { 
+ size = copy.getSize(); 
+ if ( size == 0 ) { 
+  ptr = 0; 
+  return; 
+ }   
+ ptr = new char*[size]; 
+ for (int i = 0; i < size; i++) 
+  if ( copy.ptr[i] != 0 ) { 
+   ptr[i] = new char[ strlen( copy.ptr[i] ) + 1 ]; 
+   strcpy(ptr[i], copy.ptr[i]); 
+  } 
+  else 
+   ptr[i] = 0; 
+} 
+ 
+template<> 
+Vector<char*>::~Vector() { 
+ for (int i = 0; i < size; i++) 
+  delete [] ptr[i]; 
+ 
+ delete [] ptr; 
+} 
+ 
+template<> 
+int Vector<char*>::getSize() const { 
+ return size; 
+} 
+ 
+template<> 
+const Vector<char*>& Vector<char*>:: 
+operator=(const Vector<char*>& right) 
+{ 
+ if ( this == &right ) 
+  return *this; 
+ for (int i = 0; i < size; i++) 
+  delete [] ptr[i]; 
+ delete [] ptr; 
+size = right.size;  
+if ( size == 0 ) { 
+ ptr = 0; 
+ return *this; 
+} 
+ptr = new char*[size];  
+for (int i = 0; i < size; i++) 
+ if ( right.ptr[i] != 0 ) { 
+  ptr[i] = new char[strlen( right.ptr[i] ) + 1]; 
+  strcpy( ptr[i], right.ptr[i] ); 
+ } 
+ else 
+  ptr[i] = 0; 
+} 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       281
+ 
+template<> 
+const char*& Vector<char*>:: operator []( int index ) { 
+ if ( index < 0 || index >= size ) { 
+  cout << "Error: index out of range\n"; 
+  exit( 1 ); 
+ } 
+ return ptr[index]; 
+} 
+ 
+template<> 
+void Vector< char* >::insert( char* str, int i ) { 
+ delete [] ptr[i]; 
+ if ( str != 0 ) { 
+  ptr[i] = new char[strlen(str)+ 1]; 
+  strcpy( ptr[i], str ); 
+ } 
+ else 
+  ptr[i] = 0; 
+} 
+ 
+ 
+This code is similar to general template Vector class with the difference that now we 
+are allocating and taking care of dynamic memory associated with char arrays. 
+The main program showing usage of above main program is given below, 
+ 
+int main() { 
+ Vector< char* > sv1( 2 ); 
+ sv1[0] = “Aamir”;  
+     // Error as now we have to changed code of overloaded subscript operator to 
+return //const Vector pointer now and we can not assign new value to constant 
+reference //of Vector now we have to use insert function explicity written for that 
+purpose 
+ sv1.insert( "Aamir", 0 ); 
+ sv1.insert( "Nasir", 1 ); 
+ Vector< char* > sv2( sv1 ); 
+ Vector< char* > sv3( 2 ); 
+ sv3 = sv1; 
+ return 0; 
+} 
+ 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 282

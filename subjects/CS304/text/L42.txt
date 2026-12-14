@@ -1,0 +1,465 @@
+Lecture No.42  
+ 
+ 
+42.1. Iterators 
+ 
+We have studied about Iterators before; they are used to traverse Containers 
+efficiently without accessing internal details, now we see Iterators provided to us in 
+standard template library, Iterators are for containers like pointers are for ordinary 
+data structures STL Iterators provide pointer operations such as * and ++ 
+ 
+42.2. Iterator Categories 
+We can divide Iterators given to us in STL in the following categories, 
+ 
+a. Input Iterators 
+b. Output Iterators 
+c. Forward Iterators 
+d. Bidirectional Iterators 
+e. Random-access Iterators 
+ 
+Input Iterators 
+Using input iterators we can read an element, and we can only move in forward 
+direction one element at a time, these can be used in implementing those algorithms 
+that can be solved in one pass (moving container once in single direction from start 
+to end like find algorithm we studied in last lecture). 
+Output Iterators 
+Using output iterators we can read an element, and we can only move in forward 
+direction one element at a time, these can be used in implementing those algorithms 
+that can be solved in one pass (moving container once in single direction from start 
+to end like find algorithm we studied in last lecture). 
+Forward Iterators 
+Forward iterators have the capabilities of both input and output Iterators, in addition 
+they can bookmark a position in the container (we can set one position as bookmark 
+while traversing the container this will be more understandable when we will see 
+example below) 
+ 
+Bidirectional Iterators 
+ 
+They have all the capabilities of forward Iterators plus they can be moved in 
+backward direction, as a result they support multi-pass algorithms (algorithms that 
+need more that need to traverse container more than once). 
+ 
+Random Access Iterators 
+ 
+They have all the capabilities of bidirectional Iterators plus they can directly access 
+any element of a container. 
+ 
+42.3. Iterator Summary: 
+Following diagram shows the capabilities and scope of different iterators you can see 
+that Random access iterators have all the capabilities and input and output iterators 
+have least capabilities, 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 326
+ 
+ 
+ 
+ 
+ 
+42.4. Container and Iterator Types: 
+ 
+We can use the following different types of iterators with different types of 
+containers, (it is according to the nature of container) 
+ 
+42.5. Sequence Containers 
+ 
+ 
+Container 
+Type 
+Iterator Type Reason 
+vector random access (as we can access any element 
+of vector using its index so 
+we can use random access 
+iterator) 
+ 
+deque random access (in deque we can add elements 
+only in front and back 
+however we can access any 
+element of deque using its 
+index so we can use random 
+access Iterator) 
+ 
+list bidirectional (in list we can move in  both 
+directions in sequence, 
+however cannot access an 
+element at specific index 
+randomly so we can use 
+bidirectional iterator with 
+list) 
+ 
+ 
+ 
+ 
+Input Output
+Forward
+Random Access
+Bidirectional
+
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       327
+42.6. Associative Containers 
+In associative containers we save values based on keys, and we cannot access 
+elements randomly based on indexes as elements are not stored at contiguous 
+memory locations, however, we can traverse them in both directions so, we can use 
+bidirectional iterators with them. 
+ 
+Container Type Iterator Type  
+-- set --bidirectional  
+-- multiset  -- bidirectional  
+-- map -- bidirectional  
+-- multimap -- bidirectional  
+ 
+ 
+42.7. Container Adapters 
+Container adapters are made with special restrictions, most important restriction is 
+that they don’t allow free traversal of their elements so we CANNOT use iterators 
+with them as given below, 
+ 
+Container Type Iterator Type  
+-- stack -- (none)  
+-- queue -- (none)  
+-- priority_queue -- (none)  
+ 
+ 
+42.8. Iterator Operations 
+ 
+Iterators support following operations, 
+ 
+All Iterators support, 
+ 
+ 
+++p 
+pre-increment an iterator 
+ 
+p++ 
+post-increment an Iterator 
+ 
+Input Iterators support, 
+ 
+*p 
+Dereference operator used as rvalue (right value mean they can be used on right side 
+of expression) for reading only, not for assigning value lvalue (left value, assignment 
+only taken place when we are allowed to use them as left value) 
+p1 = p2 
+Assignment (two Iterators) 
+p1 == p2 
+Equality operator 
+p1 != p2 
+Inequality operator 
+p-> 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 328
+Access Operator 
+ 
+ 
+Output Iterators support, 
+ 
+ 
+*p 
+Dereference operator (here we can use it for assigning new value lvalue as iterator is 
+output iterator that can be used to set any value) 
+ 
+p1 = p2 
+Assignment 
+ 
+ 
+As Forward Iterators have combined properties of both input and output iterators so 
+they support operations of both input and output Iterators. 
+ 
+Bidirectional Iterators 
+ 
+As bidirectional iterators can move in backward direction also, so they support 
+decrementing operations also (moving pointer one element back), 
+ 
+--p 
+Pre-decrement operator 
+p-- 
+Post-decrement operator 
+ 
+Random-access Iterators 
+ 
+Besides the operations of bidirectional Iterators, they also support 
+ 
+ 
+p + i 
+Result is an iterator pointing at p + i 
+p – i 
+Result is an iterator pointing at p – i 
+p += i 
+Increment iterator p by i positions 
+p –= i 
+Decrement iterator p by i positions 
+p[ i ] 
+Returns a reference of element at p + i 
+p1 < p2 
+Returns true if p1 is before p2 in the container 
+ 
+p1 <= p2 
+Returns true if p1 is before p2 in the container or p1 is equal to p2 
+p1 > p2 
+Returns true if p1 is after p2 in the container 
+p1 >= p2 
+Returns true if p1 is after p2 in the container or p1 is equal to p2 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       329
+ 
+ 
+Example – Random Access Iterator 
+ 
+typedef std::vector< int > IntVector; 
+int main() { 
+ const int SIZE = 3; 
+ int iArray[ SIZE ] = { 1, 2, 3 }; 
+ IntVector iv(iArray, iArray + SIZE); 
+ IntVector::iterator it = iv.begin(); 
+ cout << “Vector contents: ”;  
+ for ( int i = 0; i < SIZE; ++i ) 
+  cout << it[i] << ", "; 
+ return 0; 
+} 
+ 
+ 
+Sample Output 
+ 
+Vector contents: 1, 2, 3,  
+ 
+ 
+Example – Bidirectional Iterator 
+ 
+typedef std::set< int > IntSet; 
+int main() { 
+ const int SIZE = 3; 
+ int iArray[ SIZE ] = { 1, 2, 3 }; 
+ IntSet is( iArray, iArray + SIZE ); 
+ IntSet::iterator it = is.begin(); 
+ cout << “Set contents: ”; 
+ for (int i = 0; i < SIZE; ++i) 
+  cout << it[i] << ", "; // Error 
+ return 0; 
+} 
+ 
+ 
+Example – Bidirectional Iterator 
+ 
+typedef std::set< int > IntSet; 
+int main() { 
+ const int SIZE = 3; 
+ int iArray[ SIZE ] = { 1, 2, 3 }; 
+ IntSet is( iArray, iArray + SIZE ); 
+ IntSet::iterator it = is.begin(); 
+ cout << “Set contents: ”; 
+ for ( int i = 0; i < SIZE; ++i ) 
+  cout << *it++ << ", "; // OK 
+ return 0; 
+} 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 330
+ 
+ 
+Sample Output 
+ 
+Set contents: 1, 2, 3,  
+ 
+ 
+Example – Bidirectional Iterator 
+ 
+typedef std::set< int > IntSet; 
+int main() { 
+ const int SIZE = 3; 
+ int iArray[ SIZE ] = { 1, 2, 3 }; 
+ IntSet is( iArray, iArray + SIZE ); 
+ IntSet::iterator it = is.end(); 
+ cout << “Set contents: ”; 
+ for (int i = 0; i < SIZE; ++i) 
+  cout << *--it << ", "; 
+ return 0; 
+} 
+ 
+ 
+Sample Output 
+ 
+Set contents: 3, 2, 1,  
+ 
+ 
+Example – Input Iterator 
+ 
+#include <iostream> 
+using std::cin; 
+using std::cout; 
+using std::endl; 
+#include <iterator> 
+ 
+int main() { 
+ int x, y, z;  
+ cout << "Enter three integers:\n"; 
+ std::istream_iterator< int > inputIt( cin ); 
+ x = *inputIt++; 
+ y = *inputIt++; 
+ z = *inputIt; 
+ cout << "x = " << x << endl; 
+ cout << "y = " << y << endl; 
+ cout << "z = " << z << endl; 
+ return 0; 
+} 
+ 
+ 
+int main() { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       331
+ int x = 5; 
+ std::istream_iterator< int > inputIt( cin ); 
+ *inputIt = x; // Error 
+ return 0; 
+} 
+ 
+ 
+Example – Output Iterator 
+ 
+int main() { 
+ int x = 1, y = 2, z = 3; 
+ std::ostream_iterator< int > outputIt( cout, ", " ); 
+ *outputIt++ = x; 
+ *outputIt++ = y; 
+ *outputIt++ = z; 
+ return 0; 
+} 
+ 
+ 
+Example – Output Iterator 
+ 
+int main() { 
+ int x = 1, y = 2, z = 3; 
+ std::ostream_iterator< int > outputIt( cout, ", " ); 
+ x = *outputIt++; // Error 
+ return 0; 
+} 
+ 
+ 
+42.9. Algorithms 
+ 
+STL includes 70 standard algorithms 
+ 
+These algorithms may use Iterators to manipulate containers 
+ 
+STL algorithms also work for ordinary pointers and data structures 
+ 
+An algorithm works with a particular container only if that container supports a 
+particular Iterator category 
+ 
+A multi-pass algorithm for example, requires bidirectional Iterator(s) at least 
+ 
+ 
+ 
+Algorithm: Examples 
+ 
+Mutating-Sequence Algorithms (that required changing of elements position) 
+ 
+ 
+            Copy 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 332
+ copy_backward 
+ fill 
+ fill_n 
+ generate 
+ generate_n 
+ iter_swap 
+ partition 
+     ……… 
+ 
+Non-Mutating-Sequence Algorithms (that don’t require changing of element 
+position) 
+ 
+             adjacent_find 
+ count 
+ count_if 
+ equal 
+ find 
+ find_each 
+ find_end 
+ find_first_of 
+ … 
+ 
+Numeric Algorithms (involves mathematical calculation) 
+ 
+accumulate 
+ 
+inner_product 
+ 
+partial_sum 
+ 
+adjacent_difference 
+ 
+ 
+Example – copy Algorithm 
+ 
+#include <iostream> 
+using std::cout; 
+#include <vector> 
+#include <algorithm> 
+typedef std::vector< int > IntVector; 
+ 
+int main() { 
+ int iArray[] = {1, 2, 3, 4, 5, 6}; 
+ IntVector iv( iArray, iArray + 6 ); 
+std::ostream_iterator< int > 
+    output( cout, ", " ); 
+ std::copy( begin, end, output ); 
+ 
+ return 0; 
+} 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       333
+ 
+Output 
+ 
+1, 2, 3, 4, 5, 6,  
+ 
+ 
+Example – fill Algorithm 
+ 
+#include <iostream> 
+using std::cout; 
+using std::endl; 
+#include <vector> 
+#include <algorithm> 
+typedef std::vector< int > IntVector; 
+int main() { 
+ int iArray[] = { 1, 2, 3, 4, 5 }; 
+ IntVector iv( iArray, iArray + 5 ); 
+std::ostream_iterator< int > output( cout, ", " ); 
+ std::copy( iv.begin(), iv.end(), output ); 
+ std::fill(iv.begin(), iv.end(), 0); 
+ cout << endl; 
+ std::copy( iv.begin(), iv.end(), output ); 
+ return 0; 
+} 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 334

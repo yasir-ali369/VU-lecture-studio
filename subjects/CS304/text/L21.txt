@@ -1,0 +1,388 @@
+Lecture No.21  
+Unary Operators 
+ 
+21.1. Behavior of ++ and -- for pre-defined types: 
+• Post-increment ++: 
+Post-increment operator ++ increments the current value and then returns the 
+previous value 
+• Post-decrement --: Works exactly like post ++ 
+ 
+Example: 
+ int x = 1, y = 2; 
+ cout << y++ << endl; 
+ cout << y; 
+  
+Output: 
+  2 
+ 3 
+ 
+Example: 
+ int y = 2; 
+ y++++; // Error 
+ y++ = x;  // Error 
+ 
+Behavior of ++ and -- for pre-defined types: 
+ 
+• Pre-increment ++: 
+Pre-increment operator ++ increments the current value and then returns it’s 
+reference 
+• Pre-decrement --: 
+Works exactly like Pre-increment ++ 
+ 
+Example: 
+ int  y = 2; 
+ cout << ++y << endl; 
+ cout << y << endl; 
+ 
+ 
+Output: 
+  3 
+ 3 
+ 
+Example: 
+ int x = 2, y = 2; 
+ ++++y; 
+ cout << y; 
+ ++y = x; 
+ cout << y; 
+ 
+Output: 
+ 4 
+ 2 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       169
+ 
+Example (Pre-increment): 
+ 
+class Complex{ 
+ double real, img; 
+public: 
+... 
+ Complex & operator ++ (); 
+      // friend Complex & operator ++(Complex &); 
+}; 
+ 
+Complex & Complex::operator++(){        // member function 
+ real = real + 1; 
+ return * this;  
+} 
+ 
+Complex & operator ++ (Complex & h){   // non member function 
+ h.real += 1; 
+ return h; 
+} 
+ 
+Example: 
+ 
+Complex h1, h2, h3; 
+++h1; 
+ 
+Function operator++() returns a reference so that the object can be used as an lvalue 
+ 
+++h1 = h2 + ++h3; 
+ 
+How does a compiler know whether it is a pre-increment or a post-increment? 
+ 
+A post-fix unary operator is implemented using: 
+Member function with 1 dummy int argument 
+OR 
+Non-member function with two arguments 
+ 
+In post increment, current value of the object is stored in a temporary variable 
+Current object is incremented 
+Value of the temporary variable is returned 
+ 
+21.2. Post-increment operator: 
+ 
+class Complex{ 
+... 
+ Complex operator ++ (int); 
+// friend Complex operator ++(const Complex &, int); 
+}; 
+ 
+Complex Complex::operator ++ (int){ 
+ complex t = *this; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 170
+ real += 1; 
+ return t; 
+} 
+ 
+Complex operator ++ (const  
+   Complex & h, int){ 
+ complex t = h;   
+ h.real += 1; 
+ return t; 
+} 
+ 
+How does a compiler know whether it is a pre-increment or a post-increment? 
+ 
+The dummy parameter in the operator function tells compiler that it is post-
+increment 
+Example: 
+Complex h1, h2, h3; 
+h1++; 
+h3++ = h2 + h3++; // Error… 
+ 
+The pre and post decrement operator -- is implemented in exactly the same way 
+ 
+21.3. Type Conversion 
+The compiler automatically performs a type coercion of compatible types 
+e.g: 
+int f = 0.021; 
+double g = 34; 
+// type float is automatically converted into int. Compiler only issues a warning… 
+ 
+Type Conversion 
+The user can also explicitly convert between types: 
+ 
+int g = (int)0.0210; 
+double h = double(35); 
+ 
+// type float is explicitly converted      (casted) into int. Not even a warning  
+// is issued now… 
+ 
+Type Conversion 
+ 
+For user defined classes, there are two types of conversions 
+From any other type to current type 
+From current type to any other type 
+ 
+We can do the following type conversion by our self, 
+Conversion from any other type to current type: 
+Requires a constructor with a single parameter 
+For example,   
+ String str = 135; 
+Conversion from current type to any other type: 
+Requires an overloaded operator 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       171
+For example,   
+ String str; 
+ char * ptr = str; 
+ 
+Conversion from other type to current type (int to String): 
+ 
+class String{ 
+... 
+public: 
+ String(int a); 
+ char * GetStringPtr()const; 
+}; 
+String::String(int a){ 
+ cout << "String(int) called..." << endl; 
+ char array[15]; 
+ itoa(a, array, 10); 
+ size = strlen(array); 
+ bufferPtr = new char [size + 1]; 
+ strcpy(bufferPtr, array); 
+} 
+char * String::GetStringPtr() const{ 
+ return bufferPtr; 
+} 
+int main(){ 
+ String s = 345; 
+ cout << s.GetStringPtr() << endl; 
+ return 0; 
+} 
+ 
+Output: 
+ 
+ 
+String(int) called… 
+345 
+ 
+ 
+ 
+Automatic conversion like shown above using constructor has drawbacks conversion 
+takes place transparently even if the user didn’t wanted the conversion for example 
+see the code below, in it user can write the following code to initialize the string with 
+a single character: 
+ 
+int main(){ 
+ 
+ String s = ‘A’;  
+// ASCII value of A that is 65 is being taken automatically it may be what the user // 
+wants, perhaps user intent was String s = “A” to store A in the string object  
+// but instead 65 is being stored 
+ 
+ cout << s.GetStringPtr()<< endl << s.GetSize() << endl; 
+ return 0; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 172
+ 
+} 
+ 
+Output: 
+ 
+String(int) called… 
+65 
+2 
+ 
+ 
+Keyword explicit 
+ 
+There is a mechanism in C++ to restrict automatic conversions like this using 
+constructor code it is to use keyword explicit with such constructors if we have used 
+this keyword then casting must be explicitly performed by the user. 
+Keyword explicit only works with constructors. 
+ 
+Example: 
+class String{ 
+ … 
+public: 
+ … 
+ explicit String(int); 
+}; 
+ 
+int main(){ 
+ String s; 
+ s = ‘A’;  // Error… 
+ return 0; 
+} 
+ 
+int main(){ 
+ String s1, s2; 
+ s1 = String(101);  // valid, explicit casting… 
+ // OR 
+ s2 = (String)204; 
+ return 0; 
+} 
+ 
+Type Conversion 
+ 
+There is another method for type conversion: 
+“Operator overloading” 
+It is used for converting from current type (user defined) to any other basic type or 
+user defined type. 
+ 
+General Syntax: 
+ 
+TYPE1::operator TYPE2(); 
+Like, 
+     String::operator char * ();  // TYPE1 = String , TYPE2 = char * 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       173
+It will convert our string object to char *. 
+ 
+We write such functions as member function of the class. 
+NO return type and arguments are specified 
+Return type is implicitly taken to be TYPE2 by compiler 
+ 
+Type Conversion 
+ 
+Overloading pre-defined types: 
+class String{ 
+ … 
+public: 
+ … 
+ operator int(); 
+ operator char *(); 
+}; 
+String::operator int(){ 
+ if(size > 0) 
+  return atoi(bufferPtr); 
+ else 
+  return -1; 
+} 
+ 
+String::operator char *(){ 
+ return bufferPtr; 
+} 
+ 
+ 
+int main(){ 
+ String s("2324"); 
+ cout << (int)s << endl << (char *)s; 
+    //     int a = (int)s; 
+    //     int a = int (s); 
+ return 0; 
+} 
+ 
+Output: 
+ 2324 
+ 2324 
+ 
+ 
+21.4. User Defined types: 
+ 
+User-defined types can be overloaded in exactly the same way 
+Only prototype is shown below: 
+ 
+class String{ 
+ … 
+ operator Complex(); 
+ operator HugeInt(); 
+ operator IntVector(); 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 174
+}; 
+ 
+21.5. Drawbacks of Type Conversion Operator: 
+ 
+class String{ 
+ … 
+public: 
+ … 
+ String(char *); 
+ operator int(); 
+}; 
+ 
+int main(){ 
+ String s(“Fakhir"); 
+ // << is NOT overloaded 
+ cout << s; // compiler is automatically converting s to int 
+ return 0; 
+} 
+ 
+Output: 
+ Junk Returned… 
+ 
+To avoid this problem DO NOT use type conversion operators instead use separate 
+member function for such type conversion as shown below, 
+ 
+Modifying String class: 
+ 
+class String{ 
+ … 
+public: 
+ … 
+ String(char *); 
+ int AsInt(); 
+}; 
+int String::AsInt(){ 
+ if(size > 0) 
+  return atoi(bufferPtr); 
+ else 
+  return -1; 
+} 
+int main(){ 
+ String s(“434"); 
+ // << is NOT overloaded 
+ cout << s; //error 
+ cout << s.AsInt(); 
+ return 0; 
+} 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       175

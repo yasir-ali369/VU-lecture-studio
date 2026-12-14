@@ -1,0 +1,305 @@
+Lecture No.17  
+ 
+ 
+Binary operators (cont.) 
+ 
+The binary operator is always called with reference to the left hand argument. 
+ 
+Example: 
+In c1+c2,  
+         c1.operator+(c2)   
+// c1 is calling overloaded + operator and c2 is being passed as 
+// reference in that function. 
+In c2+c1,    
+         c2.operator+(c1) 
+// c2 is calling overloaded + operator and c1 is being passed as 
+// reference in that function. 
+ 
+Adding basic data type to complex number class: 
+ 
+The overloading code we discussed before for complex no. class can add two 
+complex number objects but it can not handle the following situation: 
+ 
+Complex c1; 
+c1 + 2.325 (as we are adding basic data type double to complex no.) 
+ 
+To do this, we have to modify the Complex class. 
+ 
+Modifying the complex class: 
+ 
+class Complex{ 
+... 
+Complex operator+(const Complex & rhs); 
+Complex operator+(const double& rhs); 
+}; 
+ 
+Complex operator + (const double& rhs){ 
+ Complex t; 
+ t.real = real + rhs; 
+ t.img = img; 
+ return t; 
+} 
+ 
+Now we can write both forms of statements, 
+Complex c2, c3; 
+Complex c1 = c2 + c3; 
+Complex c4 = c2 + 235.01; 
+But problem arises if we do the following: 
+ 
+Complex c5 = 450.120 + c1; 
+The + operator is called with reference to 450.120 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 150
+No predefined overloaded + operator is there that takes Complex as an argument 
+ 
+Now if we write the following two functions to the class, we can add a Complex to a 
+real or vice versa : 
+ 
+Class Complex{ 
+… 
+friend Complex operator + (const Complex & lhs, const double & rhs); 
+friend Complex operator + (const double & lhs, const Complex & rhs); 
+}; 
+ 
+We have made them as friend so that we can write them as non member functions 
+and they are not called with respect to complex no. class object instead we pass both 
+arguments (complex no. object and double value) to this function compiler invoke 
+them according to arguments passed. Their implementation is similar, 
+ 
+Complex operator +(const Complex & lhs, const double& rhs){ 
+ 
+ Complex t; 
+ t.real = lhs.real + rhs; 
+ t.img = lhs.img; 
+ return t; 
+} 
+ 
+Complex operator + (const double & lhs, const Complex & rhs){ 
+ 
+ Complex t; 
+ t.real = lhs + rhs.real; 
+ t.img = rhs.img; 
+ return t; 
+} 
+ 
+Binary operators 
+ 
+So adding three overloaded versions for + operator as shown below allow us to write 
+code to, 
+Add two complex objects 
+Add complex object and a double value. 
+ 
+Class Complex{ 
+… 
+Complex operator + (const Complex &); 
+friend Complex operator + (const  Complex &, const double &); 
+friend Complex operator + (const  double &, const Complex &); 
+}; 
+ 
+Non members which are not friend call also achieve this functionality but in that case 
+we need extra four functions two getters and two setters each for real and imag part. 
+Compiler searches overloaded operator code in member function first and then in 
+non member functions. 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       151
+Binary operators 
+ 
+Other binary operators are overloaded in similar to the + operator as demonstrated 
+in the above examples 
+Example: 
+ 
+Complex operator * (const Complex & c1, const Complex & c2); 
+Complex operator / (const Complex & c1, const Complex & c2); 
+Complex operator - (const Complex & c1, const Complex & c2); 
+ 
+17.1.   Overloading Assignment operator 
+ 
+As we know compiler can generate the following three functions for a class if 
+required on its own, 
+ 
+• Default Constructor (in case we have not written any other constructor for a 
+class) 
+• Copy Constructor 
+• Assignment Operator 
+ 
+However as we discussed previously if our class has any data member using 
+dynamic memory then we had to write our own code for default constructor, copy 
+constructor and similarly assignment operator as compiler generated version of these 
+functions performs shallow copy that creates dangling pointer, and memory leakage 
+issues in case of dynamic memory allocation. 
+We have already seen code of default constructor and copy constructor and the code 
+for overloaded assignment operator is similar, 
+ 
+Consider the string class: 
+ 
+class String{ 
+ int size; 
+ char * bufferPtr; 
+public: 
+ String(); // default constructor  
+ String(char *); // overloaded constructor 
+ String(const String &); // copy constructor 
+ … 
+}; 
+String::String(){ 
+ 
+  bufferPtr = NULL; 
+            size = 0;  
+} 
+ 
+String::String(char * ptr){ 
+ if(ptr != NULL){ 
+  size = strlen(ptr); 
+  bufferPtr = new char[size+1]; 
+  strcpy(bufferPtr, ptr); 
+ } 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 152
+ else{ 
+  bufferPtr = NULL;  
+size = 0;  
+} 
+} 
+ 
+String::String(const String & rhs){ 
+ size = rhs.size; 
+ 
+ if(rhs.size != 0){ 
+  bufferPtr = new char[size+1]; 
+  strcpy(bufferPtr, ptr); 
+ } 
+ else 
+       bufferPtr = NULL;  
+   
+} 
+ 
+int main(){ 
+ String str1(“Hello"); 
+ String str2(“World”); 
+ str1 = str2;78 
+ return 0; 
+} 
+ 
+ 
+Assignment operator (Shallow Copy) 
+ 
+Result of str1 = str2 (memory leak) 
+ 
+ 
+Second issue is dangling pointer issue as was in the case of copy constructor. 
+ 
+Modified Assignment Operator Code: 
+ 
+So we add overloaded assignment operator to perform deep copy as given below, 
+ 
+                                                 
+7 Here by term member wise copy we mean copying values of members of class one by one blindly 
+also called bitwise copy. 
+8 In ANSI c++ standard term member wise copy has also been used to indicate logical copy (the deep 
+copy) 
+str1 
+Hello 
+str2 
+World 
+Member wise copy 
+assignment 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       153
+class String{ 
+ … 
+public: 
+ … 
+ void operator =(const String &); 
+}; 
+ 
+void String::operator = (const String & rhs){ 
+ size = rhs.size; 
+ if(rhs.size != 0){ 
+    delete [] bufferPtr; // resolving inaccessible memory issue 
+    bufferPtr = new char[rhs.size+1]; // creating new dynamic memory 
+     strcpy(bufferPtr,rhs.bufferPtr); // deep copy 
+ } 
+ else 
+  bufferPtr = NULL; 
+   
+} 
+ 
+int main(){ 
+ String str1(“ABC"); 
+ String str2(“DE”), str3(“FG”); 
+ str1 = str2;     // Valid… 
+ str1 = str2 = str3;  // Error… 
+ return 0; 
+} 
+ 
+ 
+The problem in statement  
+str1 = str2 = str3 is, 
+ 
+str1=str2=str3 is resolved as: 
+str1.operator=(str2.operator=(str3)) 
+Assignment operator is beiing called two times one for part str2 = str3 and then for 
+str1 = (str2 = str3) as assignment operator is right associate so first str2=str3 will be 
+executed, and str2 will become equal to str3, then first overloaded assignment 
+operator execution result will be assigned to s1, 
+str1.operator=(str2.operator=(str3)) 
+ 
+Problem is when compiler will try to invoke second assignment operator to assign 
+value to str1 error will be returned becuase of void return type of oveloaded 
+assignment operator the reasn is explained below, 
+As we have studied before values are passed as parameters in operator overloadnig, 
+str2 = str3 means str2.operator = (str3)  
+// str3 is being called as parameter 
+and  
+str1 = str2 = str3 means str3.operator(str2.operator = (str3))  
+// str2.operator = (str3) is being passed as parameter 
+ 
+This issue can be resolved by introducing minor change in our code of copy 
+assignment operator to make it return String object instead of void as shown below, 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 154
+ 
+class String{ 
+… 
+public: 
+ … 
+ String & operator = (const String &); 
+}; 
+ 
+String & String :: operator = (const String & rhs){ 
+ size = rhs.size; 
+ delete [] bufferPtr; 
+ if(rhs.size != 0){ 
+    bufferPtr = new char[rhs.size+1]; 
+     strcpy(bufferPtr,rhs.bufferPtr); 
+ } 
+ else bufferPtr = NULL; 
+ return *this; 
+} 
+ 
+Now we are returning the value by reference of the object with respect to which this 
+overloaded assignment operator will be called. It will be str2 in the case of str2 = str3, 
+now when part str1 = (str2 = str3) will be executed, str2 will be passed as argument, 
+that will be assigned to str1. 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       155

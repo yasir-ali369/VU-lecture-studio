@@ -1,0 +1,318 @@
+Lecture No.12  
+ 
+Review: 
+Static Data Member 
+Definition 
+“A variable that is part of a class, yet is not part of an object of that class, is called 
+static data member” 
+ 
+Static Data members are shared by all instances of the class and they do not belong to 
+any particular instance of a class. 
+ 
+Class vs. Instance Variable 
+ 
+Memory for static variables in allocated in class space whereas for instance variables 
+it is separate for each object as shown below, if we have class Student as given below, 
+ 
+class Student{ 
+private: 
+static int noOfStudents; 
+public: 
+  … 
+}; 
+ 
+When we will create objects of Student as s1, s2, s3 then memory will be allocated as 
+given below,  
+ 
+ 
+ 
+Static Data Member (Syntax) 
+Keyword static is used to make a data member static, 
+ 
+class ClassName{ 
+… 
+static DataType VariableName; 
+}; 
+ 
+ 
+Class Space 
+s1(rollNo,…) 
+s2(rollNo,…) Class Variable Instance Variable 
+s3(rollNo,…)
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       113
+Defining Static Data Member (allocating memory for them) 
+ 
+Static data member is declared inside the class 
+But they are defined outside the class, 
+ 
+class ClassName{ 
+… 
+static DataType VariableName; 
+}; 
+ 
+DataType ClassName::VariableName; 
+ 
+Initializing Static Data Member(assigning them some initial value) 
+ 
+Static data members should be initialized once at file scope 
+They are initialized at the time of definition, 
+ 
+Example 
+ 
+class Student{ 
+private: 
+static int noOfStudents; 
+public: 
+  … 
+}; 
+int Student::noOfStudents = 0; 
+/*private static member cannot be accessed outside the class except for 
+initialization*/ 
+ 
+Initializing Static Data Member 
+ 
+If static data members are not explicitly initialized at the time of definition then they 
+are initialized to 0 
+ 
+Example 
+int Student::noOfStudents; 
+ 
+is equivalent to 
+ 
+int Student::noOfStudents=0; 
+ 
+12.1. Accessing Static Data Member 
+ 
+To access a static data member there are two ways 
+• Access like a normal data member (using dot operator ‘.’) 
+• Access using a scope resolution operator ‘::’  
+ 
+Example 
+ 
+class Student{ 
+public: 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 114
+static int noOfStudents; 
+}; 
+ 
+int Student::noOfStudents; 
+ 
+int main() 
+{ 
+Student aStudent; 
+aStudent.noOfStudents = 1; 
+Student::noOfStudents = 1; 
+return 0; 
+} 
+ 
+12.2. Life of Static Data Member 
+• They are created even when there is no object of a class 
+• They remain in memory even when all Objects of a class are destroyed 
+ 
+Example 
+class Student{ 
+public: 
+static int noOfStudents; 
+}; 
+int Student::noOfStudents; 
+int main(){ 
+Student::noOfStudents = 1; 
+} 
+ 
+ 
+ 
+Example 
+class Student{ 
+public: 
+static int noOfStudents; 
+}; 
+int Student::noOfStudents; 
+int main(){ 
+{ 
+ Student aStudent; 
+ aStudent.noOfStudents = 1; 
+} 
+Student::noOfStudents = 1; 
+return 0; 
+} 
+ 
+Uses 
+They can be used to store information that is required by all objects, like global 
+variables 
+Example 
+ 
+Modify the class Student such that one can know the number of student created in a 
+system 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       115
+class Student{ 
+… 
+public:  
+ static int noOfStudents; 
+ Student(); 
+ ~Student(); 
+… 
+}; 
+int Student::noOfStudents = 0; 
+Student::Student(){ 
+  noOfStudents++; 
+} 
+Student::~Student(){ 
+  noOfStudents--; 
+} 
+ 
+int Student::noOfStudents = 0; 
+int main(){ 
+ cout <<Student::noOfStudents <<endl; 
+ Student studentA; 
+ cout <<Student::noOfStudents <<endl; 
+ Student studentB; 
+ cout <<Student::noOfStudents <<endl; 
+             return 0; 
+} 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Problem 
+noOfStudents is accessible outside the class 
+Bad design as the local data member is kept public 
+ 
+The solution is that we write static member function to access static members, 
+ 
+12.3. Static Member Function 
+Definition: 
+“The function that needs access to the members of a class, yet does not need to be 
+invoked by a particular object, is called static member function” 
+ 
+• They are used to access static data members 
+• Access mechanism for static member functions is same as that of static data 
+members 
+• They cannot access any non-static members 
+ 
+Output: 
+0 
+1 
+2 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 116
+Example 
+class Student{ 
+ static int noOfStudents; 
+ int rollNo; 
+public: 
+ static int getTotalStudent(){ 
+  return noOfStudents; 
+ } 
+}; 
+int main(){ 
+ int i = Student::getTotalStudents(); 
+             return 0; 
+} 
+ 
+ 
+Accessing non static data members 
+int Student::getTotalStudents(){ 
+ return rollNo; 
+} 
+int main(){ 
+ int i = Student::getTotalStudents(); 
+ /*Error: There is no instance of Student, rollNo cannot be accessed*/ 
+             return 0; 
+} 
+ 
+ 
+12.4. this Pointer and static member functions 
+ 
+• this pointer is passed implicitly to member functions 
+• this pointer is not passed to static member functions 
+• Reason is static member functions cannot access non static data members 
+ 
+12.5. Global Variable vs. Static Members 
+• Alternative to static member is to use global variable 
+• Global variables are accessible to all entities of the program 
+• User of Global variables is against the principle of information hiding. 
+12.6. Array of Objects 
+• Array of objects can only be created if an object can be created without 
+supplying an explicit initializer 
+• There must always be a default constructor if we want to create array of 
+objects 
+ 
+Example 
+class Test{ 
+public: 
+}; 
+int main(){ 
+ Test array[2]; // OK 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       117
+              return 0; 
+} 
+ 
+ 
+class Test{ 
+public: 
+ Test(); 
+}; 
+int main(){ 
+ Test array[2]; // OK 
+              return 0; 
+} 
+ 
+class Test{ 
+public: 
+ Test(int i); 
+}; 
+int main(){ 
+ Test array[2]; // Error 
+             return 0; 
+} 
+ 
+class Test{ 
+public: 
+ Test(int i); 
+}; 
+int main(){ 
+ Test array[2] = {Test(0),Test(0)}; 
+             return 0; 
+} 
+ 
+class Test{ 
+public: 
+ Test(int i); 
+}; 
+int main(){ 
+ Test a(1),b(2); 
+ Test array[2] = {a,b}; 
+              return 0; 
+} 
+ 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 118

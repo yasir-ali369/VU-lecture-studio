@@ -1,0 +1,350 @@
+Lecture No.40  
+ 
+Recap 
+In previous lecture we studied that we can apply Generic Algorithms on any 
+container that supports three operations (++, *, !=) 
+Then we applied Generic Algorithms find on our Vector class by giving 
+implementation of these three operations in Vector class  
+At the end we saw that this approach has some drawbacks as given below, 
+• No support for multiple traversals 
+• Supports only a single traversal strategy 
+• Inconsistent behavior 
+ 
+We saw that we have to made distinct three Vector objects for a simple find method 
+this approach may not be efficient when we have a lot of elements in Vector object. 
+Now, we see how we can use pointers to modify this approach, we will use three 
+cursors (pointers) to vector class to avoid creating three Vector objects, in this 
+approach we will use pointers to store vector elements addresses (basic concept is 
+similar to link lists). 
+ 
+40.1. Cursors 
+ 
+A better way is to use cursors. 
+A cursor is a pointer that is declared outside the container / aggregate object 
+Aggregate object provides methods that help a cursor to traverse the elements 
+• T* first() 
+• T* beyond() 
+• T* next( T* ) 
+In this approach, we will add three methods given above in our Vector class that will 
+return pointer to elements of Vector elements instead of whole vector object. 
+Now, our vector class is as follows, 
+ 
+Vector 
+template< class T > 
+class Vector { 
+private: 
+ T* ptr; 
+ int size; 
+public: 
+ Vector( int = 10 ); 
+ Vector( const Vector< T >& ); 
+ ~Vector(); 
+ int getSize() const; 
+ const Vector< T >& operator =( const Vector< T >& ); 
+ T& operator []( int ); 
+ T* first(); 
+ T* beyond(); 
+ T* next( T* ); 
+}; 
+template< class T > 
+T* Vector< T >::first() { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 310
+ return ptr; 
+} 
+ 
+template< class T > 
+T* Vector< T >::beyond() { 
+ return ( ptr + size ); 
+} 
+ 
+template< class T > 
+T* Vector< T >::next( T* current ) 
+{ 
+ if ( current < (ptr + size) ) 
+  return ( current + 1 ); 
+ // else 
+ return current; 
+} 
+ 
+int main() { 
+ Vector< int > iv( 3 ); 
+ iv[0] = 10; 
+ iv[1] = 20; 
+ iv[2] = 30; 
+ int* first = iv.first(); 
+ int* beyond = iv.beyond(); 
+ int* found = find(first,beyond,20); 
+ return 0; 
+} 
+ 
+ 
+ 
+Note our generic find method remained as it as shown below, simply we used 
+cursors (pointers) in our main method to make our code so efficient. 
+ 
+ 
+template< typename P, typename T > 
+P find( P start, P beyond, const T& x ) { 
+ while ( start != beyond && *start != x ) 
+  ++start; 
+ return start; 
+} 
+ 
+ 
+Cursors-Usage 
+ 
+This technique works fine for a contiguous sequence like c++ arrays where elements 
+are placed at consecutive memory locations or Vector whice we have implemented in 
+terms of arrays with extra functionality to overcome shortcomings of c++ arrays, 
+however cursors does now work with containers that use complicated data 
+structures and are non contiguous because in this case we can not simply use ++ 
+operation that we used on our find method, in that case we have to rely on the that 
+container own traversal operations that  results in inefficient approach of last lecture, 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       311
+ 
+Example – Works Fine 
+ 
+This cursor works fine when we have  
+ 
+Example – Problem 
+ 
+ 
+ 
+Example – Problem 
+In case of non contiguous container we have issues because when we apply find 
+method on non contiguous containers our find method increment operation fails as 
+elements are not placed at next locations in order, in code below we are calling find 
+method for non contiguous container Set that we are going to study in next lectures 
+in this case our find method will give error as indicated, 
+ 
+int main() { 
+ Set< int > is( 3 ); 
+ is.add( 10 ); 
+ is.add( 20 ); 
+ is.add( 30 ); 
+ ET* first = iv.first(); 
+ ET* beyond = iv.beyond(); 
+ ET* found = find(first, beyond, 20); 
+ return 0; 
+} 
+ 
+ 
+template< typename P, typename T > 
+P find( P start, P beyond, const T& x ) { 
+ while ( start != beyond && *start != x ) 
+  ++start; // Error 
+a b c d g f e … 
+Cursor 
+a  b dc … 
+Cursor 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 312
+ return start; 
+} 
+ 
+ 
+In this case we need to use that container own increment operation like shown 
+below, then our find algorithm will work fine, 
+ 
+template< typename CT, typename ET > 
+P find( CT& cont, const ET& x ) { 
+ ET* start = cont.first(); 
+ ET* beyond = cont.beyond(); 
+ while ( start != beyond && *start != x ) 
+  start = cont.next( start ); 
+ return start; 
+} 
+ 
+ 
+int main() { 
+ Set< int > is( 3 ); 
+ is.add( 10 ); 
+ is.add( 20 ); 
+ is.add( 30 ); 
+ int* found = find( is, 20 ); 
+ return 0; 
+} 
+ 
+ 
+ 
+Cursors – Conclusion 
+The main benefit is that we are using external pointer so we can do now any kind of 
+traversal in any way i.e. as many traversals as we need only we will need one pointer 
+for each traversal, however we can not use cursors in place of pointers for all 
+containers. 
+ 
+40.2. Iterators 
+We studied cursors previously, cursors were external pointer that we accessing 
+internal data of any container like vector, it is against the principle of data hiding as 
+we can access any container data using cursors so it is not good programming 
+practice to given access in container for the use of cursors (first, next, beyond 
+methods) we have alternate to cursors in the form of Iterators which are that traverse 
+a container without exposing its internal representation. Mean they are not external 
+pointers but internal data member of container. Iterators are for containers exactly 
+like pointers are for ordinary data structures (you can see this line as we have made a 
+mechanism to declare pointers to our containers like we declare pointers to ordinary 
+data types, in case of cursors we were using ordinary data type pointer but in case of 
+Iterators we will use container pointers without exposing their internal details) 
+ 
+Generic Iterators 
+General Iterator class can point to any container because it is implemented using 
+templates, basically it provides us the functionality to create any container object 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       313
+using templates and operator overloading this has been explained in code below, 
+now we will not directly use methods first , beyond and next  of container but we 
+will use them through Iterator class i.e we will create Iterator class objects and will 
+iterate container through these methods, however these objects will not be able to 
+directly access internal elements of container. A generic Iterator works with any kind 
+of container. We need the same set of operations in container class to use Iterators, 
+• T* first() 
+• T* beyond() 
+• T* next( T* ) 
+ 
+Example – Generic Iterator 
+ 
+ 
+ 
+Generic Iterator 
+ 
+template< class CT, class ET >  
+// Template Iterator class taking two Vector type parameters one for CT 
+(pointer to  
+// container type) and ET (pointer to individual element of the container) 
+ 
+class Iterator { 
+ CT* container; 
+ ET* index; 
+public: 
+ Iterator( CT* c, bool pointAtFirst = true ); 
+ Iterator( Iterator< CT, ET >& it ); 
+ Iterator& operator ++(); 
+ ET& operator *(); 
+ bool operator !=( Iterator< CT, ET >& it ); 
+}; 
+ 
+template< class CT, class ET > 
+Iterator< CT, ET >::Iterator( CT* c, bool pointAtFirst ) {  // constructor  
+ container = c; 
+ if ( pointAtFirst ) 
+  index = container->first(); 
+ else 
+  index = container->beyond(); 
+Container Iterator 
+first() 
+beyond() 
+next() 
+… 
+operator * 
+operator ++ 
+operator != 
+… 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 314
+} 
+ 
+template< class CT, class ET > 
+Iterator< CT, ET >::Iterator(  Iterator< CT, ET >& it ) {  // standard copy 
+constructor 
+ container = it.container; 
+ index = it.index; 
+} 
+ 
+template< class CT, class ET > 
+Iterator<CT,ET>& Iterator<CT,ET>:: operator ++() {  // increment operator 
+ index = container->next( index ); 
+ return *this; 
+} 
+ 
+template< class CT, class ET > 
+ET& Iterator< CT, ET >::operator *()  // deference operator 
+{ 
+ return *index; 
+} 
+ 
+template< class CT, class ET > 
+bool Iterator< CT, ET >::operator !=( Iterator< CT, ET >& it ) {  
+// inequality operator result will be false if containers are pointing  
+// to same memory location or at same index otherwise true 
+ if ( container != it.container || index != it.index ) 
+  return true; 
+// else 
+ return false; 
+} 
+ 
+ 
+int main() { 
+ Vector< int > iv( 2 ); 
+ Iterator < Vector<int>, int > it( &iv ) ,  beyond( &iv, false ); 
+    // creating two Iterator objects of type <Vector <int >, int >  
+    // i.e Iterator will have Vector class object for integers and element type 
+will be  
+    // integers so index will be integer pointer 
+    // first object it is taking Vector class object iv as reference and making 
+iterate  
+    //index to point to its first element as bool pointAtFirst is true by default 
+    // second object beyond is also taking same Vector object as reference  
+    // so that it may also point to it by as poinAtFrist is false now so index will 
+point  
+    // to one position beyond the last element in iv 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       315
+  
+     iv[0] = 10; 
+ iv[1] = 20; 
+  
+    Iterator< Vector<int>, int > found = find( it, beyond, 20 ); 
+     
+     // creating Iterator object found of type <Vector <int >, int > and saving in 
+it  
+     // result of found note that now we have saved index of our vector  
+     // class element if element is found, without creating extra element of 
+Vector class. 
+ 
+ return 0; 
+} 
+ 
+ 
+Note that in above code we are NOT creating multiple objects of Vector class instead 
+we are creating objects of Iterator class against one Vector class object 
+ 
+template< typename P, typename T > 
+P find( P start, P beyond, const T& x ) { 
+ while ( start != beyond && *start != x ) 
+  ++start; 
+ return start; 
+} 
+ 
+ 
+ 
+Iterators – Advantages 
+a. With Iterators more than one traversal can be pending on a single 
+container 
+b. Iterators allow to change the traversal strategy without changing the 
+aggregate object 
+c. They contribute towards data abstraction by emulating pointers 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 316

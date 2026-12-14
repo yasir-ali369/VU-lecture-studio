@@ -1,0 +1,347 @@
+Lecture No.45  
+ 
+45.1. Resource Management 
+ 
+• Function acquiring a resource must properly release it 
+• Throwing an exception can cause resource wastage 
+ 
+Example 
+ 
+int function1(){ 
+  FILE *fileptr = fopen(“filename.txt”,“w”); 
+  ... 
+  throw exception(); 
+  ... 
+  fclose(fileptr); 
+  return 0; 
+} 
+ 
+ 
+In case of exception the call to fclose will be ignored and file will remain opened. 
+ 
+We can remove this issue in following ways,  
+ 
+First Attempt 
+ 
+int function1(){ 
+  try{ 
+   FILE *fileptr = fopen(“filename.txt”,“w”); 
+   fwrite(“Hello  World”,1,11,fileptr); 
+   ... 
+   throw exception(); 
+   fclose(fileptr); 
+  } catch(...) { 
+   fclose(fileptr);   // adding fclose in catch handler as well 
+   throw; 
+  } 
+  return 0; 
+} 
+ 
+ 
+But it is,code duplication. 
+ 
+Second Attempt: 
+Adding a separate class file  handling what will have constructor to open file and 
+destructor to close it, as you know objects and local variables in try block are 
+destroyed automatically when try block complete its execution or in case exception is 
+thrown, so this file object will automatically be destroyed, 
+ 
+ 
+class FilePtr{ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 350
+  FILE * f; 
+public: 
+  FilePtr(const char *name, const char * mode) {  
+                                             f = fopen(name, mode); 
+                                       } 
+  ~FilePtr() {   
+                                             fclose(f); 
+                             } 
+  operator FILE * () {  
+                                              return f;  
+                                        } 
+}; 
+ 
+int function1(){ 
+  FilePtr file(“filename.txt”,“w”); 
+  fwrite(“Hello  World”,1,11,file); 
+  throw exception(); 
+  ... 
+  return 0; 
+} 
+ 
+ 
+• The destructor of the FilePtr class will close the file 
+• Programmer does not have to close the file explicitly in case of error as well 
+as in normal case 
+ 
+Exception in Constructors 
+ 
+Exception thrown in constructor cause the destructor to be called for any object built 
+as part of object being constructed before exception is thrown 
+Destructor for partially constructed object is not called 
+ 
+Example 
+ 
+class Student{ 
+  String FirstName; 
+  String SecondName; 
+  String EmailAddress; 
+  … 
+}; 
+ 
+If the constructor of the SecondName throws an exception then the destructor for the 
+First Name will be called. 
+ 
+So, generally we can say that in constructor if an exception is thrown than all objects 
+created so far are destroyed, if EmailAddress String object had thrown exception 
+then SecondName and FirstName objects will be destroyed using their destructor. 
+However destructor of Student class itself will not be called in any case as its object 
+was not completely constructed. 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       351
+Exception in Initialization List 
+ 
+Exception due to constructor of any contained object or the constructor of a parent 
+class can be caught in the member initialization list  
+ 
+Example 
+ 
+Student::Student (String aName) : name(aName) 
+/*The constructor of String can throw a exception*/ 
+{ 
+  ... 
+} 
+ 
+Exception in Initialization List 
+ 
+The programmer may want to catch the exception and perform some action to rectify 
+the problem 
+ 
+Example 
+ 
+Student::Student (String aName)  
+ try : name(aName) { 
+  ... 
+ } 
+ catch(…) { 
+ } 
+ 
+Exceptions in Destructors 
+ 
+Exception should not leave the destructor, because when a destructor is running it 
+means that we have a stack unwinding going on that has run this destructor to delete 
+this object if this exception will be allowed to run it will run another stack unwinding 
+mechanism and this will be called leaving the exception from destructor and is not 
+allowed. C++ allows running only one stack unwinding process at a time. 
+If a destructor is called due to stack unwinding, and an exception leaves the 
+destructor then the function std::terminate() is called, which by default calls the 
+std::abort() 
+ 
+Example 
+ 
+class Exception; 
+class Complex{ 
+  … 
+public: 
+  ~Complex(){ 
+   throw Exception(); 
+  } 
+}; 
+int main(){ 
+  try{ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 352
+   Complex obj; 
+   throw Exception(); 
+   … 
+  } 
+  catch(…){ 
+  } 
+  return 0; 
+} 
+ 
+// The program will terminate abnormally 
+ 
+ 
+So add catch exception in destructor itself as shown below, in this case single stack 
+unwinding process may handle the situation. 
+ 
+Example 
+ 
+Complex::~Complex() 
+{ 
+  try{ 
+   throw Exception(); 
+  } 
+  catch(…){ 
+  } 
+} 
+ 
+ 
+Exception Specification 
+ 
+• Program can specify the list of exceptions a function is allowed to throw 
+• This list is also called throw list 
+• If we write empty list then the function wont be able to throw any exception 
+Syntax 
+ 
+void Function1() {…} 
+void Function2() throw () {…} 
+void Function3( )   throw (Exception1, …){} 
+ 
+Here, 
+ 
+• Function1 can throw any exception 
+• Function2 cannot throw any Exception 
+• Function3 can throw any exception of type Exception1 or any class derived 
+from it 
+ 
+Exception Specification 
+ 
+• If a function throws exception other then specified in the throw list then the 
+function unexpected is called 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       353
+• The function unexpected calls the function terminate and terminates the 
+program 
+• If programmer wants to handle such cases also then he must provide a 
+handler function and tell the compiler to call handler using set_unexpected 
+ 
+ 
+Course Review 
+ 
+We have studied the following topics in this course, 
+ 
+Object Orientation 
+• What is an object 
+• Object-Oriented Model 
+o Information Hiding 
+o Encapsulation 
+o Abstraction 
+• Classes 
+ 
+Object Orientation 
+ 
+• Inheritance 
+o Generalization 
+o Sub-Typing 
+o Specialization 
+• “IS-A” relationship 
+• Abstract classes 
+• Concrete classes 
+ 
+Object Orientation 
+ 
+• Multiple inheritance 
+• Types of association 
+o Simple association 
+o Composition 
+o Aggregation 
+• Polymorphism 
+ 
+Classes – C++ Constructs 
+ 
+• Classes 
+o Data members 
+o Member functions 
+• Access specifier 
+• Constructors 
+• Copy Constructors 
+• Destructors 
+ 
+Classes – C++ Constructs 
+ 
+• this pointer 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 354
+• Constant objects 
+• Static data member 
+• Static member function 
+• Dynamic allocation 
+ 
+Classes – C++ Constructs 
+ 
+• Friend classes 
+• Friend functions 
+• Operator overloading 
+o Binary operator 
+o Unary operator 
+o operator [] 
+o Type conversion 
+ 
+Inheritance – C++ Constructs 
+ 
+• Public inheritance 
+• Private inheritance 
+• Protected inheritance 
+• Overriding 
+• Class hierarchy 
+ 
+Polymorphism – C++ Constructs 
+ 
+• Static type vs. dynamic type 
+• Virtual function 
+• Virtual destructor 
+• V-tables 
+• Multiple inheritance 
+• Virtual inheritance 
+ 
+Templates – C++ Constructs 
+ 
+• Generic programming 
+• Classes template 
+• Function templates 
+• Generic algorithm 
+• Templates specialization  
+o Partial Specialization 
+o Complete specialization 
+ 
+Templates – C++ Constructs 
+ 
+• Inheritance and templates 
+• Friends and templates 
+• STL 
+o Containers 
+o Iterators 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       355
+o Algorithms 
+ 
+Writing Reliable Programs 
+ 
+• Error handling techniques 
+o Abnormal termination 
+o Graceful termination 
+o Return the illegal value 
+o Return error code from a function 
+o Exception handling 
+ 
+ 
+ 
+Note:  
+ 
+Please give your suggestions/comments about this document at the email address 
+cs304@vu.edu.pk, in the following format 
+ 
+Page No.# Issue/Error

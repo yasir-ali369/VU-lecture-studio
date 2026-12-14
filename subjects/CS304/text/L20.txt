@@ -1,0 +1,249 @@
+Lecture No.20  
+Modified String Class: 
+We have seen the following string class till now, 
+ 
+class String{ 
+private: 
+ char * bufferPtr;  
+      int size; 
+public: 
+ String(); 
+ String(char * ptr); 
+ void SetString(char * ptr); 
+ const char * GetString(); 
+ ... 
+}; 
+ 
+int main(){ 
+ String str1(“Test”); 
+ String str2; 
+ str2.SetString(“Ping”); 
+ return 0; 
+} 
+ 
+What if we want to change the string from “Ping” to “Pong”?? {ONLY 1 character to be 
+changed…} 
+Possible solution: 
+ 
+• Call: str2.SetString(“Pong”); 
+• This will delete the current buffer and allocate a new one 
+• Too much overhead if string is too big 
+ 
+Or, we can add a function which changes a character at nth location 
+class String{ 
+ ... 
+public: 
+ void SetChar(char c, int pos); 
+ ... 
+}; 
+ 
+ void SetChar(char c, int pos){ 
+ if(bufferPtr != NULL){ 
+  if(pos>0 && pos<=size) 
+   bufferPtr[pos] = c; 
+ } 
+} 
+ 
+Other Binary Operators 
+ 
+Now we can efficiently change a single character: 
+ 
+String str1(“Ping”); 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 164
+str1.SetChar(‘o’, 2); 
+// str1 is now changed to “Pong” 
+ 
+20.1. Subscript [] Operator 
+ 
+There is another elegant solution present for this problem. It is subscript operator 
+that is used on basic char [] data type as shown below, 
+  char array[5] = “Ping”; 
+                        array[1] = ‘o’; 
+ 
+We want to get same functionality for our own defined String class for this we 
+overload the subscript “[]” operator. 
+ 
+We want function like given below for subscript operator in our String class, 
+ 
+int main(){ 
+ String str2; 
+ str2.SetString(“Ping”); 
+ str[2] = ‘o’;  
+// acting as l-value (left value so that we can assign it some value) 
+ cout << str[2];  
+// acting as r-value (we are reading value using subscript operator) 
+ return 0; 
+} 
+ 
+20.2. Overloading Subscript [] Operator 
+ 
+Subscript operator must be overloaded as member function of the class with one 
+parameter of integer type,  
+ 
+class String{ 
+ ... 
+public: 
+ char & operator[](int); 
+ ... 
+}; 
+ 
+char & String::operator[]( int pos){ 
+ assert(pos>0 && pos<=size); 
+ return stringPtr[pos-1]; 
+} 
+int main() { 
+ String s1(“Ping”); 
+ cout <<str.GetString()<< endl; 
+ s1[2] = ‘o’; 
+ cout << str.GetString(); 
+ return 0; 
+} 
+ 
+Output: 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       165
+ Ping 
+ Pong 
+ 
+20.3. Overloading Function () operator 
+ 
+Must be a member function 
+Any number of parameters can be specified 
+Any return type can be specified 
+Operator() can perform any generic operation 
+ 
+Function Operator 
+class String{ 
+ ... 
+public: 
+ char & operator()(int); 
+ ... 
+}; 
+ 
+char & String::operator() 
+    (int pos){ 
+ assert(pos>0 && pos<=size); 
+ return bufferPtr[pos-1]; 
+} 
+int main(){ 
+String s1(“Ping”); 
+char g = s1(2);  // g = ‘i’ 
+s1(2) = ‘o’; 
+cout << g << “\n”; 
+cout << str.GetString(); 
+return 0; 
+} 
+Output: 
+ 
+ 
+i 
+Pong 
+ 
+ 
+20.4. Function Operator performing Sub String operation, 
+ 
+class String{ 
+ ... 
+public: 
+ String operator()(int, int); 
+ ... 
+}; 
+ 
+String String::operator()(int index,  int subLength){ 
+ assert(index>0 && index+subLength-1<=size); 
+ char * ptr = new char[subLength+1]; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 166
+ for (int i=0; i < subLength; ++i) 
+        ptr[i] = bufferPtr[i+index-1];  
+ ptr[subLength] = ‘\0’; 
+ String str(ptr); 
+ delete [] ptr; 
+ return str; 
+} 
+ 
+int main(){ 
+ String s(“Hello World”); 
+ // “<<“ is overloaded 
+ cout << s(1, 5); 
+ return 0; 
+} 
+ 
+Function Operator 
+Output: 
+ 
+ 
+ Hello 
+ 
+ 
+20.5. Unary Operators 
+ 
+Unary operators take one operand, they act on the object with reference to which 
+they have been called as shown below, 
+ & * + - ++ -- ! ~ 
+ 
+Examples: 
+ 
+• --x 
+• -(x++) 
+• !(*ptr ++) 
+ 
+Unary Operators 
+ 
+Unary operators are usually prefix, except for ++ and -- 
+++ and -- both act as prefix and postfix 
+ 
+Example: 
+h++; 
+g-- + ++h - --i; 
+ 
+General syntax for unary operators 
+   As Member Functions: 
+TYPE & operator OP ();  // no argument the object with respect to which it is called 
+is taken as one operand 
+   As Non-member Functions: 
+Friend TYPE & operator OP (TYPE & t);  
+// one argument object with respect to which it is called. 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       167
+Overloading unary ‘-’: 
+ 
+class Complex{ 
+... 
+Complex  operator - ( ); 
+// friend Complex operator -(Complex &); 
+}; 
+ 
+Complex Complex::operator -(){ 
+ Complex temp; 
+ temp.real = -real; 
+ temp.img = -img; 
+ return temp;  
+} 
+ 
+Complex c1(1.0 , 2.0), c2; 
+c2 = -c1; 
+// c2.real = -1.0 
+// c2.img = -2.0 
+ 
+Unary ‘+’ is overloaded in the same way. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 168

@@ -1,0 +1,374 @@
+Lecture No. 37 
+ 
+37.1. Resolution Order 
+Consider the following specializations of template Vector class,  
+ 
+template< typename T > 
+class Vector { … }; 
+ 
+template< typename T > 
+class Vector< T* > { … }; 
+ 
+template< > 
+class Vector< char* > { … }; 
+ 
+ 
+ 
+As these all are template implementations of class Vector, when compiler have to use 
+this template class having many specializations from partial to complete, compiler 
+searches all these specializations in a particular order called resolution order, so 
+resolution order it is the sequence in which compiler searches for required template 
+specialization and is given below, 
+ 
+a. First of all compiler looks for complete specialization  
+b. If it can not find any required complete specialization then it searches for 
+some partial specialization 
+c. In the end it searches for some general template 
+ 
+So in other words we can say that compiler searches template specializations from 
+more specific to more general. 
+ 
+Example – Resolution Order 
+The code below shows which particular instantiation of template Vector class will be 
+used, 
+int main() { 
+ Vector< char* > strVector; 
+  // Vector< char* > instantiated (complete specialization used) 
+ 
+ Vector< int* > iPtrVector; 
+  // Vector< T* > instantiated (partial specialization used) 
+ 
+  Vector< int > intVector; 
+  // Vector< T > instantiated (general specialization used) 
+ return 0; 
+} 
+ 
+ 
+Explanation of code: 
+ 
+In all three cases above, compiler will search for required template specialization in 
+the order given below, 
+  
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 290
+1. Complete specialization (Vector< char* >) 
+2. Partial specialization (Vector< T* >) 
+3. General specialization (Vector< T>) 
+ 
+• When compiler will find the following line,  
+ 
+Vector< char* > strVector; 
+ 
+It will find corresponding complete specialization and will stop there. 
+ 
+• When compiler will find the following line, 
+ 
+Vector< int* > iPtrVector; 
+ 
+It will start its searching from complete specializations available but there is only one 
+complete specialization for char * (Vector< char* >) and there is no complete 
+specialization for int *, so compiler will move to partial specialization and will try to 
+match some with int *, compiler will find one (Vector <T *>) that is working for all 
+pointer data types and therefore it will use that. 
+• When compiler will find the following line, 
+ 
+Vector< int > intVector; 
+ 
+It will start from complete specializations available but there is only one complete 
+specialization for char * (Vector< char* >) and there is no complete specialization for 
+int, so compiler will move to partial specialization and will try to match some with 
+int, compiler will find one partial speciation (Vector <T *>) that is working for all 
+pointer data types only hence not applicable here, then compiler will move to general 
+template class Vector <T> and will use it. 
+ 
+37.2. Function Template Overloading 
+ 
+We can specialize function templates also, this is called function template 
+overloading, 
+Consider the specializations of template function sort, 
+  
+template< typename T > 
+void sort( T );   // general template function 
+template< typename T > 
+void sort( Vector< T > & );  // specialization for template Vector class instantiated 
+for any data type 
+template< > 
+void sort< Vector<char*> >(Vector< char* > & );  // specialization for template 
+Vector instantiated for char * data type   
+void sort( char* ); // specialization for char * data type. 
+ 
+ 
+ 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       291
+37.3. Resolution Order 
+ 
+Compiler searches target of a function call in the following order in case of function 
+of templates, 
+ 
+• Ordinary Function 
+• Complete Specialization 
+• Partial Specialization 
+• Generic Template 
+ 
+This is the same order as was in case of class template with the addition of ordinary 
+functions (non template functions with the same name). 
+ 
+Example – Resolution Order 
+ 
+int main() { 
+ 
+ char* str = “Hello World!”; 
+ sort(str);  //  Ordinary function sort( char* ) 
+ 
+ Vector<char*> v1 = {“ab”, “cd”, … }; 
+ sort(v1);  //Complete specialization sort( Vector<char*> & ) 
+ 
+ 
+ Vector<int> v2 = { 5, 10, 15, 20 }; 
+ sort(v2); // partial specialization sort( Vector<T> &) 
+ 
+ int iArray[] = { 5, 2, 6 , 70 }; 
+ sort(iArray); // general template sort( T ) 
+ 
+ return 0; 
+} 
+ 
+ 
+37.4. Templates and Inheritance 
+ 
+We can use inheritance comfortably with templates or their specializations, but we 
+must follow one rule: 
+• If we have a template class then all classes derived from it should also be 
+class templates. 
+• Derived class must take at least as many template parameters as the base 
+class requires for an instantiation. 
+ 
+37.5. Derivations in case of a General Template class 
+ 
+• A class template may inherit from another class template. Consider the 
+following code segment in which we are defining a template class A and we 
+are deriving another class B from it which is also a template class. 
+ 
+ template< class T > 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 292
+ class A 
+ { … }; 
+ 
+ template< class T > 
+ class B : public A< T >  
+// same template parameter T in both classes declarations ensures that both classes 
+will be instantiated for same types 
+ { … }; 
+ 
+int main() { 
+ A< int > obj1; 
+ B< int > obj2; 
+ return 0; 
+} 
+ 
+ 
+• A partial specialization may inherit from a class template 
+ template< class T > 
+ class B< T* > : public A< T >// same template parameter T is used here also 
+to //ensure that both classes will be instantiated for same data types 
+ { … }; 
+ 
+int main() { 
+ A< int > obj1; 
+ B< int* > obj2; 
+ return 0; 
+} 
+ 
+ 
+• Complete specialization or ordinary class cannot inherit from a class template 
+because as you can see complete specialization is in fact instance of the class 
+for one data type and in this way it is similar to ordinary class as ordinary 
+class also can be instantiated for its members of a particular data type, 
+ 
+template< > 
+class B< char* > : public A< T > 
+ { … };  
+// Error: ‘T’ undefined, derived class is taking less parameters than base class 
+ 
+class B : public A< T > 
+ { … };  
+// Error: ‘T’ undefined, derived class is taking less parameters than base class 
+ 
+ 
+Derivations in case of a partially specialized class 
+ 
+• A class template may inherit from a partial specialization 
+ 
+template< class T > 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       293
+ class A 
+ { … }; 
+ 
+ template< class T > 
+ class A< T* > 
+ { … }; 
+template< class T > 
+class B : public A< T* > 
+{ … } ; 
+ 
+int main() { 
+ A< int* > obj1; 
+ B< int > obj2; 
+ return 0; 
+} 
+ 
+ 
+• A partial specialization may inherit from a partial specialization 
+ 
+template< class T > 
+ class B< T* > : public A< T* >  
+ { … }; 
+ 
+int main() { 
+ A< int* > obj1; 
+ B< int* > obj2; 
+ return 0; 
+} 
+  
+• Complete specialization or ordinary class cannot inherit from a partial 
+specialization 
+ 
+ template< > 
+ class B< int* > : public A< T* > 
+ { … }; // Error: Undefined ‘T’ 
+ 
+ class B : public A< T* >  
+ { … }; // Error: Undefined ‘T’ 
+ 
+ 
+ 
+Derivations in case of Completely Specialized class 
+ 
+template< class T > 
+class B : public A< float* > 
+{ … }; 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 294
+int main() { 
+ A< float* > obj1; 
+ B< int > obj2; 
+ return 0; 
+} 
+ 
+ 
+• A partial specialization may inherit from a complete specialization 
+ 
+template< class T > 
+ class B< T* > : public A< float* > 
+ { … }; 
+  
+int main() { 
+ A< float* > obj1; 
+ B< int* > obj2; 
+ return 0; 
+} 
+  
+• A complete specialization may inherit from a complete specialization 
+ 
+template< > 
+ class B< double* > : public A< float* > 
+ { … }; 
+ 
+int main() { 
+ A< float* > obj1; 
+ B< double* > obj2; 
+ return 0; 
+} 
+ 
+• An ordinary class may inherit from a complete specialization 
+ 
+class B : public A< float* > 
+ { … }; 
+ 
+int main() { 
+ A< float* > obj1; 
+ B obj2; 
+ return 0; 
+} 
+ 
+Derivations in case of Ordinary Class 
+ 
+• A class template may inherit from an ordinary class 
+ 
+class A 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       295
+ { … }; 
+ 
+ template< class T > 
+ class B : public A 
+ { … }; 
+int main() { 
+ A obj1; 
+ B< int > obj2; 
+ return 0; 
+} 
+ 
+• A partial specialization may inherit from an ordinary class 
+ 
+class A{ 
+    }; 
+  
+ template<class T>  
+ class B {}; 
+template <class T> 
+class B<T*>: public A{};  
+  
+   
+int main() { 
+    A  obj1; 
+  B <int *> obj2; 
+     return 0; 
+}     
+ 
+ 
+• A complete specialization may inherit from an ordinary class 
+ 
+ template <class T> 
+             class B{}; 
+             template< > 
+ class B< char* > : public A 
+ { … }; 
+ 
+int main() { 
+ A obj1; 
+ B< char* > obj2; 
+ return 0; 
+} 
+ 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 296

@@ -1,0 +1,394 @@
+Lecture No.28  
+28.1. Virtual Functions 
+ 
+ 
+Problem Statement: 
+ 
+Develop a function that can draw different types of geometric shapes from an array 
+ 
+Shape Hierarchy: 
+ 
+We have to implement following shape hierarchy for this, 
+ 
+ 
+ 
+ 
+Problem Description: 
+ 
+a. We want to implement this shape hierarchy in such a manner that our 
+function will take Shape pointers array (Shape * []) and this array size as 
+parameters and then it will draw the appropriate shape.  
+b. This Shape pointer array (Shape * []) may store pointers to all kinds of Shapes 
+(Line, Circle and Triangle classes) as these classes have IS-A relationship with 
+Shape class (We know base class pointer can store pointer of any of its 
+derived classes in case of public inheritance IS-A relationship). 
+c. The purpose of implementing this hierarchy in such a way is that we can 
+avoid  complex code of calling draw function for each class separately after 
+checking the class type, instead we can use a single function call in a loop to 
+draw all kinds of Shapes as shown below, 
+ 
+void drawShapes(Shapes *array[], int size){ 
+ 
+for (int i = 0 ; i < size ; i ++) 
+      array[i]->draw(); // this function call will work for all types of 
+                                           //Shapes (Line, Circle and Triangle) 
+ 
+} 
+ 
+Shape 
+Line Circle Triangle 
+draw
+calcArea 
+draw 
+calcArea 
+draw
+calcArea 
+draw 
+calcArea 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 226
+ 
+ 
+Implementation: 
+ 
+It can be done using concept of inheritance as there exists “IS-A” relationship 
+between general Shape class and derived Line, Circle and Triangle classes. 
+ 
+So in code below, we wrote a general Shape class and then we publicly derived Line, 
+Circle and Triangle classes from it, in main we create objects of those Shapes that we 
+needed like Line, Circle and Triangle and stored them in single shape array, then we 
+called drawShapes function by passing this array to draw appropriate shapes. 
+ 
+ 
+class Shape { 
+ … 
+protected:  
+ char _type; 
+public: 
+ Shape() { } 
+ void draw(){ cout << “Shape\n”; } 
+ int calcArea() { return 0; } 
+ char getType() { return _type; } 
+}; 
+class Line : public Shape { 
+ 
+public: 
+ Line(Point p1, Point p2) { 
+  
+ } 
+ void draw(){ cout << “Line\n”; } 
+}; 
+class Circle : public Shape { 
+public: 
+ Circle(Point center, double radius) { 
+ 
+ } 
+ void draw(){ cout << “Circle\n”; } 
+ int calcArea() { … } 
+}; 
+class Triangle : public Shape { 
+ 
+public: 
+ Triangle(Line l1, Line l2, double angle) 
+ {  
+} 
+ void draw(){ cout << “Triangle\n”; } 
+ int calcArea() { … } 
+ 
+}; 
+int main() { 
+ Shape* _shape[ 10 ]; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       227
+ Point p1(0, 0), p2(10, 10); 
+ shape[1] = new Line(p1, p2); 
+ shape[2] = new Circle(p1, 15); 
+ void drawShapes( shape, 10 ); 
+ return 0; 
+} 
+ 
+/*Function drawShapes()*/ 
+ 
+void drawShapes(Shape* _shape[],  int size) { 
+ for (int i = 0; i < size; i++) { 
+  _shape[i]->draw();  
+ } 
+} 
+ 
+ 
+After compiling this code we will see the following output, 
+ 
+Sample Output 
+Shape 
+Shape 
+Shape 
+Shape 
+… 
+ 
+ 
+ 
+As you have seen this code is not showing correct output,  it is showing text Shape 
+again and again instead of showing appropriate class name that was stored in Shape 
+array like Line, Circle or Triangle so there is some logical error in this code.  
+Where is problem? 
+Problem is that as we stored our derived classes (Line, Circle and Triangles) Objects 
+in Shape pointer array and then called draw method; every time draw method of 
+Shape class was called. 
+Why? 
+Due to the reason that static type of this array is Shape * so draw method is Shape 
+class will always be called whether pointer stored in it is Line, Circle or Triangle 
+pointer or Shape class pointer. 
+ 
+So we have to think about some modification,  
+ 
+Solution 1: 
+One solution is that we can modify our drawShapes function as follows, 
+ 
+void drawShapes( Shape* _shape[], int size) { 
+ for (int i = 0; i < size; i++) { 
+ 
+  // Determine object type with switch & accordingly call draw() 
+method 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 228
+ } 
+} 
+ 
+The required Switch Logic for this kind of functionality is given below, 
+ 
+switch ( _shape[i]->getType() ) 
+{ 
+ case ‘L’: 
+  static_cast<Line*>(_shape[i])->draw(); 
+  break; 
+ case ‘C’:     
+  static_cast<Circle*>(_shape[i])->draw(); 
+  break; 
+ … 
+} 
+ 
+Equivalent If Logic is given below, 
+ 
+if ( _shape[i]->getType() == ‘L’ ) 
+ static_cast<Line*>(_shape[i])->draw();  
+else if ( _shape[i]->getType() == ‘C’ )  
+      static_cast<Circle*>(_shape[i])->draw(); 
+… 
+ 
+Sample Output: 
+ 
+Line 
+Circle 
+Triangle 
+Circle 
+… 
+ 
+ 
+You can see that this code is very complex for both switch or if else conditions. 
+ 
+But there are many Problems with this approach these are given below: 
+ 
+Delocalized Code 
+Suppose we have to write another function that prints area of each shape from an 
+input array. We have to write same switch or if else logic in that function 
+implementation also to work it correctly. 
+void printArea( Shape* _shape[], int size) { 
+ for (int i = 0; i < size; i++) { 
+  // Print shape name. 
+  // Determine object type with 
+  // switch & accordingly call 
+  // calcArea() method. 
+ } 
+} 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       229
+Required Switch Logic 
+ 
+switch ( _shape[i]->getType() ) 
+{ 
+ case ‘L’: 
+  static_cast<Line*>(_shape[i])->calcArea(); break; 
+ case ‘C’: 
+              static_cast<Circle*>(_shape[i])->calcArea(); break; 
+ … 
+} 
+ 
+The above switch logic is same as was in function drawArray() with difference of 
+name of function being called. 
+ 
+So this approach will result in delocalized code (same code in different places) with 
+following consequences, 
+Writing same code again and again at different places may produce errors as 
+programmer may forget to write switch cases.  
+Suppose we have added one more Shape in our program then we will have to add 
+one more switch case or if else condition in all functions where we have used this 
+logic if programmer by mistake forgets to add it in any single function whole 
+program will show incorrect output. 
+So due to above mentioned reasons this sort of code is very hard to maintain. 
+ 
+Solution? 
+ 
+To avoid switch, we need a mechanism that can select the message target (class) 
+automatically! 
+ 
+Polymorphism Revisited: 
+ 
+In OO model, polymorphism means that different objects can behave in different 
+ways for the same message (stimulus) consequently, sender of a message does not 
+need to know the exact class of receiver.  
+In other words when we have inheritance relationship and we have written basic 
+structure of our program correctly we need not to worry about the no. of classes in 
+our program. For example in case of shapes hierarchy (Line, Circle, Triangle and so 
+on…) our program will keep working correctly if we add more shapes, draw method 
+of appropriate shape class should automatically be called, that is the benefit of Object 
+Oriented Programming, 
+ 
+void drawShapes(Shapes *array[], int size){ 
+ 
+for (int i = 0 ; i < size ; i ++) 
+      array[i]->draw(); // this function call will work for all types of 
+                                           //Shapes (Line, Circle and Triangle) 
+ 
+} 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 230
+But this kind of functionality was not being achieved in above approach in which we 
+had to write one separate case for each type of shape class. 
+ 
+To achieve this kind of functionality we have the concept of virtual functions we 
+make those functions virtual in base class which will be implemented by derived 
+classes according to their requirements.  
+ 
+28.2. Virtual Functions: 
+ 
+Virtual functions achieve exactly same kind of functionality that was achieved in 
+above code with complex code of switch statement. 
+• Target class of a virtual function call is determined at run-time automatically. 
+• In C++, we declare a function virtual by preceding the function header with 
+keyword “virtual” 
+Now we see how we can use virtual functions in case of our shape hierarchy, 
+28.3. Shape Hierarchy 
+ 
+ 
+ 
+We will make those functions virtual in shape that need to be overridden by derived 
+classes like Draw method, 
+ 
+class Shape { 
+  … 
+  virtual void draw(); 
+ }; 
+ 
+ 
+class Shape { 
+ … 
+ virtual void draw(); 
+ virtual int calcArea(); 
+}; 
+class Line : public Shape { 
+ … 
+ virtual void draw() { cout<<”Line…\n”;  
+                                } 
+}; 
+Shape 
+Line Circle Triangle
+draw
+calcArea 
+draw 
+calcArea 
+draw
+calcArea 
+draw
+calcArea 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       231
+class Circle : public Shape { 
+ … 
+ virtual void draw() { cout<<”Circle….\n”; 
+                                } 
+ virtual int calcArea(); 
+}; 
+class Triangle : public Shape { 
+ … 
+ virtual void draw(){ cout<<”Triangle…\n”; 
+                               } 
+ 
+ virtual int calcArea(); 
+}; 
+void drawShapes(Shape* _shape[], int size) { 
+  for (int i = 0; i < size; i++) { 
+   _shape[i]->draw(); 
+ } 
+} 
+ 
+ 
+Sample Output: 
+ 
+Line 
+Circle 
+Triangle 
+Circle 
+… 
+ 
+Similarly if we have another function that will calculate and print area of different 
+shapes it will also be written in same way, (Now we have no need to add switch or if 
+else code) 
+ 
+void printArea(Shape* _shape[], int size) { 
+  for (int i = 0; i < size; i++) { 
+   // Print shape name 
+   cout<< _shape[i]->calcArea(); 
+   cout << endl; 
+ } 
+} 
+ 
+ 
+ 
+28.4. Static vs Dynamic Binding 
+ 
+• Static binding means that target function for a call is selected at compile time 
+• Dynamic binding means that target function for a call is selected at run time 
+ 
+ 
+Line _line; 
+_line.draw(); // Always Line::draw will be called 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 232
+ 
+Shape* _shape = new Line(); 
+_shape->draw(); // Shape::draw called if draw() is not virtual because of static type 
+of Shape * 
+ 
+Shape* _shape = new Line(); 
+_shape->draw(); // Line::draw called as draw() is virtual in base Shape class  
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       233

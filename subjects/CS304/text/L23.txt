@@ -1,0 +1,395 @@
+Lecture No.23  
+ 
+Lecture Contents: 
+ 
+• Protected Access Specifier in Inheritance 
+• Implicit and explicit use of IS A relationship 
+ 
+Previous lecture discussion: 
+ 
+Definition of Some Terms:  
+ 
+Default constructor: Default constructor is such constructor which either has no 
+parameter or if it has some parameters these have default values. The benefit of 
+default constructor is that it can be used to create class object without passing any 
+argument. 
+ 
+Implicit Default constructor: 
+Compiler generates implicit default constructor for any class in case we have not 
+given any constructor for the class. 
+ 
+Explicit Default constructor: 
+If user has given constructor for any class without any arguments or with all 
+arguments with default parameters then it is also default constructor according to 
+definition but it is explicit default constructor. 
+ 
+Now if a base class has only non-default constructor (implicit or explicit), then when 
+we will create object of any class derived from this base class compiler will not be 
+able to call base class constructor as base class has no default constructor ( 
+constructor that can be called without giving any parameters) so compiler will 
+generate error. 
+We can avoid this error by calling base class non-default constructor in derived class 
+constructor initializer list. 
+ 
+23.1. Accessing base class member functions in derived class: 
+ 
+Public methods of base class can directly be accessed in its derived class (derived 
+class interface consists of its own member functions plus member functions of its 
+base class). 
+ 
+However there are some class members functions that are written just as helper 
+functions for other class member functions and they need not to be called directly 
+using class object for example,  
+ 
+1. Suppose some function in our class wants to get some input from user in the 
+form of integers only for this we can write another function that checks 
+whether the entered string by user consists of integers only. 
+ 
+2. Suppose our class has implement encryption of data, and it encodes and 
+decodes data using some functions these functions will also to helper 
+functions and should not be accessible to outside word. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 184
+ 
+3. Similarly take the example of our Date class we studied in lecture no.13 has a 
+function to check whether an year is leap year or not and according to result 
+it allows or disallows the days of February to be 29. This bool IsLeapYear(int 
+) will used by other members functions of Date class like void setDay( int ) 
+and void addDay( int ), this functions is also helper function.  
+ 
+These helper functions are made private as there is no need to access them using 
+class object directly as shown below, 
+ 
+class Date{ 
+ int day, month, year; 
+ static Date defaultDate; 
+public: 
+ void SetDay(int aDay); 
+ int GetDay() const; 
+ void AddDay(int x); 
+ … 
+  static void SetDefaultDate(int aDay,int aMonth, int aYear); 
+ ... 
+private: 
+ 
+ bool IsLeapYear(int ); 
+}; 
+ 
+int main(){ 
+ Date aDate; 
+ aDate.IsLeapYear( year );  
+ return 0; 
+} 
+Making such functions private works fine as long as we don’t derive any child class 
+from this class, but when we derive some class for specialization these functions will 
+not be accessible in the derived class as private members functions are accessible 
+only in those class to which they belong but these functions are needed in derived 
+classes as well example is given below, 
+ 
+Example: 
+Suppose we specialize our Date class by adding a child class SpecialDate to handle 
+only working days in the an year, we will need to use IsLeapYear function in this 
+child class as well but IsLeapYear function is private member function of base Date 
+class (in accordance with the principles of data hiding and encapsulation), so it will 
+not be accessible in child class as shown below, 
+ 
+class SpecialDate: public Date{ 
+ … 
+public: 
+ void AddSpecialYear(int i){ 
+  ... 
+  if(day == 29 && month == 2 
+  &&  !IsLeapyear(year+i)){         //ERROR! 
+   ... 
+Error:  
+bool IsLeapYear(int ) is private method of Date 
+class so it is not accessible here. 
+bool IsLeapYear(int ) is 
+private method of Date class 
+so it is not accessible in its 
+derived SpecialDate class. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       185
+  } 
+ } 
+}; 
+ 
+ 
+Solution:  
+ 
+Modify Access Specifier 
+One solution of this problem is that we make “IsLeapYear” function public from 
+private as shown below, 
+ 
+ 
+class Date{ 
+public: 
+ ... 
+ bool IsLeapYear(int ); 
+}; 
+void SpecialDate :: AddSpecialYear (int i) { 
+ ... 
+ if(day == 29 && month == 2 
+  &&  !IsLeapyear(year+i)){  
+  ... 
+ } 
+} 
+ 
+ 
+But the problem with making this function public is that now this functions will be 
+accessible to everyone using Date or SpecialDate class object but we don’t want this, 
+we want that our base or derived class can access this function only. the solution of 
+this problem is protected access specifier. 
+ 
+23.2. “protected” access specifier: 
+ 
+c++ provides us with protected access specifier for these sorts of situations; protected 
+access specifier ensures that function in base class is accessible in derived class of this 
+base class and NOT outside of this class. So we can say that scope of protected access 
+specifier is somewhere in between private and public access specifiers it is similar to 
+private in the sense that it doesn’t allow the external world to access protected 
+member and it is similar to public access specifier in the sense that it ensures that 
+protected member is accessible in derived classes of the protected member class. 
+ 
+Protected members of a class can not be accessed outside the class but only in the 
+derived class of that class. Protected members of base class become protected 
+member of derived class.10 
+ 
+class Date{ 
+ … 
+                                                 
+10 This is the case in public and protected inheritance whereas in private inheritance protected members 
+become private members of derived class public, protected and private inheritance has been discussed 
+in detail in lecture no.26. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 186
+protected:  
+  bool IsLeapYear(int ); 
+}; 
+ 
+int main(){ 
+ Date aDate; 
+ aDate.IsLeapYear(); //Error 
+ return 0; 
+} 
+void SpecialDate :: AddSpecialYear (int i) { 
+ ... 
+ if(day == 29 && month == 2 
+  &&  !IsLeapyear(year+i)){  
+  ... 
+ } 
+} 
+ 
+ 
+Disadvantages of protected Members: 
+ 
+Breaks encapsulation 
+ 
+The protected member is part of base class’s implementation as well as derived 
+class’s implementation. So we can say that protected members breaks the principle of 
+Encapsulation to some extent which says “A class data members and functions 
+should be encapsulated in the class itself” 
+ 
+ 
+23.3. “IS A” Relationship 
+ 
+We have seen previously that Public inheritance models the “IS A” relationship for 
+example see the diagram below, 
+ 
+ 
+ 
+ 
+Here, 
+ 
+• Line IS A Shape  
+Shape 
+Circle 
+Triangle Line 
+Now it is ok to call function bool 
+IsLeapYear in derived class 
+SpecialDate. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       187
+• Circle IS A Shape   
+• Triangle IS A Shape 
+ 
+Generally we can say that, 
+ 
+“Derived Object IS A kind of Base Object”  
+ 
+It means that derived class object is special kind of base object with extra properties 
+(attributes and behaviour ) so derived object has its own properties as well as 
+properties of its base object this is the reason why base class constructor is also called 
+while creating derived class object. 
+ 
+We can use derived class object where base class object is required as derived class 
+object has implicit base class object also but the reverse of this statement is not true, 
+we can not use base class object where derived class object is required because if we 
+create base class it will only have base part not its derived class part. 
+ 
+ 
+ 
+ 
+ 
+Example 
+ 
+See the code below in it first we are using derived class object sobj to call methods 
+GetName and GetRollNo belonging to classes Person  and Student respectively, this is 
+in accordance to the principle of inheritance that says child class object can access 
+public and protected members of base class. 
+ 
+class Person { 
+ char * name; 
+public: ... 
+ const char * GetName(); 
+}; 
+class Student: public Person{ 
+ int rollNo; 
+public: ... 
+Implicit 
+Base Class 
+Object 
+Base Class Object Derived Class Object 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 188
+ int GetRollNo(); 
+}; 
+ 
+int main() 
+{ 
+ Student sobj; 
+ cout << sobj.GetName(); 
+ cout << sobj.GetRollNo(); 
+ return 0; 
+} 
+ 
+ 
+Now as we discussed previously that inheritance represents IS A relationship 
+meaning relationship like, 
+Derived class “IS A” Base class 
+ 
+Hence Derived Class Object can be used where its Base Class object is required but 
+Base Class Object can not be used where Derived Class Object is required example 
+given below explain this point, 
+ 
+int main(){ 
+ Person * pPtr = 0; // base class pointer 
+ Student s; // derived class object 
+ pPtr = &s;   
+/* assigning derived class object address to base class pointer derived class pointer is 
+converted to base class pointer */ 
+ cout << pPtr->GetName(); // calling base class methods using base class 
+reference 
+ return 0; 
+} 
+ 
+So parent class object reference can hold the reference of derived class object as 
+shown below, 
+ 
+pPtr = &s; 
+ 
+But parent class reference will have access only to the interface of parent class, if we 
+try to access derived class functions from this parent class reference error will be 
+generated as shown below,        
+ 
+int main(){ 
+ Person * pPtr = 0; 
+ Student s; 
+ pPtr = &s; 
+ cout << pPtr->GetRollNo();                      //Error 
+ return 0; 
+} 
+ 
+Compiler use the concept of static typing to decide the access to member functions as 
+described below, 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       189
+23.4. Static Type 
+ 
+The type that is used to declare a reference or pointer is called its static type 
+1. In Person * pPtr = 0; 
+The static type of pPtr is Person * (Person pointer). 
+2. Student s; 
+The static type of s is Student. 
+ 
+Member Access 
+ 
+As the static type of pPtr is Person so following call is erroneous 
+   
+pPtr->GetRollNo(); 
+ 
+As pPtr static type is Person pointer and in Person class there is no GetRollNo() 
+function so compiler will generate an error. 
+ 
+In c++ we can also use references (called as reference identifiers or reference 
+variables or reference constants) to any type instead of pointers, for example see the 
+example below where the reference of base object is being initialized with derived 
+class object, 
+ 
+Example (Explicit use of IS A relationship) 
+ 
+int main(){ 
+ 
+Person p; 
+Student s;  
+Person & refp = s;  
+ 
+/*Here refp is becoming reference (alias) of Student object but as its own static 
+type is Person so it can access member functions of Student class only. */ 
+  
+cout << refp.GetName(); 
+cout << refp.GetRollNo(); //Error 
+return 0; 
+} 
+ 
+Example (Implicit use of IS A relationship) 
+ 
+   Play(const Person& p){ 
+ cout << p.GetName() 
+     << “ is playing”; 
+} 
+void Study(const Student& s){ 
+ cout << s.GetRollNo() 
+      << “ is Studying”; 
+} 
+ 
+int main(){ 
+Person p; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 190
+Student s;  
+Play(p); /* parameter of function Play is being initialized with argument p */ 
+Play(s);  
+/* parameter of function Play is being is initialized with argument s as student IS 
+A kind of person*/ 
+return 0; 
+} 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       191

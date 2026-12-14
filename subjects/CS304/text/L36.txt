@@ -1,0 +1,347 @@
+Lecture No.36  
+ 
+Recap 
+ 
+We saw in previous lecture that how we can implement our programming problems 
+easily using Generic Algorithms. Then we saw how we can add explicit template 
+functions to our Class templates to add our desired functionality. 
+A class template may not handle all the types successfully explicit specializations are 
+required to deal such types we can implement concept of template specialization for 
+such classes as well as we did for function templates. 
+ 
+Now, we move forward to see other cases for member templates, 
+ 
+36.1. Member Templates Revisited 
+We can add member templates for ordinary classes as well, for example following 
+code is adding any instance of Complex class to ComplexSet class, (as we know 
+complex class can be instantiated for int, float or double and ComplexSet class will be 
+collection of Complex class instantiations ) as shown below, 
+ 
+Complex Class objects, 
+ 
+ 
+ 
+ 
+ 
+Complex<int> 
+real 8 
+img 3 
+Complex<double> 
+real 5.3286 
+img 5.3284 
+Complex<float> 
+real 5.69 
+img 8.25 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       283
+ 
+ 
+ 
+class ComplexSet { 
+ 
+ template< class T > 
+ insert( Complex< T > c )  // any instance of complex class 
+   {  
+// Add instance Complex class to Complex set class having many // Complex class 
+instances 
+} 
+ }; 
+int main() { 
+ Complex< int > ic( 10, 5 ); 
+ Complex< float > fc( 10.5, 5.7 ); 
+ Complex< double > dc( 9.567898, 5 ); 
+ ComplexSet cs; 
+ cs.insert( ic ); 
+ cs.insert( fc ); 
+ cs.insert( dc ); 
+ return 0; 
+} 
+ 
+36.2. Partial Specialization: 
+ 
+We can also perform partial specialization instead of complete specialization, a 
+partial specialization of a template exists between general specialization and 
+complete specialization for example we can specialize a class to behave in a certain 
+manner in case of pointers or in case of parameter of a certain type, see the example 
+below to understand the difference between complete and partial specialization, 
+ 
+template< class T, class U, class V > // general template 
+template< class T, class U, int > // partial specialization  
+template< class T, float ,  int  > // partial specialization 
+template< int , float ,  int  > // complete specialization 
+ 
+In partial specialization, the number of template parameters remains the same, 
+however, their nature varies (they become more specific). 
+ 
+Complex<int> 
+real 8 
+img 3 
+Complex<double> 
+real 5.3286 
+img 5.3284 
+Complex<float> 
+real 5.69 
+img 8.25 
+ComplexSet Object 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 284
+Example – Partial Specialization 
+ 
+template< class T > 
+class Vector { }; 
+template< class T > 
+class Vector< T* > { };    // Here T can take any type  pointer 
+ 
+ 
+Example – Partial Specialization 
+ 
+template< class T, class U, class V > 
+class A {}; 
+template< class T, class V > 
+class A< T, T*, V > {};  // the parameters in header of are two but in class we are 
+using same three parameters 
+template< class T, class U, int I >   
+class A< T, U, I > {};  // here we have changed third parameter to non type 
+parameter15 
+template< class T > 
+class A< int, T*, 5 > {};   // here we have changed first parameter to non type 
+parameter and second is T * any data type pointer and third one is constant 
+expression 5 
+ 
+ 
+Example – Complete Specialization 
+ 
+template< class T > 
+class Vector { }; 
+ 
+template< > 
+class Vector< char* > { }; 
+ 
+ 
+Example – Complete Specialization 
+ 
+template< class T, class U, class V > 
+class A {}; 
+ 
+template< > 
+class A< int, char*, double > {}; 
+ 
+ 
+ 
+36.3. Function Templates 
+ 
+Similar to class templates a function template may also have partial specializations, 
+ 
+                                                 
+15 non type parameters are those parameters which are not template parameters 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       285
+Example – Partial Specialization 
+ 
+ 
+template< class T, class U, class V > 
+void func( T, U, V ); 
+ 
+template< class T, class V > 
+void func( T, T*, V ); 
+ 
+template< class T, class U, int I > 
+void func( T, U ); 
+ 
+template< class T > 
+void func( int, T, 7 ); 
+ 
+ 
+ 
+36.4. Complete Specialization 
+We have already used this complete specialization in case of function templates, 
+template< > 
+ bool isEqual< const char* >( 
+  const char* x, const char* y ) { 
+  return ( strcmp( x, y ) == 0 ); 
+ } 
+ 
+ 
+ 
+Example  
+Consider the following template 
+ 
+template< typename T > 
+ bool isEqual( T x, T y ) { 
+  return ( x == y ); 
+ } 
+ 
+ 
+Following partial specialization of this function deals with pointers to objects, 
+ 
+template< typename T > 
+ bool isEqual( T* x, T* y ) { 
+  return ( *x == *y ); 
+ } 
+ 
+So complete having all types of specializations for isEqual function is shown below, 
+ 
+template< typename T > 
+ bool isEqual( T x, T y ) { 
+  return ( x == y ); 
+ } 
+template< typename T > 
+ bool isEqual( T* x, T* y ) { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 286
+  return ( *x == *y ); 
+ } 
+template< > 
+ bool isEqual< const char* >( 
+  const char* x, const char* y ) { 
+  return ( strcmp( x, y ) == 0 ); 
+ } 
+ 
+ 
+ 
+36.5. Using Different Specializations 
+ 
+The code below shows how we can use different type of specializations for isEqual 
+function given above, 
+ 
+int main() { 
+ int i, j; 
+ char* a, b; 
+ Shape *s1 = new Line(); 
+ Shape *s2 = new Circle(); 
+ isEqual( i, j );   // Template 
+ isEqual( a, b );   // Complete Sp. 
+ isEqual( s1, s2 ); // Partial Sp. 
+ return 0; 
+} 
+ 
+ 
+36.6. Non-type Parameters 
+ 
+The parameters given in template definition other than those used for mentioning 
+templates types are called non type parameters, for example, 
+ 
+template <class T, class U, int I> 
+ 
+Here int I is not type parameter. 
+ 
+Template parameters may include non-type parameters, the non-type parameters 
+may have default values, for example, 
+ 
+template <class T, class U, int I = 5> 
+ 
+They are treated as constants and are commonly used is static memory allocation 
+mean when we want to pass the length of memory we need in template at compile 
+time (statically) the example below shows all this, 
+ 
+36.7. Example – template class Array 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       287
+Consider the Array class again that we discussed in template classes introduction, in 
+this template array class we are creating a c++ array of any built in data type by 
+passing array size in Array object constructor as shown below, 
+ 
+template< class T > 
+class Array { 
+private: 
+ T* ptr; 
+public: 
+ Array( int size ); 
+ ~Array(); 
+ … 
+}; 
+template< class T > 
+Array<T>::Array() { 
+ if (size > 0) 
+  ptr = new T[size]; 
+ else 
+  ptr = NULL; 
+} 
+int main() { 
+ Array< char > cArray( 10 ); 
+ Array< int > iArray( 15 ); 
+ Array< double > dArray( 20 ); 
+ return 0; 
+} 
+ 
+ 
+We can do the same by passing the array size as non type parameter while creating 
+an Array class object itself, for this we will need to change to template class 
+definition by adding a non type parameter SIZE as shown below, 
+ 
+template< class T, int SIZE > 
+class Array { 
+private: 
+ T ptr[SIZE]; 
+public: 
+ Array(); 
+ … 
+}; 
+ 
+ 
+Now we can simply pass array size as argument while creating Array class object, 
+ 
+int main() { 
+ Array< char, 10 > cArray; 
+ Array< int, 15 > iArray; 
+ Array< double, 20 > dArray; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 288
+ return 0; 
+} 
+ 
+36.8. Default Non-type Parameters 
+We can set default value for this non type parameters, as we do for parameters 
+passed in ordinary functions, 
+ 
+ 
+template< class T, int SIZE = 10 > 
+class Array { 
+private: 
+ T ptr[SIZE]; 
+public: 
+ void doSomething(); 
+ … 
+}; 
+ 
+ 
+Now default value will be used if we will not pass any value for array size, 
+ 
+int main() { 
+ Array< char > cArray; // here Array of size 10 will be created 
+ return 0; 
+} 
+ 
+ 
+36.9. Default Type Parameters 
+ 
+We can also specify default type for type parameters (template parameters like T, U, 
+V), consider the Vector class again we can mention default type of Vector class (that 
+type will be used in case we have not mentioned any type while creating Vector class 
+object) 
+  
+ template< class T = int >  // default type for Vector class is now int 
+ class Vector { 
+  … 
+ }; 
+ 
+ Vector< > v;  // same as Vector< int > v

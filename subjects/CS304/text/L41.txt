@@ -1,0 +1,450 @@
+Lecture No.41  
+ 
+41.1. Standard Template Library: 
+ 
+When we started discussing about templates and generic algorithms, our basic aim 
+was to make standard solutions for different problems (like searching or comparison) 
+that should work for all data types and for all containers. 
+C++ programmers started working on these concepts from very beginning and gave 
+many standard solutions to these problems these standard solutions after the 
+approval of C++ standardization committee were added to a combined library name 
+as Standard Template Library (STL). STL is designed to operate efficiently across 
+many different applications; we can use solutions from this template library in our 
+programs using different header files. 
+ 
+ 
+Standard Template Library 
+ 
+STL consists of three key components 
+• Containers 
+• Iterators 
+• Algorithms 
+ 
+STL Promotes Reuse 
+STL promotes reuse as we don’t need to rewrite the already written standard code 
+for different problems, it saves our development time and cost. Secondly these 
+solutions have been thoroughly tested so there is no change of error due to their use. 
+ 
+41.2. STL Containers 
+ 
+Container is an object that contains a collection of data elements like we have studied 
+before now we will study them in detail. 
+STL provides three kinds of containers, 
+1. Sequence Containers 
+2. Associative Containers 
+3. Container Adapters 
+ 
+Sequence Containers 
+ 
+A sequence organizes a finite set of objects, all of the same type, into a strictly linear 
+arrangement 
+ 
+Sequence Containers 
+ 
+a. vector 
+ 
+• Rapid insertions and deletions at back end 
+• Random access to elements 
+ 
+b. deque17 
+                                                 
+17 deque behaves like queue (line) such that we can add elements on both side of it. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       317
+ 
+• Rapid insertions and deletions at front or back 
+• Random access to elements 
+ 
+c. list18 
+ 
+• Doubly linked list 
+• Rapid insertions and deletions anywhere 
+ 
+Example – STL Vector 
+ 
+#include <vector> 
+int main() { 
+ std::vector< int > iv; 
+ int x, y; 
+ char ch; 
+ do { 
+  cout<<"Enter the first integer:"; 
+  cin >> x; 
+  cout<<"Enter the second       
+  integer:"; 
+  cin >> y; 
+  iv.push_back( x ); 
+  iv.push_back( y ); 
+  cout << “Current capacity of iv = “ << iv.capacity() << endl; 
+  cout << “Current size of iv =“<< iv.size() << endl; 
+  cout<<"Do you want to continue?"; 
+  cin >> ch; 
+ } while ( ch == 'y' ); 
+             return 0; 
+} 
+ 
+ 
+Sample Output 
+ 
+Enter the first integer: 1 
+ 
+Enter the second integer: 2 
+ 
+Current capacity of iv = 2 
+ 
+Current size of iv = 2 
+ 
+Do you want to continue? y 
+ 
+ 
+ 
+                                                 
+18 list is linear data structure but can not directly move to any element using index we have to move to a 
+certain by moving sequentially from start element. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 318
+Sample Output 
+ 
+Enter the first integer: 3 
+ 
+Enter the second integer: 4 
+ 
+Current capacity of iv = 4 
+ 
+Current size of iv = 4 
+ 
+Do you want to continue? y 
+ 
+ 
+Sample Output 
+ 
+Enter the first integer: 5 
+ 
+Enter the second integer: 6 
+ 
+Current capacity of iv = 8 
+ 
+Current size of iv = 6 
+ 
+Do you want to continue? n 
+ 
+ 
+Example – STL Deque 
+ 
+ 
+#include <deque> 
+ 
+int main() { 
+ std::deque< int > dq; 
+ dq.push_front( 3 ); 
+ dq.push_back( 5 ); 
+ dq.pop_front(); 
+ dq.pop_back()  
+ return 0; 
+} 
+ 
+ 
+Example – STL List 
+ 
+ 
+#include <list> 
+int main() { 
+ std::list< float > _list; 
+ _list.push_back( 7.8 ); 
+ _list.push_back( 8.9 ); 
+ std::list< float >::iterator it = _list.begin(); 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       319
+ _list.insert( ++it, 5.3 ); 
+ return 0; 
+} 
+ 
+ 
+ 
+Associative Containers 
+ 
+An associative container provide fast retrieval of data based on keys mean we add 
+elements in these containers using some formula and retriever the elements using the 
+same formula again. It ensures that we do not have to traverse the container one by 
+one but we directly move to the required element for example formula may be, 
+ 
+                     Value % 10 (remainder function),  
+                      
+     Using this formula, 
+      
+                     6 will be stored at 6th place 
+                     11 will be stored at 1st place 
+                     13 will be strored at 3rd place 
+ 
+    and so on… 
+ 
+Note that this remainder function will always result in a value between 0 and 9 so if 
+we have an array of size 10 we can use this remainder function easily. 
+When we need to retrieve a value we will use inverse process to find index of value 
+and will then retrieve it. 
+ 
+Associative Containers 
+set 
+No duplicates 
+multiset 
+Duplicates allowed 
+map 
+No duplicate keys 
+multimap 
+Duplicate keys allowed 
+ 
+Example – STL Set 
+ 
+#include <set> 
+int main() { 
+ std::set< char > cs; 
+ cout << “Size before insertions: “ << cs.size() << endl; 
+ cs.insert( ‘a’ ); 
+ cs.insert( ‘b' ); 
+ cs.insert( ‘b' ); 
+ cout << “Size after insertions: ”  
+    << cs.size(); 
+ return 0; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 320
+} 
+ 
+ 
+Output 
+ 
+Size before insertions: 0 
+ 
+Size after insertions: 2 
+ 
+Example – STL Multi-Set 
+ 
+#include <set> 
+int main() { 
+ std::multiset< char > cms; 
+ cout << "Size before insertions: " << cms.size() << endl; 
+ cms.insert( 'a' ); 
+ cms.insert( 'b' ); 
+ cms.insert( 'b' ); 
+ cout << "Size after insertions: "  
+    << cms.size(); 
+ return 0; 
+} 
+ 
+ 
+Output 
+ 
+Size before insertions: 0 
+ 
+Size after insertions: 3 
+ 
+Example – STL Map 
+ 
+#include <map> 
+int main() { 
+ typedef std::map< int, char > MyMap; 
+ MyMap m; 
+ m.insert(MyMap::value_type(1, 'a')); 
+ m.insert(MyMap::value_type(2, 'b')); 
+ m.insert(MyMap::value_type(3, 'c')); 
+ MyMap::iterator it = m.find( 2 ); 
+ cout << "Value @ key " << it->first << " is " << it->second; 
+ return 0; 
+} 
+ 
+ 
+Output 
+Value @ key 2 is b 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       321
+Example – STL Multi-Map 
+ 
+#include <map> 
+ 
+int main() { 
+ typedef std::multimap< int, char > MyMap; 
+ MyMap m; 
+ m.insert(MyMap::value_type(1, 'a')); 
+ m.insert(MyMap::value_type(2, 'b')); 
+ m.insert(MyMap::value_type(3, 'b')); 
+ MyMap::iterator it1 = m.find( 2 ); 
+ MyMap::iterator it2 = m.find( 3 ); 
+ cout << "Value @ key " << it1->first << " is " << it1->second << endl; 
+ cout << "Value @ key " << it2->first << " is " << it2->second << endl; 
+ return 0; 
+} 
+ 
+ 
+Output 
+ 
+Value @ key 2 is b 
+ 
+Value @ key 3 is b 
+ 
+ 
+ 
+First-class Containers 
+ 
+Sequence and associative containers are collectively referred to as the first-class 
+containers 
+ 
+Container Adapters 
+ 
+A container adapter is a constrained version of some first-class container 
+ 
+Container Adapters 
+a. stack19 
+• Last in first out (LIFO) 
+• Can adapt vector, deque or list 
+b. queue20 
+• First in first out ( FIFO) 
+• Can adapt deque or list 
+c. priority_queue21 
+                                                 
+19 Stack is basically a data structure used to store and retrieve values in speedy way because it grows 
+and shrinks from one end only you can consider it like pile of plates present at somewhere plates can be 
+added or retrieved from front end only. It is very efficient approach however it follows last in first out 
+(LIFO) principle meaning things are retrieved in reverse order from stack.  
+20 Queue is also data structure and it is similar to queue of people waiting to submit a form or pay their 
+utility bills queue follows first in first out principle (FIFO). 
+21 Priority Queue also follows FIFO principle with difference that we add elements in priority queue 
+according to certain priority its example may be printer queue which has priority option the person send 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 322
+• Always returns element with highest priority 
+• Can adapt vector or deque 
+ 
+41.3. Common Functions for All Containers 
+Common functions that can be applied to all containers are given below (these are 
+basically general functions we can use them with any class), 
+ 
+1. Default constructor 
+2. Copy Constructor 
+3. Destructor 
+4. empty() 
+o Returns true if container contains no elements 
+5. max_size() 
+o Returns the maximum number of elements 
+6. size() 
+o Return current number of elements 
+7. operator = () 
+o Assigns one container instance to another 
+8. operator < () 
+o Returns true if the first container is less than the second container 
+9. operator <= () 
+o Returns true if the first container is less than or equal to the second 
+container 
+10. operator > () 
+o Returns true if the first container is greater than the second 
+container 
+11. operator >= () 
+o Returns true if the first container is greater than or equal to the 
+second container 
+12. operator == () 
+o Returns true if the first container is equal to the second container 
+13. operator != () 
+o Returns true if the first container is not equal to the second 
+container 
+14. swap () 
+o swaps the elements of the two containers 
+ 
+ 
+41.4. Functions for First-class Containers 
+As first class containers are both sequence and associative containers both allow fast 
+retrieval of data values so they have following additional functions,  
+ 
+1. begin() 
+o Returns an iterator object that refers to the first element of the 
+container 
+                                                                                                                                            
+print having higher priority will find its data at higher level of the queue than other people having low 
+priority 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       323
+ 
+2. end() 
+o Returns an iterator object that refers to the next position beyond the 
+last element of the container 
+ 
+3. rbegin() 
+o Returns an iterator object that refers to the last element of the 
+container 
+ 
+4. rend() 
+o Returns an iterator object that refers to the position before the first 
+element 
+ 
+5. erase( iterator ) 
+o Removes an element pointed to by the iterator 
+ 
+6. erase( iterator, iterator ) 
+o Removes the range of  elements specified by the first and the 
+second iterator parameters 
+7. clear() 
+o erases all elements from the container 
+ 
+ 
+41.5. Container Requirements 
+As each container need to perform certain operations on the elements added to it like 
+their copy while creating another instance of container or their comparison while 
+performaing certain operation on them like their sorting , so the elements that we are 
+going to add in containers should provide this kind of basic functionality.  
+Examples of these functionalities are given below, 
+ 
+• When an element is inserted into a container, a copy of that element is made 
+using, 
+o Copy Constructor 
+o Assignment Operator 
+ 
+So, the elements need to be added to any container should provide copy and 
+assignment functionality. Builtin C++ data types already provide these types of 
+functionalities and we have studied that compiler also generates copy constructor 
+and overloaded assignment operator for our user defined data types like structures 
+and classes if we have not done so. 
+ 
+• Associative containers and many algorithms compare elements so the 
+elements that are added to associative containers should have this 
+functionality, 
+o Operator == 
+o Operator < 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 324
+C++ doesnot provide functionality of comparison operator (==) or less than operator 
+(<) by itself so we have to provide this functionality by ourself in element class if we 
+want to use it  in associative containers. 
+ 
+ 
+ 
+ 
+[STL components Iterators and Algorithms will be discussed in next lecture.] 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       325

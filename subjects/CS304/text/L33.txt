@@ -1,0 +1,302 @@
+Lecture No.33  
+Recap 
+• Templates are generic abstractions 
+• C++ templates are of two kinds 
+o Function Templates 
+o Class Templates 
+• A general template can be specialized to specifically handle a particular type 
+like we did for char [] 
+ 
+33.1. Multiple Type Arguments 
+ 
+Suppose we want to write code to convert different types into one another (like char 
+to int or int to char or float to int or int to float), the problem is same we have to write 
+many functions corresponding to each type, as no of types will increase the required 
+no. of functions will also increase, the concept of templates can be used here as well 
+to write general function to convert one type into another, in this case we will need 
+two type arguments as shown below, 
+ 
+template< typename T, typename U > 
+T my_cast( U u ) { 
+ return (T)u;  // U type will be converted to T type and will be returned 
+} 
+ 
+int main() { 
+ double d = 10.5674; 
+ int j = my_cast( d );  //Error 
+ int i = my_cast< int >( d );  
+ 
+     // need to explicity mention about type of T (int in this case) as it is used only 
+for  
+    // return type not as parameter 
+ 
+ return 0; 
+} 
+ 
+ 
+33.2. User-Defined Types 
+ 
+Besides primitive types, user-defined types can also be passed as type arguments to 
+templates, compiler performs static type checking to diagnose type errors. 
+Consider the String class without overloaded operator “==“ 
+ 
+class String { 
+ char* pStr; 
+ … 
+ // Operator “==“ not defined 
+}; 
+ 
+template< typename T > 
+bool isEqual( T x, T y ) { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       265
+ return ( x == y ); 
+} 
+int main() { 
+ String s1 = “xyz”, s2 = “xyz”; 
+ isEqual( s1, s2 ); // Error! 
+ return 0; 
+} 
+ 
+ 
+We can use String class objects as arguments to template function isEqual also but in 
+this case we should have defined overloaded == operator for our string class as 
+friend function because this operator is being used in isEqual function, 
+ 
+class String { 
+ char* pStr; 
+ … 
+ friend bool operator ==(  const String&, const String& ); 
+ }; 
+ 
+bool operator ==( const String& x, const String& y ) { 
+ return strcmp(x.pStr, y.pStr) == 0; 
+} 
+ 
+template< typename T > 
+bool isEqual( T x, T y ) { 
+ return ( x == y ); 
+} 
+ 
+int main() { 
+ String s1 = “xyz”, s2 = “xyz”; 
+ isEqual( s1, s2 ); // OK 
+ return 0; 
+} 
+ 
+ 
+33.3. Overloading vs. Templates 
+ 
+Function templates are used when we want to have exactly identical operations on 
+different data types in case of function templates we can not change implementation 
+from data type to data type however we can specialize implementation for a 
+particular data type. 
+In case we want to have similar operations on different data types we need function 
+overloading. In case of function overloading, we can give similar but slightly 
+different implementation for each data type. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 266
+Example: Overloading vs. Templates 
+ 
+• ‘+’ operator is overloaded for different types of opeerands (different 
+implementation in each case). 
+• A single function template can calculate sum of array of many types. 
+ 
+Function Overloading 
+String operator +( const String& x,  const String& y ) { 
+ String tmp;  
+ tmp.pStr = new char[strlen(x.pStr) + strlen(y.pStr) + 1 ]; 
+ strcpy( tmp.pStr, x.pStr ); 
+ strcat( tmp.pStr, y.pStr ); 
+ return tmp; 
+} 
+ 
+String operator +( const char * str1,  const String& y ) { 
+ String tmp;  
+ tmp.pStr = new char[ strlen(str1) + strlen(y.pStr) + 1 ]; 
+ strcpy( tmp.pStr, str1 ); 
+ strcat( tmp.pStr, y.pStr ); 
+ return tmp; 
+} 
+ 
+ 
+Templates 
+template< class T > 
+T sum( T* array, int size ) { 
+ T sum = 0; 
+ 
+ for (int i = 0; i < size; i++) 
+  sum = sum + array[i]; 
+ 
+ return sum; 
+} 
+ 
+ 
+ 
+33.4. Template Arguments as Policy: 
+ 
+We can change behaviour of a template using template parameter. We can pass a 
+template argument to enforce some rule (policy). For example see the problem 
+statement below: 
+ 
+“Write a function that compares two given character strings.” 
+ 
+This function is similar to built in string comparison function strcmp with the 
+difference that it can perform both case sensitive and case insensitive comparisons. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       267
+ 
+33.5. First Solution: 
+ 
+We can write two separate functions for both cases and call any of them as required, 
+ 
+int caseSencompare( char* str1, char* str2 ) 
+{ 
+ for (int i = 0; i < strlen( str1 ) && i < strlen( str2 ); ++i) 
+  if ( str1[i] != str2[i] ) 
+   return str1[i] - str2[i]; 
+  
+ return strlen(str1) - strlen(str2); 
+} 
+ 
+ 
+This function will return 0 in case string length of both strings is same and they have 
+identical elements otherwise it will return 1. 
+ 
+int nonCaseSencompare( char* str1,  char* str2 ) 
+{ 
+ for (int i = 0; i < strlen( str1 ) && i < strlen( str2 ); i++) 
+  if ( toupper( str1[i] ) != toupper( str2[i] ) ) 
+   return str1[i] - str2[i]; 
+  
+ return strlen(str1) - strlen(str2); 
+} 
+ 
+ 
+ 
+This function will return 0 in case string length of both strings is same and they have 
+same alphabets (ignoring they are in lower case or in upper case) otherwise it will 
+return 1. 
+ 
+33.6. Second Solution: 
+ 
+We write a single compare function and pass a bool type parameter to indicate type 
+of comparison and from this function we return result based on passed bool 
+parameter used to indicate case sensitive or case insensitive comparison, 
+ 
+int compare( char* str1, char* str2,  bool caseSen ) 
+{ 
+ for (int i = 0; i < strlen( str1 ) && i < strlen( str2 ); i++) 
+  if ( … ) 
+   return str1[i] - str2[i]; 
+  
+ return strlen(str1) - strlen(str2); 
+} 
+ 
+// if condition: 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 268
+ 
+(caseSen && str1[i] != str2[i]) || (!caseSen && toupper(str1[i]) != toupper(str2[i])) 
+Here bool variable caseSen will work as flag, and will activate either left sub-
+expression or right sub-expression in if-statement, in case we are performaing case 
+sensitive comparison caseSen will be true (1) and will activate sub-expression, 
+( caseSen && str1[i] != str2[i] ) 
+and in case caseSen is false it will activate second sub-expression involving !caseSen 
+as given below, 
+( !caseSen && toupper(str1[i]) != toupper(str2[i] ) 
+other logic is same as in case 1 functions. 
+ 
+33.7. Third Solution 
+ 
+Third solution is most elegant solution out of all these, in which we write two classes 
+one for case sensitive and other for case insensitive comparison, and pass one of 
+these classes as argument when instantiating template compare function, in compare 
+function isEqual function of passed class is being called to perform either case 
+sensitive or case insensitive comparison, 
+ 
+class CaseSenCmp { 
+public: 
+ static int isEqual( char x, char y ) { 
+  return x == y; 
+ } 
+}; 
+ 
+class NonCaseSenCmp { 
+public: 
+ static int isEqual( char x, char y ) { 
+  return toupper(x) == toupper(y); 
+ } 
+}; 
+ 
+template< typename C > 
+int compare( char* str1, char* str2 ) 
+{ 
+ for (int i = 0; i < strlen( str1 ) && i < strlen( str2 ); i++) 
+  if ( !C::isEqual (str1[i], str2[i]) ) 
+   return str1[i] - str2[i]; 
+  
+ return strlen(str1) - strlen(str2); 
+}; 
+ 
+int main() { 
+ int i, j; 
+ char *x = "hello", *y = "HELLO"; 
+ i = compare< CaseSenCmp >(x, y); 
+ j = compare< NonCaseSenCmp >(x, y); 
+ cout << "Case Sensitive: " << i; 
+ cout << "\nNon-Case Sensitive: “<< j << endl; 
+ return 0; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       269
+} 
+Sample Output 
+ 
+Case Sensitive: 32 // Not Equal 
+Non-case Sensitive: 0 // Equal 
+ 
+33.8. Default Policy 
+We can set default class type as default comparison type as we set default parameters 
+in case of constructors, 
+ 
+template< typename C = CaseSenCmp > 
+int compare( char* str1, char* str2 ) 
+{ 
+ for (int i = 0; i < strlen( str1 ) && i < strlen( str2 ); i++) 
+  if ( !C::isEqual 
+     (str1[i], str2[i]) ) 
+   return str1[i] - str2[i]; 
+  
+ return strlen(str1) - strlen(str2); 
+}; 
+ 
+int main() { 
+ int i, j; 
+ char *x = "hello", *y = "HELLO"; 
+ i = compare(x, y); 
+ j = compare< NonCaseSenCmp >(x, y); 
+ cout << "Case Sensitive: " << i; 
+ cout << "\nNon-Case Sensitive: “ 
+   << j << endl; 
+ return 0; 
+} 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 270

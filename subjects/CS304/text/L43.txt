@@ -1,0 +1,389 @@
+Lecture No.43  
+ 
+Techniques for Error Handling: 
+ 
+Sometimes our program terminates abnormally, sometimes they even crash the 
+system, these errors occur mostly due to incorrect memory access or due to 
+input/output error, sometimes it is our program fault and sometimes it is some 
+external resource error (like network or hard disk). 
+If we allow these errors to happen we may lose our work for example if a text editor  
+terminates abnormally without allowing us to save our work we will lost our work, 
+so it is important that we add some type of error handling mechanism in our 
+program, we use the following techniques for error handling, 
+ 
+a. Abnormal termination 
+b. Graceful termination 
+c. Return the illegal value 
+d. Return error code from a function 
+e. Exception handling 
+ 
+43.1. Example – Abnormal Termination 
+In abnormal termination we do nothing and our program is terminated abnormally 
+by operating system if case of any error without saving program data, 
+ 
+void GetNumbers( int &a, int &b ) { 
+  cout << “\nEnter two integers”; 
+  cin >> a >> b; 
+} 
+int Quotient( int a, int b ){ 
+  return a / b; 
+} 
+void OutputQuotient( int a, int b, int quo ) { 
+  cout << “Quotient of ” << a << “ and ”  
+    << b << “ is ” << quo << endl; 
+} 
+ 
+int main(){ 
+  int sum = 0, quot; 
+  int a, b; 
+  for (int i = 0; i < 10; i++){ 
+   GetNumbers(a,b); 
+   quot = Quotient(a,b); 
+   sum += quot; 
+   OutputQuotient(a,b,quot); 
+  } 
+  cout << “\nSum of ten quotients is ”<< sum; 
+  return 0; 
+} 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       335
+ 
+Output 
+Enter two integers 
+10   
+10 
+Quotient of 10 and 10 is 1 
+Enter two integers 
+10 
+0 
+Program terminated abnormally 
+ 
+ 
+ 
+43.2. Graceful Termination 
+ 
+Program can be designed in such a way that instead of abnormal termination, that 
+causes the wastage of resources, program performs clean up tasks, mean we add 
+check for expected errors (using if conditions), 
+ 
+Example – Graceful Termination 
+ 
+int Quotient (int a, int b ) { 
+  if(b == 0){ 
+   cout << “Denominator can’t “ << “ be zero” << endl; 
+   // Do local clean up 
+   exit(1); 
+  } 
+  return a / b; 
+} 
+ 
+ 
+Output 
+ 
+Enter two integers 
+10  
+10 
+Quotient of 10 and 10 is 1 
+Enter two integers 
+10 
+0 
+Denominator can’t be zero 
+ 
+ 
+43.3. Error Handling 
+ 
+a. Return Illegal Value 
+The clean-up tasks are of local nature only; there remains the possibility of 
+information loss. 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 336
+Example – Return Illegal Value 
+ 
+int Quotient(int a, int b){ 
+  if(b == 0) 
+   b = 1; 
+  OutputQuotient(a, b, a/b); 
+  return a / b ; 
+} 
+int main() { 
+  int a,b,quot;  GetNumbers(a,b); 
+  quot = Quotient(a,b); 
+  return 0; 
+} 
+ 
+ 
+Output 
+ 
+Enter two integers 
+10 
+0 
+Quotient of 10 and 1 is 10 
+ 
+ 
+ 
+b. Return Error Code 
+Programmer has avoided the system crash but the program is now in an inconsistent 
+state 
+ 
+Example – Return Error Code 
+ 
+bool Quotient ( int a, int b, int & retVal ) { 
+  if(b == 0){ 
+   return false; 
+  } 
+  retVal = a / b; 
+  return true; 
+} 
+ 
+ 
+Part of main Function 
+ 
+for(int i = 0; i < 10; i++){ 
+  GetNumbers(a,b); 
+  while ( ! Quotient(a, b, quot) ) { 
+   cout << “Denominator can’t be ” << “Zero. Give input again 
+\n”; 
+   GetNumbers(a,b); 
+  } 
+  sum += quot; 
+  OutputQuotient(a, b, quot); 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       337
+} 
+ 
+ 
+Output 
+ 
+ 
+Enter two integers 
+10  
+0 
+Denominator can’t be zero. Give input again. 
+Enter two integers 
+10 
+10 
+Quotient of 10 and 10 is 1 
+...//there will be exactly ten quotients 
+ 
+ 
+Error Handling 
+ 
+• Issues in Error Handling: 
+• Programmer sometimes has to change the design to incorporate error 
+handling 
+• Programmer has to check the return type of the function to know whether an 
+error has occurred 
+• Programmer of calling function can ignore the return value 
+• The result of the function might contain illegal value, this may cause a system 
+crash later 
+• Program’s Complexity Increases 
+The error handling code increases the complexity of the code 
+o Error handling code is mixed with program logic 
+o The code becomes less readable 
+o Difficult to modify 
+ 
+The example below shows these concepts, 
+ 
+Example- without error handling 
+ 
+int main() { 
+  function1(); 
+  function2(); 
+  function3(); 
+  return 0; 
+} 
+ 
+ 
+Example – with error handling 
+ 
+int main(){ 
+  if( function1() ) { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 338
+   if( function2() ) { 
+    if( function3() ) { 
+     ... 
+    } 
+    else  cout << “Error Z has occurred”; 
+   } 
+   else cout << “Error Y has occurred”; 
+  } 
+  else cout << “Error X has occurred”; 
+  return 0; 
+} 
+ 
+ 
+ 
+43.4. Exception Handling 
+ 
+• Exception handling is a much elegant solution as compared to other error 
+handling mechanisms 
+• It enables separation of main logic and error handling code 
+ 
+43.5. Exception Handling Process 
+ 
+• Programmer writes the code that is suspected to cause an exception in try 
+block 
+• Code section that encounters an error throws an object that is used to 
+represent exception  
+• Catch blocks follow try block to catch the object thrown 
+ 
+Syntax – Throwing an exception 
+• The keyword throw is used to throw an exception 
+• Any expression can be used to represent the exception that has occurred 
+o throw X; 
+o throw (X); 
+ 
+Examples 
+ int a; 
+ Exception obj; 
+ throw 1;  // throw with literal (const) 
+ throw (a);  // throw with variable 
+ throw obj;  // throw with object 
+ throw Exception(); // anonymous  object 
+ throw 1+2*9; // mathematical expression 
+ 
+ 
+• Primitive data types may be avoided as throw expression, as they can cause 
+ambiguity 
+• Define new classes to represent the exceptions that has occurred 
+o This way there are less chances of ambiguity 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       339
+Syntax – Try and Catch 
+ 
+int main () { 
+  try { 
+   ... exception with be thrown here in case of error 
+  } 
+  catch ( Exception1 ) {   // exception with be caught here if 
+exception was thrown 
+   ... 
+  } 
+  catch ( Exception2 obj ) { // exception with be caught here if 
+exception was  
+            // thrown 
+   ... 
+  } 
+  return 0; 
+} 
+ 
+ 
+Catch Blocks 
+• Catch handler must be preceded by a try block or an other catch handler 
+• Catch handlers are only executed when an exception has occurred 
+• Catch handlers are differentiated on the basis of argument type  
+• The catch blocks are tried in order they are written 
+• They can be seen as switch statement that do not need break keyword  
+ 
+Complete Example of try catch and throw: 
+ 
+class DivideByZero { // class just use to indicate and throw an exception 
+public: 
+  DivideByZero() { 
+  } 
+}; 
+int Quotient(int a, int b){ 
+  if(b == 0){ 
+   throw DivideByZero();  // throwing above class object as 
+exception in 
+                // case of error 
+  } 
+  return a / b; 
+} 
+ 
+ 
+Related part of main getting user input and calling Quotient method in try catch 
+block this method will throw exception (DividebyZero class object) if user enter no. b 
+(denominator, divider) equal to zero and this exception will be caught in catch block 
+below, (you can write it as complete program to test the actual working of program) 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 340
+ 
+for(int i = 0; i < 10; i++) { 
+  try{ 
+   GetNumbers(a,b); 
+   quot = Quotient(a,b); 
+   OutputQuotient(a,b,quot); sum += quot; 
+  } 
+  catch(DivideByZero) { 
+   i--; 
+   cout << “\nAttempt to divide     
+ numerator with zero”; 
+  } 
+} 
+ 
+ 
+ 
+Output 
+ 
+Enter two integers 
+10  
+10 
+Quotient of 10 and 10 is 1 
+Enter two integers 
+10 
+0 
+Attempt to divide numerator (dividend) with zero 
+... 
+ 
+ 
+Catch Handler 
+ 
+• The catch handler catches the DivideByZero exception through anonymous 
+object 
+• Program logic and error handling code are separated 
+• We can modify this to use the object to carry information about the cause of 
+error 
+ 
+Separation of Program Logic and Error Handling 
+ 
+You can see now that error handling code is separated from man logic of program as 
+shown below, 
+ 
+int main() { 
+  try { 
+   function1(); 
+   function2(); 
+   function3(); 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       341
+  } 
+  catch( ErrorX) { ... } 
+  catch( ErrorY) { ... } 
+  catch( ErrorZ) { ... } 
+  return 0; 
+} 
+ 
+ 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 342

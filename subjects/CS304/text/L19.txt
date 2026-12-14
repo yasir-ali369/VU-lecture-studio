@@ -1,0 +1,253 @@
+Lecture No.19  
+ 
+Overloading stream insertion extraction operators 
+ 
+19.1. Stream Insertion operator 
+Often we need to display the data on the screen c++ provides us insertion operator 
+(‘<<’)to put data on output stream default is console but it can be any file or network 
+socket as well to send data on network from our program. 
+ 
+Example: 
+int i=1, j=2; 
+cout << “i= ”<< i << “\n”;  
+cout << “j= ”<< j << “\n”; 
+ 
+19.2. Stream Extraction operator 
+We also need to get data from the console or from file or network this is achieved 
+through c++ provided stream extraction operator (‘>>’) that is used to get data from 
+input stream, again default input stream is from console. 
+ 
+Example: 
+ 
+int i,j; 
+cin >> i >> j; // getting value of i and j from user 
+ 
+Explanation: 
+ 
+cin and cout are objects of istream and ostream classes used for input and output 
+respectively, the insertion and extractions operators have been overloaded in istream 
+and ostream classes to do these tasks.  
+ 
+When we write lines like, 
+int i; 
+cin>> i; 
+cout << i; 
+  
+Actually we are using istream and ostream class objects and using these objects we 
+are calling these classes overloaded (>> and <<) operators that have been overloaded 
+for all basic types like integer, float , long , double and char *. 
+We have seen previously that actual call of overloaded operators for a class takes 
+place by passing the objects to overloaded function as parameter like shown below, 
+ 
+cin>>i; 
+istream & operator >> (istream & in, int & i)  
+Here cin will be passed as istream object along with int i to be displayed and code of 
+this functions is returning istream object by reference & to accommodate multiple 
+input statement in a single line like, 
+int i , j; 
+cin>>i >> j; 
+ 
+as we did in our string class before. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       159
+ 
+Same goes for insertion operator << 
+cout << i; 
+ostream & operator >> (ostream & os, const int & i) 
+ 
+Stream insertion and extraction operator have been overloaded for basic data types 
+but if we try to use them for user defined data types like our Complex no. class 
+compiler will generate error as it will not find any overloaded operator code for our 
+complex no class  
+ 
+Complex c1; 
+cout << c1;  // Error 
+cout << c1 << 2; // Error cascaded statement 
+ 
+// Compiler error: binary '<<' : no operator // defined which takes a right-hand  operand of 
+type ‘class Complex’ 
+ 
+Same error will be for stream extraction operator so will need to overload these two 
+operators (<< and >>) for our Complex no. class. 
+ 
+ 
+19.3. Overloading Stream Insertion Operator  
+ 
+First we try to overload insertion << operator as member function as we did before, 
+ 
+class Complex{ 
+ … 
+public: 
+ … 
+ void operator << (const  
+    Complex & rhs); 
+}; 
+ 
+But when we will call this overloaded function is main compiler will generate errors 
+as shown below, 
+int main(){ 
+ Complex c1; 
+ cout << c1;   // Error 
+ c1 << cout; 
+ c1 << cout << 2; // Error 
+ return 0; 
+}; 
+ 
+class Complex{ 
+ … 
+public: 
+ … 
+ void operator << (ostream &);  
+}; 
+ 
+void Complex::operator << (ostream & os){ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 160
+ os  << ‘(‘  << real 
+    << ‘,’ << img << ‘)’; 
+} 
+ 
+Now the statement c1 << cout will work but it has two limitations, 
+Difficult to understand and remember statement syntax (c1 << cout ; ) 
+Cascaded statements not possible ( cout << c1 << 2 ;) 
+ 
+Better syntax is given below to resolve these two issues, 
+ 
+class Complex{ 
+  ... 
+friend ostream & operator << (ostream & os, const Complex & c); 
+}; 
+ 
+Stream Insertion operator 
+// we want the output as: (real, img) 
+ostream & operator << (ostream & os, const Complex & c){ 
+ os << ‘(‘ << c.real 
+    << ‘,‘ 
+    << c.img << ‘)’; 
+ return os; 
+} 
+ 
+ostream reference can not be const as it store the data in its buffer to insert on output 
+stream, however Complex reference will be constant as we are only getting data from 
+Complex object and inserting it to output stream. 
+Complex c1(1.01, 20.1), c2(0.01, 12.0);  
+cout << c1 << endl << c2; 
+ 
+Stream Insertion operator 
+ 
+Output: 
+ ( 1.01 , 20.1 ) 
+ ( 0.01 , 12.0 ) 
+ 
+Now cascading statements are also possible as given below, 
+ 
+ cout << c1 << c2; 
+ 
+ is equivalent to 
+  
+ operator<<( operator<<(cout,c1),c2); 
+   
+Because insertion operator is Left to right associative so first left part cout << c1 << c2 
+will be executed and then the next part as opposed to copy assignment operator that 
+will right associative. 
+ 
+Same thing can be done with stream extraction operator, 
+ 
+19.4. Overloading Stream Extraction Operator: 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       161
+ 
+class Complex{ 
+  ... 
+friend istream & operator >> (istream & i, Complex & c); 
+}; 
+ 
+istream can not be cont and istream buffer will change as we will get data from it and 
+assign it to complex reference similarly Complex object can not be const for stream 
+extraction operator as well because we will add data to it and hence its state will 
+change. 
+ 
+Stream Extraction Operator Code: 
+ 
+istream & operator << (istream & in, Complex & c){ 
+ in >> c.real; 
+ in >> c.img; 
+ return in; 
+} 
+ 
+Main Program: 
+ 
+Complex c1(1.01, 20.1); 
+cin >> c1; 
+// suppose we entered    // 1.0025 for c1.real and     // 0.0241 for c1.img 
+cout << c1; 
+ 
+Output: 
+ 
+( 1.0025 , 0.0241 ) 
+ 
+ 
+19.5. Other Binary operators: 
+ 
+Overloading comparison operators (Equality and Inequality operators) 
+ 
+class Complex{ 
+public: 
+ bool operator == (const Complex & c); 
+//friend bool operator == (const //Complex & c1, const Complex & c2); 
+ bool operator != (const Complex & c); 
+//friend bool operator != (const //Complex & c1, const Complex & c2); 
+ … 
+}; 
+ 
+Equality operator: 
+ 
+bool Complex::operator ==(const Complex & c){ 
+ if((real == c.real) &&  
+    (img == c.img)){ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 162
+  return true;  
+ } 
+ else 
+  return false; 
+} 
+ 
+As non member friend function: 
+ 
+bool operator ==(const Complex& lhs, const Complex& rhs){ 
+ if((lhs.real == rhs.real) &&  
+    (lhs.img == rhs.img)){ 
+  return true;  
+ } 
+ else 
+  return false; 
+} 
+ 
+Inequality Operator: 
+ 
+bool Complex::operator !=(const Complex & c){ 
+ if((real != c.real) ||  
+    (img != c.img)){ 
+  return true;  
+ } 
+ else 
+  return false; 
+} 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       163

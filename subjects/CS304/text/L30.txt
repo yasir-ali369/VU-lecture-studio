@@ -1,0 +1,365 @@
+Lecture No.30  
+ 
+30.1. Polymorphism – Case Study: A Simple Payroll Application 
+ 
+We have studied polymorphism implementation in detail using virtual functions 
+now we see an example showing how it may be useful for us, 
+  
+Problem Statement 
+Develop a simple payroll application for a company; there are three kinds of 
+employees in the system: salaried employee, hourly employee, and commissioned 
+employee. The system should take input as an array containing employee objects, 
+calculates salary polymorphically (according to employee object), and generates 
+report. 
+ 
+OO Model 
+ 
+ 
+You can see that this model is very similar to Shape class hierarchy we saw 
+previously, its implementation in c++ is shown below, 
+ 
+Class Employee 
+ 
+class Employee { 
+ private: 
+  String name; 
+  double taxRate; 
+ public: 
+  Employee( String&, double ); 
+  String getName(); 
+  virtual double calcSalary() = 0; 
+}; 
+Employee::Employee( String& n, double tr ): name(n){ 
+ taxRate = tr; 
+} 
+Employee
+SalariedEmp HourlyEmp CommEmp 
+getName 
+calcSalary
+sales 
+commRate 
+hours 
+hourlyRate 
+salary 
+calcSalary calcSalary
+calcSalary 
+name 
+taxRate
+String
+String 
+operator = 
+operator << 
+pStr
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 244
+ 
+String Employee::getName() { 
+ return name; 
+} 
+ 
+ 
+ 
+Class SalariedEmp 
+ 
+class SalariedEmp : public Employee 
+{ 
+private: 
+  double salary; 
+public: 
+              SalariedEmp(String&,double,double);  
+                           virtual double calcSalary(); 
+}; 
+SalariedEmp::SalariedEmp(String& n, double tr, double sal) : Employee( n, tr ) { 
+ salary = sal; 
+} 
+double SalariedEmp::calcSalary() { 
+ double tax = salary * taxRate; 
+ return salary – tax; 
+} 
+ 
+ 
+ 
+Class HourlyEmp 
+ 
+class HourlyEmp : public Employee { 
+private: 
+ int hours; 
+ double hourlyRate; 
+public:   
+             HourlyEmp(string&,double,int,double); 
+ virtual double calcSalary(); 
+}; 
+HourlyEmp ::HourlyEmp( String& n, double tr, int h, double hr ) : Employee( n, tr 
+) { 
+ hours = h; 
+ hourlyRate = hr; 
+} 
+double HourlyEmp::calcSalary() 
+{ 
+ double grossPay, tax; 
+ grossPay = hours * hourlyRate; 
+ tax = grossPay * taxRate; 
+ return grossPay – tax; 
+} 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       245
+Class CommEmp 
+ 
+class CommEmp : public Employee 
+{ 
+private: 
+ double sales; 
+ double commRate; 
+public: 
+ CommEmp( String&, double, double, double ); 
+ virtual double calcSalary(); 
+}; 
+CommEmp::CommEmp( String& n, double tr, double s, double cr ) : Employee( 
+n, tr ) { 
+ sales = s; 
+ commRate = cr; 
+} 
+double CommEmp::calcSalary() 
+{ 
+ double grossPay = sales * commRate; 
+ double tax = grossPay * taxRate; 
+ return grossPay – tax; 
+} 
+ 
+ 
+A Sample Payroll 
+ 
+int main() { 
+ Employee* emp[10]; 
+ emp[0] = new SalariedEmp( “Aamir”, 0.05, 15000 ); 
+ emp[1] = new HourlyEmp( “Faakhir”, 0.06, 160, 50 ); 
+ emp[2] = new CommEmp( “Fuaad”, 0.04, 150000, 10 ); 
+ … 
+ generatePayroll( emp, 10 ); 
+ return 0; 
+} 
+ 
+ 
+Function that takes Empolyee poinsters array and calls appropriate getName 
+and calcSalary methods 
+void generatePayroll(Employee* emp[], int size) { 
+  
+ cout << “Name\tNet Salary\n\n”; 
+ for (int i = 0; i < size; i++) { 
+ cout << emp[i]->getName() << ‘\t’ << emp[i]->calcSalary() << ‘\n’; 
+ 
+ } 
+} 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 246
+ 
+Sample Output 
+ 
+Name  Net Salary 
+ 
+Aamir  14250 
+Fakhir  7520 
+Fuaad  14400 
+… 
+ 
+ 
+Output is as required displaying employee names and their salary polymorphically. 
+ 
+Important point to note here is that Polymorphism always works with pointers of class 
+objects not with actual objects. In above example we used base Employee pointer array 
+to store pointers of derived classes of class Employee and then we polymorphically 
+called generatePayroll method to call getName and calcSal methods in a loop. 
+ 
+Never Treat Arrays Polymorphically: 
+ 
+If we use arrays of Objects Polymorphically then problem occurs as shown below, 
+ 
+30.2. Shape Hierarchy Revisited: 
+ 
+ 
+ 
+ 
+We have not made Shape class Abstract so that we can create its objects to show the 
+point that calling array of objects polymorphically results in errors, 
+See the shape hierarchy again,  
+ 
+class Shape { 
+ … 
+public: 
+ Shape(); 
+ virtual void draw(){  
+  cout << “Shape\n”; 
+ } 
+ virtual int calcArea() { return 0; } 
+}; 
+ 
+class Line : public Shape { 
+ … 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       247
+public: 
+ Line(Point p1, Point p2); 
+ void draw(){ cout << “Line\n”; } 
+}; 
+ 
+void drawShapes( Shape _shape[], int size ) { 
+ for (int i = 0; i < size; i++) { 
+  _shape[i].draw(); 
+ } 
+} 
+ 
+//Polymorphism & Arrays 
+ 
+int main() { 
+ Shape _shape[ 10 ]; 
+ _shape[ 0 ] = Shape(); 
+ _shape[ 1 ] = Shape(); 
+ … 
+ drawShapes( _shape, 10 ); 
+ return 0; 
+} 
+ 
+ 
+In above code we created array of ten objects of Shape class and then passed it to 
+drawShapes function, note that in above code we passed Shapes array (Shapes []) 
+instead of Shapes pointers array (Shapes * []) to drawShapes function. 
+The code works draw method for each Object of Shape class is called and output is 
+displayed below, 
+ 
+Sample Output 
+ 
+Shape 
+Shape 
+Shape 
+… 
+ 
+ 
+Now we try to do polymorphism here by creating lines objects and passing to this 
+functions as we did previously in case of pointers with the difference that this time 
+we are passing objects array instead of pointers array. 
+ 
+int main() { 
+ Point p1(10, 10), p2(20, 20), … 
+ Line _line[ 10 ]; 
+ _line[ 0 ] = Line( p1, p2 ); 
+ _line[ 1 ] = Line( p3, p4 ); 
+ … 
+ drawShapes( _line, 10 ); 
+ return 0; 
+} 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 248
+ 
+Sample Output: 
+ 
+Shape 
+// Run-time error 
+ 
+ 
+This time also program is compiled correctly but when we executed it only Shape 
+text is displayed for first object of array and then program terminates abnormally. 
+The reason behind this output is, 
+When we passed array of Line objects as parameter this array was converted 
+implicitly to  array of Shapes objects by compiler as Line IS A kind of shape, same 
+thing was happened with pointers of array objects but the difference now is that this 
+Line objects array will be treated as Shape objects array, so draw method of first 
+shape object is called and it displays text Shape, for next iteration of loop when 
+compiler calculated address of next object it did it with respect to Shape objects but 
+the actual array consists of Line objects so compiler will incorrectly calculate address 
+of next object as size of Shape class object and Line class objects are different and 
+when it will call draw method with incorrect address of object program will 
+terminate abnormally this is give in diagram below, 
+ 
+ 
+ 
+As shown above compiler will do calculations with respect to Shape array and will 
+calculate next object address as 0010 because it is treating Line array as Shape array 
+but actually next Line object is present at address 0015 so runtime error will be 
+generated as there is no new object at address 0010 and program will terminate 
+abnormally.  
+ 
+Original drawShapes() method that was using pointers is given below 
+ 
+void drawShapes(Shape* _shape[], int size) { 
+ for (int i = 0; i < size; i++) { 
+ 
+ 
+ 
+ 
+Line Array 
+Shape Array 
+_shape[ i ].draw(); 
+*(_shape + (i * sizeof(Shape))).draw(); 
+0000
+0010
+0020
+0030
+0000
+0015
+0030
+0045
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       249
+  _shape[i]->draw(); 
+ } 
+} 
+ 
+It shows correct output, 
+Sample Output: 
+ 
+Line 
+Line 
+Line 
+… 
+ 
+ 
+Because in case of pointers array, the size of each entry is same as each entry contains 
+a pointer and all pointers are of 4 bytes in c++ whatever they are point to Shape class 
+or to Line class or any other built in or user defined type. So in this case whether our 
+array contain Shape * or Line * next object address will be present after 4 bytes, so 
+our drawShapes function will execute correctly, 
+ 
+ 
+ 
+So moral of the story is Never use arrays polymorphically because location of 
+elemetns in any array is calculated using array type and in polymorphism we have 
+the liberty of changing child array to parent array that will result in erraneous 
+calcualation of location of elements in array. 
+Shape* _shape[]
+_line1
+_line2
+_line3
+_shape[i]->draw(); 
+(_shape + (i * sizeof(Shape*)))->draw(); 
+0000
+0004
+0008
+0012
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 250

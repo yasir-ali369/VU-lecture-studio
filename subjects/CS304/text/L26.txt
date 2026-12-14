@@ -1,0 +1,210 @@
+Lecture No.26  
+26.1. Base Initialization 
+ 
+We saw in the previous lectures, that in the case of copy constructor we have to call 
+base class constructor from the initialization list of child class because implicit base 
+class object is created first and then derived class object is created. Now we see this 
+concept in detail in the perspective of class hierarchy, 
+ 
+• The child can only call constructor of its direct base class to perform its 
+initialization using its constructor initialization list. 
+• The child cannot call the constructor of any of its indirect base classes to 
+perform their initialization using its constructor initialization list 
+ 
+It is explained in example code given below, 
+ 
+Example 
+ 
+class GrandParent{ 
+ int gpData; 
+public:   
+ GrandParent() : gpData(0){...} 
+ GrandParent(int i) : gpData(i){...}  
+ void Print() const; 
+}; 
+class Parent1: public GrandParent{ 
+ int pData; 
+public: 
+ Parent1() : GrandParent(), pData(0) {…} 
+}; 
+class Child1 : public Parent1 { 
+public: 
+ Child1() : Parent1()  {...} 
+ Child1(int i) : GrandParent (i) //Error: Child1 can not call its 
+indirect base class GrandParent Constructor from its constructor 
+initialization list. 
+ {...} 
+ void Print() const; 
+}; 
+ 
+ 
+Overriding in case of class hierarchy: 
+ 
+In class hierarchy Child class can override the function of any of its Parent class 
+(direct or indirect) as shown in the diagram below (we see this concept in detail in 
+types of inheritance given below), 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 214
+ 
+Example 
+ 
+void GrandParent::Print() { 
+   cout << “GrandParent::Print” 
+   << endl; 
+} 
+ 
+void Child1::Print() { 
+   cout << “Child1::Print” << endl; 
+} 
+int main(){ 
+ Child1 obj; 
+ obj.Print(); 
+ obj.Parent1::Print(); 
+ obj.GrandParent::Print(); 
+ return 0; 
+} 
+ 
+ 
+Output 
+ 
+Child1::Print 
+GrandParent::Print 
+GrandParent::Print 
+ 
+ 
+ 
+26.2. Types of Inheritance 
+ 
+There are three types of inheritance 
+• Public 
+• Protected 
+• Private 
+ 
+We can use these keywords (public, private or protected) to specify the type of 
+inheritance 
+GrandParent 
+Print() 
+Parent1 
+Child1 
+Print() 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       215
+ 
+ 
+a. Public Inheritance 
+class Child: public Parent {…}; 
+ 
+Member access in 
+Base Class Derived Class 
+Public Public 
+Protected Protected 
+Private Hidden 
+ 
+b. Protected Inheritance 
+class Child: protected Parent {…}; 
+Member access in 
+Base Class Derived Class 
+Public Protected 
+Protected Protected 
+Private Hidden 
+ 
+ 
+c. Private Inheritance 
+class Child: private Parent {…}; 
+Member access in 
+Base Class Derived Class 
+Public Private 
+Protected Private 
+Private Hidden 
+ 
+If the user does not specifies the type of inheritance then the default type is private 
+inheritance, 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 216
+  class Child: private Parent {…} 
+is equivalent to, 
+  class Child: Parent {…} 
+ 
+We have seen public inheritance in previous lecture, now we see private and 
+protected inheritance in detail, 
+ 
+26.3. Private Inheritance 
+ 
+We use private inheritance when we want to reuse code of some class. Private 
+Inheritance is used to model “Implemented in terms of” relationship 
+ 
+Example 
+ 
+Suppose we have a class collection to store element collection as shown 
+below, 
+class Collection { 
+... 
+public: 
+ void AddElement(int); 
+ bool SearchElement(int); 
+ bool SearchElementAgain(int); 
+ bool DeleteElement(int); 
+}; 
+ 
+As you can see it supports the following methods,  
+AddElement: to add elements in collection 
+SearchElement: search any element in collection it will true as soon as any element 
+will be found 
+SearchElementAgain: finds second instance of any element in collection it will 
+return true as soon as it will find any duplicate entry of any element. 
+DeleteElement: to delete any entry from collection 
+ 
+You can see that Class collection allows duplicate elements. 
+Suppose now we want to implement class Set, class Set has very similar functionality 
+as that of collection class with the difference that Set class can not allow duplicate 
+elements in it, so we can use the concept of inheritance here, we can derive class Set 
+from class Collection. 
+But we can not use public inheritance here as it allows interface (all functions) of base 
+class to be accessed using derived class object, but we don’t want to allow all 
+functions of class Collection to act on Set class object. We only want to use some 
+functions of Collection class (Base class) in derived Set class for to implement Set 
+class functionality so we will use private inheritance here the two main advantages 
+we will achieve through private inheritance in this case are, 
+ 
+1. Specialization of class according to set class (removing extra features) 
+2. Making interface of collection class inaccessible from outside world using 
+class set reference. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       217
+Class Set 
+class Set: private Collection { 
+private: 
+ ... 
+public: 
+ void AddMember(int); 
+ bool IsMember(int); 
+ bool DeleteMember(int); 
+}; 
+void Set::AddMember(int i){ 
+  if (! IsMember(i) ) 
+   AddElement(i); 
+} 
+bool Set::IsMember(int i){ 
+ return SearchElement(i); 
+} 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 218

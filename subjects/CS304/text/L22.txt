@@ -1,0 +1,430 @@
+Lecture No.22  
+ 
+22.1. Practical implementation of Inheritance in c++ 
+ 
+Topics to be discussed in this lecture are, 
+ 
+• Inheritance in Classes 
+• UML Notation of Inheritance 
+• Types of Inheritance in c++ 
+• IS A relationship 
+• Accessing members 
+• Allocation in memory 
+• Constructors 
+• Base class initializers 
+• Initializing members 
+• Destructors 
+• Order of execution constructors and destructors 
+• Examples of C++ implementation of inheritance  
+ 
+22.2. Inheritance in Classes 
+ 
+If a class B inherits from class A, then B contains all the characteristics (information 
+structure and behavior) of class A. 
+The class whose behavior is being inherited is called base class and the class who 
+inherits the behavior of base class is called derived class. Base class is also called 
+parent class and child class is called also derived class 
+Besides inherited characteristics, derived class may have its own unique 
+characteristics 
+ 
+22.3. UML Notation 
+ 
+We use arrow from derived class to the parent class to show inheritance as shown 
+below, 
+ 
+ 
+ 
+ 
+ 
+22.4. Inheritance in C++ 
+ 
+In c++ we can inherit a class from another class in three ways, 
+• Public 
+• Private 
+• Protected 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 176
+22.5. “IS A” Relationship 
+ 
+Inheritance represents “IS A” relationship for example “a student IS A person”. 
+In general words we can say that inheritance represents,  
+“Derived class IS A kind of Parent class” 
+ 
+C++ Syntax of Inheritance 
+ 
+ class ChildClass 
+   : public BaseClass{ 
+ ... 
+ }; 
+ 
+Example 
+ 
+class Person{ 
+ ... 
+}; 
+class Student: public Person{ 
+... 
+}; 
+ 
+Accessing Members 
+Public members of base class become public member of derived class. 
+Private members of base class are not accessible from outside of base class, even in 
+the derived class (Information Hiding) 
+Example 
+In the code given below Student and Teacher classes has been derived from single 
+Person class,  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Person 
+Student Teacher 
+class Person{
+ char *name; 
+ int age; 
+ ... 
+public: 
+ const char *GetName() const; 
+ int GetAge() const; 
+ ... 
+}; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       177
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Example 
+ 
+void Student::Print() 
+ 
+ 
+{     
+ cout << name << “ is in” << “ semester ” << semester; 
+} 
+corrected Code: 
+void Student::Print() 
+{     
+ cout << GetName() << “ is in semester ” << semester; 
+} 
+int main(){ 
+ Student stdt; 
+ 
+ stdt.semester = 0;//error 
+ stdt.name = NULL; //error 
+ cout << stdt.GetSemester(); 
+ cout << stdt.GetName(); 
+ 
+ return 0; 
+} 
+ 
+Explanation of above code (char * data type) 
+ 
+In C++ char arrays ( char []) are handled in two ways one way is statically using 
+statements like, 
+char name[30]; // static array of length 30 characters 
+or dynamically as shown below, 
+char * name; 
+name = new char[30]; 
+In dynamic creation of arrays we simply store char * in class and assign it a dynamic 
+memory according to our need using new operator.  
+ 
+Error 
+class Teacher: public 
+Person{ 
+ char * dept; 
+ int course; 
+ ... 
+public: 
+ char * GetDept() const; 
+ int GetCourse() const; 
+ void Print() const; 
+ ... 
+}; 
+class Student: public 
+Person{ 
+ int semester; 
+ int rollNo; 
+ ... 
+public: 
+ int GetSemester() const; 
+ int GetRollNo() const; 
+ void Print() const; 
+ ... 
+}; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 178
+Allocation in Memory 
+ 
+The object of derived class is represented in memory as follows 
+ 
+ 
+ 
+Every object of derived class has an anonymous object of base class 
+ 
+Constructors 
+• The anonymous object of base class must be initialized using constructor of 
+base class 
+• When a derived class object is created the constructor of base class is executed 
+before the constructor of derived class 
+ 
+ 
+ 
+ 
+ 
+Example 
+ 
+class Parent{ 
+public: 
+ Parent(){ cout <<  
+  “Parent Constructor...”;} 
+}; 
+class Child : public Parent{ 
+public: 
+ Child(){ cout <<  
+  “Child Constructor...”;} 
+}; 
+Base class constructor  initializes 
+the anonymous (base class) object 
+Derived class constructor  
+initializes the derived class object 
+ 
+ 
+base member1 
+base member2 
+... 
+derived member1 
+derived member2 
+... 
+Derived Class Object 
+Data members of base 
+class 
+Data members of derived 
+class 
+ 
+ 
+base member1 
+base member2 
+... 
+derived member1 
+derived member2 
+... 
+Derived Class Object 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       179
+int main(){ 
+ Child cobj; 
+ return 0; 
+} 
+ 
+Output: 
+ 
+Parent Constructor... 
+Child Constructor... 
+ 
+ 
+ 
+Constructor 
+• If default constructor of base class does not exist then the compiler will try to 
+generate a default constructor for base class and execute it before executing 
+constructor of derived class 
+• If the user has given only an overloaded constructor for base class, the 
+compiler will not generate default constructor for base class 
+ 
+Example 
+class Parent{ 
+public: 
+ Parent(int i){} 
+}; 
+class Child : public Parent{ 
+public: 
+ Child(){} 
+} Child_Object; //ERROR 
+ 
+Definition of Some Terms:  
+ 
+Default constructor: Default constructor is such constructor which either has no 
+parameter or if it has some parameters these have default values. The benefit of 
+default constructor is that it can be used to create class object without passing any 
+argument. 
+Implicit Default constructor: 
+Compiler generates implicit default constructor for any class in case we have not 
+given any constructor for the class. 
+Explicit Default constructor: 
+If user has given constructor for any class without any arguments or with all 
+arguments with default values then it is also default constructor according to 
+definition but it is explicit (user defined) default constructor. 
+ 
+Now if a base class has only non-default constructor (constructor with parameters 
+without default values), then when we will create object of any class derived from 
+this base class compiler will not be able to call base class constructor as base class has 
+no default constructor ( constructor that can be called without giving any 
+parameters) so compiler will generate error. 
+We can avoid this error by calling base class non-default constructor in derived class 
+constructor initializer list by ourself. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 180
+Base Class Initializer 
+• C++ has provided a mechanism to explicitly call a constructor of base class 
+from derived class 
+ 
+• The syntax is similar to member initializer and is referred as base-class 
+initialization 
+ 
+Example 
+class Parent{ 
+public: 
+ Parent(int i){…}; 
+}; 
+class Child : public Parent{ 
+public: 
+ Child(int i): Parent(i) 
+ {…} 
+}; 
+ 
+Example 
+class Parent{ 
+public: 
+ Parent(){cout <<  
+  “Parent Constructor...”;} 
+ ... 
+}; 
+class Child : public Parent{ 
+public: 
+ Child():Parent() 
+ {cout << “Child Constructor...”;} 
+ ... 
+}; 
+ 
+Base Class Initializer 
+• User can provide base class initializer and member initializer simultaneously 
+ 
+Example 
+class Parent{ 
+public: 
+ Parent(){…} 
+}; 
+class Child : public Parent{ 
+ int member; 
+public: 
+ Child():member(0), Parent()  
+ {…} 
+}; 
+ 
+Base Class Initializer 
+• The base class initializer can be written after member initializer for derived 
+class 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       181
+• The base class constructor is executed before the initialization of data 
+members of derived class. 
+Initializing Members 
+• Derived class can only initialize members of base class using overloaded 
+constructors 
+o Derived class can not initialize the public data member of base class 
+using member initialization list 
+Example 
+class Person{ 
+public: 
+ int age; 
+ char *name; 
+ ... 
+public: 
+ Person(); 
+}; 
+ 
+Example 
+class Student: public Person{ 
+private: 
+ int semester; 
+... 
+public: 
+ Student(int a):age(a) 
+ {      //error 
+ } 
+}; 
+ 
+Reason 
+• It will be an assignment not an initialization 
+ 
+Destructors 
+• Destructors are called in reverse order of constructor called 
+• Derived class destructor is called before the base class destructor is called 
+ 
+Example 
+class Parent{ 
+public: 
+ Parent(){cout <<“Parent Constructor”;} 
+ ~Parent(){cout<<“Parent Destructor”;} 
+}; 
+ 
+class Child : public Parent{ 
+public: 
+ Child(){cout << “Child Constructor”;} 
+ ~Child(){cout << “Child Destructo”;} 
+}; 
+ 
+Example 
+Output: 
+Parent Constructor 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 182
+Child Constructor 
+Child Destructor  
+Parent Destructor 
+ 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       183

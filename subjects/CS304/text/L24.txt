@@ -1,0 +1,860 @@
+Lecture No.24  
+ 
+Lecture Overview: 
+ 
+Protected Access Specifier 
+IS-A relationship 
+Copy constructor and inheritance 
+ 
+ 
+Protected Members: 
+ 
+Protected members are somewhere between public and private members. They are 
+used in inheritance.  
+From outside the class no once can access protected access specifier however any 
+publicly derived class can access the protected access specifiers and they behave as 
+protected members of derived class.  
+In a single standalone class protected access specifier has no significance but when 
+we derive any class from this class protected access specifier becomes significant. 
+ 
+IS-A relationship: 
+ 
+Inheritance is used when two classes have IS A kind of relationship between two 
+classes. 
+In c++ public inheritance is used for IS A relationship. 
+We can use publicly derived class pointer for its base class pointer because derived 
+class is a kind of base class or in other words derived class is base class with some 
+extra properties. In case of  “Student IS-A Person relationship” student has all 
+properties of person for example student walks, eats, drinks and so on as person 
+does but student has some extra properties like student studies is some study 
+program. 
+ 
+(We can assign derived class pointer to its base class pointer because for compiler it 
+is explicit manifestation of IS-A relationship.) 
+ 
+ 
+Static type of an identifier: 
+ 
+Static type of an identifier is type used to declare it. 
+Static type of an identifier is the type used for declaration of that identifier for 
+example, 
+ 
+Student * student; 
+Person * person; 
+ 
+Here static type of pointer student is Student and person is Person. 
+ 
+Access to members of an identifier is governed by static type of that identifier, 
+compiler uses static type for an identifier to allow the identifier to use different 
+members (functions and variables). 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 192
+ 
+ 
+ 
+Copy Constructor:11 
+ 
+Copy constructor is a member function of a class that is used to create an object of 
+that class by copying values from an already created object. 
+ 
+ 
+Copy Constructor in case of Inheritance: 
+ 
+Consider the code given below having two classes Person and Student in this code 
+Person is base and Student is derived class. Person has one attribute name to store 
+name of the person and Student has one attribute major to store study program of 
+the student,  
+ 
+ 
+ 
+#include <iostream> 
+using namespace std; 
+ 
+ 
+ 
+/*Listing 24.1 */ 
+/*Program to demonstrate Copy Constructor in case of base and derived classes. */ 
+ 
+/*    Base Class Person    */ 
+class Person{ 
+ char * name; 
+public: 
+ Person(char * = NULL); 
+ const char * GetName() const; 
+ ~Person(); 
+}; 
+ 
+Person::Person(char * nm): name(NULL){ 
+     
+    if (nm != NULL) 
+         { 
+             name = new char[strlen(nm)+1]; 
+             strcpy(name,nm); 
+         }     
+     
+    } 
+const char * Person::GetName() const { 
+    if (name != NULL ) 
+    return name; 
+    else  
+                                                 
+11 See Lecture No.9 for more details about copy constructor. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       193
+    return "NULL"; 
+         
+    } 
+ 
+Person::~Person(){ 
+delete []name; 
+    } 
+ 
+/*                       Child Class Student                                             */ 
+class Student: public Person{ 
+ char* major; 
+public: 
+ Student(char * , char * ); 
+ void Print() const; 
+ ~Student(); 
+}; 
+ 
+Student::Student(char *_name, char *_maj) : Person(_name), major(NULL) 
+{ 
+    if (_maj != NULL) { 
+ major = new char [strlen(_maj)+1]; 
+ strcpy(major,_maj); 
+    } 
+} 
+void Student::Print() const{ 
+     cout << "Name: "<< GetName() << endl; 
+     cout << "Major: " << major  << endl;  
+   
+} 
+ 
+Student::~Student(){ 
+ delete []major; 
+} 
+ 
+int main(){ 
+ 
+ Student sobj1("Ali","Computer Science"); 
+ Student sobj2 = sobj1; 
+     //Student sobj2(sobj1);   Similar to above statement to call copy constructor 
+    sobj2.Print(); 
+ system("PAUSE"); 
+ return 0; 
+  
+} 
+ 
+ 
+ 
+ 
+Code Description: 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 194
+The code has two classes Person and Student this code is also manifestation of IS-A 
+kind of relationship (public inheritance in c++). 
+ 
+Person class has an attribute name to store name of any person as all persons have 
+specific names. 
+Student class has an attribute major to store the major of the student. 
+ 
+Person has the following in its public interface: 
+ 
+Constructor                                    // one parameter name with default value NULL 
+GetName()                                     // getter function 
+Destructor()                                  // used due to dynamic memory allocation 
+ 
+ 
+ 
+Student has the following in its public interface: 
+ 
+Constructor                // two parameter constructor with default values NULL 
+Print()                         // showing student attributes 
+Destructor                  // used to free memory dynamically allocated 
+ 
+ 
+The constructor’s code of student class is as shown below, 
+ 
+Student::Student(char *_name, char *_maj) : Person(_name), major(NULL) 
+{ 
+    if (_maj != NULL) { 
+ major = new char [strlen(_maj)+1]; 
+ strcpy(major,_maj); 
+    } 
+} 
+ 
+The constructor of student class is taking two char *’s as inputs, one is name of 
+student and second is major subject of that student. 
+In initialization list we are initializing major with null value and we are also calling 
+base class constructor of person class as we discussed today base class part of an 
+objects is created first and then its derived class part is created.  
+Then there is code of student constructor in which are checking maj for NULL if it is 
+not (some value has passed for maj subject) we are creating memory equal to passed 
+value and assigning it to char * major.  
+ 
+The print function code of student class is given below, 
+ 
+void Student::Print() const { 
+     cout << "Name: "<< GetName() << endl; 
+     cout << "Major: " << major  << endl;  
+   
+} 
+In print method we are doing two things first we are printing student name using 
+person GetName method and then we are showing student major. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       195
+ 
+The main function is given below, 
+ 
+int main(){ 
+ 
+ Student sobj1("Ali", "Computer Science"); 
+ Student sobj2 = sobj1; 
+         //Student sobj2(sobj1);   Similar to above statement to call copy 
+constructor 
+            sobj2.Print(); 
+ system("PAUSE"); 
+ return 0; 
+  
+} 
+ 
+In main we are creating one object of Student class with name sobj1 with values 
+“Ali” and “Study Program” for name and major, 
+ 
+Student sobj1("Ali","Computer Science"); 
+ 
+Then we are assigning sobj1 to a new student object sobj2 with the line given below,  
+ 
+Student sobj2 = sobj1; 
+ 
+This line will invoke copy constructor of Student class as we are creating an object of 
+student class in terms of another object that already exist for student class. 
+ 
+This line is exactly same as commented line, 
+ 
+//Student sobj2(sobj1); 
+ 
+Here one object sobj1 values have been assigned to newly created object using 
+default compiler generated copy constructor, this copy constructor is created by 
+compiler in the same way as compiler generates default constructor in case user has 
+not defined default constructor for that class. 
+ 
+Then we are calling print method of student class to ensure that we values have been 
+assigned to new object as well, 
+ 
+sobj2.Print(); 
+ 
+The output of this code will be as follows: 
+ 
+C++ Out Put: 
+ 
+Name: Ali 
+Major: Computer Science 
+ 
+As we know compiler may generate copy constructor for any class, if needed. In this 
+case when we are assigning derived class object sobj1 to another newly created 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 196
+object sobj2, derived class object Copy constructor will be invoked which in turn will 
+call the copy constructor of the Base class as base class anonymous object is created 
+first and then derived part is created. 
+ 
+Shallow Copy 
+ 
+Compiler by default uses shallow copy so compiler generated default copy 
+constructor will also use shallow copy which simply copies all values of already 
+existing object to newly created object  as shown in the diagram below, 
+ 
+ 
+Line No.2:  Student sobj2 = sobj1; [Shallow Copy]  
+ 
+ 
+Sobj1 
+char * name 
+Char * major 
+ 
+Ali 
+Computer Science 
+Memory 
+Line No.1:  Student sobj1("Ali","Computer Science");
+Fig 24.1 In shallow copy both char * name and char * major of both objects sobj1 and sobj2 will 
+start pointing to the same memory location.
+ 
+Sobj2 
+char * name 
+char * major 
+ 
+Sobj1 
+char * name 
+Char * major 
+ 
+Ali 
+Computer Science 
+Memory 
+ 
+Shallow Copy  
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       197
+Compiler generates copy constructor for derived class, calls the copy constructor of 
+the base class and then performs the shallow copy of the derived class’s data 
+members. 
+ 
+The problem with shallow copy remains same as was in the case of copy constructor 
+for a single class that it doesn’t work correctly in case of dynamic memory because in 
+that case we are only storing pointer of the dynamic memory in class when we will 
+do copy only the pointer value will be copied and pointers of both objects of student 
+class will start pointing to same memory location as shown in the diagram now 
+suppose obj1 is destroyed it frees it’s memory allocated using new operator using its 
+destructor the result will be that obj2 pointer will also become invalid. The solution is 
+Deep Copy in deep copy we will write copy constructor code by our self to ensure 
+that when one object is copied from other object new dynamic memory is allocated 
+for it as well so that it doesn’t rely on previous object memory. 
+ 
+ 
+Deep Copy: 
+ 
+Let we first write code for deep copy in our base class Person. 
+For this we will write our own copy constructor as we wrote our own default 
+constructor as shown below, 
+ 
+ 
+Person::Person(const Person & rhs): name(NULL){ 
+    /* Code for deep copy*/ 
+    if (rhs.name != NULL) 
+         { 
+             name = new char[strlen(rhs.name)+1]; 
+             strcpy(name,rhs.name); 
+         }     
+     
+    } 
+ 
+ 
+int main(){ 
+ 
+ Student sobj1("Ali","Computer Science"); 
+ Student sobj2 = sobj1; 
+     //Student sobj2(sobj1);   Similar to above statement to call copy constructor 
+    sobj2.Print(); 
+ system("PAUSE"); 
+ return 0; 
+  
+} 
+ 
+ 
+When we will run this code the output will again be same, 
+ 
+C++ Out Put: 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 198
+Name: Ali 
+Major: Computer Science 
+ 
+ 
+ 
+In this case as we have written our self written copy constructor of base class so 
+Compiler will generate copy constructor for only derived class, will call our written 
+copy constructor of the base class so it will perform the Shallow copy for derived 
+class’s data members and Deep copy for base class as our base class has our own 
+written copy constructor with Deep copy code. 
+ 
+Now let us write our own copy constructor for derived class as well as shown below, 
+ 
+Student::Student(const Student & rhs) : major(NULL) 
+{ 
+    if (rhs.major != NULL) { 
+ major = new char [strlen(rhs.major)+1]; 
+ strcpy(major,rhs.major); 
+    } 
+} 
+ 
+int main(){ 
+ 
+ Student sobj1("Ali","Computer Science"); 
+ Student sobj2 = sobj1; 
+     //Student sobj2(sobj1);   Similar to above statement to call copy constructor 
+    sobj2.Print(); 
+ system("PAUSE"); 
+ return 0; 
+  
+} 
+ 
+ 
+But now when we executed this code the output is as follows: 
+ 
+   
+C++ Out Put: 
+ 
+Name: NULL 
+Major: Computer Science 
+ 
+ 
+ 
+Name of sobj2 was not copied from sobj1 or we can say that only copy constructor of 
+derived class executed but base class copy constructor did not execute. 
+The reason for this error is that we have not explicitly called copy constructor of base 
+class from derived class. And compiler called base class default constructor by itself 
+to complete the object creation process. 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       199
+We can check whether base class default constructor was called or not by adding a 
+cout statement in our base class default constructor as shown below, 
+ 
+24.1. Modified Default Constructor 
+Person::Person(char * nm): name(NULL){ 
+     
+    if (nm != NULL) 
+         { 
+             name = new char[strlen(nm)+1]; 
+             strcpy(name,nm); 
+         }     
+    else { 
+              cout<<"In Person default constructor..\n"; 
+         } 
+          
+     
+    } 
+ 
+int main(){ 
+ 
+ Student sobj1("Ali","Computer Science"); 
+ Student sobj2 = sobj1; 
+     //Student sobj2(sobj1);   Similar to above statement to call copy constructor 
+    sobj2.Print(); 
+ system("PAUSE"); 
+ return 0; 
+  
+} 
+ 
+ 
+Now when we executed this code the output was, 
+ 
+C++ Out Put: 
+In Person default constructor.. 
+Name: NULL 
+Major: Computer Science 
+ 
+ 
+Now we modify our derived class copy constructor code such that it explicitly call 
+copy constructor of base class from its initialization list, 
+ 
+ 
+ 
+Example 
+ 
+Person::Person(const Person & rhs): name(NULL){ 
+     
+    if (rhs.name != NULL) 
+         { 
+             name = new char[strlen(rhs.name)+1]; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 200
+             strcpy(name,rhs.name); 
+         }     
+     
+    } 
+ 
+Student::Student(const Student & rhs) : Person(rhs), major(NULL) 
+{ 
+    if (rhs.major != NULL) { 
+ major = new char [strlen(rhs.major)+1]; 
+ strcpy(major,rhs.major); 
+    } 
+} 
+ 
+Now our main function shown previously will give following output 
+ 
+C++ Out Put: 
+ 
+Name: Ali 
+Major: Computer Science 
+ 
+ 
+ 
+The output again is correct now so this is our final code with user defined copy 
+constructors for both base and derived class and derived class copy constructor 
+calling base class copy constructor. 
+ 
+In table below we have shown the steps number wise involved in creation of an 
+object using copy constructor when we executed following lines in main, 
+ 
+int main(){ 
+ 
+ Student sobj1("Ali","Computer Science"); 
+ Student sobj2 = sobj1;    
+// Here copy constructor of student class will be called 
+ return 0; 
+  
+} 
+ 
+ 
+3 Person::Person(const Person &rhs) :  
+4  name(NULL) { 
+5 //code for deep copy 
+ } 
+1 Student::Student(const Student & rhs) :  
+6  major(NULL),  
+2 Person(rhs){ 
+7 //code for deep copy 
+ } 
+Table 24.1 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       201
+  
+Assignment Operator 
+ 
+Compiler also generates code for assignment operator for a class, if needed. In the case 
+of inheritance when we assign one derive class object to another derive class object 
+compiler uses assignment operator. Derived class copy assignment operator is 
+invoked which in turn calls the assignment operator of the base class. 
+There are lot of similarities between copy constructor and assignment operator these 
+are, 
+In case our class involves dynamic memory allocation we had to write assignment 
+operator code by our self as we had to write the user defined code for copy 
+constructor.  
+ 
+Similarly derived class assignment operator has to call base class assignment 
+operator to complete the assignment process as derived class also contains implicit 
+base class part in case of compiler generated assignment operator compiler does it by 
+itself but if case we programmer has to call assignment operator of base class 
+explicitly in case of user defined assignment operator. 
+ 
+The example given below explain this concept in detail, 
+ 
+Example 
+ 
+class Person{ 
+public: 
+  Person & operator =  
+    (const Person & rhs){ 
+  cout << “Person Assignment”;  
+  // Code for deep copy assignment 
+ } 
+}; 
+Example 
+class Student: Public Person{ 
+public: 
+  Student & operator = (const Student & rhs){ 
+  cout<< “Student Assignment”; 
+  // Code for deep copy assignment 
+ } 
+}; 
+int main() 
+{ 
+ Student sobj1, sboj2(“Ali”, “CS”); 
+ sobj1 = sobj2; 
+ return 0; 
+} 
+ 
+ 
+Output 
+ 
+Student Assignment 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 202
+ 
+The assignment operator of base class is not called 
+ 
+Calling Base Class member functions: 
+We can not call base class assignment operator from derived class using initialization 
+list. 
+ 
+There are two ways of calling base class function from derived class one is calling 
+base class function explicitly (mentioning base class name) and the other is calling 
+base class function implicitly (without mentioning base class name). 
+ 
+Explicit Way: 
+ 
+In the code below we are calling base class const char *GetName() method explicitly, 
+ 
+ 
+ 
+const char * Person::GetName() const { 
+     
+    ... 
+    ...     
+     
+} 
+ 
+ 
+void Student::Print() const{ 
+  
+     //cout << "Name: "<< GetName() << endl; 
+     cout << "Name: "<< Person::GetName() << endl;   
+ 
+/*explicit call to base class GetName method (if we even do not write base class 
+name even then call will work as derived class can call its base class public 
+methods*/ 
+ 
+     cout << "Major: " << major  << endl;  
+   
+} 
+ 
+Implicit Way: 
+ 
+We can call the same method implicitly as well as shown below, 
+ 
+ 
+const char * Person::GetName() const { 
+    
+    ... 
+    ...     
+     
+} 
+void Student::Print() const { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       203
+     
+ /* Implicit call to base class GetName method using this pointer*/ 
+ cout <<"Name: "<<static_cast<const Person &>(*this).GetName()<<endl; 
+ cout << "Major: " << major  << endl;  
+   
+} 
+ 
+ 
+Assignment Operator 
+ 
+In the same way we can also call assignment operator in base class in two ways also, 
+Calling assignment operator of base class explicitly 
+Calling assignment operator of base class implicitly 
+ 
+Explicitly Calling operator = 
+ 
+Student & Student ::operator =(Student & rhs){ 
+     
+    
+    Person::operator = (rhs);  /*Explicit call to base class*/ 
+    /*Student object rhs will be converted to Person object in function call  
+    above as derived class IS A is a kind of Base class*/ 
+     
+    /*Implicit calls to base class part*/ 
+    //static_cast<Person &>(*this) = rhs;   
+    //Person(*this) = rhs; 
+    //(Person)*this = rhs; 
+    /*All the above three statements have the same meaning.*/ 
+       
+    if (major != NULL) 
+    delete [] major; // deleting previous allocated memory for major 
+     
+    if(rhs.major != NULL){ 
+    major = new char[strlen(rhs.major)+1]; 
+    strcpy(major,rhs.major); 
+    }     
+ 
+} 
+ 
+Implicitly Calling operator = 
+ 
+Student & Student ::operator =(Student & rhs){ 
+     
+    
+    //Person::operator = (rhs);  /*Explicit call to base class*/ 
+    /*Student object rhs will be converted to Person object in function call  
+    above as derived class IS A is a kind of Base class*/ 
+     
+    /*Implicit calls to base class part*/ 
+    static_cast<Person &>(*this) = rhs;  /* c++ way of type casting */ 
+    //Person(*this) = rhs;   /* c way of type casting */ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 204
+    //(Person)*this = rhs;   /* c way of type casting */ 
+    /*All the above three statements have the same meaning.*/ 
+       
+    if (major != NULL) 
+    delete [] major; // deleting previous allocated memory for major 
+     
+    if(rhs.major != NULL){ 
+    major = new char[strlen(rhs.major)+1]; 
+    strcpy(major,rhs.major); 
+    }     
+ 
+} 
+ 
+ 
+Appendix: 
+ 
+Type conversion: 
+ 
+C++ is strongly typed language mean we can not use one type instead of other type 
+we need to convert one type in other type before using it. 
+This conversion from one type to another type is called casting. 
+ 
+Casting:  
+ 
+Casting can be done in two ways , 
+ 
+Implicit casting conversion : 
+ 
+Conversions that compiler can perform automatically using build in casting 
+operations without casting request from programmer. 
+ 
+Explicit casting conversion: 
+ 
+Conversion in which programmer requests the compiler to convert one type to 
+another.   
+There are four types of casting operators that programmer can use to convert one 
+type ot another as given below, 
+ 
+The C++ draft standard includes the following four casting operators, 
+ 
+1. static_cast  
+2. const_cast  
+3. dynamic_cast   
+4. reinterpret_cast 
+ 
+ 
+In perspective of inheritance casting can be of two kinds, 
+ 
+ 
+a. Up casting (casting from derived to base class) 
+b. Down casting (casting from base to derived class) 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       205
+ 
+ 
+ 
+                
+ 
+                               Fig a. 
+ 
+ 
+                
+ 
+                                   Fig b. 
+ 
+ 
+Downcasting: 
+ 
+Example: (Base to Derive class) 
+ 
+ 
+Dynamic cast: (polymorphic behavior ) 
+#include <iostream> 
+#include <stdlib.h> 
+ 
+using namespace std; 
+ 
+class Base{ 
+public: 
+virtual void function() { cout<<"I am in Base"<<endl;  } 
+}; 
+class Derived : public Base { 
+public: 
+void function() { cout<<"I am in Derived"<<endl;  } 
+}; 
+int main() 
+{ 
+Base * base = new Derived();   
+base->function();   
+Derived * derived = dynamic_cast<Derived*>(base); 
+derived->function(); 
+system("PAUSE"); 
+return 0; 
+} 
+ 
+Reinterpret cast: 
+ 
+#include <iostream> 
+#include <stdlib.h> 
+ 
+using namespace std; 
+Base Class 
+Derived Class 
+Downcasting 
+Base Class 
+Derived Class 
+Upcasting 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 206
+ 
+class Base{ 
+public: 
+void function() { cout<<"I am in Base"<<endl;  } 
+}; 
+class Derived : public Base { 
+public: 
+void function() { cout<<"I am in Derived"<<endl;  } 
+}; 
+int main() 
+{ 
+Base * base = new Derived();   
+base->function();   
+Derived * derived = reinterpret_cast<Derived*>(base); 
+derived->function(); 
+system("PAUSE"); 
+return 0; 
+} 
+ 
+ 
+Note: 
+ 
+1. char * is c++ built in data type that can be used exactly like char arrays in fact 
+char arrays are also treated as char * in c++ so we used char * where we 
+needed to use char array. 
+2. In video lecture at duration 24 min there should only be one memory location 
+to store values, Ali newly created object pointer will be NULL for name and 
+will not point to any memory location. 
+ 
+References: 
+ 
+http://www.acm.org/crossroads/xrds3-1/ovp3-1.html (Casting Tutorial see this link 
+for more details about casting) 
+ 
+ 
+Open Source Editor Note Pad++ has been used in this document for code 
+highlighting. 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       207

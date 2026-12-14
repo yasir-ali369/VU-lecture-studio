@@ -1,0 +1,379 @@
+Lecture No.27  
+ 
+ Previous Lecture Review: 
+In last lecture we saw the use of private inheritance using the example of classes 
+Collection and Set, we saw that class collection was allowing duplicate elements but 
+set class can not allow duplicate elements in it however other functionality was same, 
+so we privately inherited class set from collection and added only those member 
+functions in derived class set that were related to set class, the two main advantages 
+we achieved through private inheritance in this case were, 
+ 
+1. Specialization of class collection according to set class (removing extra 
+features) 
+2. Making interface of collection class inaccessible from outside world using 
+class set reference, to avoid any unintentional use of collection class restricted 
+features in set class. 
+ 
+The code of both classes in shown below, 
+ 
+Class Collection Class Set 
+class Collection { 
+... 
+public: 
+ void AddElement(int); 
+ bool SearchElement(int); 
+ bool SearchElementAgain(int); 
+ bool DeleteElement(int); 
+}; 
+ 
+class Set: private Collection { 
+private: 
+ ... 
+public: 
+ void AddMember(int); 
+ bool IsMember(int); 
+ bool DeleteMember(int); 
+}; 
+ 
+ 
+ 
+As we discussed that we achieve specialization using private inheritance so need to 
+see specialization (Specialization concept was discussed in Lecture No.4) again in 
+detail, 
+ 
+27.1. Specialization (Restriction) 
+ 
+In specialization derived class is behaviourally incompatible with the base class. 
+Behaviourally incompatible means that base class can’t always be replaced by the 
+derived class. 
+Specialization is represented by “Implemented in terms of” relationship. 
+Specialization (Restriction) can be implemented using both private and protected 
+inheritance. 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       219
+ 
+ 
+Example – Specialization (Restriction) 
+ 
+class Person{ 
+ … 
+protected: 
+ int age; 
+public: 
+ bool SetAge(int _age){ 
+  if (_age >=0 && _age <= 125) { 
+   age = _age; 
+   return true; 
+  } 
+  return false; 
+ } 
+}; 
+class Adult : private Person { 
+ public: 
+ bool SetAge(int _age){ 
+  if (_age >=18 && _age <= 125) { 
+   age = _age; 
+   return true; 
+  } 
+  return false; 
+ } 
+}; 
+ 
+ 
+Essential properties of Private Inheritance: 
+Person 
+age : [0..125] 
+Adult 
+age : [18..125] 
+setAge( a ) 
+setAge( a ) 
+age = a 
+If age < 18 then
+     error 
+else 
+     age = a 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 220
+ 
+1. In Private Inheritance only member functions and friend classes or functions 
+of a derived class can convert pointer or reference of derived object to that of 
+parent object 
+ 
+Example 
+ 
+class Parent{ 
+}; 
+class Child : private Parent{ 
+}; 
+ 
+int main(){ 
+ Child cobj; 
+ Parent *pptr = & cobj;  //Error 
+ return 0; 
+} 
+ 
+ 
+void DoSomething(const Parent &); 
+ 
+Child::Child(){ 
+ Parent & pPtr = static_cast<Parent &>(*this);   // fine 
+ DoSomething(pPtr); 
+ // DoSomething(*this);  // this single line is equal to two lines above. 
+} 
+ 
+2. As was in the case of public inheritance child class object has an anonymous 
+object of parent class. 
+3. As was in the case of public inheritance the default constructor and copy 
+constructor of parent class are called when constructing object of derived 
+class. 
+ 
+Example 
+ 
+class Parent{ 
+public: 
+ Parent(){ 
+  cout << “Parent Constructor”; 
+ } 
+ 
+ Parent(const Parent & prhs){ 
+    cout << “Parent Copy Constructor”; 
+ } 
+}; 
+class Child: private Parent{ 
+public: 
+  Child(){ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       221
+  cout << “Child Constructor”; 
+ } 
+ 
+  Child(const Child & crhs) : Parent(crhs){ 
+   cout << “Child Copy Constructor”; 
+ } 
+}; 
+int main() { 
+ Child cobj1; // default constructor will be invoked 
+ Child cobj2 = cobj1;  // copy constructor will be invoked 
+ //Child cobj2(cobj1); // another way of calling copy constructor 
+ return 0; 
+} 
+ 
+ 
+Output: 
+ 
+Parent Constructor 
+Child Constructor 
+Parent Copy Constructor 
+Child Copy Constructor 
+ 
+4. In private inheritance the derived class that is more than one level down the 
+hierarchy cannot access the member functions of grand parent class as public 
+and protected members functions of derived class become private members 
+of privately derived class for all practical purposes. For example see the code 
+below here Child class is derived class that is more than one level down the 
+hierarchy and hence can not access the member functions of GrandParent 
+class. 
+ 
+class GrandParent{ 
+public : 
+ void DoSomething(); 
+}; 
+ 
+class Parent: private GrandParent{ 
+ void SomeFunction(){ 
+  DoSomething(); 
+ } 
+}; 
+class Child: private Parent  
+{ 
+public: 
+ Child() { 
+  DoSomething();  //Error 
+ } 
+}; 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 222
+5. In private inheritance the derived class that is more than one level down the 
+hierarchy cannot convert the pointer or reference to that of GrandParent , for 
+example in code given below Child class can not convert its reference to its 
+GrandParent reference. The reason is same that in private inheritance we 
+implement specialization and we restrict all features of base class to privately 
+derived class only and its friend classes or functions. 
+ 
+ 
+void DoSomething(GrandParent&); 
+class GrandParent{ 
+}; 
+class Parent: private GrandParent{ 
+public: 
+ Parent() {DoSomething(*this);} 
+}; 
+class Child: private Parent { 
+public: 
+ Child() 
+ { 
+  DoSomething(*this);  //Error 
+ } 
+}; 
+ 
+ 
+27.2. Protected Inheritance 
+ 
+If a class D has been derived using protected inheritance from class B (If B is a 
+protected base and D is derived class) then public and protected members of B can be 
+accessed by member functions and friends of class D and classes derived from D. 
+Protected inheritance is used to build class hierarchy using “Implemented in terms 
+of” relationship. 
+ 
+If B is a protected base and D is derived class then member functions and friends of 
+class D and classes derived from D can access member functions of class B, (note that 
+in private inheritance only derived class can access the member functions of base 
+class). So we can say that protected inheritance lies between public and private 
+inheritance. 
+ 
+ 
+ 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       223
+ 
+ 
+27.3. Properties of Protected Inheritance 
+ 
+If B is a protected base and D is derived class then only friends and members of D 
+and friends and members of class derived from D can convert D* to B* or D& to B& 
+(in private inheritance only derived class or its friends can convert pointer to base 
+class) 
+ 
+void DoSomething(GrandParent&); 
+ 
+class GrandParent{ 
+}; 
+ 
+class Parent: protected GrandParent{ 
+}; 
+class Child: protected Parent { 
+public: 
+ Child() 
+ { 
+  DoSomething(*this); 
+ } 
+}; 
+ 
+ 
+ 
+Importance of Private and Protected inheritance: 
+As we have seen that private and protected inheritance is being used for 
+implementing “Implemented in terms of” relationship so it is important that we 
+limit different features of base class in child classes that is what we achieve using 
+either private or protected inheritance according to our requirement. 
+class GrandParent{ 
+public : 
+ void DoSomething(); 
+}; 
+ 
+class Parent: protected GrandParent{ 
+ void SomeFunction(){ 
+  DoSomething(); 
+ } 
+}; 
+class Child: protected Parent  
+{ 
+public: 
+ Child() 
+ { 
+  DoSomething(); 
+ } 
+}; 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 224
+Comparison of public, protected and private inheritance: 
+ 
+We can show accessibility of public member functions of base class in derived classes 
+in these three different types of inheritance as follows,  
+ 
+Public Inheritance Protected Inheritance Private Inheritance 
+   
+   
+ 
+Private data members will NOT be accessible in any derived class or in main 
+function. 
+Protected data members will become private data members in case of private 
+inheritance and protected data members of derived class in case of protected 
+inheritance. 
+ 
+A Good Programming Exercise: 
+A good programming exercise would be that you write a program that shows 
+accessibility of all types of members functions for all types of inheritance in derived 
+class/es. 
+Base Class Base Class Base Class 
+Derived 1 
+Derived 2 
+Derived 3 
+………… 
+Main 
+(Outside 
+world) 
+Yes 
+  3 
+No 
+ 2 
+No 
+ 2 
+Accessibility 
+Derived 1 
+Derived 2 
+Derived 3 
+………… 
+Main 
+(Outside 
+world) 
+Yes 
+  3 
+Yes 
+  3 
+No 
+ 2 
+Accessibility 
+Derived 1 
+Derived 2 
+Derived 3 
+………… 
+Main 
+(Outside 
+world) 
+Accessibility 
+Yes 
+  3 
+Yes 
+  3 
+Yes 
+  3 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       225

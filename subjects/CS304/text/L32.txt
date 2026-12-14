@@ -1,0 +1,331 @@
+Lecture No.32  
+Generic Programming 
+ 
+Motivation: 
+ 
+Following function prints an array of integer elements: 
+ 
+void printArray(int* array, int size) 
+{ 
+ for ( int i = 0; i < size; i++ ) 
+  cout << array[ i ] << “, ”; 
+} 
+ 
+If we want to print an array of character elements we will write similar function 
+again with different parameters as shown below: 
+ 
+void printArray(char* array, int size) 
+{ 
+ for ( int i = 0; i < size; i++ ) 
+  cout << array[ i ] << “, ”; 
+} 
+similarly for double array we can write, 
+ 
+void printArray(double* array, int size) 
+{ 
+ for ( int i = 0; i < size; i++ ) 
+  cout << array[ i ] << “, ”; 
+} 
+ 
+Same will be the case for array of float, short, long and so on…. 
+ 
+You can see all these functions are doing same kind of functionality on different data 
+types and it looks repeated task for all data types (basically it is function 
+overloading) 
+ 
+Now if we want to change the way function prints the array. e.g.  
+from  1, 2, 3, 4, 5 
+to 1  2  3  4  5  or  ‘1’ ‘ 2’ ‘3’ ‘4’ ‘5’  or  “1” ”2” “3” “4” “5” 
+ 
+We will have to change the code in all functions for all data types. 
+ 
+Now consider the Array class that is developed to overcome the shortcomings of 
+C++ built in arrays. In C++ arrays, there is no check for array bounds we can insert 
+element at 100th position in an array of size 10 only, our program will compile 
+correctly however this will result in abnormal termination of the program on 
+execution. 
+  
+class Array { 
+  int* pArray; 
+  int size; 
+public: 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       259
+               … 
+}; 
+ 
+The above class has been written for integer arrays. Now, if we want to write the 
+same kind of class for all other data types like double or boolean (true/false), the 
+code will be written as shown below, 
+ 
+class Array { 
+  double* pArray; 
+  int size; 
+ public: 
+  … 
+}; 
+ 
+class Array { 
+  bool* pArray; 
+  int size; 
+ public: 
+  … 
+}; 
+ 
+This also looks like repeated code and adds effort to write code. Secondly if we want 
+to add a function sum in Array class, we have to change all the three classes. 
+ 
+We want some mechanism that enables us to write single function or class that 
+works for all data types this technique of writing programs is called Generic 
+Programming. 
+ 
+32.1. Generic Programming 
+ 
+Generic programming refers to programs containing generic abstractions (general 
+code that is same in logic for all data types like printArray function), then we 
+instantiate that generic program abstraction (function, class) for a particular data 
+type, such abstractions can work with many different types of data. 
+ 
+Advantages 
+Major benefits of this approach are: 
+a. Reusability: Code can work for all data types.  
+b. Writability: Code takes lesser time to write. 
+c. Maintainability: Code is easy to maintain as changes are needed to be made 
+in a single function or class instead of many functions or classes. 
+ 
+32.2. Templates 
+In C++ generic programming is done using templates. 
+ 
+Templates are of two kinds, 
+ 
+a. Function Templates (in case we want to write general function like 
+printArray) 
+b. Class Templates (in case we want to write general class like Array class) 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 260
+Compiler generates different type-specific copies from a single template.  
+This concept is similar to concept of making prototype in the form of class for all 
+objects of same kind. 
+ 
+32.3. Function Templates 
+ 
+A function template can be parameterized to operate on different types of data types. 
+ 
+Declaration: 
+ 
+We write template keyword above any function make any function as template 
+function, they can be declared in any one of the following ways, 
+ 
+template< class T > 
+void funName( T x ); 
+ 
+// OR 
+ 
+template< typename T > 
+void funName( T x ); 
+ 
+// OR 
+ 
+template< class T, class U, … > 
+void funName( T x, U y, … ); 
+ 
+Note here T is typename of class name and we use this T instead of data type(s) for 
+which we want our function to work as template. 
+ 
+For Example – Function Templates 
+Following function template prints an array having almost any type of elements 
+(note the use of T instead of int or float or char in implementation of function): 
+ 
+template< typename T > 
+void printArray( T* array, int size ) 
+{ 
+ for ( int i = 0; i < size; i++ ) 
+  cout << array[ i ] << “, ”; // here data type of array is T  
+} 
+ 
+Similarly we can also write same function as, 
+ 
+template< class T > 
+void printArray( T* array, int size ) 
+{ 
+ for ( int i = 0; i < size; i++ ) 
+  cout << array[ i ] << “, ”; // here data type of array is T  
+} 
+ 
+There is no difference in above two implementations. 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       261
+Template function will be instantiated for a particular data type according to passed 
+argument as shown below, 
+ 
+int main() { 
+ 
+ int iArray[5] = { 1, 2, 3, 4, 5 }; 
+ void printArray( iArray, 5 );  // Instantiated for int[] as passed array is of 
+type int [] 
+ 
+ char cArray[3] = { ‘a’, ‘b’, ‘c’ }; 
+ void printArray( cArray, 3 );  // Instantiated for char[] as argument is of type 
+char [] 
+ return 0; 
+} 
+ 
+Explicit Type Parameterization: 
+ 
+In case a function template does not have any parameter then we have to explicitly 
+mention the data type for which we want to create that function as shown below, 
+ 
+ template <typename T> 
+ T getInput() { 
+  T x; 
+  cin >> x; 
+  return x; 
+ } 
+ 
+Explicit Type Parameterization 
+ 
+int main() { 
+ int x; 
+ x = getInput();  // Error! 
+ 
+ double y; 
+ y = getInput();  // Error! 
+return 0; 
+} 
+ 
+Explicit Type Parameterization 
+ 
+int main() { 
+ int x; 
+ x = getInput< int >(); 
+ 
+ double y; 
+ y = getInput< double >(); 
+ return 0; 
+} 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 262
+User-defined Specializations 
+ 
+A template compiler generated code may not handle all the types successfully; in 
+that case we can give explicit specializations for a particular data type(s). 
+ 
+For example suppose we have written a function isEqual(…, …) that compares two 
+values of data type and return true or false depending upon the values are equal or 
+not, 
+ 
+template< typename T > 
+bool isEqual( T x, T y ) { 
+ return ( x == y ); 
+} 
+ 
+ 
+isEqual (6,6) should return true 
+isEqual (6,7) should return false 
+isEqual (6.6,6.6) should return true 
+isEqual (6.5,6.6) should return false 
+isEqual (‘A’,’A’) should return true 
+isEqual (‘A’,’a’) should return false 
+ 
+Until here the function will work correctly but consider the statement below, 
+ 
+isEqual (“abc”,”xyz”) 
+ 
+This is instantiation of isEqual function for built in type char [] or char *14, this 
+function will fail to give correct result simply because we have given its 
+implementation as  
+         return (x == y); 
+ 
+So here it will be translated by compiler in, 
+ 
+         return ( char *  == char *);  or  return ( char []  == char []);   
+ 
+As arrays consists of many elements, comparison of arrays in this way is not possible 
+it will simply compare first element of both arrays and will return result, this is given 
+in code below, 
+ 
+#include <cstdlib> 
+#include <iostream> 
+ 
+using namespace std; 
+ 
+template< typename T > 
+bool isEqual( T x, T y ) { 
+ return ( x == y ); 
+} 
+ 
+                                                 
+14 In C++, both char [] and char * are of  same data types. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       263
+int main (){ 
+ cout<<isEqual( 5, 6 ); // Ok 
+ cout<<isEqual( 7.5, 7.5 ); // Ok 
+ cout<<isEqual( "abc", "bca" ); // Logical Error! 
+ 
+    system("PAUSE"); 
+    return EXIT_SUCCESS; 
+} 
+ 
+ 
+So all statements with starting same characters like below will return true, 
+ isEqual( “abc”, “acc” );  
+ isEqual( “badac”, “bacc” );  
+ isEqual( “cafaa”, “ccda” );  
+ 
+This is logical error, solution of this problem is that we give our own correct 
+implementation of isEqual template function for char * data type, for this we can 
+write specialization code below general template function as follows, 
+ 
+Example – User Specializations 
+ 
+#include <cstdlib> 
+#include <iostream> 
+ 
+using namespace std; 
+ 
+template< typename T > 
+bool isEqual( T x, T y ) { 
+ return ( x == y ); 
+} 
+ 
+template< > 
+bool isEqual< const char* >( 
+ const char* x, const char* y ) { 
+ return ( strcmp( x, y ) == 0 ); 
+} 
+ 
+ 
+int main (){ 
+ cout<<isEqual( 5, 6 ); // OK 
+ cout<<isEqual( 7.5, 7.5 ); // OK 
+ cout<<isEqual( "abc", "aba" ); //OK will return False 
+   
+ 
+    system("PAUSE"); 
+    return EXIT_SUCCESS; 
+} 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 264

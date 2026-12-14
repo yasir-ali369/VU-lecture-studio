@@ -1,0 +1,285 @@
+Lecture No.25  
+ 
+ 
+Overriding Member Functions of Base Class in Derived Class (Function 
+Overriding) 
+ 
+Derived class can override the member functions of its base class. To override a 
+function the derived class simply provides a function with the same signature12 
+(prototype) as that of its base class 
+ 
+                                                          
+                                                        Overriding 
+ 
+25.1. Overloading vs. Overriding 
+ 
+Function Overloading is done within the scope of one class whereas Function 
+Overriding is done in scope of parent and child classes (inheritance). 
+ 
+                                                 
+12 same name, parameters and return type 
+Parent 
+... 
+Func1 
+Child 
+... 
+Func1 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 208
+ 
+ 
+ 
+Overriding within the scope of single class is error due to duplicate declaration (two 
+member functions with same prototype) 
+ 
+class Parent { 
+public:  
+ void Func1(); 
+ void Func1(); //Error 
+}; 
+ 
+ 
+Overriding Member Functions of Base Class 
+Derive class can override member function of base class such that the working of 
+function is totally changed. 
+Example 
+class Person{ 
+public:  
+ void Walk(); 
+}; 
+class ParalyzedPerson: public Person{ 
+public:  
+ void Walk(); 
+}; 
+ 
+ 
+class Parent { 
+public:  
+ void Func1(); 
+ void Func1(int); 
+}; 
+ 
+class Child: public 
+Parent { 
+public:  
+ void Func1(); 
+}; 
+Function Overloading: 
+Two functions in same class 
+with same name but different 
+parameters and return type. class Parent { 
+public:  
+ void Func1(); 
+ void Func1(int); 
+}; 
+ 
+class Child: public 
+Parent { 
+public:  
+ void Func1(); 
+}; 
+Function 
+Overriding: 
+Two functions in two 
+base derived classes 
+class Parent { 
+public:  
+ void Func1(); 
+ void Func1(int); 
+}; 
+ 
+class Child: public 
+Parent { 
+public:  
+ void Func1(); 
+}; 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       209
+Overriding Member Functions of Base Class 
+Derive class can override member function of base class such that the working of 
+function is similar to former implementation. 
+Example 
+ 
+class Person{ 
+ char *name; 
+public: 
+ Person(char *=NULL); 
+ const char *GetName() const; 
+ void Print(){ 
+  cout << “Name: ” << name 
+     << endl; 
+ } 
+}; 
+class Student : public Person{ 
+ char * major; 
+public: 
+ Student(char * aName, char* aMajor); 
+ void Print(){ 
+  cout <<“Name: ”<< GetName()<<endl 
+   << “Major:” << major<< endl; 
+ } 
+}; 
+int main(){ 
+ Student a(“Ahmad”, “Computer Science”); 
+ a.Print(); 
+ return 0; 
+} 
+ 
+Output: 
+Name: Ahmed 
+Major: Computer Science 
+ 
+ 
+Overriding Member Functions of Base Class 
+ 
+Derive class can call base class member function from its overridden member 
+function to perform the base class part and then can perform its own tasks for 
+example student class can call base class person method Print to show name of 
+student and then can show study program of student by itself, this approach is in 
+accordance with the Object Oriented Programming principles which says that each 
+class should perform its tasks by itself, this is shown in example below, 
+ 
+Example 
+class Student : public Person{ 
+ char * major; 
+public: 
+ Student(char * aName, char* m); 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 210
+ 
+ void Print(){ 
+  Print();       //Calling Print of Person to print student name 
+  cout<<“Major:” << major <<endl;  // Displaying study program of 
+student 
+ } 
+}; 
+int main(){ 
+ Student a(“Ahmad”, “Computer Science”); 
+ a.Print(); 
+ return 0; 
+} 
+ 
+ 
+But there will be no output on the screen after executing this code due to minor 
+mistake it is due to the reason that our both classes Student and Person have 
+methods with name Print and we are calling Print method of Person from Student 
+Print method compiler will call to Print of Student class again and again recursively 
+as we are calling Print method form Student class. 
+ 
+In this case it is necessary to mention that we are calling base class Print method as 
+shown below, 
+ 
+class Student : public Person{ 
+ char * major; 
+public: 
+ Student(char * aName, char* m); 
+ 
+ void Print(){ 
+  Person::Print(); 
+  cout<<“Major:” << major <<endl; 
+ } 
+... 
+}; 
+Example 
+int main(){ 
+ Student a(“Ahmad”, “Computer Science”); 
+ a.Print(); 
+ return 0; 
+} 
+ 
+ 
+Output 
+ 
+Name: Ahmed 
+Major: Computer Science 
+ 
+ 
+ 
+ 
+Overriding Member Functions of Base Class 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       211
+ 
+As we see previously when we use pointers to call overridden methods they are 
+called according to static type of pointer as shown below, 
+ 
+Example 
+int main(){ 
+ Student a(“Ahmad”, “Computer Science”); 
+ Student *sPtr = &a; 
+ sPtr->Print();  // static type of sPtr is Student * so Student Print method will 
+be called 
+  
+ Person *pPtr = sPtr;  // static type of pPtr is Person * so Person Print method 
+will be called 
+ pPtr->Print(); 
+ return 0; 
+} 
+ 
+Output: 
+Name: Ahmed 
+Major: Computer Science 
+ 
+Name: Ahmed 
+ 
+ 
+ 
+This may be undesirable and to avoid this situation avoid using simple method 
+overriding in this way its modified form (virtual functions will be covered in coming 
+lectures). 
+    
+25.2. Hierarchy of Inheritance 
+We represent the classes involved in inheritance relation in tree like hierarchy 
+ 
+Example 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 212
+  
+ 
+ 
+Direct Base Class 
+A direct base class is explicitly listed in a derived class's  header with a colon (:) 
+ 
+class Child1:public Parent1 {          // Here Parent1 is Direct Base Class of Child1 
+… 
+}; 
+Indirect Base Class 
+An indirect base class is not explicitly listed in a derived class's header with a colon 
+(:) 
+It is inherited from two or more levels up the hierarchy of inheritance 
+ 
+class GrandParent { 
+… 
+}; 
+class Parent1: public GrandParent {  
+… 
+}; 
+class Child1:public Parent1 {      // Here GrandParent is InDirect Base Class of 
+Child1 
+… 
+}; 
+GrandParent
+Parent1 Parent2
+Child1 Child2
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       213

@@ -1,0 +1,336 @@
+Lecture No.31  
+31.1. Multiple Inheritance 
+ 
+We have seen multiple inheritance in start of OOP now we see its implementation in 
+C++, A class in C++ can inherit from more than one classes like Phone class can 
+inherit from Transmitter or Receiver. 
+ 
+Examples: 
+ 
+ 
+class Phone:  public Transmitter, public Receiver  
+// As phone class is publicly inherited so any class derived from Phone class will 
+also have access to public and protected members of Transmitter and Receiver 
+class 
+{ 
+... 
+}; 
+ 
+Derived class can inherit from public base class as well as private and protected base 
+classes 
+ 
+class Mermaid: private Woman, private Fish  
+// As Mermaid class is privately inherited from Woman and Fish so any class 
+derived from Mermaid class will Not have access to public and protected members 
+of Woman  and Fish classes 
+ 
+{ 
+... 
+}; 
+ 
+Multiple Inheritance 
+The derived class inherits data members and functions from all the base classes 
+Object of derived class can perform all the tasks that an object of base class can 
+perform 
+Transmitter 
+....... 
+Transmit() 
+Receiver 
+....... 
+Receive() 
+Phone 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       251
+Example 
+ 
+int main(){ 
+ Phone obj; 
+ obj.Transmit(); // method of Transmitter class 
+ obj.Receive(); // method of Receiver class 
+ return 0; 
+} 
+ 
+Multiple Inheritance 
+ 
+When using public multiple inheritance, the object of derived classes can replace the 
+objects of all the base classes 
+Example 
+ 
+int main(){ 
+ Phone obj; 
+ Transmitter * tPtr = &obj; 
+ Receiver * rPtr = &obj; 
+ return 0; 
+} 
+ 
+However note the following, 
+ 
+The pointer of one base class cannot be used to call the function of another base class 
+The functions are called based on static type 
+ 
+Example: 
+ 
+int main(){ 
+ Phone obj; 
+ Transmitter * tPtr = &obj; 
+ tPtr->Transmit();   
+ tPtr->Receive();  //Error 
+ return 0; 
+} 
+int main(){ 
+ Phone obj; 
+ Receiver * rPtr = &obj; 
+ rPtr->Receive();   
+ rPtr->Transmit();  //Error 
+ return 0; 
+} 
+ 
+ 
+31.2. Problems in Multiple Inheritance 
+ 
+• If more than one base class have a function with same signature then the child 
+will have two copies of that function. 
+• Calling such function will result in ambiguity. 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 252
+Example: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+class LandVehicle{ 
+public: 
+ int GetMaxLoad(); 
+}; 
+class WaterVehicle{ 
+public: 
+ int GetMaxLoad(); 
+}; 
+class AmphibiousVehicle: public LandVehicle, public WaterVehicle { 
+}; 
+int main(){ 
+ AmphibiousVehicle obj; 
+ obj.GetMaxLoad();   // Error 
+ return 0; 
+} 
+Amphibious Vehicle 
+Land Vehicle Water Vehicle
+Amphibious Vehicle 
+Land Vehicle Water Vehicle
+Car Boat
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       253
+ 
+ 
+The solution of this problem is that Programmer must explicitly specify the class 
+name when calling ambiguous function 
+ 
+int main(){ 
+ AmphibiousVehicle obj;  
+ obj.LandVehicle::GetMaxLoad(); 
+ obj.WaterVehicle::GetMaxLoad(); 
+ return 0; 
+} 
+ 
+ 
+Multiple Inheritance 
+ 
+The ambiguous call problem can arise when dealing with multiple level of multiple 
+inheritance 
+ 
+Example: 
+ 
+Amphibious Vehicle 
+Land Vehicle Water Vehicle 
+Vehicle
+Car Boat 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 254
+ 
+ 
+ 
+ 
+class Vehicle{ 
+public: 
+ int GetMaxLoad(); 
+}; 
+class LandVehicle : public Vehicle{ 
+}; 
+class WaterVehicle : public Vehicle{ 
+}; 
+class AmphibiousVehicle: public LandVehicle, public WaterVehicle { 
+}; 
+ 
+int main(){ 
+ AmphibiousVehicle obj; 
+ obj.GetMaxLoad();   // Error 
+ return 0; 
+} 
+ 
+ 
+The error is due to the reason that object of AmphibiousVehicle class has two implicit 
+Vehicle class objects one with respect to LandVehicle and one with respect to 
+WaterVehicle class,  
+Amphibious Vehicle 
+Land Vehicle Water Vehicle
+Vehicle 
+Car Boat
+Vehicle
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       255
+ 
+ 
+ 
+When call to GetMaxLoad method is made, compiler gets confused which copy of 
+this method should be called. 
+When we try to remove this error by mentioning that this  method belongs to Vehicle 
+class as shown below; error remained as it is due to above mentioned fact. 
+ 
+Example 
+int main() 
+{ 
+ AmphibiousVehicle obj;  
+ obj.Vehicle::GetMaxLoad();  //Error 
+ return 0;  
+} 
+ 
+The reason is same that Vehicle is accessible through two paths, we can avoid this 
+error by explicity mentioning the name of intermediate base class LandVehicle or 
+WaterVehicle with respect to which we want to call this GogMaxLoad method as 
+shown below, 
+ 
+Example 
+int main(){ 
+ AmphibiousVehicle obj;  
+ obj.LandVehicle::GetMaxLoad(); 
+ obj.WaterVehicle::GetMaxLoad(); 
+ return 0; 
+} 
+ 
+Due to the same reason as mentioned above Data member must be used with care 
+when dealing with more than one level on inheritance. 
+ 
+Example 
+class Vehicle{ 
+protected: 
+Vehicle 
+int GetMaxLoad(); 
+LandVehicle 
+AmphibiousVehicle 
+WaterVehicle 
+Vehicle 
+int GetMaxLoad(); 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 256
+ int weight; 
+}; 
+class LandVehicle : public Vehicle{ 
+}; 
+class WaterVehicle : public Vehicle{ 
+}; 
+class AmphibiousVehicle:  
+   public LandVehicle,  
+   public WaterVehicle{ 
+public: 
+  AmphibiousVehicle(){ 
+   LandVehicle::weight = 10; 
+  WaterVehicle::weight = 10; 
+ } 
+}; 
+ 
+ 
+Here AmphibiousVehicle object has multiple copies of data member weight. 
+ 
+Memory View: 
+ 
+ 
+ 
+31.3. Virtual Inheritance 
+The solution to avoid this problem is virtual inheritance so that in multiple 
+inheritance only one copy of base class is generated as shown below instead of two 
+separate copies. 
+ 
+Memory View: 
+ 
+ 
+Data Members of Vehicle 
+Data Members of LandVehicle 
+Data Members of AmphibiousVehicle 
+Data Members of Vehicle 
+Data Members of WaterVehicle 
+Data Members of Vehicle 
+Data Members of LandVehicle 
+Data Members of AmphibiousVehicle 
+Data Members of WaterVehicle 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       257
+         
+In virtual inheritance there is exactly one copy of the anonymous base class object. 
+Example: 
+ 
+class Vehicle{ 
+protected: 
+ int weight; 
+}; 
+class LandVehicle : public virtual Vehicle{ 
+}; 
+class WaterVehicle : public virtual Vehicle{ 
+}; 
+Example 
+class AmphibiousVehicle: public LandVehicle, public WaterVehicle { 
+public: 
+  AmphibiousVehicle(){ 
+   weight = 10; 
+ } 
+}; 
+ 
+ 
+When to use Virtual Inheritance? 
+ 
+Virtual inheritance must be used when necessary. It can be used in the situations 
+when programmer wants to use two distinct data members inherited from base class 
+rather than one. 
+ 
+Example 
+ 
+ 
+BS Student 
+Student 
+MS Student PhD Student 
+MS/PhD Student 
+GPA 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 258

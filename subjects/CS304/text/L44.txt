@@ -1,0 +1,357 @@
+Lecture No.44  
+ 
+Previous Lecture Example of Exception Handling: 
+class DivideByZero { 
+public: 
+  DivideByZero() { 
+  } 
+}; 
+int Quotient(int a, int b){ 
+  if(b == 0){ 
+   throw DivideByZero(); 
+  } 
+  return a / b; 
+} 
+ 
+//main Function 
+ 
+int main() { 
+  try{ … 
+   quot = Quotient(a,b); 
+   … 
+  } 
+  catch(DivideByZero) { 
+   … 
+  } 
+  return 0; 
+} 
+ 
+ 
+Now, we want to see what happens actually to local variables in try block when an 
+exception is thrown, this concept is called stack unwinding which tells how try catch  
+blocks are un winded (executed ) when there are nested function calls involving try 
+catch blocks or nested try catch blocks themselves. 
+ 
+44.1. Stack Unwinding 
+The flow control ( the order in which code statements and function calls are made) as 
+a result of throw statement is referred as “stack unwinding” 
+Stack Unwinding can take place in the following two ways, 
+1. When we have nested try catch blocks (one try catch block into other try catch 
+block), for example 
+try { 
+                                      try { 
+                
+ 
+                                   }  catch( Exception e)   { 
+                              
+                               }     
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       343
+  }  catch(exception e){ 
+ 
+} 
+ 
+2. When exception is thrown from nested functions having try catch blocks  
+ 
+void function1() {  
+ 
+  throw Exception();  
+} 
+void function2() { 
+ 
+  function1(); 
+ 
+} 
+ 
+int main() { 
+  try{ 
+   function2(); 
+  } catch( Exception ) { } 
+  return 0; 
+} 
+ 
+Stack unwinding is more complex than simple nested function calls (or recursive 
+function calls) as in case of nested try catch block, exception can be thrown from any 
+try block, so transfer of control to catch handler is complex, we see this is detail,  
+ 
+First note these points, 
+• All the local objects of an executing block are destroyed when an exception is 
+thrown 
+• Dynamically allocated memory is not destroyed automatically 
+• If no catch handler catches the exception the function terminate is called, 
+which by default calls function abort 
+ 
+Examples 
+ 
+Nested Functions example: 
+ 
+In example below we have two functions function1 and function2, function2 is 
+calling function1, in function1 we have added exception throwing code so it is 
+necessary now to call function1 in try catch blocks otherwise compiler will generated 
+an error, we are calling function2 in main, now note that function2 ifself is calling 
+function1 that needs try catch block so we need to call function2 in try catch block, 
+(otherwise compiler will generate an error), in case function1 code generates an 
+exception stack unwinding takes place control will be returned to function2 which 
+will return control to main the diagram below code explain this concept, 
+ 
+void function1() {  
+  throw Exception();  
+} 
+void function2() { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 344
+  function1(); 
+} 
+int main() { 
+  try{ 
+   function2(); 
+  } catch( Exception ) { } 
+  return 0; 
+} 
+ 
+ 
+ 
+ 
+Nested Try catch blocks example: 
+ 
+The stack unwinding is also performed if we have nested try catch blocks, 
+ 
+Example 
+ 
+int main( ) { 
+  try { 
+   try { 
+    throw 1; 
+   } 
+   catch( float ) { } 
+  } 
+  catch( int ) {  
+                           } 
+  return 0; 
+} 
+ 
+ 
+When an  exception will be thrown from a try block control will go to catch block of 
+that try block if it is not appropriate catch block then control will go to ctach blocks of 
+other try blocks above it one by one, Stack Unwinding will occur in following order 
+in above example, 
+function2() 
+main() 
+function1() 
+function2() 
+main() 
+main() 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       345
+ 
+¾ If exception is thrown from innermost try block, 
+ 
+• Firstly the catch handler with float parameter is tried (innermost), this 
+catch handler will not be executed as its parameter is of different type 
+– no coercion (match) 
+• Secondly the catch handler with int parameter is tried and executed 
+ 
+¾ If exception is thrown from outer try block, then as there is no other 
+try block above it so only this block catch handler will be matched 
+with exception if it matches catch block will be exectuted otherwise 
+default terminate and abort functions (discussed in this lecture start) 
+will be called. 
+ 
+ 
+Catch Handler 
+ 
+• We can modify the code in catch handler  to use the exception object to carry 
+information about the cause of error 
+• The exception object thrown is copied to the object given in the handler 
+• We pass the exception as reference instead of by value in the catch handler to 
+avoid problem caused by shallow copy 
+ 
+Example 
+ 
+We have added a method Print in our exception class that to show the user cause of 
+error, 
+ 
+class DivideByZero { // exception class 
+  int numerator; 
+public: 
+  DivideByZero(int i) {  // constructor taking one parameter (dividend) 
+   numerator = i; 
+  } 
+  void Print() const{ 
+   cout << endl << numerator  
+   << “ was divided by zero”; 
+  } 
+}; 
+int Quotient(int a, int b) { 
+  if(b == 0){ 
+   throw DivideByZero(a); 
+  } 
+  return a / b; 
+} 
+for ( int i = 0; i < 10; i++ ) {  
+  try  { 
+   GetNumbers(a, b); 
+   quot = Quotient(a, b); ... 
+  } catch(DivideByZero & obj) { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 346
+   obj.Print(); 
+   i--; 
+  }   
+} 
+ 
+ 
+Body of main Function 
+Output 
+ 
+Enter two integers 
+10  
+10 
+Quotient of 10 and 10 is 1 
+Enter two integers 
+10 
+0 
+10 was divided by zero 
+... 
+ 
+ 
+Catch Handler 
+ 
+The object thrown as exception is destroyed when the execution of the catch handler 
+completes 
+ 
+Avoiding too many Catch Handlers 
+ 
+There are two ways to catch more then one object in a single catch handler 
+• Use inheritance 
+• Catch every exception 
+ 
+Inheritance of Exceptions 
+ 
+In inheritance we Group all exceptions according to their categories and catch single 
+exception for whole category for example for code below we have divided the 
+exceptions as follows, 
+• Math exceptions (Divide by Zero and IntegerOutOfRange exception) 
+• Input Output exceptions(InputStreamError) 
+ 
+ 
+try{ 
+  ... 
+} 
+catch(DivideByZero){ 
+  ... 
+} 
+catch(IntergerOutOfRange){ 
+  ... 
+} 
+catch (InputStreamError){ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       347
+} 
+ 
+ 
+Example–With Inheritance 
+ 
+try{ 
+  ... 
+} 
+catch (MathError){ 
+} 
+catch (InputStreamError){ 
+} 
+ 
+ 
+Catch Every Exception 
+C++ provides a special syntax that allows to catch every object thrown 
+catch ( … ) 
+{ 
+  //... 
+} 
+ 
+ 
+Re-Throw 
+ 
+A function can catch an exception and perform partial handling 
+Re-throw is a mechanism of throw the exception again after partial handling 
+ 
+   throw; /*without any expression*/ 
+ 
+Example 
+ 
+int main ( ) { 
+  try { 
+   Function(); 
+  } 
+  catch(Exception&) { 
+   ... 
+  } 
+  return 0; 
+} 
+void Function( ) { 
+  try { 
+   /*Code that might throw  
+    an Exception*/ 
+              }  
+                    
+                     catch(Exception&) { 
+   if( can_handle_completely ) { 
+    // handle exception 
+   }  else  { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 348
+    // partially handle exception 
+    throw; //re-throw exception 
+   }  
+                             } // end of catch 
+ } // end of function 
+ 
+ 
+Order of Handlers 
+Order of the more than one catch handlers can cause logical errors when using 
+inheritance or catch all (however compiler will not generate any error in this case) 
+ 
+Example 
+ 
+try{ 
+  ... 
+}   
+catch (...) {   ... 
+} 
+catch ( MathError )  { ... 
+} 
+catch ( DivideByZero ) { ... 
+} 
+// last two handlers can never be invoked as general exception class will catch all  
+// exceptions including the next two 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       349

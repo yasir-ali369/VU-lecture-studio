@@ -1,0 +1,170 @@
+Lecture No.18  
+18.1. Self assignment problem: 
+ 
+In we assign same string to itself as done in main function below our program will 
+produce unexpected results as source and destination operands for copying are 
+same, 
+ 
+int main(){ 
+ String str1("Fakhir"); 
+ str1 = str1; // Self Assignment problem… 
+ return 0; 
+} 
+ 
+Result of str1 = str1 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+We can resolve this issue by adding a simple if condition to ensure that both strings 
+are not same 
+String & String :: operator = (const String & rhs){ 
+ if(this != &rhs){ 
+ size = rhs.size; 
+ delete [] bufferPtr; // deleting memory of left hand side operand 
+ if(rhs.bufferPtr != NULL){ 
+    bufferPtr = new char[rhs.size+1]; 
+     strcpy(bufferPtr,rhs.bufferPtr);  
+        // memory access violation or incorrect data copy 
+ } 
+ else bufferPtr = NULL; 
+ } 
+ return *this;  
+} 
+ 
+Now self-assignment is properly handled: 
+ 
+int main(){ 
+ String str1("Fakhir"); 
+ str1 = str1;  
+ return 0; 
+} 
+ 
+We can make return type String & as constant to avoid assignment to sub 
+expressions, like (str1 = str2) = str3 
+ …
+// size = rhs.size; 
+// delete [] bufferPtr; 
+ …
+??? 
+str1 
+Fakhir 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 156
+ 
+class String{ 
+… 
+public: 
+ … 
+ const String & operator=9 
+   (const String &); 
+}; 
+ 
+int main(){ 
+ String s1(“ABC”),  
+    s2(“DEF”),  
+    s3(“GHI”); 
+ // Error… 
+ (s1 = s2) = s3; 
+ return 0; 
+} 
+ 
+But as we can do that with primitive types so we can allow assignment to sub 
+expressions by making return type as String & only as we have done before. 
+ 
+int main(){ 
+ int a, b, c; 
+ (a = b) = c; 
+ return 0; 
+} 
+ 
+18.2. Other Binary operators 
+ 
+Overloading += operator: 
+ 
+class Complex{ 
+  double real, img; 
+public: 
+Complex & operator+=(const Complex & rhs); 
+Complex & operator+=(const double & rhs); 
+... 
+}; 
+ 
+Complex & Complex::operator += (const Complex & rhs){ 
+ real = real + rhs.real; 
+ img = img + rhs.img; 
+ return * this; 
+} 
+ 
+Complex & Complex::operator += (const double & rhs){ 
+ real = real + rhs; 
+ return * this; 
+                                                 
+9 We have seen previously that we should not return handle to any private data 
+member 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       157
+} 
+ 
+int main(){ 
+ Complex c1, c2, c3; 
+ c1 += c2; 
+ c3 += 0.087; 
+ return 0; 
+} 
+ 
+18.3. Friend Functions and Operator overloading 
+ 
+Friend functions minimize encapsulation as we can access private data of any class 
+using friend functions, 
+This can result in: 
+• Data vulnerability 
+• Programming bugs 
+• Tough debugging 
+ 
+Hence, use of friend functions must be limited we can overload operators without 
+declaring them friend functions of a class, for example the + operator can be defined 
+as a non-member, non-friend function as shown below, 
+(Three versions of overloaded + operator for Complex no class to handle three kinds 
+of statements) 
+• obj1 + obj2 
+o + obj1 
+• obj1 + 3.78 
+ 
+Complex operator + (const Complex &  a, const Complex & b){ 
+ Complex t = a; // creating temporary object t to store a+b 
+ return t += b; // returning t by reference 
+} 
+ 
+Complex operator + (const double & a, const Complex & b){ 
+ Complex t = b; 
+ return t += a; 
+} 
+ 
+Complex operator + (const Complex & a, const double & b){ 
+ Complex t = a; 
+ return t += b; 
+} 
+Other Binary operators 
+ 
+The operators  
+-=, /=, *=, |=, %=, &=, ^=, <<=, >>=, != 
+can be overloaded in a very similar fashion. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 158

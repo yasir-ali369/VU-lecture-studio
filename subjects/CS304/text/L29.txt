@@ -1,0 +1,477 @@
+Lecture No.29  
+ 
+Previous Lecture Review: 
+ 
+The main concept of Polymorphism is that the same method can behave differently 
+according to the object with respect of which it has been called.  
+We combine all related classes having same kind of functionality in a class hierarchy 
+as shown below, 
+ 
+ 
+ 
+The draw and calcArea methods here are showing polymorphic behavior as they 
+exist in base as well as in derived classes, the method that will be called is decided at 
+runtime according to the nature of the calling object, for example in the case of above 
+class hierarchy if we call draw method with respect of Line class object, draw of Line 
+class will be called and if we call it with reference of Circle or Triangle class, draw 
+method of Circle or Triangle class will be called.  
+ 
+We achieve this type of polymorphism13 using virtual functions. 
+The advantage of this approach is that sender simply pass method call and 
+appropriate method is  called automatically, as we saw in previous lecture in which 
+we simply used for loop to draw all kinds of shapes using shape pointers array. 
+We also saw the drawbacks of achieving same functionality without virtual functions 
+using switch statement that resulted in delocalized and complex code. Then we saw 
+solution of this problem using virtual functions.  
+ 
+29.1. Abstract Classes 
+ 
+In our Shape class hierarchy Shape class has no real world existence, there will be no 
+object in real world with name Shape there will always be an object of kind of shape 
+like Line, Circle or Triangle, this kind of class with no specific real world existence 
+are called Abstract Classes, as these classes are Abstract their behavior becomes also 
+abstract like Draw and calcArea methods in case of Shape class, the actual concepts 
+                                                 
+13 Polymorphism may exist in same class (function overloading) or it may exist in different classes 
+(function overriding) here we are referring to function overriding (same functions in base and derived 
+classes). 
+Shape 
+Line Circle Triangle 
+draw 
+calcArea 
+draw 
+calcArea 
+draw 
+calcArea 
+draw 
+calcArea 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 234
+are realized in derived classes, like all kinds of shapes will have draw and calcArea 
+method, so we add these methods in general Shape class and all kinds of Shapes 
+inheriting for this general shape class given their own implementation of these 
+methods.  
+ 
+Abstract class’s objects cannot be instantiated they are used for inheriting interface 
+and/or implementation, so that derived classes can give implementation of these 
+concepts. 
+ 
+29.2. Concrete Classes 
+ 
+Concrete classes Implements a concrete concept they can be instantiated they may 
+inherit from an abstract class or another concrete class. So far the classes we studied 
+were concrete classes. 
+ 
+29.3. Abstract Classes in C++ 
+ 
+In C++, we can make a class abstract by making its function(s) pure virtual. 
+Conversely, a class with no pure virtual function is a concrete class (which object can 
+be instantiated) 
+ 
+29.4. Pure Virtual Functions  
+ 
+A pure virtual represents an abstract behavior and may have not implementation for 
+example draw method in Shape class represent abstract behavior as Shape class itself 
+doesn’t have its existence in real world so there is no question of drawing it however 
+its derived concrete classes like Line, Circle and Triangle does have physical 
+existence and overridden draw method in these classes will have implementation . A 
+function is declared pure virtual by following its header with “= 0”. 
+ 
+ virtual void draw() = 0; 
+ 
+A class having pure virtual function(s) becomes abstract 
+ 
+class Shape { 
+ … 
+public: 
+ virtual void draw() = 0; 
+}; 
+ 
+ 
+Now when we will try to created object of our Shape class in our program 
+compiler will give an error as shown below, 
+ 
+Shape s;  // Error! 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       235
+29.5. Shape Hierarchy 
+ 
+ 
+A derived class of an abstract class remains abstract until it provides implementation 
+for all pure virtual functions as shown below in other words we can say that at least 
+one class in bottom of class hierarchy should give implementation of pure virtual 
+function (Abstract classes are present at root or near root of the class hierarchy tree, 
+whereas concrete classes are near leaves of class hierarchy tree) see the code below of 
+above class heirarchi here Quadrilateral is also abstract class as it is derived from 
+Shape class but is not giving implementation of draw method we can also not create 
+its object and it is necessary to have one more derived class from quadrilateral that 
+gives implementation of draw method otherwise there will be compiler error as we 
+can not have all abstract classes in heirarchi there should be at least one concrete 
+class at leaf in class heirarchi, 
+ 
+class Quadrilateral : public Shape { 
+ … 
+ // No overriding draw() method 
+}; 
+… 
+Quadrilateral q; // Error! 
+ 
+class Rectangle:public Quadrilateral{ 
+ … 
+ public: 
+ // void draw() 
+ virtual void draw() {      // once a function is declared as virtual it remains 
+virtual in all hierarchy  
+  … // function body 
+ } 
+}; 
+… 
+Rectangle r;  // OK 
+ 
+Shape 
+Line Circle Quadrilateral 
+draw = 0
+draw draw
+Rectangle 
+draw
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 236
+ 
+29.6. Virtual Destructors 
+ 
+The destructor is called according to static type of any class pointer for example if we 
+have saved derived class pointers in shape class pointers array as we did in previous 
+lecture when we will call destructor using delete operator the destructor of base class 
+Shape will be called as static type of array is Shape. This will destroy the base class 
+object only derived class object will not be destroyed this is explained in the example 
+code below, 
+class Shape { 
+ … 
+ public: 
+ ~Shape() { 
+  cout << “Shape destructor       
+ called\n”; 
+ } 
+}; 
+ 
+class Quadrilateral : public Shape { 
+ … 
+ public: 
+ ~Quadrilateral() { 
+  cout << “Quadrilateral destructor      
+ called\n”; 
+ } 
+}; 
+ 
+class Rectangle : public Quadrilateral { 
+ … 
+ public: 
+ ~Rectangle() { 
+  cout << “Rectangle destructor      
+  called\n”; 
+ } 
+};  
+ 
+int main() { 
+ Shape* pShape = new Rectangle(); 
+ delete pShape; 
+ return 0; 
+} 
+ 
+ 
+ 
+ 
+         
+When delete operator is applied to a base class pointer, base class destructor is called 
+regardless of the object type 
+Output 
+ 
+Shape destructor called 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       237
+ 
+Result 
+You can see by diagram below that only base class part of object will be 
+deleted other parts will remain as it is this result in memory leak (wastage of 
+memory), 
+This issue will be solved in the same way as we solved the problem of calling 
+derived classes Draw methods using base class pointer by the use Virtual keyword. 
+ 
+Virtual Destructors 
+ 
+Make the base class destructor virtual as we made Draw method virtual in base class, 
+ 
+class Shape { 
+ … 
+ public: 
+ virtual ~Shape() { 
+  cout << “Shape destructor  called\n”; } 
+}; 
+class Quadrilateral : public Shape { 
+ … 
+ public: 
+ virtual ~Quadrilateral() { 
+  cout << “Quadrilateral destructor called\n”; 
+ } 
+}; 
+class Rectangle : public Quadrilateral { 
+ … 
+ public: 
+ virtual ~Rectangle() { 
+  cout << “Rectangle destructor called\n”; 
+Shape Part 
+Quad Part 
+Rect Part 
+pShape 
+Quad Part 
+Rect Part 
+Before After 
+pShape 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 238
+ } 
+};  
+Now base class destructor will run after the derived class destructor 
+ 
+int main() { 
+ Shape* pShape = new Recrangle(); 
+ delete pShape; 
+ return 0; 
+} 
+ 
+ 
+ 
+Output 
+Now you can see that output is correct all destructors are being called in correct 
+order, 
+ 
+Rectangle destructor called 
+Quadrilateral destructor called 
+Shape destructor called 
+ 
+ 
+Result 
+Now you can see result complete object is being deleted so there is no 
+memory leak (waste of memory), 
+ 
+ 
+ 
+29.7. Virtual Functions – Usage 
+ 
+Virtual function are used in two ways, 
+ 
+Shape Part 
+Quad Part 
+Rect Part 
+pShape 
+Before After 
+pShape 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       239
+• Virtual Functions can be used to when we want to inherit interface and 
+implementation (Simple virtual functions) mean base class as well as derived 
+class will have implementation. 
+virtual void draw(); 
+• Just inherit interface (Pure Virtual functions) mean only derived classes will 
+will have implementation base may not have implementation. 
+virtual void draw() = 0; 
+ 
+Inherit interface and implementation: 
+ 
+First case of simple virtual functions is useful when we have some derived 
+classes that will also not have implementation of virtual method for example 
+Line is also also Shape but it doesn’t have area similarly if we had Point 
+derived class it also doesn’t have any area in both cases we will simply not 
+write implementation of calcArea() method and hence calcArea of base Shape 
+class will be called which will simply display area as zero this is shown 
+below, 
+ 
+class Shape { 
+… 
+ virtual void draw() = 0;  // pure virtual functions 
+  
+ virtual float calcArea() {   // simple virtual functions 
+  return 0; 
+ } 
+}; 
+ 
+ 
+ 
+So as calcArea() is simple virtual function so, each derived class of Shape inherits 
+default implementation of calcArea(), some classes may override this, such as Circle 
+and Triangle and Others may not, such as Point and Line. 
+ 
+Inherit interface only: 
+Shape
+Line Circle Triangle
+draw = 0 
+calcArea 
+draw 
+ 
+draw 
+calcArea 
+draw 
+calcArea 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 240
+We have made draw method as pure virtual function because each shape will need 
+to draw whether it is simple point or line or any other shape so its suitable to be 
+decalred as pure virtual, 
+ 
+As draw() is Pure Virtual Function so, each derived class of Shape inherits interface 
+(prototype) of draw(), each concrete derived class has to provide body of draw() by 
+overriding it. 
+29.8. V Table 
+Now we see compiler keeps track of virtual functions and call them correctly 
+occording to nature of the object with respect to which they are being called, 
+ 
+Compiler builds a virtual function table (vTable) for each class having virtual 
+functions  
+A vTable contains a pointer for each virtual function,  
+ 
+ 
+Pointer to 
+1st virtual 
+function 
+Pointer to 
+2nd virtual 
+function 
+….... 
+……. 
+……. 
+ 
+   V Table 
+ 
+ 
+Consider the code below to see how virtual tables are created, 
+ 
+int main() { 
+ Point p1( 10, 10 ), p2( 30, 30 ); 
+ Shape* pShape; 
+ 
+ pShape = new Line( p1, p2 ); 
+ pShape->draw(); 
+ pShape->calcArea(); 
+             return 0; 
+} 
+ 
+We are creating Line class object here and storing its refernence in Shape class 
+pointer and then polymorphically calling methods draw and calcArea as Shape 
+pointer is having Line class object reference so Line class method draw and calcArea 
+will be called we see how this actually happens, 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       241
+ 
+ 
+First of all when this code will be compiled v tables along with implementation code 
+of virtual and non virtual functions for all classes will be generated by compiler as 
+shown below, 
+ 
+ 
+… 
+… 
+… 
+Line class implementation 
+calcArea 
+draw 
+Shape vTable 
+0 
+… 
+… 
+… 
+Shape class implementation 
+calcArea 
+draw 
+Line vTable 
+calcArea 
+draw 
+… 
+Shape vTable 
+draw … 
+Line vTable 
+calcArea 
+0 
+Line object 
+pShape 
+Shape … 
+point1 = p1 
+point2 = p2 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 242
+When line object will be crated in main it will also have pointer to v table of Line 
+class as shown below, 
+ 
+ 
+ 
+29.9. Dynamic Dispatch (Dynamic Binding) 
+ 
+It happens in case of virtual functions, for non-virtual functions, compiler just 
+generates code to call the function. 
+ 
+In case of virtual functions, compiler generates code to 
+• access the object 
+• access the associated vTable 
+• call the appropriate function 
+ 
+Conclusion 
+ 
+Virtual Functions should be added in code with care because they add, 
+• Memory overhead due to V-Tables 
+• Processing overhead due to extra pointer manipulation 
+ 
+However, this overhead is acceptable for many of the applications. 
+ 
+Moral: “Think about performance requirements before making a function virtual”. 
+…
+…
+… 
+Line class implementation 
+calcArea 
+draw 
+Shape vTable 
+0 
+…
+… 
+… 
+Shape class implementation
+calcArea 
+draw 
+Line vTable
+Line object 
+pShape 
+Shape … 
+point1 = p1 
+point2 = p2 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       243

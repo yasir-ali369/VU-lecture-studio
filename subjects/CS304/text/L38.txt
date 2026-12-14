@@ -1,0 +1,344 @@
+Lecture No.38  
+ 
+38.1. Templates and Friends 
+ 
+Templates or their specializations are also compatible with friendship feature of C++ 
+as they are with inheritance. 
+We consider the following rules when dealing with templates and friend functions 
+and classes. 
+ 
+38.2. Templates and Friends – Rule 1 
+When an ordinary function or class is declared as friend of a class template then it 
+becomes friend of each instantiation of that template class. 
+Consider the code below in which we are declaring a class A as friend of a class B 
+and in this class A, we are accessing private data of class B without any error, 
+In case of friend classes, 
+ 
+class A {  
+                   …  
+}; 
+ 
+template< class T > 
+class B { 
+ int data; 
+ friend A;  // declaring A as friend of B 
+ … 
+}; 
+ 
+class A { 
+ void method() { 
+  B< int > ib; 
+  B< char > cb 
+  ib.data = 5; // OK: Accessing private member ‘data’ for class B 
+instantiation ib 
+  cb.data = 6; // OK: Accessing private member ‘data’ for class B 
+instantiation cb  
+ } 
+}; 
+ 
+ 
+In case of friend functions, 
+ 
+void doSomething( B< char >& ); 
+ 
+template< class T > 
+class B { 
+ int data; 
+ friend void doSomething( B<char>& );   
+     // declaring function doSomething as friend of B 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       297
+ … 
+}; 
+ 
+void doSomething( B< char >& cb ) { 
+ B< int > ib; 
+ ib.data = 5; // OK: Accessing private data of class B 
+ cb.data = 6; // OK: Accessing private data of class B 
+} 
+ 
+In combined way both can be written as follows, 
+ 
+void doSomething( B< char >& ); 
+ 
+class A { … }; 
+ 
+template< class T > class B { 
+ int data; 
+ friend void doSomething( B<char>& ); 
+ friend A; 
+ … 
+}; 
+void doSomething( B< char >& cb ) { 
+ B< int > ib; 
+ ib.data = 5; // OK 
+ cb.data = 6; // OK 
+} 
+class A { 
+ void method() { 
+  B< int > ib; 
+  B< char > cb 
+  ib.data = 5; // OK 
+  cb.data = 6; // OK 
+ } 
+}; 
+ 
+ 
+The Rule 1 is simple. Now, we go to Rule 2. 
+ 
+38.3. Templates and Friends – Rule 2 
+Rule 2 applies when we make template function or template class friend of another 
+template class.  
+According to Rule 2 when a friend function template or friend class template is 
+instantiated with the type parameters of class template granting friendship then its 
+instantiation for a specific type is a friend of that class template instantiation for that 
+particular type only. The example below explains this concept, 
+ 
+Consider the code below it has a template friend function and a template friend 
+class of template class B, note that in template class B we have given the same 
+parameter T to both template friend function doSomething and template friend class 
+A, according to Rule 2 when we write implementations of friend template class A 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 298
+and friend template function doSomething we create instance of class B for same 
+date type for which function doSomething or class A will be instantiated as shown 
+below otherwise compiler will generate error, 
+ 
+ 
+/************************************************************* 
+One template function and one template class 
+**************************************************************/ 
+template< class U > 
+void doSomething( U ); // template function with template parameter U 
+template< class V > 
+class A { … };  // template function with template parameter V 
+ 
+/************************************************************* 
+Making template function and template class friends of class B 
+Note that in code of class B below we are using same type parameter T for 
+instantiating template function doSomething and template class A. 
+**************************************************************/ 
+template< class T > 
+class B { 
+ int data; 
+ friend void doSomething( T );  // granting friendship to template 
+doSomething in // class B 
+ friend A< T >;  // granting friendship to class A in class B  
+}; 
+ 
+/************************************************************* 
+Implementation of template function doSometing and template class A 
+As we have used same type parameter T in class B for declaring doSomething and 
+class A as friend so now we can only instantiate object of class B according to the 
+passed parameter  
+**************************************************************/ 
+ 
+template< class U > 
+void doSomething( U u ) {    // here template T will be passed as U 
+ B< U > ib;   
+    // it is OK as we are instantiating class B for same type that is passed from class B 
+i.e // T 
+ ib.data = 78; 
+} 
+int main() { 
+ int i = 5; 
+ char c = ‘x’; 
+ doSomething( i ); // OK 
+ doSomething( c ); // OK 
+ return 0; 
+} 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       299
+Now, suppose we change instantiation of doSomething and in it we cerate B class 
+instance for int,  
+ 
+template< class U > 
+void doSomething( U u ) { 
+ B< int > ib; 
+ ib.data = 78; 
+} 
+ 
+ 
+Now, we can only create doSomething instance for integers as shown below, in case 
+we create that function instance for any other date type error will be generated by 
+compiler ,  
+int main() { 
+ int i = 5; 
+ char c = ‘x’; 
+ doSomething( i ); // OK 
+ doSomething( c ); // Error! 
+ return 0; 
+} 
+ 
+ 
+ 
+The reason for the error is that we are creating class B instance for int data type in 
+function doSomething(), but function  doSomething itself has been instantiated for 
+char in main. 
+ 
+Same Rule applied to template friend class A is shown below, 
+ 
+class B< int > { 
+ int data; 
+ friend void doSomething( int ); 
+ friend A< int >; 
+}; 
+template< class T > 
+class A { 
+ void method() {   
+  B< char > cb;     // Error! 
+  cb.data = 8; 
+  B< int > ib;  // OK 
+  ib.data = 9; 
+ } 
+}; 
+ 
+ 
+ 
+38.4. Templates and Friends – Rule 3 
+ 
+When a friend function / class template takes different ‘type parameters’ from the 
+class template granting friendship, then its each instantiation is a friend of each 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 300
+instantiation of the class template granting friendship. Basically here we are 
+removing restriction imposed by Rule 2, due to the use of same type parameter in 
+class B while declaring function doSomething and class A as its friends as shown 
+below, 
+template< class U > 
+void doSomething( U ); 
+template< class V > 
+class A { … }; 
+ 
+ 
+template< class T > 
+ class B { 
+ int data; 
+ template< class W >  
+ friend void doSomething( W );  // type name is W 
+ template< class S > 
+ friend class A; // type name is S 
+}; 
+ 
+ 
+template< class U > 
+void doSomething( U u ) { 
+ B< int > ib; // Now it is ok to use B for int in function doSomething 
+instantiated for // char in main 
+ ib.data = 78; 
+} 
+ 
+ 
+ 
+int main() { 
+ int i = 5; 
+ char c = ‘x’; 
+ doSomething( i ); // OK 
+ doSomething( c ); // OK 
+ return 0; 
+} 
+ 
+ 
+For classes same Rule is applicable as follows, 
+…………………….. 
+/****************************************************************** 
+class A implementation 
+******************************************************************/ 
+template< class T > 
+class A { 
+ void method() {   
+  B< char > cb; // OK! 
+  cb.data = 8; 
+  B< int > ib; 
+  ib.data = 9; 
+ } 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       301
+}; 
+ 
+38.5. Templates and Friends – Rule 4 
+Rule 4 says that when we declare a template as friend of any class then all kinds 
+specializations of that function – explicit, implicit and partial, also becomes friends of 
+the class granting friendship. 
+ 
+template< class T > 
+class B { 
+ T data; 
+ template< class U > 
+  friend class A;  // granting friendship to class A for all data types 
+(Rule 3) 
+}; 
+ 
+template< class U > 
+class A {         // general template class A 
+ A() { 
+  B< int > ib; 
+  ib.data = 10; // OK 
+ } 
+}; 
+ 
+template< class U > 
+class A< U* > {  // template class A specialized for pointer data types 
+ A() { 
+  B< int > ib; 
+  ib.data = 10; // OK 
+ } 
+}; 
+ 
+ 
+In case of functions demonstration of this Rule is below, 
+ 
+template< class T > 
+class B { 
+ T data; 
+ template< class U > 
+  friend void doSomething( U ); // granting friendship to 
+doSomething for all data types (According to Rule 3) 
+}; 
+ 
+template< class U > 
+void doSomething( U u ) { 
+ B< int > ib; 
+ ib.data = 56; // OK 
+} 
+ 
+template< > 
+void doSomething< char >( char u ) { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 302
+ B< int > ib; 
+ ib.data = 56; // OK 
+} 
+ 
+ 
+ 
+ 
+Note: 
+ 
+You can see that there is need to concentrate on Rule 2 as it is somewhat difficult to 
+understand other rules are simple. 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       303

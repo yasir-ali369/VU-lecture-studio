@@ -1,0 +1,285 @@
+Lecture No.34  
+Generic Algorithms - A Case Study 
+ 
+Consider the template printArray function we wrote in previous lecture, 
+ 
+Printing an Array 
+template< typename T > 
+void printArray( T* array, int size ) 
+{ 
+ for ( int i = 0; i < size; i++ ) 
+  cout << array[ i ] << “, ”; 
+} 
+ 
+ 
+Although this function will work for all data types but still it is taking array as an 
+argument so this function still depends upon nature of data structure used to pass 
+data, we want this function to be independent from data structure as well means it 
+should print single values as well as arrays of basic data types. 
+ 
+34.1. Generic Algorithms 
+We want to provide such implementation that is independent of data structures also 
+for example in case of printing of values we want printing of both single values and 
+arrays, this can be achieved using Generic Programming in which a function work for 
+all types of containers, let us see how we can make a function generic step by step 
+with the help of an example, consider the find function below it is similar to 
+printArray function with the difference that it tries to find an element in an array and 
+return pointer to that element if it is found in the array otherwise it returns zero 
+(NULL). 
+ 
+ 
+Find function that tries to find an integer value in an integer array 
+const int* find( const int* array, int _size, int x ) { 
+ const int* p = array; 
+ for (int i = 0; i < _size; i++) { 
+  if ( *p == x ) 
+   return p; 
+  p++; 
+ } 
+ return 0; 
+} 
+ 
+ 
+First step obviously will be to write it as template so that it may work for all data 
+types instead of only integers, 
+We write it as template function, 
+ 
+Template function to find a value within an array 
+template< typename T > 
+T* find( T* array,int _size, const T& x ) { 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       271
+ T* p = array; 
+ for (int i = 0; i < _size; i++) { 
+  if ( *p == x ) 
+   return p; 
+  p++; 
+ } 
+ return 0; 
+} 
+ 
+ 
+ 
+In next step we simply pass a pointer that is pointing one location next after array 
+instead of passing size of array as shown below, (this will make our code simplified) 
+ 
+template< typename T > 
+T* find( T* array, T* beyond,  const T& x ) { 
+ T* p = array; 
+ while ( p != beyond ) { 
+  if ( *p == x ) 
+   return p; 
+  p++; 
+ } 
+ return 0; 
+} 
+ 
+ 
+We also change the return statement of the function by returning the beyond pointer 
+instead of zero in case element is not found, so now we will not check the return 
+value  for NULL pointer we will simply check whether it points to any value or it 
+points to beyond pointer, (we are doing it so that we can use a single return 
+statement to return a single pointer as we have done below) 
+ 
+template< typename T > 
+T* find( T* array, T* beyond, const T& x ) { 
+ T* p = array; 
+ while ( p != beyond ) { 
+  if ( *p == x ) 
+   return p; 
+  p++; 
+ } 
+ return beyond; 
+} 
+ 
+ 
+using single return statement,  
+ 
+template< typename T > 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 272
+T* find( T* array, T* beyond,  const T& x ) { 
+ T* p = array; 
+ while ( p != beyond && *p != x ) 
+  p++; 
+ return p; 
+} 
+ 
+ 
+Now our code is so generic that it will work for all types of containers (data 
+structures) supporting two operations, 
+ 
+• Increment operator (++) as we are incrementing value in this container 
+• Dereference operator (*) as we are getting value from container for 
+comparison by dereferencing 
+ 
+Although this template function will now work for all containers in same way but it 
+has one limitation that we will need to pass container pointers in this function this is 
+against the concept of generic programming so we simply remove pointer notation 
+from our code, 
+  
+template< typename P, typename T > 
+P find( P start, P beyond, const T& x ) { 
+ while ( start != beyond && *start != x ) 
+   start++; 
+ return start; 
+} 
+ 
+ 
+Now this implementation will work for all references of containers as shown in code 
+below,  
+ 
+int main() { 
+ int iArray[5]; 
+ iArray[0] = 15; 
+ iArray[1] = 7; 
+ iArray[2] = 987; 
+ … 
+ int* found; 
+ found = find(iArray, iArray + 5, 7); 
+ return 0; 
+} 
+ 
+ 
+We can apply the same concept of Generic Algorithms to class templates and 
+develop a generic Vector class that will work for all built-in types as shown below, 
+ 
+34.2. Class Templates 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       273
+As we saw before a single class template provides functionality to operate on 
+different types of data and in this way facilitates reuse of classes (like we wrote our 
+own array class to overcome the limitations of built-in array class in c++). 
+ 
+We can definition a class template as follows: 
+ 
+• template< class T > class Xyz { … };  
+• template< typename T > class Xyz { … }; 
+ 
+ 
+Now we write a template Vector class using the concept of Generic Algorithms such 
+that it can store everything, basically it will act as container to store anything in it, it 
+can store objects that are them self collections like arrays or it can store basic data 
+types. This will be possible because we are going to implement this Vector class 
+using the concept of Generic Algorithms. 
+ 
+34.3. Example – Class Template 
+ 
+A Vector class template can store data elements of different types, without templates, 
+we need a separate Vector class for each data type. 
+ 
+We start with the basic definition of Vector class using templates, 
+Class Template 
+template< class T > 
+class Vector { 
+private: 
+ int size; 
+ T* ptr; 
+public: 
+ Vector<T>( int = 10 ); 
+ Vector<T>( const Vector< T >& ); 
+ ~Vector<T>(); 
+ int getSize() const; 
+ const Vector< T >& operator =( 
+    const Vector< T >& ); 
+ T& operator []( int ); 
+}; 
+ 
+ 
+Its implementation is, 
+ 
+ 
+template< class T > 
+Vector<T>::Vector<T>( int s ) { 
+ size = s; 
+ if ( size != 0 ) 
+  ptr = new T[size]; 
+ else 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 274
+  ptr = 0; 
+} 
+template< class T > 
+Vector<T>:: Vector<T>( 
+   const Vector<T>& copy ) { 
+ size = copy.getSize(); 
+ if (size != 0) { 
+  ptr = new T[size]; 
+  for (int i = 0; i < size; i++) 
+   ptr[i] = copy.ptr[i]; 
+ } 
+ else ptr = 0; 
+} 
+ 
+template< class T > 
+Vector<T>::~Vector<T>() { 
+ delete [] ptr; 
+} 
+ 
+template< class T > 
+int Vector<T>::getSize() const { 
+ return size; 
+} 
+template< class T > 
+const Vector<T>& Vector<T>::operator 
+   =( const Vector<T>& right) { 
+ if ( this != &right ) {  
+  delete [] ptr; 
+  size = right.size; 
+ 
+  if ( size != 0 ) { 
+   ptr = new T[size]; 
+   for(int i = 0; i < size;i++) 
+    ptr[i] = right.ptr[i]; 
+  } 
+  else 
+   ptr = 0; 
+ } 
+ return *this; 
+} 
+template< class T > 
+T& Vector< T >::operator []( int index ) { 
+ if ( index < 0 || index >= size ) { 
+  cout << “Error: index out of      
+  range\n”; 
+  exit( 1 ); 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+                                                                                        
+© Virtual University of Pakistan                                       275
+ } 
+ return ptr[index]; 
+} 
+ 
+ 
+ 
+We can create this vector class instances for int or char data type as given below, 
+ 
+ Vector< int > intVector; 
+ Vector< char > charVector; 
+ 
+This Vector class is parameterized class and will always be instantiated for a 
+particular type only. Now we can not create object of type Vector only it will be 
+instantiated for a particular data type like Vector<int> or Vector <float> and so on… 
+ 
+ 
+ 
+Object Oriented Programming (CS304)                                                                                         VU 
+ 
+ 
+ 
+© Virtual University of Pakistan 276
