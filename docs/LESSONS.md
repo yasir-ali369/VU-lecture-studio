@@ -104,3 +104,6 @@
 40. (2026-12-14) MGT301 handout uses 'Lesson – 1' (en dash) headings: split_handout.py PAT now accepts – and — too.
    All 16 themes were taken, so MGT301 got the new light theme **lemon** (blue + magenta on light lemon, dots).
    New owner rules (interaction lines + common words in English) live in studio/humanize.py — see RULES "Sound human".
+41. (2026-12-14) CS304 got the new light theme **stone** (indigo + orange on light stone grey, diagonal motif).
+   On MID reveal slides a 3-line question + 2-line WHY + twist reaches the SUBSCRIBE badge: keep WHY to one line
+   when the question is long, and keep every Last-Minute Revision point to ONE line (7 two-line points overflow).

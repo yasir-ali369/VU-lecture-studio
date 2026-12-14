@@ -8,6 +8,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 |---|---|---|---|---|---|
 | CS301 | Data Structures | lecture | forest | 0/45 | https://genrica.com/vustuff/cs301/cs301_handouts_1_45.pdf |
 | CS302 | Digital Logic Design | lecture | teal (pink + yellow on dark teal) | 0/45 | https://genrica.com/vustuff/CS302/CS302_handouts_1_45.pdf |
+| CS304 | Object Oriented Programming | lecture | stone (indigo + orange on light stone grey (light theme)) | 0/45 | https://genrica.com/vustuff/CS304/CS304_handouts_1_45.pdf |
 | CS403 | Database Management Systems | lecture | aurora (mint green + magenta on deep indigo) | 0/45 | https://genrica.com/vustuff/CS403/CS403_handouts_1_45.pdf |
 | CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 4/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
 | CS504 | Software Engineering - I | lecture | sky (teal + rose on light sky blue (light theme)) | 0/45 | https://genrica.com/vustuff/CS504/CS504_handouts_1_45.pdf |
@@ -41,6 +42,15 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-10 (22:46) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS302
+
+## CS304 — Object Oriented Programming
+
+- Handout: https://genrica.com/vustuff/CS304/CS304_handouts_1_45.pdf
+- Theme: stone — colours: indigo + orange on light stone grey (light theme)
+- Made lecture by lecture
+- Lectures made: **0 / 45** — next: Lecture 1
+- Midterm prep: not started | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS304
 
 ## CS403 — Database Management Systems
 
@@ -212,7 +222,3 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-11 (22:33) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/PHY101
-
-## Storage
-
-- Repo size: 0.64 GB (GitHub limit ~5 GB)
