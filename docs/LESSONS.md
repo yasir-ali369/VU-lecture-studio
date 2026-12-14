@@ -133,3 +133,6 @@
    buffers → R4 ← R3 + R2 in 3 steps → barrel shifter rotate in one clock). check_lecture now also warns when fewer
    than 4 narration pieces talk to the students (owner's permanent rule) and MCQ reveal lines should start with an
    easy word ("जवाब है बी, ..."), not with the bare letter.
+48. (2026-12-14) CS621 W09: new anims cpu_vs_gpu, gpu_hierarchy, code_migration, vm_migration (tested at every t).
+   When adding presets, edit PRESETS / FUNCS with an anchor check (assert) — another account had changed the
+   PRESETS line (register_bus) and a silent str.replace left the new presets unregistered (QA caught it).

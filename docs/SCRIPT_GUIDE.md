@@ -81,6 +81,10 @@ title slide. Start the title `say` with what we learn today.
 | `ops_timeline` | data-driven consistency diagram: `stages: [{rows: [[name, [[pos 0..1, label, "good"/"bad"?]]]], path: [[row, op]...], verdict, good}]` — ops appear in time order (writes amber, reads blue), dashed line = same process, ✓/✗ verdict |
 | `replication` | 0 copies sent to replicas, 1 users read the nearest replica, 2 an update must reach all replicas |
 | `register_bus` | 0 point-to-point (5 regs → 20 links), 1 shared bus + tri-state (R1out → LR5), 2 R4 ← R3 + R2 in 3 steps (A, adder, C), 3 barrel shifter rotate right 2 in one clock (`rotate`: true/false) |
+| `cpu_vs_gpu` | 0 few big CPU cores vs hundreds of small GPU cores (throughput), 1 CPU offloads the kernel to the GPU |
+| `gpu_hierarchy` | 0 grid of blocks, 1 threads (registers, local memory), 2 shared / global / constant / texture memory + host |
+| `code_migration` | 0 code / resource / execution segments, 1 weak mobility (code only), 2 strong (all segments), 3 dynamically configuring a client |
+| `vm_migration` | 0 push pages (+ resend modified), 1 stop-and-copy, 2 pull pages on demand |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

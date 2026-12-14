@@ -1,0 +1,742 @@
+{
+ "subject": "CS621",
+ "lecture": 9,
+ "unit": "week",
+ "title": "GPUs, Heterogeneity & Code Migration",
+ "thumb_title": "GPUs & Code Migration",
+ "slides": [
+  {
+   "type": "title",
+   "heading": "GPUs, Heterogeneity & Code Migration",
+   "sub": "GPU vs CPU • CUDA & Fermi • Power Efficiency • Heterogeneity • Code Migration • VM Migration",
+   "say": "आपके गेमिंग लैपटॉप में जो ग्राफ़िक्स कार्ड है, वो असल में एक छोटा सा सुपर कंप्यूटर है। इस वीक हम यही समझेंगे कि जी पी यू सी पी यू से अलग कैसे है, और वो इतना तेज़ क्यों है। फिर डिस्ट्रीब्यूटेड सिस्टम्स की तरफ़ चलेंगे, यानी हेटेरोजेनिटी, कोड माइग्रेशन, और वर्चुअल मशीन्स को एक मशीन से दूसरी पर ले जाना। आख़िर में क्विज़ भी है।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Week 9 Topics",
+   "chapter": "Week 9 Topics in Your Handout",
+   "handout": "Week 9 • 9 topics",
+   "points": [
+    {
+     "text": "Introduction to GPU • Architecture of GPU",
+     "say": "हैंडआउट में वीक नाइन के नौ टॉपिक्स हैं। पहले जी पी यू का इंट्रोडक्शन, और उसका आर्किटेक्चर।"
+    },
+    {
+     "text": "GPU Programming Models • Power Efficiency of GPU",
+     "say": "फिर जी पी यू प्रोग्रामिंग मॉडल्स, और जी पी यू की पावर एफ़िशिएंसी।"
+    },
+    {
+     "text": "What is Heterogeneity?",
+     "say": "फिर हेटेरोजेनिटी।"
+    },
+    {
+     "text": "What is Code Migration? • Models for Code Migration",
+     "say": "उसके बाद कोड माइग्रेशन, और उसके मॉडल्स।"
+    },
+    {
+     "text": "Code Migration in Heterogeneous Systems",
+     "say": "फिर हेटेरोजीनियस सिस्टम्स में कोड माइग्रेशन।"
+    },
+    {
+     "text": "Virtual Machines to Handle Heterogeneity",
+     "say": "और आख़िर में वर्चुअल मशीन्स। पहला हिस्सा हार्डवेयर का है, दूसरा डिस्ट्रीब्यूटेड सिस्टम्स का।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "What is a GPU?",
+   "chapter": "Introduction to GPU",
+   "handout": "Week 9 › Introduction to GPU",
+   "term": "Graphics Processing Unit (GPU)",
+   "meaning": "A chip or electronic circuit capable of rendering graphics for display. It uses parallel processing: many processors handle separate parts of the same task.",
+   "example": "First GPU: NVIDIA GeForce 256 (1999), at least 10 million polygons per second",
+   "say": [
+    "तो पहला टॉपिक, जी पी यू। ये एक चिप है जो स्क्रीन के लिए ग्राफ़िक्स बनाती है। और इसका तरीक़ा है पैरेलल प्रोसेसिंग, यानी बहुत से प्रोसेसर्स एक ही काम के अलग अलग हिस्से संभालते हैं।",
+    "दुनिया का पहला जी पी यू, जीफ़ोर्स टू फ़िफ़्टी सिक्स, एनविडिया ने उन्नीस सौ निन्यानवे में बेचा। ये कम से कम दस मिलियन पॉलीगॉन्स पर सेकंड प्रोसेस करता था। ये नाम और साल एम सी क्यू में आते हैं, याद रखिए।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "cpu_vs_gpu",
+   "heading": "CPU vs GPU",
+   "handout": "Week 9 › Introduction to GPU",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब फ़र्क़ देखिए। सी पी यू में चंद बड़े कोर्स होते हैं, जो एक लंबा थ्रेड बहुत तेज़ी से चलाते हैं। मॉडर्न जी पी यू में सैकड़ों छोटे कोर्स होते हैं। वो बहुत से थ्रेड्स धीरे धीरे, लेकिन एक साथ चलाता है। इसे थ्रूपुट आर्किटेक्चर कहते हैं।"
+    },
+    {
+     "stage": 1,
+     "say": "और मिल कर कैसे चलते हैं? सी पी यू भारी कैलकुलेशन वाला हिस्सा जी पी यू को दे देता है, और जी पी यू एक कोप्रोसेसर की तरह उसे पैरेलल में कर देता है। हैंडआउट कहता है फ़्यूचर के कंप्यूटर्स हाइब्रिड होंगे, जिनमें जी पी यू और मल्टी कोर सी पी यू साथ काम करेंगे।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "GPU vs CPU: The Exam Points",
+   "handout": "Week 9 › GPU vs. CPU",
+   "left": {
+    "title": "GPU",
+    "items": [
+     "Designed for highly parallel operations",
+     "Many parallel execution units",
+     "Faster, more advanced memory interfaces",
+     "Very deep pipelines: several thousand stages"
+    ]
+   },
+   "right": {
+    "title": "CPU",
+    "items": [
+     "Executes programs serially",
+     "A few execution units",
+     "Moves much less data",
+     "Pipelines of 10 to 20 stages"
+    ]
+   },
+   "say": [
+    "ये चार पॉइंट्स पेपर के लिए। जी पी यू हाइली पैरेलल ऑपरेशन्स के लिए बना है, सी पी यू प्रोग्राम सीरियली चलाता है। जी पी यू में बहुत सारे एक्ज़ीक्यूशन यूनिट्स, सी पी यू में थोड़े।",
+    "अब मेमरी। जी पी यू को बहुत ज़्यादा डेटा इधर उधर करना होता है, इसलिए उसके मेमरी इंटरफ़ेसेज़ ज़्यादा तेज़ हैं। और पाइपलाइन, जी पी यू में कई हज़ार स्टेजेज़, सी पी यू में सिर्फ़ दस से बीस। और एक साल याद रखिए, एनविडिया कूडा दो हज़ार सात में आया।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "categories",
+   "heading": "Applications of GPU",
+   "handout": "Week 9 › Applications of GPU",
+   "groups": [
+    {
+     "title": "Scientific Computing",
+     "items": [
+      "CFD, molecular dynamics",
+      "Genome sequencing",
+      "Quantum electrodynamics",
+      "Game effects (FX) physics"
+     ]
+    },
+    {
+     "title": "Image Processing",
+     "items": [
+      "Registration, interpolation",
+      "Feature detection",
+      "Recognition, filtering"
+     ]
+    },
+    {
+     "title": "Data Analysis",
+     "items": [
+      "Databases, matrix algebra",
+      "Sorting and searching",
+      "Data mining"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब जी पी यू कहाँ इस्तेमाल होता है। तीन बड़े फ़ील्ड्स हैं। पहला, साइंटिफ़िक कम्प्यूटिंग, जैसे सी एफ़ डी, मॉलिक्यूलर डायनामिक्स, जीनोम सीक्वेंसिंग, और गेम्स की फ़िज़िक्स।"
+    },
+    {
+     "stage": 1,
+     "say": "दूसरा, इमेज प्रोसेसिंग, यानी रजिस्ट्रेशन, इंटरपोलेशन, फ़ीचर डिटेक्शन, रिकग्निशन और फ़िल्टरिंग।"
+    },
+    {
+     "stage": 2,
+     "say": "और तीसरा, डेटा एनालिसिस, यानी डेटाबेसेज़, मैट्रिक्स अलजेब्रा, सॉर्टिंग, सर्चिंग और डेटा माइनिंग।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "gpu_hierarchy",
+   "heading": "GPU Architecture: Grid, Blocks, Threads",
+   "chapter": "Architecture of GPU",
+   "handout": "Week 9 › Architecture of GPU",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "दूसरा टॉपिक, जी पी यू का आर्किटेक्चर। जी पी यू सी पी यू का पैरेलल कोप्रोसेसर है, और सिम्ड स्ट्रक्चर पर चलता है, यानी बहुत से थ्रेड्स एक ही कोड चलाते हैं। काम एक ग्रिड की शक्ल में होता है, ग्रिड में ब्लॉक्स, और ब्लॉक्स जी पी यू के कोर्स पर मैप होते हैं।"
+    },
+    {
+     "stage": 1,
+     "say": "हर ब्लॉक में थ्रेड्स हैं, और हर थ्रेड के अपने लोकल रजिस्टर्स और लोकल मेमरी। यूँ कोड सैकड़ों कोर्स और हज़ारों थ्रेड्स तक स्केल होता है, और टास्क सी पी यू से आज़ाद हो कर जी पी यू पर चलता है।"
+    },
+    {
+     "stage": 2,
+     "say": "अब मेमरीज़। हर ब्लॉक की अपनी शेयर्ड मेमरी है। पूरे ग्रिड के लिए ग्लोबल, कॉन्स्टेंट और टेक्स्चर मेमरी। और बाहर होस्ट, यानी सी पी यू और उसकी मेमरी। ये डायग्राम हैंडआउट की फ़िगर जैसा ही है, तो पेपर में आसानी से पहचान लेंगे।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "CUDA: NVIDIA's Parallel Architecture",
+   "handout": "Week 9 › CUDA: General Purpose Parallel Computing Architecture",
+   "points": [
+    {
+     "text": "8-series GPUs: 25 to 200+ GFLOPS on parallel C apps",
+     "say": "कूडा एनविडिया का जनरल पर्पस पैरेलल कम्प्यूटिंग आर्किटेक्चर है। एट सीरीज़ के जी पी यूज़ कम्पाइल्ड पैरेलल सी एप्लिकेशन्स पर पच्चीस से दो सौ से ज़्यादा गीगा फ़्लॉप्स देते हैं।"
+    },
+    {
+     "text": "In laptops, desktops and clusters",
+     "say": "ये लैपटॉप्स, डेस्कटॉप्स और क्लस्टर्स, सब में मिलते हैं।"
+    },
+    {
+     "text": "GPU parallelism is doubling every year",
+     "say": "और जी पी यू की पैरेललिज़्म हर साल डबल हो रही है।"
+    },
+    {
+     "text": "Programming model scales transparently; programmable in C",
+     "say": "प्रोग्रामिंग मॉडल ख़ुद बख़ुद स्केल होता है, और इसे कूडा टूल्स के साथ सी में प्रोग्राम कर सकते हैं।"
+    },
+    {
+     "text": "Multithreaded SPMD: data parallelism + thread parallelism",
+     "say": "ये मल्टी थ्रेडेड एस पी एम डी मॉडल है, यानी सिंगल प्रोग्राम मल्टिपल डेटा, जो डेटा पैरेललिज़्म और थ्रेड पैरेललिज़्म दोनों इस्तेमाल करता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "GPU Programming Models: CUDA",
+   "chapter": "GPU Programming Models",
+   "handout": "Week 9 › GPU Programming Models",
+   "points": [
+    {
+     "text": "GPU programming = general-purpose computing on GPUs (GPGPU)",
+     "say": "तीसरा टॉपिक। जी पी यू प्रोग्रामिंग, यानी जी पी यू पर आम कैलकुलेशन्स चलाना। पहले जी पी यू सिर्फ़ ग्राफ़िक्स के लिए थे, अब जनरल पर्पस काम के लिए भी, इसे जी पी जी पी यू कम्प्यूटिंग कहते हैं।"
+    },
+    {
+     "text": "CUDA is NOT a language, it is an API",
+     "say": "और ये लाइन ध्यान से सुनिए। कूडा कोई लैंग्वेज नहीं, बल्कि एक ए पी आई है। ये ट्रैप एम सी क्यू में बहुत आता है।"
+    },
+    {
+     "text": "User kicks off batches of threads on the GPU",
+     "say": "यूज़र जी पी यू पर थ्रेड्स के बैचेज़ चलाता है। यहाँ जी पी यू एक डेडिकेटेड, सुपर थ्रेडेड, मैसिवली डेटा पैरेलल कोप्रोसेसर है।"
+    },
+    {
+     "text": "Compute device: coprocessor with its own DRAM",
+     "detail": "Runs many threads; usually a GPU, can be another parallel device",
+     "say": "कूडा कम्प्यूट डिवाइस सी पी यू, यानी होस्ट, का कोप्रोसेसर है। इसकी अपनी डी रैम होती है, जिसे डिवाइस मेमरी कहते हैं। आम तौर पर ये जी पी यू होता है, लेकिन कोई और पैरेलल डिवाइस भी हो सकता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "NVIDIA Fermi GPU",
+   "handout": "Week 9 › Fermi GPU",
+   "points": [
+    {
+     "text": "Built from streaming multiprocessor (SM) modules",
+     "say": "अब एक असली चिप, एनविडिया फ़र्मी। ये स्ट्रीमिंग मल्टी प्रोसेसर्स, यानी एस एम्स, से बनती है, और एक चिप पर कई एस एम्स होते हैं।"
+    },
+    {
+     "text": "Fermi: 16 SMs, 3 billion transistors",
+     "say": "फ़र्मी में सोलह एस एम्स हैं, और तीन बिलियन ट्रांज़िस्टर्स।"
+    },
+    {
+     "text": "16 SMs × 32 CUDA cores; up to 512 SPs (CUDA cores)",
+     "say": "हर एस एम में बत्तीस कूडा कोर्स, यानी कुल पाँच सौ बारह स्ट्रीमिंग प्रोसेसर्स, जिन्हें कूडा कोर्स कहते हैं।"
+    },
+    {
+     "text": "Tesla GPUs in Tianhe-1A: 448 CUDA cores",
+     "say": "और तियानहे वन ए सुपर कंप्यूटर के टेस्ला जी पी यूज़ में चार सौ अड़तालीस कूडा कोर्स थे। ये तीन नंबर्स, सोलह, पाँच सौ बारह, और चार सौ अड़तालीस, अलग पहचानिए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Performance of GPU (Bill Dally)",
+   "chapter": "Power Efficiency of GPU",
+   "handout": "Week 9 › Performance of GPU",
+   "points": [
+    {
+     "text": "Bill Dally (Stanford): power + massive parallelism = GPU's benefits",
+     "say": "चौथा टॉपिक। स्टैनफ़र्ड के बिल डैली कहते हैं कि फ़्यूचर में जी पी यू के दो बड़े फ़ायदे हैं, पावर और मैसिव पैरेललिज़्म। परफ़ॉर्मेंस के दो पहलू हैं, डेटा एक्सेस यानी बैंडविड्थ, और डेटा प्रोसेसिंग यानी ऑपरेशन्स पर सेकंड।"
+    },
+    {
+     "text": "CPU: 31.92 GB/s (Nehalem) – 12.8 GB/s (Harpertown), 64-bit bus",
+     "say": "डेटा एक्सेस। हाई एंड सी पी यू, नेहलम में इकत्तीस पॉइंट नौ दो जी बी पर सेकंड, और हार्पर्टाउन में बारह पॉइंट आठ, चौंसठ बिट की बस के साथ।"
+    },
+    {
+     "text": "GPU GTX280: 141.7 GB/s, 512-bit bus → 4.39× to 11×",
+     "say": "और जी टी एक्स टू एट्टी जी पी यू, एक सौ इकतालीस पॉइंट सात जी बी पर सेकंड, पाँच सौ बारह बिट की बस के साथ। यानी चार पॉइंट तीन नौ से ग्यारह गुना।"
+    },
+    {
+     "text": "CPU: 3.4 GHz × 8 FLOPs/cycle = 27 GFLOPS",
+     "say": "अब प्रोसेसिंग। सी पी यू, तीन पॉइंट चार गीगा हर्ट्ज़ ज़र्ब आठ फ़्लॉप्स पर साइकल, यानी सत्ताईस गीगा फ़्लॉप्स।"
+    },
+    {
+     "text": "GPU GTX280: 933.1 GFLOPS = 34× the CPU",
+     "say": "और जी टी एक्स टू एट्टी, नौ सौ तैंतीस गीगा फ़्लॉप्स, यानी चौंतीस गुना। सोचिए, एक ही दौर की दो चिप्स, और इतना बड़ा फ़र्क़।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Power Efficiency: GPU vs CPU (2011)",
+   "handout": "Week 9 › Power Efficiency of GPU",
+   "left": {
+    "title": "Measured in 2011",
+    "items": [
+     "GPU: 5 Gflops/W per core",
+     "CPU: 0.8 Gflops/W per core",
+     "GPU ≈ 6× more work per watt"
+    ]
+   },
+   "right": {
+    "title": "Future (Exascale)",
+    "items": [
+     "Estimated 60 Gflops/W per core",
+     "Power is the big challenge",
+     "Hence hybrid CPU + GPU systems"
+    ]
+   },
+   "say": [
+    "पावर एफ़िशिएंसी, यानी एक वॉट बिजली में कितना काम। दो हज़ार ग्यारह में जी पी यू पाँच गीगा फ़्लॉप्स पर वॉट पर कोर देता था, और सी पी यू सिर्फ़ ज़ीरो पॉइंट आठ।",
+    "और फ़्यूचर के एग्ज़ास्केल सिस्टम्स के लिए अंदाज़ा साठ गीगा फ़्लॉप्स पर वॉट पर कोर का है। यानी बिजली बचाना ही अगला बड़ा चैलेंज है।"
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "What is Heterogeneity?",
+   "chapter": "What is Heterogeneity?",
+   "handout": "Week 9 › What is Heterogeneity?",
+   "term": "Heterogeneity",
+   "meaning": "The presence of diverse types of hardware, software and networking technologies in a distributed system.",
+   "example": "The Internet lets users run applications over a heterogeneous collection of computers and networks",
+   "say": [
+    "अब पाँचवाँ टॉपिक, और यहाँ से डिस्ट्रीब्यूटेड सिस्टम्स। हेटेरोजेनिटी का मतलब है एक डिस्ट्रीब्यूटेड सिस्टम में अलग अलग क़िस्म के हार्डवेयर, सॉफ़्टवेयर और नेटवर्किंग टेक्नोलॉजीज़ का होना।",
+    "ये चार चीज़ों में होती है, नेटवर्क्स, हार्डवेयर, ऑपरेटिंग सिस्टम्स और मिडलवेयर, और प्रोग्रामिंग लैंग्वेजेज़। हैंडआउट कहता है डिस्ट्रीब्यूटेड सिस्टम में हेटेरोजेनिटी तक़रीबन ना गुज़ीर है, यानी इससे बचा नहीं जा सकता।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Heterogeneity and Mobile Code",
+   "handout": "Week 9 › Heterogeneity and Mobile Code",
+   "points": [
+    {
+     "text": "Mobile code: moves to another computer and runs there",
+     "detail": "Example: Java applets",
+     "say": "मोबाइल कोड वो प्रोग्राम कोड है जो एक कंप्यूटर से दूसरे पर जा कर वहाँ चल सके, जैसे जावा एप्लेट्स।"
+    },
+    {
+     "text": "Executables are specific to instruction set + host OS",
+     "say": "मसला ये है कि एक्ज़ीक्यूटेबल प्रोग्राम इंस्ट्रक्शन सेट और ऑपरेटिंग सिस्टम दोनों से बंधा होता है, तो एक कंप्यूटर का कोड दूसरे पर ज़रूरी नहीं चले।"
+    },
+    {
+     "text": "Virtual machine approach runs code on many hosts",
+     "say": "इसका हल वर्चुअल मशीन अप्रोच है, जो कोड को बहुत से होस्ट कंप्यूटर्स पर चलने के क़ाबिल बनाती है।"
+    },
+    {
+     "text": "Most common mobile code today: JavaScript in web pages",
+     "say": "और आज मोबाइल कोड की सबसे आम शक्ल, वेब पेजेज़ में जावास्क्रिप्ट, जो आपके ब्राउज़र में आ कर चलती है।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "What is Code Migration?",
+   "chapter": "What is Code Migration?",
+   "handout": "Week 9 › What is Code Migration?",
+   "term": "Code migration",
+   "meaning": "Transferring software code from one computer or node in a network to another, so it runs where there is better processing power, connectivity or resources.",
+   "example": "Traditionally: process migration, an entire process moved to another machine",
+   "say": [
+    "छठा टॉपिक, कोड माइग्रेशन, यानी सॉफ़्टवेयर कोड को नेटवर्क के एक नोड से दूसरे पर भेजना, ताकि वो वहाँ चले जहाँ ज़्यादा प्रोसेसिंग पावर, बेहतर कनेक्टिविटी या ज़रूरी रिसोर्सेज़ हों।",
+    "पहले ये प्रोसेस माइग्रेशन की शक्ल में होता था, यानी पूरा प्रोसेस दूसरी मशीन पर। कोड माइग्रेशन मोबाइल कोड ही की एक क़िस्म है, और लोड बैलेंसिंग, फ़ॉल्ट टॉलरेंस और रिसोर्स ऑप्टिमाइज़ेशन में काम आता है।"
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Code Migration: Motivation",
+   "handout": "Week 9 › Code Migration: Motivation",
+   "left": {
+    "title": "Performance",
+    "items": [
+     "Move code to a faster machine",
+     "Move code closer to the data"
+    ]
+   },
+   "right": {
+    "title": "Flexibility",
+    "items": [
+     "Dynamically configure a distributed system"
+    ]
+   },
+   "say": [
+    "कोड को क्यों भेजें? दो वजहें। परफ़ॉर्मेंस, यानी कोड को तेज़ मशीन पर ले जाओ, या डेटा के क़रीब ले जाओ। सोचिए, लाखों रिकॉर्ड्स भेजने से बेहतर है कि छोटा सा कोड डेटा के पास भेज दो।",
+    "और फ़्लेक्सिबिलिटी, यानी डिस्ट्रीब्यूटेड सिस्टम को चलते चलते कॉन्फ़िगर करना। इसकी एग्ज़ाम्पल अगली एनिमेशन में है।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "code_migration",
+   "heading": "Dynamically Configuring a Client",
+   "handout": "Week 9 › Dynamically Configuring a Client",
+   "steps": [
+    {
+     "stage": 3,
+     "say": "देखिए, क्लाइंट के पास सर्वर से बात करने का कोड पहले से नहीं है। जब क्लाइंट सर्वर से बाइंड होता है, उसी वक़्त वो कोड रिपॉज़िटरी से इम्प्लीमेंटेशन डाउनलोड करता है, उसे इनिशियलाइज़ करता है, और फिर सर्वर को इनवोक करता है। इसके लिए डाउनलोड का प्रोटोकॉल स्टैंडर्ड होना चाहिए, और कोड क्लाइंट की मशीन पर चल सकना चाहिए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "code_migration",
+   "heading": "Process Model & Weak vs Strong Mobility",
+   "chapter": "Models for Code Migration",
+   "handout": "Week 9 › Models for Code Migration",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "सातवाँ टॉपिक, कोड माइग्रेशन के मॉडल्स। फ़ुगेटा और साथियों ने, उन्नीस सौ अट्ठानवे में, प्रोसेस के तीन सेगमेंट्स बताए। कोड सेगमेंट, यानी इंस्ट्रक्शन्स। रिसोर्स सेगमेंट, यानी बाहर के रिसोर्सेज़ के रेफ़रेंसेज़। और एक्ज़ीक्यूशन सेगमेंट, यानी मौजूदा एक्ज़ीक्यूशन स्टेट।"
+    },
+    {
+     "stage": 1,
+     "say": "अब वीक मोबिलिटी। इसमें सिर्फ़ कोड सेगमेंट जाता है, तो प्रोग्राम दूसरी मशीन पर शुरू से चलता है।"
+    },
+    {
+     "stage": 2,
+     "say": "और स्ट्रॉन्ग मोबिलिटी में एक्ज़ीक्यूशन सेगमेंट और रिसोर्स सेगमेंट भी साथ जाते हैं, तो प्रोग्राम वहीं से जारी रहता है जहाँ रुका था। जैसे वीडियो गेम का सेव फ़ाइल के साथ दूसरे कंप्यूटर पर जाना।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "categories",
+   "heading": "Migration and Local Resources",
+   "handout": "Week 9 › Migration and Local Resources",
+   "groups": [
+    {
+     "title": "Process-to-Resource Binding",
+     "items": [
+      {
+       "label": "By identifier",
+       "sub": "e.g. URL, IP address : port"
+      },
+      {
+       "label": "By value",
+       "sub": "e.g. standard libraries"
+      },
+      {
+       "label": "By type",
+       "sub": "e.g. monitor, printer"
+      }
+     ]
+    },
+    {
+     "title": "Types of Resources",
+     "items": [
+      {
+       "label": "Unattached",
+       "sub": "easily moved: data files"
+      },
+      {
+       "label": "Fastened",
+       "sub": "movable at high cost: local DB, web site"
+      },
+      {
+       "label": "Fixed",
+       "sub": "cannot be moved: local devices"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "प्रोसेस अपने रिसोर्सेज़ से तीन तरह बंधा होता है। आइडेंटिफ़ायर से, जैसे यू आर एल या आई पी एड्रेस और पोर्ट। वैल्यू से, जैसे स्टैंडर्ड लाइब्रेरीज़। और टाइप से, जैसे मॉनिटर या प्रिंटर।"
+    },
+    {
+     "stage": 1,
+     "say": "और रिसोर्सेज़ तीन क़िस्म के हैं। अनअटैच्ड, जो आसानी से जा सकते हैं, जैसे डेटा फ़ाइल्स। फ़ैसन्ड, जो जा तो सकते हैं लेकिन बहुत महँगे पड़ते हैं, जैसे लोकल डेटाबेस या वेब साइट। और फ़िक्स्ड, जो हिल ही नहीं सकते, जैसे लोकल डिवाइसेज़। ये दोनों लिस्ट्स पेपर में मैचिंग की शक्ल में आती हैं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Code Migration in Heterogeneous Systems",
+   "chapter": "Code Migration in Heterogeneous Systems",
+   "handout": "Week 9 › Code Migration in Heterogeneous Systems",
+   "points": [
+    {
+     "text": "Maintain a migration stack in an independent format",
+     "say": "आठवाँ टॉपिक। जब मशीन्स अलग अलग क़िस्म की हों, तो माइग्रेशन स्टैक को एक आज़ाद फ़ॉर्मेट में रखा जाता है, जो किसी ख़ास मशीन से बंधा न हो।"
+    },
+    {
+     "text": "Migrate only at certain points",
+     "detail": "e.g. before or after calling a procedure",
+     "say": "और माइग्रेशन सिर्फ़ प्रोग्राम के कुछ ख़ास पॉइंट्स पर होता है, जैसे किसी प्रोसीजर को कॉल करने से पहले या बाद।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Weak Mobility in D'Agents (Tcl)",
+   "handout": "Week 9 › Weak Mobility in D'Agents",
+   "lang": "tcl",
+   "compile": false,
+   "code": "proc factorial n {\n    if {$n <= 1} { return 1 }    ;# fac(1) = 1\n    expr $n * [factorial [expr $n - 1]]\n}\n\nset number ...     ;# which factorial to compute\nset machine ...    ;# the target machine\n\nagent_submit $machine -procs factorial \\\n    -vars number -script {factorial $number}\n\nagent_receive ...  ;# receive the results",
+   "steps": [
+    {
+     "lines": [
+      [
+       1,
+       4
+      ]
+     ],
+     "note": "A normal recursive factorial procedure",
+     "say": "अब डी एजेंट्स की एग्ज़ाम्पल, जो टी सी एल ज़बान में है। पहले एक सादा फ़ैक्टोरियल प्रोसीजर, जो रिकर्सिव है।"
+    },
+    {
+     "lines": [
+      6,
+      7
+     ],
+     "note": "Which number, and which remote machine",
+     "say": "फिर दो वेरिएबल्स, नंबर, यानी किसका फ़ैक्टोरियल, और मशीन, यानी किस रिमोट मशीन पर।"
+    },
+    {
+     "lines": [
+      [
+       9,
+       10
+      ]
+     ],
+     "note": "agent_submit sends the CODE (procs + vars + script) to the machine",
+     "say": "असल लाइन ये है, एजेंट सबमिट। ये फ़ैक्टोरियल का कोड, नंबर वेरिएबल, और चलाने वाली स्क्रिप्ट दूसरी मशीन को भेज देती है। वहाँ कोड शुरू से चलता है, तो ये वीक मोबिलिटी है।"
+    },
+    {
+     "lines": [
+      12
+     ],
+     "note": "The result comes back",
+     "say": "और एजेंट रिसीव से नतीजा वापस मिल जाता है।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Strong Mobility in D'Agents (Tcl)",
+   "handout": "Week 9 › Strong Mobility in D'Agents",
+   "lang": "tcl",
+   "compile": false,
+   "code": "proc all_users machines {\n    set list \"\"              ;# empty list\n    foreach m $machines {     ;# every host\n        agent_jump $m          ;# jump to the host\n        set users [exec who]   ;# run UNIX who\n        append list $users     ;# add the results\n    }\n    return $list\n}\n\nset machines ...    ;# hosts to jump to\nset this_machine    ;# host that starts the agent\nagent_submit $this_machine -procs all_users \\\n    -vars machines -script {all_users $machines}",
+   "steps": [
+    {
+     "lines": [
+      [
+       1,
+       3
+      ]
+     ],
+     "note": "Loop over all the given machines",
+     "say": "अब स्ट्रॉन्ग मोबिलिटी। ये एजेंट हर मशीन पर जा कर देखता है कि वहाँ कौन से यूज़र्स लॉग इन हैं। पहले एक ख़ाली लिस्ट, फिर हर मशीन पर लूप।"
+    },
+    {
+     "lines": [
+      4
+     ],
+     "note": "agent_jump: the RUNNING agent moves, with its state",
+     "say": "सबसे इम्पॉर्टेंट लाइन, एजेंट जम्प। यहाँ चलता हुआ एजेंट अपनी स्टेट के साथ अगली मशीन पर कूद जाता है, और वहीं से आगे चलता है। यही स्ट्रॉन्ग मोबिलिटी है।"
+    },
+    {
+     "lines": [
+      [
+       5,
+       6
+      ]
+     ],
+     "note": "On each host: run who and keep adding to the list",
+     "say": "हर मशीन पर यूनिक्स का हू कमांड चलता है, और नतीजा लिस्ट में जुड़ता जाता है। लिस्ट साथ साथ सफ़र कर रही है, क्योंकि स्टेट भी माइग्रेट हो रही है।"
+    },
+    {
+     "lines": [
+      [
+       13,
+       14
+      ]
+     ],
+     "note": "Started by submitting the script to this machine",
+     "say": "और ये एजेंट अपनी ही मशीन पर सबमिट होता है, फिर वहाँ से बाक़ी सब पर जम्प करता है। फ़र्क़ याद रखिए, एजेंट सबमिट कोड भेजता है, एजेंट जम्प चलता हुआ एजेंट।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Virtual Machines Handle Heterogeneity",
+   "chapter": "Use of Virtual Machines",
+   "handout": "Week 9 › Use of Virtual Machines to Handle the Heterogeneity",
+   "points": [
+    {
+     "text": "Many virtualized OS + application instances on one machine",
+     "say": "आख़िरी टॉपिक, वर्चुअल मशीन्स। एक फ़िज़िकल मशीन पर कई वर्चुअल ऑपरेटिंग सिस्टम्स और एप्लिकेशन्स चल सकते हैं, तो अलग कॉन्फ़िगरेशन्स के लिए अलग मशीन्स की ज़रूरत कम होती है।"
+    },
+    {
+     "text": "Same virtualized environment deployable on any node",
+     "say": "डिस्ट्रीब्यूटेड सिस्टम में हर नोड का हार्डवेयर और ओ एस अलग हो सकता है। वी एम एक जैसा माहौल हर नोड पर लगा देती है, तो एप्लिकेशन एक बार बना कर हर जगह चलाओ।"
+    },
+    {
+     "text": "VMs can be migrated if a node fails or is replaced",
+     "say": "और कोई नोड ख़राब हो जाए, तो वी एम को कम से कम रुकावट के साथ नए नोड पर ले जाया जा सकता है।"
+    },
+    {
+     "text": "Clark et al. (2005): live migration of a virtualized OS",
+     "detail": "Two problems: the memory image + bindings to local resources",
+     "say": "क्लार्क और साथियों ने, दो हज़ार पाँच में, क्लस्टर में चलते हुए वर्चुअल ओ एस की रियल टाइम माइग्रेशन पर काम किया। इसमें दो मसले हैं, पूरी मेमरी इमेज ले जाना, और लोकल रिसोर्सेज़ की बाइंडिंग्स।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "vm_migration",
+   "heading": "Migrating the Entire Memory Image",
+   "handout": "Week 9 › Migrating the Entire Memory Image",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "मेमरी ले जाने के तीन तरीक़े हैं। पहला, मेमरी पेजेज़ नई मशीन पर पुश करते जाओ, और इस दौरान जो पेजेज़ बदल जाएँ, यहाँ लाल वाले, उन्हें दोबारा भेजो। पुरानी वी एम चलती रहती है।"
+    },
+    {
+     "stage": 1,
+     "say": "दूसरा, मौजूदा वी एम को रोक दो, पूरी मेमरी कॉपी करो, फिर नई वी एम स्टार्ट करो। सादा है, लेकिन इस दौरान सर्विस रुकी रहती है।"
+    },
+    {
+     "stage": 2,
+     "say": "और तीसरा, नई वी एम फ़ौरन चल पड़ती है, और जब किसी पेज की ज़रूरत हो तब उसे खींच लेती है, यानी ऑन डिमांड। तीनों के नाम आसानी से याद रहेंगे, पुश, स्टॉप एंड कॉपी, और पुल।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Migrating Bindings to Local Resources",
+   "handout": "Week 9 › Migrating Bindings to Local Resources",
+   "points": [
+    {
+     "text": "Single cluster network: announce new network-to-MAC binding",
+     "say": "अब बाइंडिंग्स। क्लस्टर सर्वर में एक ही नेटवर्क होता है, तो बस नई नेटवर्क टू मैक एड्रेस बाइंडिंग का एलान करना है, ताकि क्लाइंट्स सही नेटवर्क इंटरफ़ेस पर माइग्रेटेड प्रोसेसेज़ तक पहुँचें।"
+    },
+    {
+     "text": "Storage as a separate tier → file bindings are simple too",
+     "say": "और अगर स्टोरेज अलग टियर में है, तो फ़ाइल्स की बाइंडिंग भी आसान।"
+    },
+    {
+     "text": "Result: an entire OS moves between machines",
+     "say": "नतीजा देखिए, अब प्रोसेसेज़ नहीं, पूरा का पूरा ऑपरेटिंग सिस्टम एक मशीन से दूसरी पर चला जाता है। ये आज के क्लाउड की बुनियाद है।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "The world's first GPU, the GeForce 256, was marketed by NVIDIA in:",
+   "options": [
+    "1999",
+    "2007",
+    "1989",
+    "2011"
+   ],
+   "answer": 0,
+   "say": "चलिए क्विज़। पहला सवाल। दुनिया का पहला जी पी यू, जीफ़ोर्स टू फ़िफ़्टी सिक्स, किस साल आया?",
+   "reveal_say": "ए, उन्नीस सौ निन्यानवे। दो हज़ार सात कूडा का साल है, उसे मिक्स मत कीजिए।"
+  },
+  {
+   "type": "mcq",
+   "question": "Which statement about CUDA is correct?",
+   "options": [
+    "CUDA is a programming language",
+    "CUDA is an API, not a language",
+    "CUDA runs only on CPUs",
+    "CUDA was released in 1999"
+   ],
+   "answer": 1,
+   "say": "अगला। कूडा के बारे में कौन सी बात सही है?",
+   "reveal_say": "बी, कूडा लैंग्वेज नहीं, एक ए पी आई है, और ये दो हज़ार सात में आया।"
+  },
+  {
+   "type": "mcq",
+   "question": "In strong mobility, which segments are migrated along with the code?",
+   "options": [
+    "Nothing else",
+    "Only the resource segment",
+    "Execution segment and resource segment",
+    "Only the data files"
+   ],
+   "answer": 2,
+   "say": "स्ट्रॉन्ग मोबिलिटी में कोड के साथ और क्या माइग्रेट होता है?",
+   "reveal_say": "सी, एक्ज़ीक्यूशन सेगमेंट और रिसोर्स सेगमेंट। वीक मोबिलिटी में सिर्फ़ कोड सेगमेंट जाता है।"
+  },
+  {
+   "type": "mcq",
+   "question": "Local devices that cannot be moved are which type of resource?",
+   "options": [
+    "Unattached",
+    "Fastened",
+    "Bound by value",
+    "Fixed"
+   ],
+   "answer": 3,
+   "say": "जो लोकल डिवाइसेज़ हिल ही नहीं सकते, वो किस क़िस्म के रिसोर्सेज़ हैं?",
+   "reveal_say": "डी, फ़िक्स्ड। डेटा फ़ाइल्स अनअटैच्ड, और लोकल डेटाबेस फ़ैसन्ड।"
+  },
+  {
+   "type": "mcq",
+   "question": "The most commonly used form of mobile code today is:",
+   "options": [
+    "JavaScript programs in web pages",
+    "Java applets",
+    "Process migration",
+    "CUDA kernels"
+   ],
+   "answer": 0,
+   "say": "और आख़िरी। आज मोबाइल कोड की सबसे आम शक्ल कौन सी है?",
+   "reveal_say": "ए, वेब पेजेज़ में जावास्क्रिप्ट प्रोग्राम्स। जावा एप्लेट्स भी मोबाइल कोड की एग्ज़ाम्पल हैं, लेकिन सबसे आम जावास्क्रिप्ट है।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision: Week 9",
+   "points": [
+    "GeForce 256 (1999) • CUDA (2007) is an API, not a language",
+    "GPU: many cores, throughput, thousands of pipeline stages",
+    "Grid → blocks → threads • shared, global, constant, texture memory",
+    "GTX280: 141.7 GB/s, 933.1 GFLOPS (34×) • 5 vs 0.8 Gflops/W",
+    "Code / resource / execution segments • weak vs strong mobility",
+    "VM memory: push, stop-and-copy, pull on demand"
+   ],
+   "say": [
+    "तो एक नज़र में पूरा वीक। जीफ़ोर्स टू फ़िफ़्टी सिक्स उन्नीस सौ निन्यानवे में, और कूडा दो हज़ार सात में, जो एक ए पी आई है।",
+    "फिर जी पी यू, बहुत से कोर्स, थ्रूपुट आर्किटेक्चर, और हज़ारों पाइपलाइन स्टेजेज़।",
+    "ग्रिड में ब्लॉक्स, ब्लॉक्स में थ्रेड्स, और चार क़िस्म की मेमरी।",
+    "और जी टी एक्स टू एट्टी, एक सौ इकतालीस पॉइंट सात जी बी पर सेकंड, चौंतीस गुना प्रोसेसिंग, और पावर में पाँच बनाम ज़ीरो पॉइंट आठ।",
+    "प्रोसेस के तीन सेगमेंट्स, और वीक बनाम स्ट्रॉन्ग मोबिलिटी।",
+    "और वी एम मेमरी के तीन तरीक़े, पुश, स्टॉप एंड कॉपी, और पुल।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Week 9 Complete!",
+   "next": "Week 10: Message passing & MPI",
+   "say": "इस वीक नंबर्स बहुत थे, तो एक काम कीजिए, साल और जी पी यू वाले नंबर्स एक छोटी सी पर्ची पर लिख लीजिए, पेपर से पहले बस वही देख लेना। क्विज़ में कितने सही हुए, कमेंट में बताइए। अगले वीक मैसेज पासिंग और एम पी आई पढ़ेंगे।"
+  }
+ ],
+ "youtube": {
+  "titles": [
+   "CS621 Week 9 in Urdu | GPU vs CPU, CUDA, Heterogeneity & Code Migration | VU",
+   "CS621 Parallel and Distributed Computing Week 9 | Easy Urdu Explanation | Virtual University",
+   "CS621 Week 9: GPU Architecture, Weak vs Strong Mobility & VM Migration with Animations | VU"
+  ],
+  "description": "Easy Urdu explanation of CS621 Week 9 with animations: what a GPU is (GeForce 256, 1999), GPU vs CPU, applications of GPUs, GPU architecture (grid, blocks, threads and memories), CUDA (2007, an API not a language), the NVIDIA Fermi GPU, GPU performance and power efficiency (GTX280 numbers), heterogeneity and mobile code, code migration and its motivation, dynamically configuring a client, the process model (code, resource, execution segments), weak vs strong mobility, resource bindings and types, code migration in heterogeneous systems with D'Agents examples, and migrating virtual machines (push, stop-and-copy, pull on demand).",
+  "tags": [
+   "cs621 week 9",
+   "gpu vs cpu",
+   "cuda architecture",
+   "gpu architecture grid block thread",
+   "code migration distributed systems",
+   "weak and strong mobility",
+   "virtual machine migration",
+   "cs621 handouts"
+  ],
+  "hashtags": [
+   "#ParallelComputing",
+   "#GPU"
+  ]
+ }
+}

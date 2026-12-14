@@ -46,6 +46,10 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
   replication         0 copies sent to replicas, 1 users read the nearest replica, 2 update propagates to all
   register_bus        0 point-to-point n(n-1) links, 1 shared bus + tri-state buffers (R1out → LR5), 2 R4 ← R3 + R2
                       in 3 steps (A, adder, C), 3 barrel shifter: rotate right 2 in one clock (opts: rotate)
+  cpu_vs_gpu          0 few big CPU cores vs hundreds of small GPU cores, 1 CPU offloads the kernel to the GPU
+  gpu_hierarchy       0 grid of blocks, 1 threads (registers, local memory), 2 shared / global / constant / texture + host
+  code_migration      0 code/resource/execution segments, 1 weak mobility, 2 strong mobility, 3 dynamic client config
+  vm_migration        0 push pages (+ resend modified), 1 stop-and-copy, 2 pull pages on demand
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -59,7 +63,8 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus"}
+           "ops_timeline", "replication", "register_bus",
+           "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration"}
 
 
 # ---------- helpers ----------
@@ -1688,6 +1693,208 @@ def replication(d, area, s, stage, t):
         msg = "Data is continuously copied to secondary servers (replicas)"
     d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
 
+
+# ---------- Week 9 (CS621): GPUs, code migration, VM migration ----------
+def cpu_vs_gpu(d, area, s, stage, t):
+    """0 CPU: few big fast cores, one long thread each • GPU: hundreds of small cores, many slow threads (throughput),
+    1 CPU hands the heavy data-parallel kernel to the GPU (coprocessor) and the GPU's many cores light up."""
+    x0, y0, x1, y1 = area
+    mid = x0 + (x1 - x0) * 0.36
+    top, bot = y0 + 70, y1 - 110
+    # CPU panel
+    d.rounded_rectangle((x0 + 10, top, mid - 30, bot), 24, outline=S.LINE, width=2)
+    ctext(d, (x0 + mid) / 2, top + 14, "CPU  •  a few big cores", S.font("bold", 34), S.ACCENT)
+    cw = (mid - x0 - 120) / 2
+    ch = (bot - top - 130) / 2
+    k = seg(t, 0.05, 0.9)
+    for i in range(4):
+        cx = x0 + 50 + (i % 2) * (cw + 20)
+        cy = top + 70 + (i // 2) * (ch + 20)
+        d.rounded_rectangle((cx, cy, cx + cw, cy + ch), 14, fill=S.CARD_2, outline=S.ACCENT, width=3)
+        prog = min(1.0, k * 1.15)
+        d.rounded_rectangle((cx + 14, cy + ch - 34, cx + 14 + (cw - 28) * prog, cy + ch - 18), 6, fill=S.ACCENT)
+        ctext(d, cx + cw / 2, cy + ch / 2 - 30, "fast", S.font("bold", 30), S.TEXT)
+    # GPU panel
+    gx0 = mid + 10
+    d.rounded_rectangle((gx0, top, x1 - 10, bot), 24, outline=S.LINE, width=2)
+    ctext(d, (gx0 + x1) / 2, top + 14, "GPU  •  hundreds of small cores", S.font("bold", 34), S.ACCENT_2)
+    cols, rows = 24, 10
+    gw = (x1 - gx0 - 80) / cols
+    gh = (bot - top - 110) / rows
+    lit = k if stage >= 1 else 0.55 * k
+    for r in range(rows):
+        for c in range(cols):
+            on = ((r * 7 + c * 13) % 100) / 100 < lit
+            xx, yy = gx0 + 40 + c * gw, top + 70 + r * gh
+            d.rounded_rectangle((xx + 3, yy + 3, xx + gw - 3, yy + gh - 3), 4,
+                                fill=S.ACCENT_2 if on else S.CARD_2)
+    if stage >= 1:
+        a = seg(t, 0.0, 0.35)
+        if 0 < a < 1:
+            xx = mid - 40 + 80 * a
+            d.rounded_rectangle((xx - 70, (top + bot) / 2 - 30, xx + 70, (top + bot) / 2 + 30), 10, fill=S.GOOD)
+            ctext(d, xx, (top + bot) / 2 - 20, "kernel", S.font("bold", 28), S.BG_BOTTOM)
+        msg = "CPU offloads the heavy floating-point kernel → GPU works as a parallel COPROCESSOR"
+    else:
+        msg = "CPU: one long thread very fast • GPU: many threads slowly = high THROUGHPUT"
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
+
+def gpu_hierarchy(d, area, s, stage, t):
+    """0 grid of blocks, 1 threads inside each block (own registers + local memory), 2 memories: shared per block,
+    global / constant / texture for the whole grid, host (CPU) outside."""
+    x0, y0, x1, y1 = area
+    gx0, gy0, gx1, gy1 = x0 + 40, y0 + 40, x1 - 360, y1 - 130
+    d.rounded_rectangle((gx0, gy0, gx1, gy1), 22, outline=S.ACCENT, width=4)
+    d.text((gx0 + 20, gy0 + 10), "GRID (device)", font=S.font("bold", 32), fill=S.ACCENT)
+    bw = (gx1 - gx0 - 90) / 2
+    k = seg(t, 0.05, 0.7)
+    for b in range(2):
+        bx0 = gx0 + 30 + b * (bw + 30)
+        by0, by1 = gy0 + 70, gy1 - (150 if stage >= 2 else 30)
+        a = 1.0 if stage else pop(seg(t, b * 0.2, b * 0.2 + 0.4))
+        if a <= 0:
+            continue
+        d.rounded_rectangle((bx0, by0, bx0 + bw * a, by1), 16, fill=S.CARD_2, outline=S.ACCENT_2, width=3)
+        if a < 0.8:
+            continue
+        d.text((bx0 + 16, by0 + 10), f"Block ({b}, 0)", font=S.font("bold", 30), fill=S.ACCENT_2)
+        if stage >= 1:
+            tw = (bw - 60) / 2
+            for th in range(2):
+                ta = 1.0 if stage >= 2 else seg(t, 0.1 + th * 0.15, 0.4 + th * 0.15)
+                if ta <= 0:
+                    continue
+                tx0 = bx0 + 20 + th * (tw + 20)
+                ty0 = by0 + 60
+                d.rounded_rectangle((tx0, ty0, tx0 + tw, by1 - 70 if stage >= 2 else by1 - 20), 12,
+                                    fill=S.BG_BOTTOM, outline=S.LINE, width=2)
+                ctext(d, tx0 + tw / 2, ty0 + 10, f"Thread ({th}, 0)", S.font("bold", 24), S.TEXT)
+                ctext(d, tx0 + tw / 2, ty0 + 50, "registers", S.font("medium", 22), S.MUTED)
+                ctext(d, tx0 + tw / 2, ty0 + 80, "local memory", S.font("medium", 22), S.MUTED)
+            if stage >= 2:
+                d.rounded_rectangle((bx0 + 20, by1 - 58, bx0 + bw - 20, by1 - 14), 10, fill=mix(S.CARD_2, S.GOOD, 0.35))
+                ctext(d, bx0 + bw / 2, by1 - 52, "shared memory (per block)", S.font("bold", 24), S.TEXT)
+    if stage >= 2:
+        mems = ["Global memory", "Constant memory", "Texture memory"]
+        for i, m in enumerate(mems):
+            a = seg(t, 0.2 + i * 0.12, 0.45 + i * 0.12)
+            if a <= 0:
+                continue
+            yy = gy1 - 135 + i * 42
+            d.rounded_rectangle((gx0 + 30, yy, gx1 - 30, yy + 36), 8, fill=mix(S.CARD_2, S.ACCENT, 0.4 * a))
+            ctext(d, (gx0 + gx1) / 2, yy + 3, m + " (whole grid)", S.font("semibold", 24), S.TEXT)
+        box(d, (x1 - 310, (gy0 + gy1) / 2 - 70, x1 - 20, (gy0 + gy1) / 2 + 70), "Host", sub="CPU + its memory",
+            fill=S.CARD_2, outline=S.GOOD, size=36)
+        d.line((x1 - 310, (gy0 + gy1) / 2, gx1, (gy0 + gy1) / 2), fill=S.GOOD, width=4)
+    msg = ["A GRID of BLOCKS • blocks map to cores (multiprocessors) on the GPU",
+           "Each block runs many THREADS of the same code (SIMD / SPMD), each with its own registers",
+           "Shared memory per block • global, constant & texture memory for all • host = CPU"][min(stage, 2)]
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
+
+def code_migration(d, area, s, stage, t):
+    """0 a process = code + resource + execution segments, 1 weak mobility: only the code moves (restarts),
+    2 strong mobility: code + execution state move (continues where it stopped),
+    3 dynamically configuring a client: fetch code from a repository, then invoke the server."""
+    x0, y0, x1, y1 = area
+    A = (x0 + 330, y0 + 260)
+    B = (x1 - 330, y0 + 260)
+    seg_names = [("Code segment", "the instructions"), ("Resource segment", "refs to files, printer..."),
+                 ("Execution segment", "current state: stack, PC")]
+    cols = [S.ACCENT, (245, 158, 11), S.ACCENT_2]
+    if stage <= 2:
+        for (cx, cy), name in [(A, "Machine A"), (B, "Machine B")]:
+            d.rounded_rectangle((cx - 250, cy - 210, cx + 250, cy + 230), 22, outline=S.LINE, width=3)
+            ctext(d, cx, cy - 200, name, S.font("bold", 32), S.MUTED)
+        k = seg(t, 0.15, 0.75)
+        for i, (n, sub) in enumerate(seg_names):
+            yy = A[1] - 140 + i * 120
+            moving = (stage == 1 and i == 0) or stage == 2
+            x = A[0] + (B[0] - A[0]) * (k if moving else 0)
+            if stage == 0:
+                a = pop(seg(t, i * 0.15, i * 0.15 + 0.35))
+            else:
+                a = 1.0
+            if a <= 0:
+                continue
+            d.rounded_rectangle((x - 215 * a, yy, x + 215 * a, yy + 96), 14, fill=mix(S.CARD_2, cols[i], 0.75))
+            if a > 0.7:
+                ctext(d, x, yy + 12, n, S.font("bold", 32), S.BG_BOTTOM)
+                ctext(d, x, yy + 56, sub, S.font("medium", 24), S.BG_BOTTOM)
+            if moving and k >= 1 and stage == 1 and i == 0:
+                ctext(d, B[0], yy + 108, "starts from the beginning", S.font("bold", 26), S.GOOD)
+        if stage == 2 and k >= 1:
+            ctext(d, B[0], A[1] + 236, "continues where it stopped", S.font("bold", 26), S.GOOD)
+        msg = ["A process has three segments (Fuggetta et al., 1998)",
+               "WEAK mobility: only the code segment moves",
+               "STRONG mobility: execution + resource segments move with the code"][stage]
+    else:
+        cl, sv, rp = (x0 + 220, y0 + 330), (x1 - 220, y0 + 330), ((x0 + x1) / 2, y0 + 90)
+        box(d, (cl[0] - 160, cl[1] - 60, cl[0] + 160, cl[1] + 60), "Client", fill=S.CARD_2, outline=S.ACCENT, size=36)
+        box(d, (sv[0] - 160, sv[1] - 60, sv[0] + 160, sv[1] + 60), "Server", fill=S.CARD_2, outline=S.ACCENT_2,
+            size=36)
+        box(d, (rp[0] - 200, rp[1] - 55, rp[0] + 200, rp[1] + 55), "Code repository", sub="client-side code",
+            fill=S.CARD_2, outline=S.GOOD, size=32)
+        d.line((cl[0], cl[1] - 60, rp[0] - 120, rp[1] + 55), fill=S.LINE, width=3)
+        d.line((cl[0] + 160, cl[1], sv[0] - 160, sv[1]), fill=S.LINE, width=3)
+        a1, a2 = seg(t, 0.1, 0.45), seg(t, 0.55, 0.9)
+        if 0 < a1 < 1:
+            px = rp[0] - 120 + (cl[0] - rp[0] + 120) * a1
+            py = rp[1] + 55 + (cl[1] - 60 - rp[1] - 55) * a1
+            d.rounded_rectangle((px - 40, py - 22, px + 40, py + 22), 8, fill=S.GOOD)
+        if a1 >= 1:
+            ctext(d, cl[0], cl[1] + 72, "1. code downloaded + initialized", S.font("bold", 26), S.GOOD)
+        if 0 < a2 < 1:
+            envelope(d, cl[0] + 160 + (sv[0] - cl[0] - 320) * a2, cl[1], S.ACCENT)
+        if a2 >= 1:
+            ctext(d, sv[0], sv[1] + 72, "2. client invokes the server", S.font("bold", 26), S.ACCENT)
+        msg = "Dynamically configuring a client: fetch the code only when binding to the server"
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
+
+def vm_migration(d, area, s, stage, t):
+    """Migrating a VM's memory image: 0 push pages (resend the ones modified meanwhile), 1 stop the VM, copy,
+    start the new one, 2 new VM starts at once and pulls pages on demand."""
+    x0, y0, x1, y1 = area
+    L, R = (x0 + 340, y0 + 260), (x1 - 340, y0 + 260)
+    n = 12
+    k = seg(t, 0.05, 0.9)
+    for (cx, cy), name in [(L, "Old machine"), (R, "New machine")]:
+        d.rounded_rectangle((cx - 260, cy - 200, cx + 260, cy + 200), 22, outline=S.LINE, width=3)
+        ctext(d, cx, cy - 190, name, S.font("bold", 32), S.MUTED)
+
+    def pages(cx, cy, have, col, dirty=()):
+        for i in range(n):
+            xx = cx - 200 + (i % 4) * 104
+            yy = cy - 120 + (i // 4) * 96
+            fill = col if i in have else S.CARD_2
+            if i in dirty:
+                fill = S.BAD
+            d.rounded_rectangle((xx, yy, xx + 88, yy + 80), 10, fill=fill, outline=S.LINE, width=2)
+    if stage == 0:
+        moved = set(range(int(k * n)))
+        dirty = {3, 7} if 0.4 < k < 0.85 else set()
+        pages(L[0], L[1], set(range(n)), S.ACCENT_2, dirty)
+        pages(R[0], R[1], moved - dirty if k < 0.95 else moved, S.ACCENT_2)
+        state, msg = "old VM keeps RUNNING", "PUSH pages to the new machine, resend pages modified meanwhile (red)"
+    elif stage == 1:
+        stopped = k > 0.05
+        moved = set(range(int(seg(t, 0.15, 0.8) * n)))
+        pages(L[0], L[1], set(range(n)), S.MUTED if stopped else S.ACCENT_2)
+        pages(R[0], R[1], moved, S.ACCENT_2)
+        state, msg = ("VM STOPPED" if k < 0.85 else "new VM started"), \
+            "STOP the VM, copy the whole memory, then START the new VM"
+    else:
+        need = [0, 5, 9, 2, 11, 6]
+        moved = set(need[:int(k * len(need))])
+        pages(L[0], L[1], set(range(n)), S.ACCENT_2)
+        pages(R[0], R[1], moved, S.GOOD)
+        state, msg = "new VM RUNS at once", "New VM starts immediately and PULLS pages on demand"
+    ctext(d, (L[0] + R[0]) / 2, L[1] - 30, state, S.font("bold", 32), S.BAD if "STOP" in state else S.GOOD)
+    arrow(d, L[0] + 270, L[1] + 20, R[0] - 270, R[1] + 20, S.LINE, width=6, head=22)
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
@@ -1697,7 +1904,9 @@ FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem,
              array_distribution=array_distribution, master_slave=master_slave,
              concurrency=concurrency, memory_pyramid=memory_pyramid, fire_hose=fire_hose,
              cache_effect=cache_effect, topology=topology, switching=switching, interconnect=interconnect,
-             ops_timeline=ops_timeline, replication=replication)
+             ops_timeline=ops_timeline, replication=replication,
+             cpu_vs_gpu=cpu_vs_gpu, gpu_hierarchy=gpu_hierarchy, code_migration=code_migration,
+             vm_migration=vm_migration)
 
 
 
