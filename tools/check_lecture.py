@@ -135,6 +135,11 @@ def coverage(lec, path, warns):
         warns.append(f"COVERAGE: handout heading not in slides: '{m}' (add it, or confirm it's not important)")
 
 
+# English letter names as they are written in Devanagari narration (ए बी सी ...): a beat that OPENS with a spelled
+# code ("सी पी यू ...") is where the voice model most often sounds weak or mispronounces (owner, 2026-12-14)
+LETTER_NAMES = set("ए बी सी डी ई एफ़ एफ जी एच आई जे के एल एम एन ओ पी क्यू आर एस टी यू वी डब्ल्यू एक्स वाई ज़ेड ज़ी".split())
+
+
 def check(path):
     errs, warns = [], []
     lec = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -172,6 +177,18 @@ def check(path):
                         "इस वीडियो में हम"):
                 if bot in tx:
                     errs.append(f"{where}: bot-like phrase '{bot}' - owner rule: just say it, don't announce it")
+            # owner rule 2026-12-14: a clear script so the voice model reads it fluently (see RULES "Clear for the voice")
+            if re.search(r"[0-9०-९]", tx):
+                warns.append(f"{where}: digits in narration - write numbers in words: {tx[:40]}")
+            if re.search(r"[()\[\]{}\"“”/\\|*_#=+<>]", tx):
+                warns.append(f"{where}: symbols in narration (brackets, quotes, slash ...) - the voice stumbles: {tx[:40]}")
+            first = tx.strip().split()
+            if len(first) >= 2 and all(w.strip(",।?!") in LETTER_NAMES for w in first[:2]):
+                warns.append(f"{where}: narration starts with a spelled-out short code ('{' '.join(first[:3])}') - "
+                             f"start with an easy word first (तो / अब / देखिए / ये ...): {tx[:40]}")
+            for sent in re.split(r"(?<=[।?!])\s+", tx):
+                if len(sent.split()) > 32:
+                    warns.append(f"{where}: very long sentence ({len(sent.split())} words) - split it for a fluent voice: {sent[:40]}")
             if "ब्लैंक" in tx:
                 errs.append(f"{where}: says 'blank' (ब्लैंक) - owner rule: never say blank, read the question naturally")
             if re.search(r"अस्सलाम|सलाम अलैकुम|السلام", tx):

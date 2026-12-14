@@ -26,6 +26,8 @@ PARLER_CAPTION = ("Rohit speaks with a warm, confident and friendly voice, like 
                   "is very high quality, with the speaker's voice sounding clear and very close up, and no "
                   "background noise.")
 PARLER_EQ = "bass=g=3:f=110:w=0.7"
+# smooths loudness inside a line so a soft first word is not lost (2026-12-14), then a light limiter
+LEVEL = "dynaudnorm=f=150:g=11:p=0.9:m=8,alimiter=limit=0.95"
 EDGE_VOICE = "ur-PK-AsadNeural"
 
 _P = {}
@@ -38,6 +40,22 @@ def preview_mode():
 def est_seconds(text, speed=1.25):
     # ~14 characters per second at normal teaching pace, divided by the speed-up
     return max(1.2, len(text) / 14.0 / speed)
+
+
+_SYMBOLS = re.compile(r"[()\[\]{}\"'“”‘’/\\|*_~#<>=+^`]")
+
+
+def speakable(text):
+    """Owner rule 2026-12-14: the model must read the script fluently. Remove symbols it stumbles on
+    (brackets, quotes, slashes ...), turn dashes/ellipses into a breath (comma), tidy spaces, end with ।"""
+    t = _SYMBOLS.sub(" ", text)
+    t = re.sub(r"\s*(?:\.{2,}|…|—|–|\s-\s)\s*", ", ", t)
+    t = re.sub(r"\s*,\s*(,\s*)+", ", ", t)
+    t = re.sub(r"\s+([,।?!])", r"\1", t)
+    t = re.sub(r"\s{2,}", " ", t).strip(" ,")
+    if t and t[-1] not in "।?!.":
+        t += "।"
+    return t
 
 
 def split_sentences(text, max_len=190):
@@ -101,19 +119,69 @@ def _parler_sentence(text, caption, out_wav, seed):
     with torch.no_grad():
         o = P["m"].generate(input_ids=d.input_ids, attention_mask=d.attention_mask,
                             prompt_input_ids=q.input_ids, prompt_attention_mask=q.attention_mask)
-    a = o.cpu().numpy().squeeze().astype(np.float32)
-    nz = np.where(np.abs(a) > 0.01)[0]          # trim silence at both ends
-    if len(nz):
-        sr = P["m"].config.sampling_rate
-        a = a[max(0, nz[0] - int(0.03 * sr)): nz[-1] + int(0.08 * sr)]
-    sf.write(str(out_wav), a, P["m"].config.sampling_rate)
-    return len(a) / P["m"].config.sampling_rate
+    sr = P["m"].config.sampling_rate
+    a = trim(o.cpu().numpy().squeeze().astype(np.float32), sr)
+    sf.write(str(out_wav), a, sr)
+    return len(a) / sr, onset_ratio(a, sr)
 
 
-def _parler_ok(text, secs):
-    """Parler sometimes mumbles, stops early or runs on. Normal: ~9-20 chars per second (before speed-up)."""
+def _rms_frames(a, sr, win=0.02):
+    import numpy as np
+    n = max(1, int(win * sr))
+    k = len(a) // n
+    if k == 0:
+        return np.array([float(np.sqrt(np.mean(a ** 2)) if len(a) else 0.0)])
+    return np.sqrt(np.mean(a[:k * n].reshape(k, n) ** 2, axis=1))
+
+
+def trim(a, sr):
+    """Trim silence at both ends WITHOUT eating soft first sounds (स, फ़, ह ...): the old cut (|x| > 0.01,
+    30 ms pre-roll) chopped quiet word starts, which made openings sound weak. RMS frames, a threshold relative
+    to the speech level, 150 ms pre-roll and a 12 ms fade-in."""
+    import numpy as np
+    if not len(a):
+        return a
+    r = _rms_frames(a, sr)
+    voiced = r[r > 0.02 * (r.max() + 1e-9)]
+    thr = 0.04 * float(np.median(voiced)) if len(voiced) else 0.002
+    idx = np.where(r > thr)[0]
+    if len(idx):
+        f = int(0.02 * sr)
+        a = a[max(0, idx[0] * f - int(0.15 * sr)): min(len(a), (idx[-1] + 1) * f + int(0.12 * sr))]
+    fade = min(len(a), int(0.012 * sr))
+    a = a.copy()
+    a[:fade] *= np.linspace(0, 1, fade, dtype=np.float32)
+    return a
+
+
+def onset_ratio(a, sr):
+    """Loudness of the first ~0.35 s of speech compared with the rest. A weak / swallowed first word gives a
+    low ratio (owner complaint 2026-12-14: 'start me weak, mispronounce')."""
+    import numpy as np
+    r = _rms_frames(a, sr)
+    if len(r) < 20:
+        return 1.0
+    med = float(np.median(r[r > 0.1 * r.max()])) if (r > 0.1 * r.max()).any() else 0.0
+    if med <= 0:
+        return 1.0
+    on = np.where(r > 0.06 * med)[0]
+    if not len(on):
+        return 0.0
+    head = r[on[0]: on[0] + 18]                  # 18 x 20 ms = first 0.36 s of speech
+    return float(np.mean(head)) / med
+
+
+def _parler_ok(text, secs, onset=1.0):
+    """Parler sometimes mumbles, stops early or runs on. Normal: ~9-20 chars per second (before speed-up).
+    It also sometimes swallows the first word: then the opening is much quieter than the rest."""
     cps = len(text) / max(secs, 0.1)
-    return 6.5 <= cps <= 26
+    return 6.5 <= cps <= 26 and onset >= 0.45
+
+
+def _badness(text, secs, onset):
+    cps = len(text) / max(secs, 0.1)
+    speed_off = max(0.0, 9 - cps) + max(0.0, cps - 20)
+    return speed_off + 6 * max(0.0, 0.7 - onset)
 
 
 def parler_line(text, caption, speed, mp3):
@@ -121,24 +189,30 @@ def parler_line(text, caption, speed, mp3):
     tmp = Path(str(mp3) + ".parts")
     tmp.mkdir(exist_ok=True)
     files = []
-    for i, sent in enumerate(split_sentences(text)):
+    for i, sent in enumerate(split_sentences(speakable(text))):
         w = tmp / f"{i:03d}.wav"
-        for attempt in range(4):
-            secs = _parler_sentence(sent, caption, w, seed=7 + attempt * 101)
-            if _parler_ok(sent, secs):
+        best = None                               # keep the best take, not just the last one
+        for attempt in range(5):
+            cand = tmp / f"{i:03d}.try{attempt}.wav"
+            secs, onset = _parler_sentence(sent, caption, cand, seed=7 + attempt * 101)
+            bad = _badness(sent, secs, onset)
+            if best is None or bad < best[0]:
+                best = (bad, cand)
+            if _parler_ok(sent, secs, onset):
                 break
-            print(f"    retry (garbled? {len(sent) / max(secs, .1):.1f} chars/s): {sent[:50]}", flush=True)
+            print(f"    retry ({len(sent) / max(secs, .1):.1f} chars/s, onset {onset:.2f}): {sent[:50]}", flush=True)
+        best[1].replace(w)
         files.append(w)
     lst = tmp / "list.txt"
     gap = tmp / "gap.wav"
-    _run(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.18", str(gap)])
+    _run(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.22", str(gap)])
     norm = []
     for f in files:
         n = f.with_suffix(".n.wav")
         _run(["-i", str(f), "-ac", "1", "-ar", "44100", str(n)])
         norm += [n, gap]
     lst.write_text("".join(f"file '{p.name}'\n" for p in norm[:-1]))
-    _run(["-f", "concat", "-safe", "0", "-i", str(lst), "-af", f"{PARLER_EQ},atempo={speed}",
+    _run(["-f", "concat", "-safe", "0", "-i", str(lst), "-af", f"{PARLER_EQ},{LEVEL},atempo={speed}",
           "-b:a", "192k", str(mp3)])
     for p in tmp.iterdir():
         p.unlink()
@@ -165,7 +239,7 @@ def edge_line(text, voice, rate, mp3):
 def cache_path(text, cfg):
     v = cfg.get("voice", "parler")
     if v == "parler":
-        key = f"parler|{cfg.get('caption', PARLER_CAPTION)}|{cfg.get('speed', 1.25)}|{PARLER_EQ}|v2|{text}"
+        key = f"parler|{cfg.get('caption', PARLER_CAPTION)}|{cfg.get('speed', 1.25)}|{PARLER_EQ}|{LEVEL}|v3|{text}"
     else:
         key = f"edge|{cfg.get('edge_voice', EDGE_VOICE)}|{cfg.get('speed', 1.25)}|{text}"
     return CACHE / (hashlib.sha1(key.encode()).hexdigest()[:24] + ".mp3")

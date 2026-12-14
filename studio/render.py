@@ -83,18 +83,27 @@ def load_subject(lec, write_theme=True):
     return sub
 
 
+GREET = ["हाय स्टूडेंट्स, कैसे हैं आप सब? उम्मीद है पढ़ाई अच्छी चल रही है।",
+         "हाय स्टूडेंट्स, उम्मीद है आप सब ठीक होंगे।",
+         "हाय स्टूडेंट्स, कैसे हैं आप? आज का टॉपिक एग्ज़ाम के लिए भी काफ़ी इम्पॉर्टेंट है।"]
+
+
 def intro_text(lec, sub):
-    """Owner rule: every video starts with 'Hi students, aaj hum <code> <name> ka lecture number N dekhenge'."""
+    """Owner rule: every video starts with 'Hi students, aaj hum <code> <name> ka lecture number N dekhenge'.
+    2026-12-14: the opening must be clear for the voice model — a lone short 'हाय स्टूडेंट्स!' came out weak or
+    mispronounced, so the greeting is a full, easy sentence (varied per video) before the subject code."""
     code = sub.get("spoken_code") or lec["subject"]
     name = sub.get("spoken_name") or sub.get("name", "")
     n = lec["lecture"]
+    key = f"{lec.get('subject')}-{n}"
+    hi = GREET[sum(ord(c) * (i + 1) for i, c in enumerate(key)) % 3]
     if is_num(n):
         num = NUM_WORDS[int(n)] if int(n) < len(NUM_WORDS) else str(n)
         if unit_of(lec) == "week":
-            return f"हाय स्टूडेंट्स! आज हम {code}, {name} का वीक नंबर {num} पढ़ेंगे।"
-        return f"हाय स्टूडेंट्स! आज हम {code}, {name} का लेक्चर नंबर {num} देखेंगे।"
+            return f"{hi} आज हम {code}, यानी {name}, का वीक नंबर {num} पढ़ेंगे।"
+        return f"{hi} आज हम {code}, यानी {name}, का लेक्चर नंबर {num} देखेंगे।"
     what = {"MID": "मिडटर्म", "FINAL": "फ़ाइनल टर्म"}.get(str(n).upper(), str(n))
-    return f"हाय स्टूडेंट्स! आज हम {code}, {name} के {what} की पूरी तैयारी करेंगे।"
+    return f"{hi} आज हम {code}, यानी {name}, के {what} की पूरी तैयारी करेंगे।"
 
 
 # ---------------- beats ----------------

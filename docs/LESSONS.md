@@ -120,3 +120,9 @@
    say so and then explain linear array → ring → 2-D mesh → torus.
 45. (2026-12-14) CS621 W08: `ops_timeline` (any consistency / timeline diagram from JSON data) + `replication`. In themes
    whose accent is red (graphite), red write-boxes looked like "wrong" marks → writes are amber, reads blue, errors red.
+46. (2026-12-14) Owner: voice sounds weak / mispronounces, especially at the start. Causes found: (1) the old trim
+   (|x| > 0.01, 30 ms pre-roll) chopped soft first sounds; (2) Parler sometimes swallows a sentence's first word and
+   the chars/s check didn't notice; (3) the intro opened with a lone short "हाय स्टूडेंट्स!" that the model garbles.
+   Fixed in voice.py (RMS trim + 150 ms pre-roll + fade-in, onset check → best of 5 takes, dynaudnorm) and
+   render.intro_text (full greeting sentence). Script side: RULES "Clear for the voice" + check_lecture warnings.
+   Cache key is now v3, so old lines are re-made with the new engine on the next render.

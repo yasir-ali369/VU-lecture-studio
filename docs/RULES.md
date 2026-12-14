@@ -57,6 +57,24 @@ university's own logo).
   (यानी, मतलब, असल में, फ़र्क़, ज़रूरी, आसान). Never traditional/bookish Hindi or Urdu.
 - Short, clear sentences; easy wording; warm, confident tone. Never read the handout word by word.
 
+## Clear for the voice + talk with the students (owner rule 2026-12-14 — PERMANENT, every lecture, MID and FINAL)
+The owner heard weak / mispronounced words, especially at the start. Write every narration line so Parler can read
+it fluently, and so it sounds like a teacher sitting with students, not a bot:
+- **Open every beat with an easy, common word** (तो, अब, देखिए, ये, यहाँ, सबसे पहले, अच्छा ...) — never start a beat
+  with a spelled-out code (सी पी यू, बी आर एल ...), a number, or a heavy/rare word. Say "ये बी आर एल ..." not "बी आर एल ...".
+- **Short, clear sentences**: one idea each, ~8-22 words, commas where you would breathe. No sentence over ~30 words.
+- **Plain text only** in narration: numbers in words, acronyms letter by letter with spaces, NO brackets, quotes,
+  slashes, dashes, ellipses, symbols. (voice.speakable() also strips them, but write it clean in the first place.)
+- Avoid tongue-twisters: don't pile 3-4 English terms in one breath; put a small easy word between them.
+- **Talk with the students in between** (lectures too, not only MID): a question to them ("सोचिए, अगर ... तो क्या
+  होगा?"), a reassurance ("ये पहली बार में सबको मुश्किल लगता है"), an exam tip ("पेपर में ये ऐसे आता है"), a small
+  personal teacher remark. 3-5 per lecture, natural, never the same line twice in a video.
+- QA: `tools/check_lecture.py` warns on beats that open with a spelled code, digits/symbols in narration and very long
+  sentences — fix every such warning before pushing.
+- Voice engine (studio/voice.py, 2026-12-14): softer trim (150 ms pre-roll, no more chopped first sounds), every
+  sentence take is checked for a weak/swallowed opening and re-generated (best of up to 5 takes), loudness smoothing
+  so a soft first word is not lost; the auto intro starts with a full greeting sentence (not a lone "हाय स्टूडेंट्स!").
+
 ## Sound human, never like AI / a bot (owner rule 2026-12-09 — applies to EVERY video: lectures and prep)
 Write narration the way a smart, friendly senior/teacher really talks to students, not like a template:
 - **No fixed formulas repeated** in every video or every slide ("चलें शुरू करते हैं", "तो ये था आज का टॉपिक",
