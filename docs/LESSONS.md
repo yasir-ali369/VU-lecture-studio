@@ -129,3 +129,7 @@
 47. (2026-12-14) W08 render crashed: a popping box (k≈0) with corner radius 10 → PIL "x1 must be >= x0".
    anims.draw() now wraps rounded_rectangle (clamp radius, skip <1 px boxes). Before pushing a new anim, test it
    locally at t = 0.00…1.00 for every stage (the --frames-only run only draws t = 0.15/0.4/0.7/1).
+47. (2026-12-14) CS501 L06: new anim preset `register_bus` (point-to-point n(n-1) links → shared bus with tri-state
+   buffers → R4 ← R3 + R2 in 3 steps → barrel shifter rotate in one clock). check_lecture now also warns when fewer
+   than 4 narration pieces talk to the students (owner's permanent rule) and MCQ reveal lines should start with an
+   easy word ("जवाब है बी, ..."), not with the bare letter.

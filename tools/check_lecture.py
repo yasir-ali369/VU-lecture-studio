@@ -240,6 +240,12 @@ def check(path):
             errs.append(f"title over 100 chars: {t}")
     if not yt.get("description"):
         warns.append("youtube.description empty - write 1-2 lines on what this lecture explains")
+    # owner rule 2026-12-14 (permanent): talk WITH the students in between, in every video
+    talk = re.compile(r"आप |आपको|आपने|आपका|सोचिए|पेपर में|एग्ज़ाम|कमेंट|ध्यान से|याद रखिए|घबराइए|आप सोच")
+    n_talk = sum(1 for s in slides for tx in says(s) if talk.search(tx))
+    if n_talk < 4:
+        warns.append(f"only {n_talk} narration pieces talk to the students - owner rule: talk with them in between "
+                     f"(a question, a reassurance, an exam tip, a comment request), 4+ per video")
     coverage(lec, path, warns)
     mins = total / 60
     if mins > 30:

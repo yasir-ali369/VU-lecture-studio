@@ -80,6 +80,7 @@ title slide. Start the title `say` with what we learn today.
 | `interconnect` | 0 single bus (one processor at a time), 1 crossbar p×m (non-blocking), 2 omega network (3 stages, perfect shuffle, self-routing 010→110) |
 | `ops_timeline` | data-driven consistency diagram: `stages: [{rows: [[name, [[pos 0..1, label, "good"/"bad"?]]]], path: [[row, op]...], verdict, good}]` — ops appear in time order (writes amber, reads blue), dashed line = same process, ✓/✗ verdict |
 | `replication` | 0 copies sent to replicas, 1 users read the nearest replica, 2 an update must reach all replicas |
+| `register_bus` | 0 point-to-point (5 regs → 20 links), 1 shared bus + tri-state (R1out → LR5), 2 R4 ← R3 + R2 in 3 steps (A, adder, C), 3 barrel shifter rotate right 2 in one clock (`rotate`: true/false) |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

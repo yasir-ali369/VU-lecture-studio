@@ -44,6 +44,8 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
   ops_timeline        data-driven consistency diagram: stages [{rows: [[name, [[pos, label, mark]]]], path, verdict,
                       good}] — ops appear in time order, dashed path = same process, verdict at the end
   replication         0 copies sent to replicas, 1 users read the nearest replica, 2 update propagates to all
+  register_bus        0 point-to-point n(n-1) links, 1 shared bus + tri-state buffers (R1out → LR5), 2 R4 ← R3 + R2
+                      in 3 steps (A, adder, C), 3 barrel shifter: rotate right 2 in one clock (opts: rotate)
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -57,7 +59,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication"}
+           "ops_timeline", "replication", "register_bus"}
 
 
 # ---------- helpers ----------
@@ -1696,6 +1698,142 @@ FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem,
              concurrency=concurrency, memory_pyramid=memory_pyramid, fire_hose=fire_hose,
              cache_effect=cache_effect, topology=topology, switching=switching, interconnect=interconnect,
              ops_timeline=ops_timeline, replication=replication)
+
+
+
+# ---------- CS501 Lecture 6: register transfers with digital logic ----------
+def _reg(d, x, y, w, h, name, val=None, hot=False, col=None):
+    box(d, (x - w / 2, y - h / 2, x + w / 2, y + h / 2), name, sub=val, fill=S.CARD_2,
+        outline=(S.GOOD if hot else (col or S.LINE)), size=28, width=5 if hot else 3)
+
+
+def _tri(d, x, y, on, size=18):
+    """Tri-state buffer triangle pointing down (enabled = green, else grey + 'Z')."""
+    col = S.GOOD if on else S.LINE
+    d.polygon([(x - size, y - size * 0.8), (x + size, y - size * 0.8), (x, y + size * 0.8)],
+              fill=col if on else None, outline=col, width=3)
+
+
+def _bits(d, x, y, bits, col, f=None):
+    f = f or S.font("bold", 30)
+    ctext(d, x, y, bits, f, col)
+
+
+def register_bus(d, area, s, stage, t):
+    """0 point-to-point: n registers need n(n-1) connections (5 → 20), 1 shared bus: tri-state buffers, only ONE
+    register writes on the bus (R1out), any can read (LR5), 2 R4 ← R3 + R2 in 3 steps with registers A and C and
+    a 4-bit adder, 3 barrel shifter: any number of shifts in ONE clock (S1 S0 = 10 → 2 places)."""
+    import math
+    x0, y0, x1, y1 = area
+    cx = (x0 + x1) / 2
+    hh = y1 - y0
+    small = S.font("medium", 30)
+    if stage == 0:
+        n = 5
+        r = min(hh * 0.36, 300)
+        cy = y0 + hh * 0.45
+        pts = [(cx + r * math.cos(-math.pi / 2 + 2 * math.pi * i / n), cy + r * math.sin(-math.pi / 2 + 2 * math.pi * i / n))
+               for i in range(n)]
+        k = seg(t, 0.05, 0.85)
+        pairs = [(i, j) for i in range(n) for j in range(n) if i < j]
+        shown = int(round(k * len(pairs)))
+        for (i, j) in pairs[:shown]:
+            (ax, ay), (bx, by) = pts[i], pts[j]
+            d.line((ax + 6, ay, bx + 6, by), fill=S.ACCENT, width=3)
+            d.line((ax - 6, ay, bx - 6, by), fill=S.ACCENT_2, width=3)
+        for i, (x, y) in enumerate(pts):
+            _reg(d, x, y, 130, 74, f"R{i}")
+        cnt = shown * 2
+        box(d, (x1 - 430, y0 + 20, x1 - 20, y0 + 130), f"{cnt} connections", sub="n(n-1) = 5 × 4 = 20",
+            fill=S.CARD, outline=S.BAD if cnt >= 20 else S.LINE, size=34)
+        msg = "Point-to-point: every register wired to every other one → n(n-1) links, does not scale"
+    elif stage == 1:
+        n = 8
+        by = y0 + hh * 0.62
+        xs = [x0 + 110 + i * (x1 - x0 - 220) / (n - 1) for i in range(n)]
+        d.rounded_rectangle((x0 + 30, by - 12, x1 - 30, by + 12), 8, fill=S.LINE)
+        ctext(d, cx, by + 22, "4-bit BUS", S.font("bold", 30), S.MUTED)
+        src, dst = 1, 5
+        k = seg(t, 0.15, 0.55)
+        k2 = seg(t, 0.55, 0.9)
+        for i, x in enumerate(xs):
+            ry = y0 + hh * 0.22
+            hot_out = i == src and k > 0
+            hot_in = i == dst and k2 > 0
+            _reg(d, x, ry, 120, 80, f"R{i}", "1011" if (i == src or (i == dst and k2 > 0.95)) else None,
+                 hot=hot_out or hot_in)
+            _tri(d, x, ry + 95, hot_out)
+            d.line((x, ry + 40, x, ry + 80), fill=S.LINE, width=3)
+            d.line((x, ry + 110, x, by - 12), fill=S.GOOD if hot_out else S.LINE, width=5 if hot_out else 3)
+            if not hot_out:
+                ctext(d, x + 34, ry + 80, "Z", S.font("bold", 24), S.DIM)
+        if k > 0:
+            _bits(d, xs[src] + (xs[dst] - xs[src]) * k2, by - 58, "1011", S.GOOD)
+        if k2 > 0:
+            arrow(d, xs[dst] + 40, by - 14, xs[dst] + 40, y0 + hh * 0.22 + 44, S.ACCENT_2, width=5)
+        ctext(d, xs[src], y0 + 18, "R1out = 1", small, S.GOOD)
+        ctext(d, xs[dst], y0 + 18, "LR5 = 1" if k2 > 0 else "", small, S.ACCENT_2)
+        msg = "Shared bus + tri-state buffers: only ONE register writes on the bus at a time, any register can read"
+    elif stage == 2:
+        by = y0 + hh * 0.52
+        d.rounded_rectangle((x0 + 30, by - 12, x1 - 30, by + 12), 8, fill=S.LINE)
+        ctext(d, x0 + 120, by + 22, "BUS", S.font("bold", 28), S.MUTED)
+        regs = {"R2": "0011", "R3": "0101", "R4": None}
+        rx = {"R2": x0 + 160, "R3": x0 + 360, "R4": x0 + 560}
+        ax, addx, ccx = x1 - 640, x1 - 420, x1 - 170
+        st1, st2, st3 = seg(t, 0.0, 0.3), seg(t, 0.33, 0.63), seg(t, 0.66, 0.95)
+        ry = y0 + hh * 0.2
+        for nme, x in rx.items():
+            hot = (nme == "R3" and 0 < st1 < 1) or (nme == "R2" and 0 < st2 < 1) or (nme == "R4" and st3 > 0)
+            val = regs[nme] if nme != "R4" else ("1000" if st3 > 0.95 else None)
+            _reg(d, x, ry, 150, 90, nme, val, hot=hot)
+            d.line((x, ry + 45, x, by - 12), fill=S.GOOD if hot else S.LINE, width=4 if hot else 2)
+        ay = y0 + hh * 0.2
+        _reg(d, ax, ay, 150, 90, "A", "0101" if st1 > 0.95 else None, hot=0 < st1 < 1)
+        d.line((ax, ay + 45, ax, by - 12), fill=S.LINE, width=2)
+        ady = y0 + hh * 0.8
+        box(d, (addx - 110, ady - 55, addx + 110, ady + 55), "4-bit ADDER", fill=S.CARD, outline=S.ACCENT, size=28)
+        d.line((ax, ay + 45, ax, ady - 30), fill=S.ACCENT, width=3)
+        d.line((ax, ady - 30, addx - 60, ady - 55), fill=S.ACCENT, width=3)
+        d.line((addx, by + 12, addx, ady - 55), fill=S.ACCENT, width=3)
+        _reg(d, ccx, ady, 150, 90, "C", "1000" if st2 > 0.95 else None, hot=(0 < st2 < 1) or (0 < st3 < 1))
+        arrow(d, addx + 110, ady, ccx - 75, ady, S.GOOD if st2 > 0.5 else S.LINE, width=4)
+        d.line((ccx, ady - 45, ccx, by + 12), fill=S.GOOD if 0 < st3 else S.LINE, width=3)
+        steps = ["1  R3out, LA :  A ← R3", "2  R2out, LC :  C ← A + bus", "3  Cout, LR4 :  R4 ← C"]
+        cur = 0 if st1 < 1 else (1 if st2 < 1 else 2)
+        for i, tx in enumerate(steps):
+            col = S.GOOD if i == cur else (S.TEXT if i < cur else S.DIM)
+            d.text((x0 + 40, y0 + hh * 0.66 + i * 46), tx, font=S.font("bold", 32), fill=col)
+        msg = "(opc = 1) : R4 ← R3 + R2  — done in 3 steps over the one shared bus"
+    else:
+        bits_in = "1011"
+        f = S.font("bold", 56)
+        iy, oy = y0 + hh * 0.12, y0 + hh * 0.66
+        xs = [cx - 240 + i * 160 for i in range(4)]
+        for i, b in enumerate(bits_in):
+            box(d, (xs[i] - 55, iy, xs[i] + 55, iy + 90), b, fill=S.CARD_2, outline=S.ACCENT, size=48)
+            ctext(d, xs[i], iy - 40, f"in{3 - i}", small, S.MUTED)
+        box(d, (cx - 340, iy + 140, cx + 340, iy + 260), "Barrel shifter  (4 multiplexers)", fill=S.CARD,
+            outline=S.ACCENT_2, size=36)
+        box(d, (cx + 380, iy + 150, cx + 620, iy + 250), "S1 S0 = 1 0", sub="2 places", fill=S.CARD_2,
+            outline=S.GOOD, size=30)
+        k = seg(t, 0.25, 0.75)
+        out = "1110" if s.get("rotate", True) else "0010"
+        for i in range(4):
+            j = (i + 2) % 4
+            sx, ex = xs[i], xs[j]
+            if k > 0:
+                d.line((sx, iy + 260, sx + (ex - sx) * k, iy + 260 + (oy - iy - 260) * k), fill=S.GOOD, width=4)
+        for i, b in enumerate(out):
+            show = k > 0.95
+            box(d, (xs[i] - 55, oy, xs[i] + 55, oy + 90), b if show else "", fill=S.CARD_2,
+                outline=S.GOOD if show else S.LINE, size=48)
+            ctext(d, xs[i], oy + 100, f"out{3 - i}", small, S.MUTED)
+        msg = "Rotate right 2 times in ONE clock period — a shift register would need one clock per shift"
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 32), fill=S.MUTED)
+
+
+FUNCS["register_bus"] = register_bus
 
 
 def _safe_draw(d):
