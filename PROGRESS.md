@@ -9,6 +9,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | CS301 | Data Structures | lecture | forest | 0/45 | https://genrica.com/vustuff/cs301/cs301_handouts_1_45.pdf |
 | CS302 | Digital Logic Design | lecture | teal (pink + yellow on dark teal) | 0/45 | https://genrica.com/vustuff/CS302/CS302_handouts_1_45.pdf |
 | CS304 | Object Oriented Programming | lecture | stone (indigo + orange on light stone grey (light theme)) | 0/45 | https://genrica.com/vustuff/CS304/CS304_handouts_1_45.pdf |
+| CS401 | Computer Architecture and Assembly Language Programming | lecture | terminal | 0/45 | https://genrica.com/vustuff/CS401/CS401_handouts.pdf |
 | CS402 | Theory of Automata | lecture | indigo | 0/45 | https://genrica.com/vustuff/CS402/CS402_handouts_1_45.pdf |
 | CS403 | Database Management Systems | lecture | aurora (mint green + magenta on deep indigo) | 0/45 | https://genrica.com/vustuff/CS403/CS403_handouts_1_45.pdf |
 | CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 8/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
@@ -55,6 +56,15 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-14 (27:37) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS304
+
+## CS401 — Computer Architecture and Assembly Language Programming
+
+- Handout: https://genrica.com/vustuff/CS401/CS401_handouts.pdf
+- Theme: terminal
+- Made lecture by lecture
+- Lectures made: **0 / 45** — next: Lecture 1
+- Midterm prep: done 2026-12-15 (22:27) | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS401
 
 ## CS402 — Theory of Automata
 
@@ -280,4 +290,4 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 
 ## Storage
 
-- Repo size: 0.99 GB (GitHub limit ~5 GB)
+- Repo size: 1.05 GB (GitHub limit ~5 GB)
