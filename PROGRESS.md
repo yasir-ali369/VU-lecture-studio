@@ -20,6 +20,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | MCM301 | Communication Skills | lecture | coral | 0/45 | https://genrica.com/vustuff/mcm301/mcm301_handouts_1_45.pdf |
 | MGT211 | Introduction to Business | lecture | sunrise (orange + blue on cream (light theme)) | 0/45 | https://genrica.com/vustuff/MGT211/MGT211_handouts_1_45.pdf |
 | MGT301 | Principles of Marketing | lecture | lemon (blue + magenta on light lemon (light theme)) | 0/45 | https://genrica.com/vustuff/MGT301/MGT301_handouts_1_45.pdf |
+| MGT501 | Human Resource Management | lecture | rose (teal + violet on light rose (light theme)) | 0/45 | https://genrica.com/vustuff/MGT501/MGT501_handouts_1_45.pdf |
 | MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 4/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
 | MGT503 | Principles of Management | lecture | lavender (pink + sky blue on light lavender (light theme)) | 0/45 | https://genrica.com/vustuff/MGT503/MGT503_handouts_1_45.pdf |
 | MGT602 | Entrepreneurship | lecture | olive | 0/45 | https://genrica.com/vustuff/MGT602/MGT602_handouts_1_45.pdf |
@@ -192,6 +193,15 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Midterm prep: done 2026-12-14 (29:04) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/MGT301
 
+## MGT501 — Human Resource Management
+
+- Handout: https://genrica.com/vustuff/MGT501/MGT501_handouts_1_45.pdf
+- Theme: rose — colours: teal + violet on light rose (light theme)
+- Made lecture by lecture
+- Lectures made: **0 / 45** — next: Lecture 1
+- Midterm prep: in progress | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/MGT501
+
 ## MGT502 — Organizational Behaviour
 
 - Handout: https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf
@@ -236,7 +246,3 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-11 (22:33) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/PHY101
-
-## Storage
-
-- Repo size: 1.04 GB (GitHub limit ~5 GB)
