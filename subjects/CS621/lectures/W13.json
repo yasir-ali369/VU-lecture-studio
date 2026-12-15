@@ -1,0 +1,612 @@
+{
+ "subject": "CS621",
+ "lecture": 13,
+ "unit": "week",
+ "title": "Parallel I/O, Lustre & MPI-IO",
+ "thumb_title": "Parallel I/O & MPI-IO",
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Parallel I/O, Lustre & MPI-IO",
+   "sub": "I/O Bottleneck • I/O Patterns • Parallel I/O Tools • Lustre Striping • High Level Libraries • MPI-IO",
+   "say": "सोचिए, हज़ारों कोर्स बहुत तेज़ी से हिसाब लगा रहे हैं, लेकिन सारा डेटा एक ही धीमी डिस्क पर लिखना है। तो पूरी मशीन उस डिस्क के इंतज़ार में खड़ी रहेगी। यही इस वीक का मसला है। आज हम पैरेलल आई ओ सीखेंगे, लस्टर फ़ाइल सिस्टम, स्ट्राइपिंग, और एम पी आई आई ओ। आख़िर में क्विज़ भी है।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Week 13 Topics",
+   "chapter": "Week 13 Topics in Your Handout",
+   "handout": "Week 13 • 5 topics",
+   "points": [
+    {
+     "text": "Introduction to Parallel I/O",
+     "say": "हैंडआउट में इस वीक के पाँच टॉपिक्स हैं। पहला, पैरेलल आई ओ का इंट्रोडक्शन।"
+    },
+    {
+     "text": "Path from Application to File System",
+     "say": "दूसरा, एप्लिकेशन से फ़ाइल सिस्टम तक का रास्ता।"
+    },
+    {
+     "text": "Parallel I/O Tools (Lustre)",
+     "say": "तीसरा, पैरेलल आई ओ टूल्स, और लस्टर फ़ाइल सिस्टम।"
+    },
+    {
+     "text": "High Level Libraries",
+     "say": "चौथा, हाई लेवल लाइब्रेरीज़।"
+    },
+    {
+     "text": "MPI-IO",
+     "say": "और पाँचवाँ, एम पी आई आई ओ। इस वीक में नंबर्स और केस स्टडीज़ बहुत हैं, तो ध्यान से सुनिए, ये एम सी क्यू में आते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "What is Parallel I/O?",
+   "chapter": "Introduction to Parallel I/O",
+   "handout": "Week 13 › What is parallel Input/Output (I/O)?",
+   "term": "Parallel I/O",
+   "meaning": "The concurrent access to I/O devices by multiple processes or threads.",
+   "example": "Important because I/O operations are often the bottleneck in I/O-bound parallel applications",
+   "say": [
+    "तो पहला टॉपिक। पैरेलल आई ओ का मतलब है, कई प्रोसेसेज़ या थ्रेड्स का एक ही वक़्त में आई ओ डिवाइसेज़ को इस्तेमाल करना।",
+    "ये इम्पॉर्टेंट क्यों है? क्योंकि पैरेलल एप्लिकेशन्स में अक्सर आई ओ ही बॉटलनेक होता है। जो एप्लिकेशन्स आई ओ बाउंड हैं, उनकी परफ़ॉर्मेंस पैरेलल आई ओ से बहुत बेहतर हो सकती है।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "How It Works & the I/O Bottleneck",
+   "handout": "Week 13 › How Parallel I/O Work? / I/O bottleneck",
+   "points": [
+    {
+     "text": "Uses multiple I/O devices to read/write data in parallel",
+     "detail": "Multiple disks, multiple network interfaces, or both",
+     "say": "पैरेलल आई ओ काम कैसे करता है? ये कई आई ओ डिवाइसेज़ से एक साथ डेटा पढ़ता और लिखता है। यानी कई डिस्क्स, कई नेटवर्क इंटरफ़ेसेज़, या दोनों।"
+    },
+    {
+     "text": "Bottleneck reason 1: CPU speed increasing compared to I/O",
+     "say": "अब आई ओ बॉटलनेक की तीन बड़ी वजहें। पहली, सी पी यू की स्पीड आई ओ के मुक़ाबले बहुत तेज़ी से बढ़ी है।"
+    },
+    {
+     "text": "Reason 2: increase in the number of CPUs",
+     "say": "दूसरी, सी पी यूज़ की गिनती बढ़ती जा रही है।"
+    },
+    {
+     "text": "Reason 3: new application domains increasing I/O demand",
+     "say": "और तीसरी, नए एप्लिकेशन डोमेन्स, जिनकी आई ओ की माँग बहुत ज़्यादा है। ये तीन वजहें याद रखिए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "The I/O Challenge & Scalability Limitation",
+   "handout": "Week 13 › The I/O Challenge / Scalability Limitation of I/O",
+   "points": [
+    {
+     "text": "Big problems need large machines; data access is a huge challenge",
+     "detail": "Some projects store 100 TB from a single simulation",
+     "say": "आज की प्रॉब्लम्स बहुत भारी हैं, बड़ी पैरेलल मशीन्स चाहिए, और डेटा तक पहुँचना बहुत बड़ा चैलेंज है। कुछ प्रोजेक्ट्स एक सिमुलेशन में सौ टेराबाइट डेटा रखते हैं।"
+    },
+    {
+     "text": "Need parallelism in all phases + portable, tuned I/O",
+     "say": "इसलिए हर फ़ेज़ में पैरेलिज़्म चाहिए, अच्छे और पोर्टेबल इंटरफ़ेसेज़ चाहिए, और आई ओ को समझ कर ट्यून करना पड़ता है।"
+    },
+    {
+     "text": "I/O subsystems are very slow compared to the rest of a supercomputer",
+     "say": "अब स्केलेबिलिटी की हद। सुपरकंप्यूटर के बाक़ी हिस्सों के मुक़ाबले आई ओ सबसिस्टम बहुत धीमा होता है।"
+    },
+    {
+     "text": "Once the bandwidth is saturated, I/O scaling stops",
+     "detail": "More compute nodes add memory bandwidth and flops/s, but not I/O",
+     "say": "और जब बैंडविड्थ भर जाए, तो आई ओ की स्केलिंग रुक जाती है। ज़्यादा कंप्यूट नोड्स जोड़ने से मेमोरी बैंडविड्थ और फ़्लॉप्स बढ़ते हैं, लेकिन आई ओ नहीं बढ़ता।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Factors that Affect I/O & I/O Performance",
+   "handout": "Week 13 › Factors which affect I/O / I/O Performance",
+   "points": [
+    {
+     "text": "I/O is simply data migration: Memory → Disk",
+     "detail": "A very expensive operation",
+     "say": "देखिए, आई ओ असल में बस डेटा का सफ़र है, मेमोरी से डिस्क तक। और ये बहुत महँगा ऑपरेशन है।"
+    },
+    {
+     "text": "How? I/O pattern: number of processes and files, file access",
+     "say": "अब आई ओ पर दो सवाल असर डालते हैं। पहला, आई ओ कैसे हो रहा है? यानी आई ओ पैटर्न, कितने प्रोसेसेज़, कितनी फ़ाइलें, और फ़ाइल को कैसे एक्सेस किया जा रहा है।"
+    },
+    {
+     "text": "Where? Characteristics of the computational system and file system",
+     "say": "दूसरा, आई ओ कहाँ हो रहा है? यानी कंप्यूटेशनल सिस्टम और फ़ाइल सिस्टम की ख़ूबियाँ।"
+    },
+    {
+     "text": "No “one size fits all” solution; extremes cause problems",
+     "say": "और परफ़ॉर्मेंस का एक उसूल। आई ओ का कोई एक हल सब पर फ़िट नहीं होता, और किसी पैटर्न को हद से ज़्यादा खींचना मुश्किलें लाता है।"
+    },
+    {
+     "text": "Fewer I/O operations (latency) + bigger size (bandwidth)",
+     "say": "परफ़ॉर्मेंस बढ़ाने का गुर, आई ओ ऑपरेशन्स की गिनती कम करो, ताकि लेटेंसी घटे, और हर ऑपरेशन का साइज़ बड़ा करो, ताकि बैंडविड्थ का फ़ायदा मिले।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "io_patterns",
+   "heading": "I/O Patterns",
+   "chapter": "Path from Application to File System",
+   "handout": "Week 13 › I/O Patterns: Serial I/O / Parallel I/O / Shared File / Pattern Combinations",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "दूसरा टॉपिक, आई ओ पैटर्न्स। पहला, सीरियल आई ओ। सारे प्रोसेसेज़ अपना डेटा पी ज़ीरो को भेजते हैं, और सिर्फ़ पी ज़ीरो फ़ाइल लिखता है। ये आसान है, मैनेज करना सिंपल है, लेकिन स्केल नहीं होता। डेटा बढ़े या प्रोसेसेज़ बढ़ें, तो वक़्त भी बढ़ता है।"
+    },
+    {
+     "stage": 1,
+     "say": "दूसरा पैटर्न, फ़ाइल पर प्रोसेस। हर प्रोसेस अपनी अलग फ़ाइल लिखता है। ये फ़ाइल सिस्टम से लिमिटेड है। बहुत ज़्यादा प्रोसेसेज़ हों, तो फ़ाइलों की गिनती मेटाडेटा का बॉटलनेक बनाती है, और एक साथ डिस्क एक्सेस से कंटेंशन होता है।"
+    },
+    {
+     "stage": 2,
+     "say": "तीसरा, शेयर्ड फ़ाइल। सारे प्रोसेसेज़ एक ही फ़ाइल में अपना अपना हिस्सा लिखते हैं। यहाँ फ़ाइल के अंदर डेटा का लेआउट बहुत इम्पॉर्टेंट है। और प्रोसेसेज़ बहुत हों, तो फ़ाइल सिस्टम के रिसोर्सेज़ पर कंटेंशन बनता है।"
+    },
+    {
+     "stage": 3,
+     "say": "और चौथा, पैटर्न्स का कॉम्बिनेशन। प्रोसेसेज़ के ग्रुप्स बनते हैं, हर ग्रुप का डेटा एक एग्रीगेटर पर जमा होता है, और वो लिखता है। इससे शेयर्ड फ़ाइलें बढ़ती हैं, फ़ाइल सिस्टम बेहतर इस्तेमाल होता है, और एक फ़ाइल पर प्रोसेसेज़ कम होने से कंटेंशन घटता है।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Performance Mitigation Strategies",
+   "handout": "Week 13 › Performance Mitigation Strategies",
+   "left": {
+    "title": "File-per-process I/O",
+    "items": [
+     "Restrict processes/files written at once",
+     "Buffer output → bigger I/O operations"
+    ]
+   },
+   "right": {
+    "title": "Shared file I/O",
+    "items": [
+     "Restrict processes accessing the file at once",
+     "Aggregate data to a subset of processes",
+     "Read/write strided data → fewer I/O operations"
+    ]
+   },
+   "say": [
+    "अब इन मसलों का इलाज, यानी परफ़ॉर्मेंस मिटिगेशन स्ट्रैटेजीज़। फ़ाइल पर प्रोसेस में, एक साथ लिखने वाले प्रोसेसेज़ या फ़ाइलों की गिनती महदूद करो, और आउटपुट को बफ़र करो ताकि हर ऑपरेशन बड़ा हो।",
+    "और शेयर्ड फ़ाइल में, एक साथ फ़ाइल एक्सेस करने वाले प्रोसेसेज़ महदूद करो, डेटा को कुछ प्रोसेसेज़ पर एग्रीगेट करो, और स्ट्राइडेड डेटा पढ़ लिख कर ऑपरेशन्स की गिनती कम करो।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "layers",
+   "heading": "Parallel I/O Tools: The Layers",
+   "chapter": "Parallel I/O Tools",
+   "handout": "Week 13 › Parallel I/O Tools: Break up",
+   "items": [
+    {
+     "label": "Storage Hardware"
+    },
+    {
+     "label": "Parallel File System",
+     "sub": "maintains logical space, efficient access  •  e.g. Lustre"
+    },
+    {
+     "label": "MPI-IO (middleware)",
+     "sub": "organizes access by many processes"
+    },
+    {
+     "label": "High Level I/O Library",
+     "sub": "app abstractions → portable file format  •  HDF5, Parallel netCDF, ADIOS"
+    },
+    {
+     "label": "Application"
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "तीसरा टॉपिक, पैरेलल आई ओ टूल्स। आई ओ के मसलों के लिए सिस्टम सॉफ़्टवेयर और लाइब्रेरीज़ का पूरा ढेर बना है। इनको लेयर्स में समझते हैं। सबसे नीचे स्टोरेज हार्डवेयर।"
+    },
+    {
+     "stage": 1,
+     "say": "उसके ऊपर पैरेलल फ़ाइल सिस्टम, जो लॉजिकल स्पेस संभालता है और डेटा तक तेज़ एक्सेस देता है। जैसे लस्टर।"
+    },
+    {
+     "stage": 2,
+     "say": "फिर मिडलवेयर लेयर, एम पी आई आई ओ, जो बहुत से प्रोसेसेज़ के एक्सेस को ऑर्गनाइज़ करती है।"
+    },
+    {
+     "stage": 3,
+     "say": "फिर हाई लेवल आई ओ लाइब्रेरी, जो एप्लिकेशन की चीज़ों को एक स्ट्रक्चर्ड, पोर्टेबल फ़ाइल फ़ॉर्मेट में बदलती है। जैसे एच डी एफ़ फ़ाइव, पैरेलल नेट सी डी एफ़, और एडिऑस।"
+    },
+    {
+     "stage": 4,
+     "say": "और सबसे ऊपर एप्लिकेशन। हैंडआउट मानता है कि इन टूल्स का आपसी रिश्ता हमेशा साफ़ नहीं होता, और इनमें से चुनना मुश्किल हो सकता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Parallel File System",
+   "handout": "Week 13 › Parallel File System",
+   "points": [
+    {
+     "text": "Manages storage hardware",
+     "say": "पैरेलल फ़ाइल सिस्टम की ख़ूबियाँ। ये स्टोरेज हार्डवेयर को मैनेज करता है।"
+    },
+    {
+     "text": "Presents a single view",
+     "say": "ये सब यूज़र्स को फ़ाइलों का एक ही व्यू दिखाता है, चाहे डेटा कितनी डिस्क्स पर बिखरा हो।"
+    },
+    {
+     "text": "Focus on concurrent, independent access",
+     "say": "इसका फ़ोकस है एक साथ और आज़ाद एक्सेस।"
+    },
+    {
+     "text": "Transparent: network files treated like local disk files",
+     "say": "ये ट्रांसपेरेंट है। यानी नेटवर्क पर रखी फ़ाइलें प्रोग्राम्स और यूज़र्स को लोकल डिस्क की फ़ाइलों जैसी लगती हैं।"
+    },
+    {
+     "text": "Scalable",
+     "say": "और ये स्केलेबल है, यानी सिस्टम बड़ा होने पर साथ बढ़ता है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "lustre",
+   "heading": "Lustre File System",
+   "handout": "Week 13 › File I/O: Lustre File System",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब लस्टर फ़ाइल सिस्टम के हिस्से। एम डी एस, यानी मेटाडेटा सर्वर, जो एम डी टी, यानी मेटाडेटा टारगेट में रखा मेटाडेटा क्लाइंट्स को देता है। ओ एस एस, यानी ऑब्जेक्ट स्टोरेज सर्वर, फ़ाइल सर्विस और नेटवर्क रिक्वेस्ट्स संभालता है। और ओ एस टी, यानी ऑब्जेक्ट स्टोरेज टारगेट, फ़ाइल का असल डेटा रखता है। फ़ाइल बनाते वक़्त प्रोसेस एम डी एस से पूछता है।"
+    },
+    {
+     "stage": 1,
+     "say": "लेकिन फ़ाइल बनने के बाद, राइट ऑपरेशन्स सीधे प्रोसेसेज़ और ओ एस टीज़ के बीच होते हैं, ओ एस एस के रास्ते, और एम डी एस को बाईपास कर के। और रीड में डेटा ओ एस टीज़ से मेमोरी में आता है।"
+    },
+    {
+     "stage": 2,
+     "say": "अब स्ट्राइपिंग, यानी एक फ़ाइल को कई ओ एस टीज़ पर बाँट कर रखना। फ़ायदे दो, बैंडविड्थ बढ़ती है, और फ़ाइल के लिए डिस्क स्पेस भी ज़्यादा मिलता है। नुक़सान, नेटवर्क ऑपरेशन्स और सर्वर कंटेंशन की वजह से ओवरहेड बढ़ता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Single Writer, Stripe Size & I/O Size",
+   "handout": "Week 13 › Single writer performance and Lustre / Stripe size and I/O Operation size",
+   "points": [
+    {
+     "text": "Single writer: more OSTs do NOT increase write performance",
+     "detail": "Cannot exploit Lustre parallelism; multiple disks add overhead",
+     "say": "हैंडआउट के टेस्ट्स से कुछ नतीजे। एक ही राइटर हो, तो ज़्यादा ओ एस टीज़ से राइट परफ़ॉर्मेंस नहीं बढ़ती। लस्टर का पैरेलिज़्म इस्तेमाल नहीं होता, और कई डिस्क्स का एक्सेस उल्टा ओवरहेड लाता है।"
+    },
+    {
+     "text": "Limit can be the process (transfer size) or file system (stripe size)",
+     "say": "राइट परफ़ॉर्मेंस को दो चीज़ें रोक सकती हैं, प्रोसेस का ट्रांसफ़र साइज़, या फ़ाइल सिस्टम का स्ट्राइप साइज़।"
+    },
+    {
+     "text": "Best when I/O operation size ≈ stripe size",
+     "say": "और सबसे अच्छी परफ़ॉर्मेंस तब मिलती है जब आई ओ ऑपरेशन का साइज़ और स्ट्राइप साइज़ लगभग बराबर हों।"
+    },
+    {
+     "text": "Larger I/O ops + matching stripe setting → lower latency",
+     "say": "बड़े ऑपरेशन्स, और उनसे मिलती स्ट्राइप सेटिंग, लेटेंसी कम कर के परफ़ॉर्मेंस बढ़ा सकते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "stripe_layout",
+   "heading": "File Layout and Lustre Stripe Pattern",
+   "handout": "Week 13 › Single Shared Files and Lustre Stripes / File Layout and Lustre Stripe Pattern",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब हैंडआउट का सबसे इम्पॉर्टेंट एक्सपेरिमेंट। चार प्रोसेसेज़ एक शेयर्ड फ़ाइल लिखते हैं। लेआउट वन में हर प्रोसेस का डेटा एक लगातार ब्लॉक में है। एक एम बी की स्ट्राइप्स के साथ हर ओ एस टी को हर प्रोसेस छूता है, तो कंटेंशन, और सबसे कम परफ़ॉर्मेंस, सिर्फ़ इकत्तीस एम बी पर सेकंड।"
+    },
+    {
+     "stage": 1,
+     "say": "वही लेआउट वन, लेकिन बत्तीस एम बी की स्ट्राइप्स। अब हर ओ एस टी को सिर्फ़ एक प्रोसेस छूता है। नतीजा सबसे ज़्यादा परफ़ॉर्मेंस, तक़रीबन सत्रह सौ नवासी एम बी पर सेकंड।"
+    },
+    {
+     "stage": 2,
+     "say": "और लेआउट टू, जहाँ डेटा पूरी फ़ाइल में स्ट्राइड कर के फैला है, एक एम बी की स्ट्राइप्स के साथ। यहाँ भी हर ओ एस टी पर एक प्रोसेस, लेकिन ऑपरेशन्स छोटे हैं, तो लेटेंसी बढ़ती है। नतीजा, तक़रीबन चार सौ तैंतालीस एम बी पर सेकंड। सबक़, एक ओ एस टी पर एक प्रोसेस, और बड़े ऑपरेशन्स।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Scalability, Case Study & Summary",
+   "handout": "Week 13 › Scalability: File Per Process / Case Study: Parallel I/O / Results / I/O Scalabity / Scalability: Summary",
+   "points": [
+    {
+     "text": "File per process: performance rises until OST + metadata contention",
+     "say": "फ़ाइल पर प्रोसेस में प्रोसेसेज़ बढ़ने से परफ़ॉर्मेंस बढ़ती है, जब तक ओ एस टी और मेटाडेटा का कंटेंशन न आ जाए।"
+    },
+    {
+     "text": "Case study: 377 GB file, 6000 cores, parallel HDF5",
+     "detail": "Stripe count 4 → 1800 s • stripe count −1 (all OSTs) → 625 s = 66% less",
+     "say": "अब केस स्टडी। एक कोड छह हज़ार कोर्स पर तीन सौ सतत्तर जी बी की फ़ाइल पढ़ता और लिखता है, पैरेलल एच डी एफ़ फ़ाइव से। डिफ़ॉल्ट स्ट्राइप काउंट चार पर रन टाइम तक़रीबन तीस मिनट था। स्ट्राइप काउंट माइनस वन, यानी सारे ओ एस टीज़, करने पर तक़रीबन दस मिनट। यानी छियासठ परसेंट कम वक़्त।"
+    },
+    {
+     "text": "Tips: a process should not access more than one or two OSTs",
+     "detail": "Fewer I/O operations (latency), bigger I/O operations (bandwidth)",
+     "say": "स्केलेबिलिटी के टिप्स, कंटेंशन कम करो, एक प्रोसेस एक दो से ज़्यादा ओ एस टीज़ को न छुए, ऑपरेशन्स कम और बड़े हों।"
+    },
+    {
+     "text": "Serial: not scalable • per-process & shared file: contention",
+     "say": "और ख़ुलासा। सीरियल आई ओ स्केलेबल नहीं। फ़ाइल पर प्रोसेस, बड़ी गिनती पर मेटाडेटा और कंटेंशन से रुकता है। और सिंगल शेयर्ड फ़ाइल, बड़ी गिनती पर फ़ाइल सिस्टम कंटेंशन से।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "High Level Libraries vs POSIX",
+   "chapter": "High Level Libraries",
+   "handout": "Week 13 › High Level Libraries / POSIX",
+   "left": {
+    "title": "High level libraries",
+    "items": [
+     "Abstraction for the domain: multidimensional datasets, typed variables, attributes",
+     "Self-describing, structured file format",
+     "Optimizations middleware cannot do • encourage collective I/O"
+    ]
+   },
+   "right": {
+    "title": "POSIX interface",
+    "items": [
+     "Standard on many platforms: open, read/write, close",
+     "Used by almost all serial apps",
+     "No collective access, no parallel I/O constructs → avoid for performance"
+    ]
+   },
+   "say": [
+    "चौथा टॉपिक, हाई लेवल लाइब्रेरीज़। ये डोमेन के मुताबिक़ एब्सट्रैक्शन देती हैं, जैसे मल्टी डाइमेंशनल डेटासेट्स, टाइप्ड वेरिएबल्स और एट्रिब्यूट्स। फ़ाइल फ़ॉर्मेट सेल्फ़ डिस्क्राइबिंग और स्ट्रक्चर्ड होता है। ये वो ऑप्टिमाइज़ेशन्स देती हैं जो मिडलवेयर नहीं दे सकता, और कलेक्टिव आई ओ को बढ़ावा देती हैं।",
+    "दूसरी तरफ़ पॉज़िक्स इंटरफ़ेस। ये बहुत आम और मुफ़ीद है, ओपन, रीड, राइट, क्लोज़। तक़रीबन सारी सीरियल एप्लिकेशन्स यही इस्तेमाल करती हैं। लेकिन इसमें कलेक्टिव एक्सेस बताने का कोई तरीक़ा नहीं। इसलिए हैंडआउट कहता है, परफ़ॉर्मेंस चाहिए तो पैरेलल एप्लिकेशन्स में पॉज़िक्स मत इस्तेमाल कीजिए।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "I/O Libraries Built atop MPI-IO",
+   "handout": "Week 13 › I/O Libraries",
+   "points": [
+    {
+     "text": "Among the most used libraries on Jaguar and Kraken",
+     "say": "ये लाइब्रेरीज़ जैगुआर और क्रैकन जैसे सुपरकंप्यूटर्स पर सबसे ज़्यादा इस्तेमाल होने वाली लाइब्रेरीज़ में से हैं।"
+    },
+    {
+     "text": "HDF5, Parallel netCDF and ADIOS are built atop MPI-IO",
+     "say": "और एक इम्पॉर्टेंट बात, एच डी एफ़ फ़ाइव, पैरेलल नेट सी डी एफ़, और एडिऑस, ये सब एम पी आई आई ओ के ऊपर बनी हैं।"
+    },
+    {
+     "text": "They pass more information to MPI-IO without user intervention",
+     "say": "ये एम पी आई आई ओ के एब्सट्रैक्शन्स हैं, और यूज़र के बिना कुछ किए एम पी आई आई ओ तक ज़्यादा जानकारी पहुँचा देती हैं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "MPI-IO Basics",
+   "chapter": "MPI-IO",
+   "handout": "Week 13 › MPI-I/O Basics",
+   "points": [
+    {
+     "text": "A low-level interface for carrying out parallel I/O",
+     "say": "आख़िरी टॉपिक, एम पी आई आई ओ। ये पैरेलल आई ओ करने का एक लो लेवल इंटरफ़ेस है।"
+    },
+    {
+     "text": "Large number of routines in the API",
+     "say": "इसकी ए पी आई में बहुत से रूटीन्स हैं।"
+    },
+    {
+     "text": "Part of MPI: compile and link like any MPI program",
+     "say": "ये एम पी आई का ही हिस्सा है, तो आम एम पी आई प्रोग्राम की तरह ही कम्पाइल और लिंक करते हैं।"
+    },
+    {
+     "text": "Group access: collective I/O, atomicity rules",
+     "say": "और ये प्रोसेसेज़ के ग्रुप्स को एक साथ एक्सेस की सहूलत देता है, कलेक्टिव आई ओ और एटॉमिसिटी रूल्स के ज़रिए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "mpiio_modes",
+   "heading": "MPI-IO: Independent vs Collective",
+   "handout": "Week 13 › I/O Interfaces: MPI-IO can be done in 2 basic ways",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब देखिए, एम पी आई आई ओ दो तरीक़ों से होता है। पहला, इंडिपेंडेंट। हर एम पी आई टास्क अपना आई ओ ख़ुद करता है, नॉन कलेक्टिव कॉल्स से, जैसे एम पी आई फ़ाइल राइट और एम पी आई फ़ाइल रीड। ये पॉज़िक्स जैसा है, लेकिन डिराइव्ड डेटाटाइप्स सपोर्ट करता है, यानी बिखरा हुआ डेटा, और एम पी आई हिंट्स से फ़ायदा ले सकता है।"
+    },
+    {
+     "stage": 1,
+     "say": "दूसरा, कलेक्टिव। यहाँ सारे टास्क्स एक ही रूटीन कॉल करते हैं, एम पी आई फ़ाइल राइट ऑल और रीड ऑल। इससे एम पी आई लाइब्रेरी ऑप्टिमाइज़ कर पाती है। लिखने के लिए कम प्रोसेसेज़ इस्तेमाल होते हैं, आम तौर पर हर नोड पर एक, और डेटा पहले मुनासिब चंक्स में जमा कर के फिर लिखा जाता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "MPI-IO Interaction with Lustre",
+   "handout": "Week 13 › MPI-IO Interaction with Lustre",
+   "points": [
+    {
+     "text": "Included in the Cray MPT library",
+     "say": "अब एम पी आई आई ओ और लस्टर का तालमेल देखते हैं। ये क्रे एम पी टी लाइब्रेरी में शामिल है।"
+    },
+    {
+     "text": "Environment variable: MPICH_MPIIO_CB_ALIGN (default 2)",
+     "say": "परफ़ॉर्मेंस के लिए एनवायरनमेंट वेरिएबल्स इस्तेमाल होते हैं। पहला, एम पी आई सी एच एम पी आई आई ओ सी बी अलाइन, जिसकी डिफ़ॉल्ट वैल्यू टू है।"
+    },
+    {
+     "text": "MPICH_MPIIO_HINTS: set striping_factor and striping_unit",
+     "say": "दूसरा, एम पी आई सी एच एम पी आई आई ओ हिंट्स, जिससे एम पी आई आई ओ से बनी फ़ाइलों का स्ट्राइपिंग फ़ैक्टर और स्ट्राइपिंग यूनिट सेट होता है।"
+    },
+    {
+     "text": "Collective calls → collective buffering (romio_cb_read/write)",
+     "detail": "Approximately stripe-aligns I/O within Lustre",
+     "say": "और अगर कलेक्टिव कॉल्स हों, तो कलेक्टिव बफ़रिंग इस्तेमाल हो सकती है, जो आई ओ को लस्टर की स्ट्राइप्स के साथ तक़रीबन अलाइन कर देती है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "buffered_io",
+   "heading": "Buffered I/O: Case Study",
+   "handout": "Week 13 › Buffered I/O / Case Study: Buffered I/O",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब बफ़र्ड आई ओ की केस स्टडी। एक पोस्ट प्रोसेसिंग एप्लिकेशन एक जी बी की फ़ाइल लिखती है, एक ही राइटर से, लेकिन बहुत सारे छोटे छोटे राइट्स में। इसमें एक हज़ार अस्सी सेकंड लगे, यानी तक़रीबन अठारह मिनट।"
+    },
+    {
+     "stage": 1,
+     "say": "फिर चौंसठ एम बी के चार बफ़र्स ने ये छोटे राइट्स बीच में पकड़ लिए, और बड़े ब्लॉक्स में लिखे। अब सिर्फ़ साढ़े चार सेकंड। यानी निन्यानवे दशमलव छह परसेंट कम वक़्त। बफ़रिंग का फ़ायदा, छोटे ऑपरेशन्स मिल कर बड़े बन जाते हैं, जैसे ओ एस कर्नेल बफ़र और एम पी आई आई ओ कलेक्टिव बफ़रिंग। नुक़सान, बफ़र के लिए एक्स्ट्रा मेमोरी चाहिए, और आई ओ सीरियल होने लगता है। और बार बार बफ़र फ़्लश करना परफ़ॉर्मेंस ख़राब करता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "I/O Best Practices",
+   "handout": "Week 13 › I/O Best Practices",
+   "points": [
+    {
+     "text": "Read small, shared files from a single task",
+     "say": "आख़िर में आई ओ की बेस्ट प्रैक्टिसेज़। छोटी शेयर्ड फ़ाइलें एक ही टास्क से पढ़िए।"
+    },
+    {
+     "text": "Limit the number of files within a single directory",
+     "say": "एक डायरेक्टरी में फ़ाइलों की गिनती महदूद रखिए।"
+    },
+    {
+     "text": "Place small files on single OSTs",
+     "say": "छोटी फ़ाइलें एक ही ओ एस टी पर रखिए।"
+    },
+    {
+     "text": "Place directories containing many small files on single OSTs",
+     "say": "जिन डायरेक्टरीज़ में बहुत सी छोटी फ़ाइलें हों, उन्हें भी एक ओ एस टी पर रखिए।"
+    },
+    {
+     "text": "Avoid opening and closing files frequently",
+     "say": "और फ़ाइलें बार बार खोलने और बंद करने से बचिए।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "Parallel I/O is defined as:",
+   "options": [
+    "Using a faster single disk",
+    "The concurrent access to I/O devices by multiple processes or threads",
+    "Compressing data before writing",
+    "Reading a file by one master process"
+   ],
+   "answer": 1,
+   "say": "चलिए क्विज़। पहला सवाल। पैरेलल आई ओ की डेफ़िनिशन क्या है?",
+   "reveal_say": "जवाब है बी, कई प्रोसेसेज़ या थ्रेड्स का एक साथ आई ओ डिवाइसेज़ को एक्सेस करना।"
+  },
+  {
+   "type": "mcq",
+   "question": "In Lustre, which component stores the actual file data (chunks of files)?",
+   "options": [
+    "MDS",
+    "MDT",
+    "OST",
+    "OSS"
+   ],
+   "answer": 2,
+   "say": "अगला। लस्टर में फ़ाइल का असल डेटा, यानी चंक्स, कौन रखता है?",
+   "reveal_say": "तो जवाब है सी, ओ एस टी, ऑब्जेक्ट स्टोरेज टारगेट। एम डी टी मेटाडेटा रखता है, और ओ एस एस रिक्वेस्ट्स संभालता है।"
+  },
+  {
+   "type": "mcq",
+   "question": "Which I/O pattern is simple to manage but does not scale because one process does all the I/O?",
+   "options": [
+    "Serial I/O",
+    "File per process",
+    "Single shared file",
+    "Collective MPI-IO"
+   ],
+   "answer": 0,
+   "say": "कौन सा आई ओ पैटर्न मैनेज करना आसान है, लेकिन स्केल नहीं होता क्योंकि सारा आई ओ एक प्रोसेस करता है?",
+   "reveal_say": "जवाब है ए, सीरियल आई ओ। यहाँ सारा डेटा एक प्रोसेस से गुज़रता है।"
+  },
+  {
+   "type": "mcq",
+   "question": "The basic routines of collective MPI-IO are:",
+   "options": [
+    "MPI_File_write() and MPI_File_read()",
+    "open() and close()",
+    "MPI_Send() and MPI_Recv()",
+    "MPI_File_write_all() and MPI_File_read_all()"
+   ],
+   "answer": 3,
+   "say": "कलेक्टिव एम पी आई आई ओ के बेसिक रूटीन्स कौन से हैं?",
+   "reveal_say": "तो जवाब है डी, एम पी आई फ़ाइल राइट ऑल और रीड ऑल। बिना ऑल वाले इंडिपेंडेंट आई ओ के हैं।"
+  },
+  {
+   "type": "mcq",
+   "question": "A disadvantage of buffered I/O is that it:",
+   "options": [
+    "Aggregates small operations",
+    "Reduces the number of I/O operations",
+    "Requires additional memory for the buffer",
+    "Increases the I/O operation size"
+   ],
+   "answer": 2,
+   "say": "और आख़िरी। बफ़र्ड आई ओ का एक नुक़सान क्या है?",
+   "reveal_say": "सी, बफ़र के लिए एक्स्ट्रा मेमोरी चाहिए। बाक़ी तीनों इसके फ़ायदे हैं।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision: Week 13",
+   "points": [
+    "Parallel I/O = concurrent access to I/O devices • 3 bottleneck reasons",
+    "Fewer I/O operations (latency) + bigger operations (bandwidth)",
+    "Patterns: serial • file per process • shared file • aggregation",
+    "Layers: application → HL library → MPI-IO → parallel FS → hardware",
+    "Lustre: MDS/MDT metadata • OSS • OSTs data • striping • 1 process per OST",
+    "MPI-IO independent vs collective (_all) • buffered I/O: 1080 s → 4.5 s"
+   ],
+   "say": [
+    "तो एक नज़र में पूरा वीक। पैरेलल आई ओ यानी आई ओ डिवाइसेज़ का एक साथ इस्तेमाल, और बॉटलनेक की तीन वजहें।",
+    "और सबसे बड़ा गुर, आई ओ ऑपरेशन्स कम रखो और बड़े रखो।",
+    "चार पैटर्न्स, सीरियल, फ़ाइल पर प्रोसेस, शेयर्ड फ़ाइल, और एग्रीगेशन।",
+    "टूल्स की लेयर्स, एप्लिकेशन से हार्डवेयर तक।",
+    "लस्टर के हिस्से, स्ट्राइपिंग, और हर ओ एस टी पर एक प्रोसेस।",
+    "और एम पी आई आई ओ इंडिपेंडेंट बनाम कलेक्टिव, और बफ़र्ड आई ओ का कमाल।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Week 13 Complete!",
+   "next": "Week 14: Performance and Scalability",
+   "say": "स्ट्राइप वाली तीनों सूरतें और उनके नतीजे एक बार अपनी कॉपी पर बना लीजिए, ये एग्ज़ाम में सीधा काम आएगा। क्विज़ में कितने सही हुए, कमेंट में बताइए। अगले वीक परफ़ॉर्मेंस और स्केलेबिलिटी।"
+  }
+ ],
+ "youtube": {
+  "titles": [
+   "CS621 Week 13 in Urdu | Parallel I/O, Lustre Striping & MPI-IO | VU",
+   "CS621 Parallel and Distributed Computing Week 13 | Easy Urdu Explanation | Virtual University",
+   "CS621 Week 13: I/O Patterns, Lustre, Collective MPI-IO & Buffered I/O | VU"
+  ],
+  "description": "Easy Urdu explanation of CS621 Week 13 with animations: what parallel I/O is and why it matters, the three reasons for the I/O bottleneck, the I/O challenge and scalability limits, factors affecting I/O performance, I/O patterns (serial, file per process, shared file, combinations), mitigation strategies, the layers of parallel I/O tools, parallel file systems, the Lustre file system (MDS, MDT, OSS, OST), striping and stripe layouts, the 377 GB case study, high level libraries vs POSIX, MPI-IO basics, independent vs collective MPI-IO, MPI-IO with Lustre, buffered I/O and I/O best practices.",
+  "tags": [
+   "cs621 week 13",
+   "parallel io",
+   "lustre file system",
+   "file striping",
+   "mpi-io",
+   "collective io",
+   "buffered io",
+   "cs621 handouts"
+  ],
+  "hashtags": [
+   "#ParallelComputing",
+   "#ParallelIO"
+  ]
+ }
+}

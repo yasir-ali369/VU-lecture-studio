@@ -73,7 +73,8 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "ops_timeline", "replication", "register_bus", "falcon_a",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
-           "task_graph", "granularity", "recursive_min"}
+           "task_graph", "granularity", "recursive_min",
+           "io_patterns", "lustre", "stripe_layout", "mpiio_modes", "buffered_io"}
 
 
 # ---------- helpers ----------
@@ -2214,6 +2215,382 @@ def recursive_min(d, area, s, stage, t):
            "Conquer: each task returns the smaller of lmin and rmin → minimum = 1"][min(stage, 1)]
     d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
 
+
+# ---------- CS621 Week 13: parallel I/O ----------
+_AMB = (245, 158, 11)
+_PC8 = None
+
+
+def _pcols():
+    return [S.ACCENT, S.ACCENT_2, S.GOOD, _AMB, (168, 85, 247), (236, 72, 153), (6, 182, 212), (132, 204, 22)]
+
+
+def _dot(d, xa, ya, xb, yb, f, col, sz=15):
+    if f <= 0 or f >= 1:
+        return
+    x, y = xa + (xb - xa) * f, ya + (yb - ya) * f
+    d.rounded_rectangle((x - sz, y - sz * 0.7, x + sz, y + sz * 0.7), 4, fill=col)
+
+
+def _cap(d, area, msg):
+    x0, y0, x1, y1 = area
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
+
+def io_patterns(d, area, s, stage, t):
+    """0 serial I/O (all data → P0 → one file), 1 file per process, 2 one shared file,
+    3 subset of aggregator processes (groups of 4) writing to shared files."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    cols = _pcols()
+    P = 8
+    py = y0 + 70
+    xs = [x0 + W * (i + 0.5) / P for i in range(P)]
+    fy0, fy1 = y1 - 260, y1 - 120
+    agg = {0: [0], 1: list(range(8)), 2: list(range(8)), 3: [0, 4]}[min(stage, 3)]
+    for i, x in enumerate(xs):
+        hot = stage in (0, 3) and i in agg
+        if hot:
+            d.ellipse((x - 58, py - 58, x + 58, py + 58), outline=S.TEXT, width=3)
+        _node(d, x, py, 46, f"P{i}", cols[i])
+    a_send = seg(t, 0.05, 0.4)          # to the aggregator
+    a_write = seg(t, 0.4 if stage in (0, 3) else 0.1, 0.85)
+    if stage == 0:
+        fx0, fx1 = x0 + W * 0.3, x0 + W * 0.7
+        d.rounded_rectangle((fx0, fy0, fx1, fy1), 16, fill=S.CARD_2, outline=S.LINE, width=3)
+        d.line((xs[0], py + 90, xs[-1], py + 90), fill=S.LINE, width=3)
+        for i in range(1, P):
+            d.line((xs[i], py + 48, xs[i], py + 90), fill=S.LINE, width=3)
+            _dot(d, xs[i], py + 90, xs[0], py + 90, a_send, cols[i])
+        arrow(d, xs[0], py + 50, (fx0 + fx1) / 2, fy0 - 6, S.LINE, width=4, head=18)
+        cw = (fx1 - fx0 - 20) / P
+        filled = a_write * P
+        for i in range(P):
+            f = max(0.0, min(1.0, filled - i))
+            if f > 0:
+                d.rectangle((fx0 + 10 + i * cw, fy0 + 10, fx0 + 10 + i * cw + cw * f, fy1 - 10), fill=cols[i])
+        ctext(d, (fx0 + fx1) / 2, fy1 + 10, "one file  •  written only by P0", S.font("bold", 28), S.TEXT)
+        msg = "SERIAL I/O: data is aggregated to P0 → one writer → simple, but time grows with data: does not scale"
+    elif stage == 1:
+        for i, x in enumerate(xs):
+            fx0, fx1 = x - 70, x + 70
+            d.rounded_rectangle((fx0, fy0, fx1, fy1), 12, fill=S.CARD_2, outline=S.LINE, width=3)
+            arrow(d, x, py + 50, x, fy0 - 6, S.LINE, width=3, head=14)
+            _dot(d, x, py + 60, x, fy0 - 10, a_write, cols[i])
+            if a_write > 0:
+                d.rectangle((fx0 + 10, fy1 - 10 - (fy1 - fy0 - 20) * a_write, fx1 - 10, fy1 - 10), fill=cols[i])
+            ctext(d, x, fy1 + 10, f"file {i}", S.font("bold", 24), S.TEXT)
+        if t > 0.75:
+            ctext(d, x0 + W / 2, (py + fy0) / 2 - 20, "many files → metadata bottleneck + disk contention",
+                  S.font("bold", 32), S.BAD)
+        msg = "FILE PER PROCESS: every process writes its own file → limited by the file system at large counts"
+    elif stage == 2:
+        fx0, fx1 = xs[0] - 90, xs[-1] + 90
+        d.rounded_rectangle((fx0, fy0, fx1, fy1), 16, fill=S.CARD_2, outline=S.LINE, width=3)
+        for i, x in enumerate(xs):
+            arrow(d, x, py + 50, x, fy0 - 6, S.LINE, width=3, head=14)
+            _dot(d, x, py + 60, x, fy0 - 10, a_write, cols[i])
+            sx0 = fx0 + 10 + (fx1 - fx0 - 20) * i / P
+            sx1 = fx0 + 10 + (fx1 - fx0 - 20) * (i + 1) / P
+            if a_write > 0:
+                d.rectangle((sx0 + 2, fy1 - 10 - (fy1 - fy0 - 20) * a_write, sx1 - 2, fy1 - 10), fill=cols[i])
+        ctext(d, (fx0 + fx1) / 2, fy1 + 10, "ONE shared file  •  data layout inside it matters", S.font("bold", 28),
+              S.TEXT)
+        if t > 0.75:
+            ctext(d, x0 + W / 2, (py + fy0) / 2 - 20, "all processes hit one file → contention at large counts",
+                  S.font("bold", 32), S.BAD)
+        msg = "SHARED FILE: each process writes its part of a single shared file"
+    else:
+        for g in range(2):
+            ax = xs[g * 4]
+            d.line((ax, py + 90, xs[g * 4 + 3], py + 90), fill=S.LINE, width=3)
+            for i in range(g * 4 + 1, g * 4 + 4):
+                d.line((xs[i], py + 48, xs[i], py + 90), fill=S.LINE, width=3)
+                _dot(d, xs[i], py + 90, ax, py + 90, a_send, cols[i])
+            fx0, fx1 = xs[g * 4] - 90, xs[g * 4 + 3] + 90
+            d.rounded_rectangle((fx0, fy0, fx1, fy1), 16, fill=S.CARD_2, outline=S.LINE, width=3)
+            arrow(d, ax, py + 50, (fx0 + fx1) / 2, fy0 - 6, S.LINE, width=4, head=18)
+            cw = (fx1 - fx0 - 20) / 4
+            filled = a_write * 4
+            for j in range(4):
+                f = max(0.0, min(1.0, filled - j))
+                if f > 0:
+                    x = fx0 + 10 + j * cw
+                    d.rectangle((x, fy0 + 10, x + cw * f, fy1 - 10), fill=cols[g * 4 + j])
+            ctext(d, (fx0 + fx1) / 2, fy1 + 10, f"shared file {g + 1}  •  aggregator P{g * 4}", S.font("bold", 26),
+                  S.TEXT)
+        msg = "COMBINATION: groups aggregate to a subset of I/O processes → bigger writes, fewer files, less contention"
+    _cap(d, area, msg)
+
+
+def _ost(d, x0, y0, x1, y1, label, col=None, k=1.0):
+    if k <= 0:
+        return
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    w, h = (x1 - x0) * k, (y1 - y0) * k
+    d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), 14, fill=S.CARD_2, outline=col or S.LINE,
+                        width=3)
+    if k > 0.6:
+        ctext(d, cx, cy - h / 2 + 10, label, S.font("bold", 26), S.TEXT)
+
+
+def lustre(d, area, s, stage, t):
+    """Lustre: 0 parts + open/create through the MDS, 1 writes go P → OSS → OST bypassing the MDS,
+    2 striping: one file split into chunks spread round-robin over 4 OSTs."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    cols = _pcols()
+    H = y1 - y0 - 80
+    px = x0 + 130
+    pys = [y0 + 60 + H * (i + 0.5) / 4 for i in range(4)]
+    mds = (x0 + W * 0.42, y0 + 20, x0 + W * 0.64, y0 + 130)
+    mdt = (x0 + W * 0.72, y0 + 20, x0 + W * 0.94, y0 + 130)
+    oss = [(x0 + W * 0.42, y0 + 210 + i * 230, x0 + W * 0.6, y0 + 330 + i * 230) for i in range(2)]
+    osts = [(x0 + W * 0.72, y0 + 190 + i * 115, x0 + W * 0.94, y0 + 285 + i * 115) for i in range(4)]
+    appear = (lambda i: seg(t, i * 0.06, i * 0.06 + 0.2)) if stage == 0 else (lambda i: 1.0)
+    dim_mds = stage == 1 and t > 0.1
+    mcol = mix(S.CARD_2, S.BG_BOTTOM, 0.5) if dim_mds else S.CARD_2
+    if appear(0) > 0:
+        box(d, mds, "MDS", sub="metadata server", fill=mcol, outline=S.LINE if dim_mds else S.ACCENT, size=34)
+    if appear(1) > 0:
+        box(d, mdt, "MDT", sub="metadata target", fill=mcol, outline=S.LINE, size=30)
+        d.line((mds[2], (mds[1] + mds[3]) / 2, mdt[0], (mdt[1] + mdt[3]) / 2), fill=S.LINE, width=3)
+    for i, b in enumerate(oss):
+        if appear(2 + i) > 0:
+            box(d, b, f"OSS {i}", sub="object storage server", fill=S.CARD_2, outline=S.ACCENT_2, size=32)
+            for j in (2 * i, 2 * i + 1):
+                o = osts[j]
+                d.line((b[2], (b[1] + b[3]) / 2, o[0], (o[1] + o[3]) / 2), fill=S.LINE, width=3)
+    for j, o in enumerate(osts):
+        _ost(d, *o, f"OST {j}", col=S.GOOD, k=pop(appear(4 + j * 0.5)))
+    if dim_mds:
+        ctext(d, (mds[0] + mds[2]) / 2, mds[3] + 8, "bypassed for data", S.font("bold", 24), S.BAD)
+    if stage < 2:
+        for i, y in enumerate(pys):
+            _node(d, px, y, 48, f"P{i}", cols[i], k=pop(appear(i * 0.5)))
+    if stage == 0:
+        a = seg(t, 0.45, 0.65)
+        b = seg(t, 0.68, 0.88)
+        mx, my = mds[0], (mds[1] + mds[3]) / 2
+        if a > 0:
+            arrow(d, px + 50, pys[0] - 10, px + 50 + (mx - px - 60) * a, pys[0] - 10 + (my - pys[0] + 10) * a, _AMB,
+                  width=5, head=18)
+            if a >= 1:
+                d.text((px + 120, (pys[0] + my) / 2 - 50), "open / create", font=S.font("bold", 26), fill=_AMB)
+        if b > 0:
+            arrow(d, mx, my + 30, mx + (px + 50 - mx) * b, my + 30 + (pys[0] + 20 - my - 30) * b, S.GOOD, width=5,
+                  head=18)
+            if b >= 1:
+                d.text((px + 200, (pys[0] + my) / 2 + 30), "file layout: which OSTs", font=S.font("bold", 26),
+                       fill=S.GOOD)
+        msg = "MDS serves metadata (kept in the MDT) • OSS handles requests • OSTs store the file data"
+    elif stage == 1:
+        for i, y in enumerate(pys):
+            o = osts[i]
+            ob = oss[i // 2]
+            sx, sy = ob[0], (ob[1] + ob[3]) / 2
+            d.line((px + 48, y, sx, sy), fill=S.LINE, width=2)
+            for r in range(3):
+                f = (t * 2.2 - r * 0.33 - i * 0.08)
+                if 0 < f < 1:
+                    if f < 0.6:
+                        _dot(d, px + 48, y, sx, sy, f / 0.6, cols[i])
+                    else:
+                        _dot(d, ob[2], sy, o[0], (o[1] + o[3]) / 2, (f - 0.6) / 0.4, cols[i])
+        msg = "After create, writes go directly P → OSS → OST, bypassing the MDS • reads flow OST → memory"
+    else:
+        n = 8
+        fx, fy0 = x0 + 60, y0 + 40
+        ch = (H - 40) / n
+        d.text((fx, fy0 - 40), "one file", font=S.font("bold", 28), fill=S.TEXT)
+        for c in range(n):
+            j = c % 4
+            o = osts[j]
+            f = seg(t, 0.08 + c * 0.08, 0.3 + c * 0.08)
+            sx, sy = fx, fy0 + c * ch
+            tx = o[0] + 20 + (c // 4) * 150
+            ty = o[1] + 44
+            x = sx + (tx - sx) * f
+            y = sy + (ty - sy) * f
+            col = cols[j]
+            d.rounded_rectangle((x, y, x + 130, y + min(ch - 8, 44)), 8, fill=mix(S.CARD_2, col, 0.6), outline=col,
+                                width=2)
+            ctext(d, x + 65, y + 6, f"chunk {c + 1}", S.font("bold", 24), S.TEXT)
+        msg = "STRIPING: one file stored across many OSTs → more bandwidth & space, but network + contention overhead"
+    _cap(d, area, msg)
+
+
+def stripe_layout(d, area, s, stage, t):
+    """Shared file of 4 processes on 4 OSTs. 0 layout #1 (contiguous) + 1 MB stripes → every OST hit by every
+    process (31 MB/s), 1 layout #1 + 32 MB stripes → one process per OST (1789 MB/s), 2 layout #2 (strided) + 1 MB
+    stripes → one process per OST but small ops (443 MB/s)."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    cols = _pcols()[:4]
+    n = 16
+    owner = [i // 4 for i in range(n)] if stage < 2 else [i % 4 for i in range(n)]
+    ost_of = [i % 4 for i in range(n)] if stage != 1 else [i // 4 for i in range(n)]
+    fx0, fx1 = x0 + 40, x1 - 40
+    fy0, fy1 = y0 + 70, y0 + 150
+    cw = (fx1 - fx0) / n
+    title = ["Layout #1 (contiguous)  •  1 MB stripes", "Layout #1 (contiguous)  •  32 MB stripes",
+             "Layout #2 (strided)  •  1 MB stripes"][min(stage, 2)]
+    d.text((fx0, y0 + 14), "Shared file:  " + title, font=S.font("bold", 32), fill=S.TEXT)
+    for i in range(n):
+        d.rectangle((fx0 + i * cw + 2, fy0, fx0 + (i + 1) * cw - 2, fy1), fill=mix(S.CARD_2, cols[owner[i]], 0.75))
+        ctext(d, fx0 + (i + 0.5) * cw, fy0 + 22, f"P{owner[i]}", S.font("bold", 26), S.TEXT)
+    stripe = 1 if stage != 1 else 4
+    for i in range(0, n + 1, stripe):
+        d.line((fx0 + i * cw, fy0 - 12, fx0 + i * cw, fy1 + 12), fill=S.TEXT, width=4)
+    oy0, oy1 = y1 - 330, y1 - 110
+    ow = (W - 80 - 3 * 40) / 4
+    got = [set() for _ in range(4)]
+    slot = [0, 0, 0, 0]
+    for i in range(n):
+        j = ost_of[i]
+        k = slot[j]
+        slot[j] += 1
+        ox = x0 + 40 + j * (ow + 40)
+        tx = ox + 20 + k * (ow - 40) / 4
+        ty = oy0 + 60
+        f = seg(t, 0.05 + i * 0.035, 0.3 + i * 0.035)
+        if f <= 0:
+            continue
+        sx, sy = fx0 + i * cw, fy0
+        x, y = sx + (tx - sx) * f, sy + (ty - sy) * f
+        w = cw - 4 + ((ow - 40) / 4 - 6 - cw + 4) * f
+        d.rectangle((x, y, x + w, y + 80), fill=mix(S.CARD_2, cols[owner[i]], 0.75))
+        if f >= 1:
+            got[j].add(owner[i])
+            ctext(d, x + w / 2, y + 22, f"P{owner[i]}", S.font("bold", 24), S.TEXT)
+    done = t > 0.85
+    for j in range(4):
+        ox = x0 + 40 + j * (ow + 40)
+        bad = done and len(got[j]) > 1
+        col = (S.BAD if bad else S.GOOD) if done else S.LINE
+        d.rounded_rectangle((ox, oy0, ox + ow, oy1), 16, outline=col, width=4)
+        ctext(d, ox + ow / 2, oy0 + 12, f"OST {j}", S.font("bold", 28), S.TEXT)
+        if done:
+            txt = f"{len(got[j])} processes → contention" if bad else "1 process only"
+            ctext(d, ox + ow / 2, oy1 - 50, txt, S.font("bold", 26), col)
+    if done:
+        res = ["31 MB/s  (lowest)", "1789 MB/s  (highest)", "443 MB/s  (smaller I/O ops → more latency)"][min(stage, 2)]
+        rc = [S.BAD, S.GOOD, _AMB][min(stage, 2)]
+        ctext(d, x0 + W / 2, (fy1 + oy0) / 2 - 24, res, S.font("display", 44), rc)
+    msg = ["Small stripes + contiguous data: each OST is accessed by every process",
+           "Stripe size matches each process block: each OST is accessed by only one process",
+           "Strided data + small stripes: one process per OST, but many small writes"][min(stage, 2)]
+    _cap(d, area, msg)
+
+
+def mpiio_modes(d, area, s, stage, t):
+    """0 independent MPI-IO: every task calls MPI_File_write() on its own (many small writes),
+    1 collective MPI-IO: all call MPI_File_write_all(), data is aggregated to one writer per node."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    cols = _pcols()
+    nodes = [(x0 + 40, y0 + 20, x0 + W / 2 - 20, y0 + 240), (x0 + W / 2 + 20, y0 + 20, x1 - 40, y0 + 240)]
+    xs = []
+    for g, b in enumerate(nodes):
+        d.rounded_rectangle(b, 20, fill=S.CARD, outline=S.LINE, width=3)
+        d.text((b[0] + 20, b[1] + 12), f"Node {g + 1}", font=S.font("bold", 28), fill=S.MUTED)
+        for i in range(4):
+            xs.append(b[0] + (b[2] - b[0]) * (i + 0.5) / 4)
+    py = y0 + 150
+    fy0, fy1 = y1 - 340, y1 - 210
+    fx0, fx1 = x0 + 40, x1 - 40
+    d.rounded_rectangle((fx0, fy0, fx1, fy1), 16, fill=S.CARD_2, outline=S.LINE, width=3)
+    _sf = S.font("bold", 26)
+    d.text((fx1 - 10 - _sf.getlength("shared file"), fy0 - 40), "shared file", font=_sf, fill=S.MUTED)
+    ly = fy1 + 40
+    sw = (fx1 - fx0 - 20) / 8
+    if stage == 0:
+        for i, x in enumerate(xs):
+            _node(d, x, py, 44, f"P{i}", cols[i])
+            for r in range(4):
+                f = t * 1.8 - r * 0.22 - i * 0.03
+                _dot(d, x, py + 50, x, fy0 + 20, f, cols[i], sz=11)
+            fill = max(0.0, min(1.0, (t * 1.8 - 0.3) / 1.2))
+            sx = fx0 + 10 + i * sw
+            if fill > 0:
+                d.rectangle((sx + 2, fy0 + 10, sx + 2 + (sw - 4) * fill, fy1 - 10), fill=cols[i])
+        ctext(d, x0 + W / 2, ly, "each task:  MPI_File_write()  •  on its own, many small writes",
+              S.font("bold", 32), _AMB)
+        msg = "INDEPENDENT: non-collective calls, like POSIX but with derived datatypes (non-contiguous data) + hints"
+    else:
+        a = seg(t, 0.05, 0.4)
+        b = seg(t, 0.4, 0.85)
+        for i, x in enumerate(xs):
+            aggi = (i // 4) * 4
+            if i == aggi:
+                d.ellipse((x - 56, py - 56, x + 56, py + 56), outline=S.TEXT, width=3)
+            _node(d, x, py, 44, f"P{i}", cols[i])
+            if i != aggi:
+                _dot(d, x, py + 62, xs[aggi], py + 62, a, cols[i], sz=11)
+        for g in range(2):
+            ax = xs[g * 4]
+            tx = ax
+            arrow(d, ax, py + 50, tx, fy0 - 6, S.LINE, width=4, head=18)
+            if 0 < b < 1:
+                x = ax + (tx - ax) * b
+                y = py + 60 + (fy0 - 20 - py - 60) * b
+                d.rounded_rectangle((x - 60, y - 18, x + 60, y + 18), 6, fill=S.GOOD)
+            if b >= 1:
+                for j in range(4):
+                    sx = fx0 + 10 + (g * 4 + j) * sw
+                    d.rectangle((sx + 2, fy0 + 10, sx + sw - 2, fy1 - 10), fill=cols[g * 4 + j])
+        ctext(d, x0 + W / 2, ly, "all tasks:  MPI_File_write_all()  •  one writer per node, big chunks",
+              S.font("bold", 32), S.GOOD)
+        msg = "COLLECTIVE: everyone calls the same routine → the MPI library aggregates data and optimizes the I/O"
+    _cap(d, area, msg)
+
+
+def buffered_io(d, area, s, stage, t):
+    """Case study (1 GB file, one writer): 0 many small writes straight to disk = 1080 s,
+    1 writes intercepted by 4 × 64 MB buffers, flushed as big writes = 4.5 s (99.6% less)."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    H = y1 - y0
+    top = y0 + H * 0.12
+    app = (x0 + 40, top, x0 + 360, top + 280)
+    disk = (x1 - 360, top, x1 - 40, top + 280)
+    box(d, app, "Application", sub="1 writer", fill=S.CARD_2, outline=S.ACCENT, size=34)
+    box(d, disk, "Disk", sub="1 GB file", fill=S.CARD_2, outline=S.GOOD, size=34)
+    cy = (app[1] + app[3]) / 2
+    clock_f = S.font("display", 84)
+    if stage == 0:
+        for r in range(14):
+            f = t * 3.0 - r * 0.15
+            _dot(d, app[2] + 10, cy, disk[0] - 10, cy, f, _AMB, sz=9)
+        sec = int(1080 * seg(t, 0.0, 0.9))
+        ctext(d, x0 + W / 2, top + 340, f"{sec} s", clock_f, S.BAD)
+        ctext(d, x0 + W / 2, top + 440, "many tiny write operations  →  ~18 minutes", S.font("bold", 32), S.TEXT)
+        msg = "Without buffering: every small write is its own I/O operation → huge latency"
+    else:
+        bx0, bx1 = x0 + W * 0.36, x0 + W * 0.64
+        bh = 56
+        for k in range(4):
+            by = top + 4 + k * (bh + 18)
+            d.rounded_rectangle((bx0, by, bx1, by + bh), 10, outline=_AMB, width=3)
+            fill = max(0.0, min(1.0, t * 4.5 - k * 0.9))
+            if fill > 0:
+                d.rectangle((bx0 + 6, by + 6, bx0 + 6 + (bx1 - bx0 - 12) * min(fill, 1.0), by + bh - 6),
+                            fill=mix(S.CARD_2, _AMB, 0.7))
+            ctext(d, (bx0 + bx1) / 2, by + 10, f"buffer {k + 1}  •  64 MB", S.font("bold", 24), S.TEXT)
+            fl = t * 4.5 - k * 0.9 - 1.0
+            if 0 < fl < 0.8:
+                _dot(d, bx1 + 10, by + bh / 2, disk[0] - 10, cy, fl / 0.8, S.GOOD, sz=26)
+        for r in range(10):
+            f = t * 5 - r * 0.25
+            _dot(d, app[2] + 10, cy, bx0 - 10, cy, f, _AMB, sz=9)
+        sec = 4.5 * seg(t, 0.0, 0.9)
+        ctext(d, x0 + W / 2, top + 340, f"{sec:.1f} s", clock_f, S.GOOD)
+        ctext(d, x0 + W / 2, top + 440, "small writes collected → few large writes  →  99.6% less time",
+              S.font("bold", 32), S.TEXT)
+        msg = "Buffered I/O: aggregates small operations into large ones • costs extra memory • avoid frequent flushes"
+    _cap(d, area, msg)
+
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
@@ -2227,7 +2604,9 @@ FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem,
              cpu_vs_gpu=cpu_vs_gpu, gpu_hierarchy=gpu_hierarchy, code_migration=code_migration,
              vm_migration=vm_migration, msg_modes=msg_modes,
              thread_models=thread_models, thread_sync=thread_sync,
-             task_graph=task_graph, granularity=granularity, recursive_min=recursive_min)
+             task_graph=task_graph, granularity=granularity, recursive_min=recursive_min,
+             io_patterns=io_patterns, lustre=lustre, stripe_layout=stripe_layout, mpiio_modes=mpiio_modes,
+             buffered_io=buffered_io)
 
 
 

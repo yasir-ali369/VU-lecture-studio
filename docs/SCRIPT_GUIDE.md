@@ -92,6 +92,11 @@ title slide. Start the title `say` with what we learn today.
 | `task_graph` | handout DB query TDG with the ID#s each task finds: 0 build level by level, 1 critical path lights up edge by edge |
 | `granularity` | matrix-vector y = A·b: 0 fine-grained (one task per row), 1 coarse-grained (4 tasks) |
 | `recursive_min` | {4,9,1,7,8,11,2,12}: 0 divide down to single elements, 1 combine mins upwards → 1 |
+| `io_patterns` | 8 processes writing: 0 serial (all → P0 → one file), 1 file per process, 2 one shared file, 3 aggregators (groups of 4) → shared files |
+| `lustre` | Lustre: 0 MDS/MDT, OSS, OSTs + open/create via MDS, 1 writes P → OSS → OST bypassing MDS, 2 striping: file chunks round-robin over 4 OSTs |
+| `stripe_layout` | 4 processes, shared file on 4 OSTs: 0 layout #1 + 1 MB stripes (31 MB/s), 1 layout #1 + 32 MB stripes (1789 MB/s), 2 layout #2 strided (443 MB/s) |
+| `mpiio_modes` | 0 independent MPI_File_write() by every task, 1 collective MPI_File_write_all(): one aggregator per node, big chunks |
+| `buffered_io` | 1 GB case study: 0 many small writes 1080 s, 1 four 64 MB buffers → 4.5 s (99.6% less) |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.
