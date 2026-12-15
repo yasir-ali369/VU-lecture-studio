@@ -18,6 +18,13 @@ university's own logo).
   (theme in `subject.json`, auto-picked from unused themes in `studio/slides.py`). Never reuse a theme
   that another subject already has (8 themes; add a new one when they run out).
 
+
+## Ask approval before anything EXTRA (owner rule 2026-12-15 — PERMANENT)
+"Extra kuch karne se pehle pooch liya karo, approval." Do exactly what the owner asked. Anything beyond the words
+of his request — deleting more than he named (e.g. a MID video/thumbnail when he said "lectures"), re-making,
+changing other subjects, renaming, restructuring — first ask him in chat and wait for his yes. When a request
+could be read two ways (e.g. "sare lecture delete" = weeks only, or weeks + MID?), ask; never pick the wider one.
+
 ## Working pace (owner rule 2026-12-08)
 - The owner gives the subject's **handout link** (e.g. genrica.com/vustuff/...pdf). Don't store the PDF:
   save the link in `subject.json` (`handout_url`) and run the **Prepare subject** Action (code + link), which

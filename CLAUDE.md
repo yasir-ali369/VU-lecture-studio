@@ -4,6 +4,7 @@
 gives only this repo's link and says what he wants. You must already know everything from these files.
 
 - Reply in **Roman Urdu**, simple, step by step, with finished results (not plans).
+- **Ask his approval before doing anything extra** beyond what he asked (RULES "Ask approval", permanent).
 - He does not do technical work. You write the scripts, render, and hand him links + YouTube text.
 - Read these files at the start of every chat: `docs/RULES.md` (owner rules — always follow),
   `docs/SCRIPT_GUIDE.md` (lecture JSON format), `docs/LESSONS.md` (mistakes not to repeat).

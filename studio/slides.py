@@ -88,6 +88,11 @@ THEMES = {
                  line=(251, 113, 133), text=(28, 25, 23), muted=(87, 83, 78), dim=(160, 130, 135),
                  accent=(13, 148, 136), accent2=(124, 58, 237), glow1=(45, 212, 191), glow2=(167, 139, 250),
                  motif="blobs", transition="zoom", bullet="square"),
+    # CS402 (2026-12-15): deep indigo + cyan/lime — automata diagrams read well on it
+    "indigo": dict(bg_top=(24, 22, 56), bg_bottom=(12, 11, 32), card=(38, 36, 84), card2=(50, 48, 104),
+                   line=(96, 92, 168), text=(248, 248, 255), muted=(206, 204, 240), dim=(140, 136, 196),
+                   accent=(34, 211, 238), accent2=(163, 230, 53), glow1=(34, 211, 238), glow2=(163, 230, 53),
+                   motif="grid", transition="slide", bullet="diamond"),
 }
 THEME_ORDER = list(THEMES)
 GOOD = (74, 222, 128)

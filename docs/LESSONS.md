@@ -158,3 +158,7 @@
    conflict with the other account's render, but the video was already on the `videos` branch. Fix: take
    `<CODE>-<NAME>-youtube.md` from the videos branch (`gh api contents/<CODE>/<file>?ref=videos`), save it to
    `subjects/<CODE>/out/`, update subject.json + `tools/update_progress.py`, commit. No re-render needed.
+54. (2026-12-15) Mistake: owner said "CS621 ke sare lecture ... delete" and I also deleted the CS621-MID thumbnail +
+   YouTube text (its mp4 was already gone). He had not asked for the MID. Rule since then: anything beyond his exact
+   words → ask first (RULES "Ask approval before anything EXTRA"). (The MID files are still in main's git history
+   before commit acc23c5 if he ever wants them back.)
