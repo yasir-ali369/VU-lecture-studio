@@ -154,3 +154,7 @@
    packages (videos branch + subjects/<CODE>/out), but keep a record: subjects/<CODE>/RECORD.md (every video,
    topic, length, title used) + lecture JSONs for re-render. Done for CS621. Don't rewrite the videos branch while
    another account's render is running (its publish step pushes there) — wait for it to finish first.
+50. (2026-12-15) MGT501-MID: the render's last step ("Save YouTube text … to main") failed on a PROGRESS.md rebase
+   conflict with the other account's render, but the video was already on the `videos` branch. Fix: take
+   `<CODE>-<NAME>-youtube.md` from the videos branch (`gh api contents/<CODE>/<file>?ref=videos`), save it to
+   `subjects/<CODE>/out/`, update subject.json + `tools/update_progress.py`, commit. No re-render needed.
