@@ -74,7 +74,8 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
-           "io_patterns", "lustre", "stripe_layout", "mpiio_modes", "buffered_io"}
+           "io_patterns", "lustre", "stripe_layout", "mpiio_modes", "buffered_io",
+           "overhead_profile", "tree_sum", "speedup_curve", "superlinear_cache"}
 
 
 # ---------- helpers ----------
@@ -2591,6 +2592,212 @@ def buffered_io(d, area, s, stage, t):
     _cap(d, area, msg)
 
 
+
+# ---------- CS621 Week 14: performance & scalability ----------
+def overhead_profile(d, area, s, stage, t):
+    """Execution profile of 8 PEs: 0 bars build over time (essential / excess computation, communication, idle),
+    1 overhead highlighted: To = p·TP − TS (everything that is not essential work)."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    GREY = mix(S.CARD_2, S.TEXT, 0.25)
+    kinds = {"E": (S.GOOD, "Essential computation"), "X": (_AMB, "Excess computation"),
+             "C": (S.ACCENT_2, "Communication"), "I": (GREY, "Idling")}
+    rows = ["EEECEEXCII", "EEECEEXCEI", "EEICEECEEI", "EEECEXCEEI", "EECIEECEII", "EEECEECXEI",
+            "EEECEIICEE", "EXECEECEEI"]
+    lx = x0 + 10
+    for j, (k, (c, lab)) in enumerate(kinds.items()):
+        xx = lx + j * 420
+        d.rectangle((xx, y0 + 8, xx + 34, y0 + 38), fill=c)
+        d.text((xx + 46, y0 + 4), lab, font=S.font("bold", 28), fill=S.TEXT)
+    bx0, bx1 = x0 + 120, x1 - 40
+    by0 = y0 + 70
+    rh = (y1 - y0 - 220) / 8
+    uw = (bx1 - bx0) / 10
+    upto = 10 * (seg(t, 0.03, 0.85) if stage == 0 else 1.0)
+    hi = stage >= 1 and t > 0.15
+    for i, r in enumerate(rows):
+        yy = by0 + i * rh
+        d.text((x0 + 10, yy + rh / 2 - 18), f"P{i}", font=S.font("bold", 28), fill=S.MUTED)
+        for u, ch in enumerate(r):
+            f = max(0.0, min(1.0, upto - u))
+            if uw * f < 4:
+                continue
+            c = kinds[ch][0]
+            if hi and ch != "E":
+                c = mix(c, S.BG_BOTTOM, 0.45)
+            xa = bx0 + u * uw
+            d.rectangle((xa + 1, yy + 4, xa + uw * f - 1, yy + rh - 4), fill=c)
+            if hi and ch != "E" and f >= 1:
+                d.rectangle((xa + 1, yy + 4, xa + uw - 1, yy + rh - 4), outline=S.BAD, width=3)
+    if stage >= 1:
+        d.line((bx1, by0 - 6, bx1, by0 + 8 * rh + 6), fill=S.TEXT, width=3)
+        ctext(d, bx1 - 30, by0 + 8 * rh + 8, "TP", S.font("bold", 28), S.TEXT)
+        msg = "Overhead To = p·TP − TS  •  everything except essential work (red boxes) is overhead"
+    else:
+        msg = "Execution profile of 8 PEs: computation (essential + excess), communication and idling"
+    _cap(d, area, msg)
+
+
+def tree_sum(d, area, s, stage, t):
+    """Adding 16 numbers. 0: 16 PEs, partial sums go up a binary tree in log n = 4 steps,
+    1: cost-optimal on 4 PEs: each adds its 4 numbers locally, then 2 tree steps."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    f30 = S.font("bold", 28)
+    if stage == 0:
+        n = 16
+        cw = (W - 190) / n
+        lh = (y1 - y0 - 140) / 5
+        for lv in range(5):
+            a = 1.0 if lv == 0 else seg(t, 0.05 + (lv - 1) * 0.2, 0.22 + (lv - 1) * 0.2)
+            if a <= 0:
+                continue
+            step = 2 ** lv
+            y = y1 - 120 - lv * lh - 56
+            for g in range(0, n, step):
+                cx = x0 + (g + 0.5) * cw
+                lab = str(g) if lv == 0 else f"Σ{g}–{g + step - 1}"
+                w = max(cw - 12, f30.getlength(lab) + 18) if lv else cw - 12
+                k = pop(a)
+                d.rounded_rectangle((cx - w / 2 * k, y, cx + w / 2 * k, y + 56), 10, fill=S.CARD_2,
+                                    outline=S.GOOD if lv == 4 else S.ACCENT_2, width=3)
+                if a > 0.6:
+                    ctext(d, cx, y + 12, lab, f30, S.GOOD if lv == 4 else S.TEXT)
+                if lv:
+                    py = y + 56 + (lh - 56)
+                    rx = x0 + (g + step / 2 + 0.5) * cw
+                    d.line((cx, y + 56, cx, py), fill=S.LINE, width=3)
+                    d.line((rx, py, cx + 4, y + 60), fill=S.LINE, width=3)
+            if lv:
+                d.text((x1 - 140, y + 12), f"step {lv}", font=S.font("bold", 28), fill=S.MUTED)
+        msg = "n = 16 numbers on 16 PEs: log n = 4 steps  →  TP = Θ(log n),  S = Θ(n / log n)"
+    else:
+        cw = W / 4
+        yb = y1 - 230
+        a0 = seg(t, 0.05, 0.3)
+        a1 = seg(t, 0.35, 0.6)
+        a2 = seg(t, 0.65, 0.9)
+        for p in range(4):
+            cx = x0 + (p + 0.5) * cw
+            d.rounded_rectangle((cx - cw / 2 + 20, yb, cx + cw / 2 - 20, yb + 90), 14, fill=S.CARD_2,
+                                outline=S.ACCENT, width=3)
+            ctext(d, cx, yb + 8, f"PE {p}", S.font("bold", 26), S.MUTED)
+            nums = "  ".join(str(v) for v in range(4 * p, 4 * p + 4))
+            ctext(d, cx, yb + 44, nums, f30, S.TEXT)
+            if a0 > 0:
+                y = yb - 110
+                k = pop(a0)
+                d.rounded_rectangle((cx - 110 * k, y, cx + 110 * k, y + 56), 10, fill=S.CARD_2,
+                                    outline=S.ACCENT_2, width=3)
+                d.line((cx, y + 56, cx, yb), fill=S.LINE, width=3)
+                if a0 > 0.6:
+                    ctext(d, cx, y + 12, f"Σ{4 * p}–{4 * p + 3}", f30, S.TEXT)
+        for g, (a, step, y, lab) in enumerate([(a1, 2, yb - 230, None), (a2, 4, yb - 350, None)]):
+            if a <= 0:
+                continue
+            for p in range(0, 4, step):
+                cx = x0 + (p + 0.5) * cw
+                rx = x0 + (p + step / 2 + 0.5) * cw
+                k = pop(a)
+                txt = f"Σ{4 * p}–{4 * (p + step) - 1}"
+                col = S.GOOD if step == 4 else S.ACCENT_2
+                d.rounded_rectangle((cx - 120 * k, y, cx + 120 * k, y + 56), 10, fill=S.CARD_2, outline=col, width=3)
+                d.line((cx, y + 56, cx, y + 120), fill=S.LINE, width=3)
+                d.line((rx, y + 120, cx + 4, y + 60), fill=S.LINE, width=3)
+                if a > 0.6:
+                    ctext(d, cx, y + 12, txt, f30, col if step == 4 else S.TEXT)
+        d.text((x0 + 10, yb - 110 + 10), "local", font=S.font("bold", 26), fill=S.MUTED)
+        msg = "Cost-optimal on p = 4: n/p local additions + log p steps → TP = Θ(n/p + log p), cost p·TP = Θ(n)"
+    _cap(d, area, msg)
+
+
+def speedup_curve(d, area, s, stage, t):
+    """Adding n numbers on p PEs, TP = n/p + 2 log p. 0 speedup vs p for 4 sizes (saturates),
+    1 efficiency vs p for fixed n (drops), 2 efficiency vs n for fixed p (rises → scalable)."""
+    import math
+    x0, y0, x1, y1 = area
+    gx0, gx1 = x0 + 140, x1 - 340
+    gy0, gy1 = y0 + 20, y1 - 140
+    d.line((gx0, gy1, gx1, gy1), fill=S.TEXT, width=3)
+    d.line((gx0, gy0, gx0, gy1), fill=S.TEXT, width=3)
+    k = seg(t, 0.05, 0.85)
+    cols = [S.ACCENT, S.ACCENT_2, S.GOOD, _AMB]
+    f = S.font("bold", 28)
+
+    def curve(fn, xs, xmax, ymax, col, label=None):
+        pts = []
+        for xv in xs:
+            if (xv - xs[0]) / (xs[-1] - xs[0]) > k:
+                break
+            pts.append((gx0 + (gx1 - gx0) * xv / xmax, gy1 - (gy1 - gy0) * fn(xv) / ymax))
+        if len(pts) > 1:
+            d.line(pts, fill=col, width=6, joint="curve")
+        if label and k >= 1 and pts:
+            d.text((pts[-1][0] + 14, pts[-1][1] - 18), label, font=f, fill=col)
+
+    if stage == 0:
+        ps = [1 + i * 0.25 for i in range(125)]
+        d.line((gx0, gy1, gx1, gy1 - (gy1 - gy0) * 32 / 35), fill=S.LINE, width=3)
+        d.text((gx1 + 14, gy1 - (gy1 - gy0) * 32 / 35 - 18), "linear (ideal)", font=f, fill=S.MUTED)
+        for i, n in enumerate([64, 192, 320, 512]):
+            curve(lambda p: n / (n / p + 2 * math.log2(p)), ps, 32, 35, cols[i], f"n = {n}")
+        ctext(d, (gx0 + gx1) / 2, gy1 + 14, "number of processing elements p  (1 … 32)", f, S.TEXT)
+        d.text((gx0 - 120, gy0), "S", font=S.font("bold", 40), fill=S.TEXT)
+        msg = "Speedup saturates as p grows (Amdahl's law)  •  bigger n → better speedup"
+    elif stage == 1:
+        ps = [1 + i * 0.25 for i in range(125)]
+        curve(lambda p: 1 / (1 + 2 * p * math.log2(p) / 192), ps, 32, 1.05, S.BAD, "n fixed")
+        ctext(d, (gx0 + gx1) / 2, gy1 + 14, "number of processing elements p", f, S.TEXT)
+        d.text((gx0 - 120, gy0), "E", font=S.font("bold", 40), fill=S.TEXT)
+        msg = "(a) Fixed problem size: efficiency DROPS as processing elements are added — true for all systems"
+    else:
+        ns = [16 + i * 8 for i in range(124)]
+        curve(lambda n: 1 / (1 + 2 * 8 * 3 / n), ns, 1000, 1.05, S.GOOD, "p fixed")
+        ctext(d, (gx0 + gx1) / 2, gy1 + 14, "problem size W", f, S.TEXT)
+        d.text((gx0 - 120, gy0), "E", font=S.font("bold", 40), fill=S.TEXT)
+        msg = "(b) Fixed p: efficiency RISES with problem size — only in scalable systems"
+    _cap(d, area, msg)
+
+
+def superlinear_cache(d, area, s, stage, t):
+    """Resource-based superlinearity: 0 one processor 80% cache hits → 21.6 ns per access,
+    1 two processors 90% hits, 8% local, 2% remote → 17.8 ns → speedup 2 × 21.6 / 17.8 ≈ 2.43."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    GREY = (148, 163, 184)
+    panels = [("1 processor  •  64 KB cache", [(0.8, "cache 80% × 2 ns", S.GOOD), (0.2, "DRAM 20% × 100 ns", _AMB)],
+               "0.8×2 + 0.2×100 = 21.6 ns"),
+              ("2 processors  •  smaller part each", [(0.9, "cache 90% × 2 ns", S.GOOD),
+                                                      (0.08, "local 8% × 100", _AMB), (0.02, "remote 2% × 400", S.BAD)],
+               "1.8 + 8 + 8 = 17.8 ns")]
+    for i, (title, parts, res) in enumerate(panels):
+        if i > stage:
+            break
+        a = seg(t, 0.05, 0.6) if i == stage else 1.0
+        px0 = x0 + 20 + i * W / 2
+        px1 = px0 + W / 2 - 60
+        d.text((px0, y0 + 10), title, font=S.font("bold", 32), fill=S.TEXT)
+        by0, by1 = y0 + 80, y0 + 170
+        acc = 0
+        for frac, lab, col in parts:
+            xa = px0 + (px1 - px0) * acc
+            xb = px0 + (px1 - px0) * min(acc + frac, a)
+            if xb > xa + 1:
+                d.rectangle((xa, by0, xb, by1), fill=col)
+            acc += frac
+        for j, (frac, lab, col) in enumerate(parts):
+            d.rectangle((px0, by1 + 30 + j * 50, px0 + 30, by1 + 58 + j * 50), fill=col)
+            d.text((px0 + 44, by1 + 26 + j * 50), lab, font=S.font("medium", 30), fill=S.TEXT)
+        if a >= 1:
+            d.text((px0, by1 + 200), "avg access:  " + res, font=S.font("bold", 34), fill=S.ACCENT_2)
+    if stage >= 1 and t > 0.65:
+        ctext(d, x0 + W / 2, y1 - 160, "Speedup = 2 × 21.6 / 17.8 ≈ 2.43  >  p = 2  →  superlinear!",
+              S.font("display", 44), S.GOOD)
+    msg = ["DRAM 100 ns • cache 2 ns • remote memory 400 ns", "More processors → more total cache → higher hit ratio"][
+        min(stage, 1)]
+    _cap(d, area, msg)
+
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
@@ -2606,7 +2813,8 @@ FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem,
              thread_models=thread_models, thread_sync=thread_sync,
              task_graph=task_graph, granularity=granularity, recursive_min=recursive_min,
              io_patterns=io_patterns, lustre=lustre, stripe_layout=stripe_layout, mpiio_modes=mpiio_modes,
-             buffered_io=buffered_io)
+             buffered_io=buffered_io, overhead_profile=overhead_profile, tree_sum=tree_sum,
+             speedup_curve=speedup_curve, superlinear_cache=superlinear_cache)
 
 
 

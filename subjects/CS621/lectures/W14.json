@@ -1,0 +1,639 @@
+{
+ "subject": "CS621",
+ "lecture": 14,
+ "unit": "week",
+ "title": "Performance and Scalability of Parallel Systems",
+ "thumb_title": "Speedup, Efficiency & Scalability",
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Performance and Scalability",
+   "sub": "Overheads • Speedup • Efficiency • Cost • Scalability • Isoefficiency • Asymptotic Analysis",
+   "say": "दो प्रोसेसर्स लगा दिए, तो क्या प्रोग्राम दुगना तेज़ चलेगा? अक्सर नहीं। आज इसी सवाल का जवाब ढूँढेंगे। इस वीक हम सीखेंगे ओवरहेड्स, स्पीडअप, एफ़िशिएंसी, कॉस्ट, स्केलेबिलिटी और आइसो एफ़िशिएंसी। ये वीक एग्ज़ाम में न्यूमेरिकल्स और एम सी क्यूज़ दोनों के लिए बहुत इम्पॉर्टेंट है। आख़िर में क्विज़ भी है।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Week 14 Topics",
+   "chapter": "Week 14 Topics in Your Handout",
+   "handout": "Week 14 • 7 topics",
+   "points": [
+    {
+     "text": "Performance and Scalability (analytical modeling)",
+     "say": "हैंडआउट में इस वीक के सात टॉपिक्स हैं। पहला, परफ़ॉर्मेंस और एनालिटिकल मॉडलिंग।"
+    },
+    {
+     "text": "Sources of Overhead in Parallel Programs",
+     "say": "दूसरा, पैरेलल प्रोग्राम्स में ओवरहेड के सोर्सेज़।"
+    },
+    {
+     "text": "Performance Metrics for Parallel Systems",
+     "say": "तीसरा, परफ़ॉर्मेंस मेट्रिक्स।"
+    },
+    {
+     "text": "Speedup (bounds, superlinear, efficiency, cost)",
+     "say": "चौथा, स्पीडअप, उसकी हदें, एफ़िशिएंसी और कॉस्ट।"
+    },
+    {
+     "text": "Scalability of Parallel Systems",
+     "say": "पाँचवाँ, पैरेलल सिस्टम्स की स्केलेबिलिटी।"
+    },
+    {
+     "text": "Isoefficiency: Metric, Function & Performance Metrics",
+     "say": "छठा और सातवाँ, आइसो एफ़िशिएंसी मेट्रिक, आइसो एफ़िशिएंसी फ़ंक्शन, और बाक़ी मेट्रिक्स। फ़ॉर्मूले काफ़ी हैं, तो कॉपी पेन साथ रखिए।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "What is Performance?",
+   "chapter": "Performance and Scalability",
+   "handout": "Week 14 › What is Performance?",
+   "term": "Computation performance",
+   "meaning": "A measure of how well a computer system can execute a given set of instructions.",
+   "example": "Measured by execution time, overhead, speedup and cost, among others",
+   "say": [
+    "तो पहला टॉपिक। कम्प्यूटेशन परफ़ॉर्मेंस यानी कोई कंप्यूटर सिस्टम दी गई इंस्ट्रक्शन्स कितनी अच्छी तरह चलाता है।",
+    "इसे एक्ज़ीक्यूशन टाइम, ओवरहेड, स्पीडअप और कॉस्ट वग़ैरह से नापा जाता है। आज ये सब एक एक कर के देखेंगे।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Analytical Modeling: Basics",
+   "handout": "Week 14 › Analytical Modeling – Basics",
+   "points": [
+    {
+     "text": "Sequential algorithm: judged by its asymptotic runtime vs input size",
+     "detail": "Identical on any serial platform",
+     "say": "सीक्वेंशियल एल्गोरिदम को उसके रन टाइम से जाँचते हैं, यानी इनपुट साइज़ के साथ एसिम्प्टोटिक रन टाइम। और ये हर सीरियल प्लेटफ़ॉर्म पर एक जैसा रहता है।"
+    },
+    {
+     "text": "Parallel runtime: input size + processors + communication",
+     "say": "लेकिन पैरेलल रन टाइम तीन चीज़ों पर डिपेंड है, इनपुट साइज़, प्रोसेसर्स की गिनती, और मशीन के कम्युनिकेशन पैरामीटर्स। इसलिए पैरेलल एल्गोरिदम को प्लेटफ़ॉर्म के साथ ही जाँचना पड़ता है।"
+    },
+    {
+     "text": "Wall clock time: start of first processor → stop of last processor",
+     "detail": "But how does it scale with more processors or another machine?",
+     "say": "आसान पैमाने भी हैं। वॉल क्लॉक टाइम, यानी पहले प्रोसेसर के शुरू होने से आख़िरी प्रोसेसर के रुकने तक का वक़्त। लेकिन प्रोसेसर्स बदलें या मशीन बदले, तो ये कैसे बदलेगा?"
+    },
+    {
+     "text": "“How much faster?” → compared with which serial baseline?",
+     "say": "फिर सवाल, पैरेलल वर्ज़न कितना तेज़ है? तो किस सीरियल प्रोग्राम से मुक़ाबला? कहीं कमज़ोर सीरियल प्रोग्राम ले कर पैरेलल को अच्छा तो नहीं दिखा रहे?"
+    },
+    {
+     "text": "Raw FLOP count: useless if it does not solve the problem",
+     "say": "और रॉ फ़्लॉप काउंट का क्या फ़ायदा, अगर प्रॉब्लम ही हल न हो। इसलिए हमें सही मेट्रिक्स चाहिए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Sources of Overhead",
+   "chapter": "Sources of Overhead in Parallel Programs",
+   "handout": "Week 14 › Sources of Overhead in Parallel Programs",
+   "points": [
+    {
+     "text": "Two processors → twice as fast? No!",
+     "say": "दूसरा टॉपिक। दो प्रोसेसर्स, तो क्या दुगनी स्पीड? नहीं। कुछ ओवरहेड्स परफ़ॉर्मेंस घटा देते हैं।"
+    },
+    {
+     "text": "Inter-process interactions (communication)",
+     "say": "पहला, इंटर प्रोसेस इंटरैक्शन। किसी भी असली पैरेलल प्रॉब्लम में प्रोसेसर्स को आपस में बात करनी पड़ती है।"
+    },
+    {
+     "text": "Idling: load imbalance, synchronization, serial components",
+     "say": "दूसरा, आइडलिंग, यानी फ़ारिग़ बैठना। ये लोड इम्बैलेंस, सिंक्रोनाइज़ेशन, या प्रोग्राम के सीरियल हिस्सों की वजह से होता है।"
+    },
+    {
+     "text": "Excess computation: work the best serial program does not do",
+     "detail": "Hard to parallelize, or work repeated to save communication",
+     "say": "और तीसरा, एक्सेस कम्प्यूटेशन। पैरेलल प्रोग्राम और बेस्ट सीरियल प्रोग्राम की कम्प्यूटेशन का फ़र्क़। ये इसलिए कि सीरियल एल्गोरिदम पैरेलल करना मुश्किल है, या कम्युनिकेशन बचाने के लिए कुछ काम हर प्रोसेसर पर दोहराया जाता है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "overhead_profile",
+   "heading": "Execution Profile of 8 Processing Elements",
+   "handout": "Week 14 › Sources of Overhead in Parallel Programs (execution profile)",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "हैंडआउट की फ़िगर, आठ प्रोसेसिंग एलिमेंट्स का एक्ज़ीक्यूशन प्रोफ़ाइल। हरा असली ज़रूरी काम, नारंगी फ़ालतू कम्प्यूटेशन, नीला कम्युनिकेशन, और ग्रे आइडलिंग। देखिए, हर प्रोसेसर पूरा वक़्त काम नहीं कर रहा।"
+    },
+    {
+     "stage": 1,
+     "say": "अब हरे के सिवा जो कुछ है, वो सब ओवरहेड है। यही टोटल ओवरहेड है, जिसका फ़ॉर्मूला अभी आता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Performance Metrics: Execution Time & Overhead",
+   "chapter": "Performance Metrics for Parallel Systems",
+   "handout": "Week 14 › Performance Metrics for Parallel Systems: Execution Time / Total Parallel Overhead",
+   "points": [
+    {
+     "text": "Why study? best algorithm, evaluate hardware, benefits of parallelism",
+     "say": "तीसरा टॉपिक, परफ़ॉर्मेंस मेट्रिक्स। इन्हें इसलिए पढ़ते हैं ताकि बेस्ट एल्गोरिदम चुनें, हार्डवेयर प्लेटफ़ॉर्म्स परखें, और पैरेलिज़्म का फ़ायदा देखें।"
+    },
+    {
+     "text": "Serial runtime TS: start → end on a sequential computer",
+     "say": "सीरियल रन टाइम, टी एस, यानी सीक्वेंशियल कंप्यूटर पर प्रोग्राम के शुरू से आख़िर तक का वक़्त।"
+    },
+    {
+     "text": "Parallel runtime TP: first processor starts → last processor finishes",
+     "say": "पैरेलल रन टाइम, टी पी, यानी पहले प्रोसेसर के शुरू होने से आख़िरी प्रोसेसर के ख़त्म होने तक।"
+    },
+    {
+     "text": "Total overhead: To = p·TP − TS",
+     "detail": "Tall = p·TP is the time spent by all processors together",
+     "say": "और टोटल ओवरहेड। सारे प्रोसेसर्स का मिला कर वक़्त है पी गुणा टी पी। इसमें से टी एस घटा दें, तो बचा हुआ वक़्त बेकार काम का है। यानी टी ओ बराबर पी टी पी माइनस टी एस।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Key Formulas (write these down!)",
+   "handout": "Week 14 › Performance Metrics: Speedup / Efficiency / Cost",
+   "lang": "text",
+   "compile": false,
+   "code": "TS  = serial runtime (best sequential algorithm)\nTP  = parallel runtime on p processing elements\n\nOverhead    To = p × TP − TS\nSpeedup     S  = TS / TP          (0 ≤ S ≤ p)\nEfficiency  E  = S / p = TS / (p × TP)   (0 ≤ E ≤ 1)\nCost        C  = p × TP           (work, processor-time product)\nCost-optimal: p × TP = Θ(TS)  →  E = Θ(1)",
+   "steps": [
+    {
+     "lines": [
+      1,
+      2
+     ],
+     "note": "Baseline is always the BEST serial program",
+     "say": "ये पूरे वीक के फ़ॉर्मूले हैं, इन्हें कॉपी पर लिख लीजिए। टी एस सीरियल रन टाइम, बेस्ट सीक्वेंशियल एल्गोरिदम का। और टी पी, पी प्रोसेसर्स पर पैरेलल रन टाइम।"
+    },
+    {
+     "lines": [
+      4,
+      5
+     ],
+     "note": "Speedup can be as low as 0 and never more than p",
+     "say": "ओवरहेड, पी टी पी माइनस टी एस। और स्पीडअप, टी एस तक़सीम टी पी।"
+    },
+    {
+     "lines": [
+      6
+     ],
+     "note": "Fraction of time a PE is usefully employed",
+     "say": "एफ़िशिएंसी, स्पीडअप तक़सीम पी। यानी प्रोसेसर अपने वक़्त का कितना हिस्सा काम आया। ये ज़ीरो से वन के बीच रहती है।"
+    },
+    {
+     "lines": [
+      7,
+      8
+     ],
+     "note": "Cost-optimal: parallel cost grows like serial cost",
+     "say": "और कॉस्ट, पी गुणा टी पी। अगर पैरेलल कॉस्ट सीरियल कॉस्ट के बराबर रफ़्तार से बढ़े, तो सिस्टम कॉस्ट ऑप्टिमल है, और उसकी एफ़िशिएंसी कॉन्स्टेंट रहती है।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "Speedup",
+   "chapter": "Speedup",
+   "handout": "Week 14 › Performance Metrics for Parallel Systems: Speedup",
+   "term": "Speedup (S)",
+   "meaning": "The ratio of the time taken to solve a problem on a single processor to the time required to solve the same problem on a parallel computer with p identical processing elements.",
+   "example": "S = TS / TP  •  always use the best sequential program as the baseline",
+   "say": [
+    "चौथा टॉपिक, स्पीडअप। एक प्रोसेसर पर प्रॉब्लम हल करने का वक़्त, तक़सीम, पी एक जैसे प्रोसेसिंग एलिमेंट्स वाले पैरेलल कंप्यूटर पर उसी प्रॉब्लम का वक़्त।",
+    "और एक प्रॉब्लम के कई सीरियल एल्गोरिदम्स हो सकते हैं, लेकिन स्पीडअप के लिए हमेशा बेस्ट सीक्वेंशियल प्रोग्राम को बेसलाइन लेते हैं।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "tree_sum",
+   "heading": "Example: Adding n Numbers with n Processing Elements",
+   "handout": "Week 14 › Performance Metrics: Example",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "हैंडआउट की एग्ज़ाम्पल। सोलह नंबर्स, सोलह प्रोसेसिंग एलिमेंट्स पर जमा करने हैं। हर स्टेप में जोड़े मिलते हैं, और पार्शियल सम बाइनरी ट्री में ऊपर जाता है। लॉग एन, यानी चार स्टेप्स में पूरा सम। तो टी पी है लॉग एन के ऑर्डर का, सीरियल टाइम एन के ऑर्डर का, और स्पीडअप एन तक़सीम लॉग एन।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Speedup Example: Pick a Fair Baseline",
+   "handout": "Week 14 › Performance Metrics: Speedup Example",
+   "left": {
+    "title": "vs serial bubble sort",
+    "items": [
+     "Serial bubble sort: 150 s",
+     "Parallel odd-even sort: 40 s",
+     "Speedup = 150 / 40 = 3.75 (looks great, not fair)"
+    ]
+   },
+   "right": {
+    "title": "vs serial quicksort (best)",
+    "items": [
+     "Serial quicksort: 30 s",
+     "Parallel odd-even sort: 40 s",
+     "Speedup = 30 / 40 = 0.75 (realistic)"
+    ]
+   },
+   "say": [
+    "अब एक मज़ेदार एग्ज़ाम्पल। सीरियल बबल सॉर्ट एक सौ पचास सेकंड लेता है, और उसका पैरेलल वर्ज़न, ऑड ईवन सॉर्ट, चालीस सेकंड। तो स्पीडअप लगता है तीन दशमलव सात पाँच। वाह! लेकिन क्या ये इंसाफ़ है?",
+    "अगर सीरियल क्विक सॉर्ट सिर्फ़ तीस सेकंड ले, तो असली स्पीडअप तीस तक़सीम चालीस, यानी ज़ीरो दशमलव सात पाँच। मतलब पैरेलल प्रोग्राम असल में धीमा है। इसलिए बेसलाइन हमेशा बेस्ट सीरियल प्रोग्राम।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Speedup Bounds & Superlinear Speedup",
+   "handout": "Week 14 › Performance Metrics: Speedup Bounds / Super-linear Speedups",
+   "points": [
+    {
+     "text": "Speedup can be as low as 0 (program never terminates)",
+     "say": "स्पीडअप की हदें। ये ज़ीरो तक गिर सकता है, जब पैरेलल प्रोग्राम कभी ख़त्म ही न हो।"
+    },
+    {
+     "text": "Speedup can never exceed p (in theory)",
+     "detail": "Else one processor could time-slice and beat the fastest serial program",
+     "say": "और थ्योरी में ये पी से ज़्यादा नहीं हो सकता। वरना एक प्रोसेसर टाइम स्लाइसिंग से बेस्ट सीरियल प्रोग्राम को हरा देता, जो हमारी बुनियादी मान्यता के ख़िलाफ़ है।"
+    },
+    {
+     "text": "Superlinear speedup: S > p",
+     "say": "फिर भी कभी स्पीडअप पी से ज़्यादा हो जाता है। इसे सुपर लीनियर स्पीडअप कहते हैं।"
+    },
+    {
+     "text": "Reason 1: parallel version does less work",
+     "say": "पहली वजह, पैरेलल वर्ज़न सीरियल से कम काम करता है।"
+    },
+    {
+     "text": "Reason 2 (resource-based): more aggregate cache/memory bandwidth",
+     "say": "दूसरी वजह, रिसोर्सेज़। ज़्यादा प्रोसेसर्स मतलब कुल ज़्यादा कैश और मेमोरी बैंडविड्थ, तो कैश हिट रेशियो बेहतर। अब इसकी एग्ज़ाम्पल देखिए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "superlinear_cache",
+   "heading": "Resource-based Superlinearity: Example",
+   "handout": "Week 14 › Performance Metrics: Super-linear Speedups (Example)",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "एक प्रोसेसर, चौंसठ के बी कैश। अस्सी परसेंट एक्सेस कैश से मिलते हैं, दो नैनो सेकंड में, और बीस परसेंट डी रैम से, सौ नैनो सेकंड में। तो औसतन एक एक्सेस, इक्कीस दशमलव छह नैनो सेकंड।"
+    },
+    {
+     "stage": 1,
+     "say": "अब दो प्रोसेसर्स। हर एक के पास प्रॉब्लम का छोटा हिस्सा है, तो हिट रेशियो नब्बे परसेंट। बाक़ी में से आठ परसेंट लोकल मेमोरी से, और दो परसेंट रिमोट मेमोरी से, चार सौ नैनो सेकंड में। औसत बनता है सत्रह दशमलव आठ नैनो सेकंड। तो स्पीडअप, दो गुणा इक्कीस दशमलव छह, तक़सीम सत्रह दशमलव आठ, यानी दो दशमलव चार तीन। ये प्रोसेसर्स की गिनती दो से ज़्यादा है, यानी सुपर लीनियर।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Efficiency & Cost of a Parallel System",
+   "handout": "Week 14 › Performance Metrics: Efficiency / Cost of a Parallel System",
+   "points": [
+    {
+     "text": "Efficiency: fraction of time a PE is usefully employed",
+     "detail": "E = S / p  •  between 0 and 1",
+     "say": "अब एफ़िशिएंसी, यानी प्रोसेसिंग एलिमेंट के वक़्त का वो हिस्सा जिसमें वो काम का था। ई बराबर एस तक़सीम पी, और ये ज़ीरो से वन तक।"
+    },
+    {
+     "text": "Cost = p × TP (also: work, processor-time product)",
+     "say": "कॉस्ट, यानी पी गुणा टी पी। ये हर प्रोसेसिंग एलिमेंट के वक़्त का जोड़ है। इसे वर्क या प्रोसेसर टाइम प्रोडक्ट भी कहते हैं।"
+    },
+    {
+     "text": "Cost-optimal: parallel cost asymptotically = serial cost → E = Θ(1)",
+     "say": "कॉस्ट ऑप्टिमल सिस्टम वो, जिसकी पैरेलल कॉस्ट एसिम्प्टोटिकली सीरियल कॉस्ट जैसी हो। तब एफ़िशिएंसी कॉन्स्टेंट होती है।"
+    },
+    {
+     "text": "Sum on n PEs: cost n log n vs serial n → not cost-optimal",
+     "say": "हमारी सम वाली एग्ज़ाम्पल में पी बराबर एन, टी पी लॉग एन, तो कॉस्ट एन लॉग एन। लेकिन सीरियल टाइम सिर्फ़ एन है। तो ये कॉस्ट ऑप्टिमल नहीं।"
+    },
+    {
+     "text": "Non-cost-optimal sort with p < n: S = p / log n",
+     "detail": "Speedup goes DOWN as n grows for a given p!",
+     "say": "और नॉन कॉस्ट ऑप्टिमल होने का नुक़सान। एक सॉर्टिंग एल्गोरिदम एन प्रोसेसर्स पर लॉग एन का स्क्वेयर वक़्त ले, तो कम प्रोसेसर्स पर उसका स्पीडअप पी तक़सीम लॉग एन बनता है, जो एन बढ़ने पर उल्टा घटता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Effect of Granularity: Scaling Down",
+   "chapter": "Scalability of Parallel Systems",
+   "handout": "Week 14 › Effect of Granularity on Performance",
+   "points": [
+    {
+     "text": "Often, using fewer processors improves performance",
+     "say": "पाँचवाँ टॉपिक, स्केलेबिलिटी। और पहली हैरान करने वाली बात, अक्सर कम प्रोसेसर्स से परफ़ॉर्मेंस बेहतर होती है।"
+    },
+    {
+     "text": "Scaling down: using fewer than the maximum possible PEs",
+     "say": "ज़्यादा से ज़्यादा मुमकिन प्रोसेसर्स से कम इस्तेमाल करना, स्केलिंग डाउन कहलाता है।"
+    },
+    {
+     "text": "Naive way: each original processor = a virtual processor",
+     "detail": "Computation per PE grows by n/p",
+     "say": "आसान तरीक़ा, हर असली प्रोसेसर को वर्चुअल प्रोसेसर मानो, और उन्हें कम असली प्रोसेसर्स में बराबर बाँट दो। हर प्रोसेसर का काम एन तक़सीम पी गुना बढ़ जाता है।"
+    },
+    {
+     "text": "Communication does NOT grow by the same factor",
+     "detail": "Virtual processors on one PE talk locally → benefit of granularity",
+     "say": "लेकिन कम्युनिकेशन उतना नहीं बढ़ता, क्योंकि एक ही प्रोसेसर पर बैठे वर्चुअल प्रोसेसर्स आपस में बिना नेटवर्क के बात कर लेते हैं। यही ग्रैन्युलैरिटी बढ़ाने का फ़ायदा है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "tree_sum",
+   "heading": "Cost-optimal Sum: 16 Numbers on 4 Processing Elements",
+   "handout": "Week 14 › Scalability of Parallel Systems",
+   "steps": [
+    {
+     "stage": 1,
+     "say": "अब हैंडआउट का कॉस्ट ऑप्टिमल तरीक़ा। सोलह नंबर्स, सिर्फ़ चार प्रोसेसिंग एलिमेंट्स। पहले हर प्रोसेसर अपने चार नंबर्स लोकली जोड़ता है, यानी एन तक़सीम पी का वक़्त। फिर चार पार्शियल सम्स, ट्री से लॉग पी स्टेप्स में जुड़ते हैं। अब कॉस्ट एन के ऑर्डर की है, यानी कॉस्ट ऑप्टिमल।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "speedup_curve",
+   "heading": "Speedup vs Number of Processing Elements",
+   "handout": "Week 14 › Scaling Characteristics of Parallel Programs: Example",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब सम की प्रॉब्लम का ग्राफ़, अलग अलग इनपुट साइज़ के लिए। टी पी है एन तक़सीम पी, जमा दो लॉग पी। प्रोसेसर्स बढ़ाते जाएँ, तो स्पीडअप एक हद पर जा कर रुक जाता है, और एफ़िशिएंसी गिरती है। ये अमडाल्स लॉ का नतीजा है। लेकिन ध्यान दीजिए, बड़ी प्रॉब्लम का स्पीडअप ज़्यादा है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Scalable Parallel Systems",
+   "handout": "Week 14 › Scaling Characteristics of Parallel Programs",
+   "points": [
+    {
+     "text": "E = 1 / (1 + To / TS)  •  To depends on both TS and p",
+     "say": "एफ़िशिएंसी को ऐसे भी लिखते हैं, ई बराबर वन तक़सीम, वन जमा टी ओ तक़सीम टी एस। और टोटल ओवरहेड, प्रॉब्लम साइज़ और प्रोसेसर्स, दोनों पर डिपेंड है।"
+    },
+    {
+     "text": "Often To grows sub-linearly with TS",
+     "detail": "Fixed p + bigger problem → efficiency goes UP",
+     "say": "अक्सर ओवरहेड, प्रॉब्लम साइज़ से धीमी रफ़्तार से बढ़ता है। तब प्रोसेसर्स वही रख कर प्रॉब्लम बड़ी करो, तो एफ़िशिएंसी बढ़ जाती है।"
+    },
+    {
+     "text": "Scalable system: grow problem size AND p together, keep E constant",
+     "say": "ऐसे सिस्टम्स में प्रॉब्लम और प्रोसेसर्स, दोनों साथ बढ़ा कर एफ़िशिएंसी एक जैसी रखी जा सकती है। इन्हें स्केलेबल पैरेलल सिस्टम्स कहते हैं।"
+    },
+    {
+     "text": "Scalability ↔ cost-optimality are related",
+     "detail": "A scalable system can always be made cost-optimal with suitable p and size",
+     "say": "और स्केलेबिलिटी और कॉस्ट ऑप्टिमैलिटी आपस में जुड़ी हैं। स्केलेबल सिस्टम को सही प्रोसेसर्स और सही प्रॉब्लम साइज़ चुन कर हमेशा कॉस्ट ऑप्टिमल बनाया जा सकता है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "speedup_curve",
+   "heading": "Variation of Efficiency",
+   "chapter": "Isoefficiency Metric of Scalability",
+   "handout": "Week 14 › Isoefficiency Metric of Scalability",
+   "steps": [
+    {
+     "stage": 1,
+     "say": "छठा टॉपिक, आइसो एफ़िशिएंसी। पहला ग्राफ़, प्रॉब्लम साइज़ फ़िक्स्ड। प्रोसेसर्स बढ़ाओ, तो एफ़िशिएंसी गिरती है। ये हर सिस्टम में होता है।"
+    },
+    {
+     "stage": 2,
+     "say": "दूसरा ग्राफ़, प्रोसेसर्स फ़िक्स्ड। प्रॉब्लम बड़ी करो, तो एफ़िशिएंसी बढ़ती है। लेकिन ये हर सिस्टम में नहीं होता, सिर्फ़ स्केलेबल सिस्टम्स में।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Isoefficiency Function",
+   "handout": "Week 14 › Isoefficiency Metric of Scalability / Isoefficiency Metric: Example",
+   "points": [
+    {
+     "text": "Key question: how fast must problem size grow with p to keep E fixed?",
+     "detail": "This rate = scalability • the SLOWER, the better",
+     "say": "तो असली सवाल। एफ़िशिएंसी एक जैसी रखने के लिए, प्रोसेसर्स बढ़ने पर प्रॉब्लम साइज़ किस रफ़्तार से बढ़ाना पड़ेगा? यही रफ़्तार स्केलेबिलिटी बताती है। जितनी धीमी, उतना अच्छा।"
+    },
+    {
+     "text": "Problem size W = asymptotic operations of the best serial algorithm",
+     "say": "यहाँ प्रॉब्लम साइज़, डब्ल्यू, यानी बेस्ट सीरियल एल्गोरिदम के एसिम्प्टोटिक ऑपरेशन्स।"
+    },
+    {
+     "text": "W = K · To(W, p),  K = E / (1 − E)",
+     "detail": "W as a function of p = isoefficiency function",
+     "say": "एफ़िशिएंसी फ़िक्स्ड रखने के लिए, डब्ल्यू बराबर के गुणा टी ओ, जहाँ के बराबर ई तक़सीम वन माइनस ई। डब्ल्यू को पी के फ़ंक्शन की शक्ल में लिखें, तो ये आइसो एफ़िशिएंसी फ़ंक्शन है।"
+    },
+    {
+     "text": "Adding n numbers: To ≈ 2p log p → isoefficiency Θ(p log p)",
+     "detail": "p → p′: grow n by (p′ log p′) / (p log p)",
+     "say": "सम की एग्ज़ाम्पल में ओवरहेड तक़रीबन दो पी लॉग पी है। तो आइसो एफ़िशिएंसी फ़ंक्शन, पी लॉग पी का ऑर्डर। यानी प्रोसेसर्स पी से पी प्राइम करें, तो एन को पी प्राइम लॉग पी प्राइम तक़सीम पी लॉग पी गुना बढ़ाना होगा।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Lower Bound & Degree of Concurrency",
+   "chapter": "Isoefficiency Function and Performance Metrics",
+   "handout": "Week 14 › Lower Bound on the Isoefficiency Function / Degree of Concurrency and the Isoefficiency Function",
+   "points": [
+    {
+     "text": "W units of work → at most W PEs can be used cost-optimally",
+     "say": "सातवाँ टॉपिक। अगर कुल काम डब्ल्यू यूनिट्स है, तो ज़्यादा से ज़्यादा डब्ल्यू प्रोसेसर्स ही कॉस्ट ऑप्टिमल तरीक़े से लग सकते हैं।"
+    },
+    {
+     "text": "Lower bound on isoefficiency: Ω(p)",
+     "say": "इसलिए एफ़िशिएंसी फ़िक्स्ड रखने के लिए प्रॉब्लम कम से कम पी की रफ़्तार से बढ़नी चाहिए। यानी आइसो एफ़िशिएंसी की लोअर बाउंड, ओमेगा पी।"
+    },
+    {
+     "text": "Degree of concurrency C(W): max tasks at the same time",
+     "detail": "No more than C(W) PEs can be used effectively",
+     "say": "डिग्री ऑफ़ कन्करेंसी, सी ऑफ़ डब्ल्यू, यानी एक वक़्त में ज़्यादा से ज़्यादा कितने टास्क्स चल सकते हैं। इससे ज़्यादा प्रोसेसर्स बेकार हैं।"
+    },
+    {
+     "text": "Gaussian elimination: W = Θ(n³), C(W) = Θ(W^(2/3))",
+     "detail": "Needs problem size Ω(p^(3/2)) to use p PEs",
+     "say": "एग्ज़ाम्पल, गॉसियन एलिमिनेशन। एन वेरिएबल्स एक एक कर के हटते हैं, हर एक पर एन स्क्वेयर काम। तो एक वक़्त में एन स्क्वेयर प्रोसेसर्स ही बिज़ी रह सकते हैं। डब्ल्यू है एन क्यूब, तो सी ऑफ़ डब्ल्यू, डब्ल्यू की पावर टू बाय थ्री। और पी प्रोसेसर्स चलाने के लिए प्रॉब्लम साइज़ कम से कम पी की पावर थ्री बाय टू।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Minimum Execution Time",
+   "handout": "Week 14 › Minimum Execution Time and Minimum Cost-Optimal Execution Time",
+   "points": [
+    {
+     "text": "Minimum TP: set dTP/dp = 0, solve for p0",
+     "say": "अब मिनिमम एक्ज़ीक्यूशन टाइम। टी पी को पी के लिहाज़ से डिफ़रेंशिएट करो, ज़ीरो के बराबर रखो, और जो पी आए, उस पर टी पी मिनिमम है।"
+    },
+    {
+     "text": "Adding n numbers: TP = n/p + 2 log p → p = n/2, TPmin = 2 log n",
+     "detail": "At this point the formulation is NOT cost-optimal",
+     "say": "सम की एग्ज़ाम्पल में, टी पी बराबर एन तक़सीम पी, जमा दो लॉग पी। इससे पी बराबर एन बाय टू आता है, और मिनिमम टाइम दो लॉग एन। लेकिन ध्यान रहे, इस पॉइंट पर ये कॉस्ट ऑप्टिमल नहीं।"
+    },
+    {
+     "text": "Cost-optimal only if W = Ω(f(p)) for isoefficiency Θ(f(p))",
+     "detail": "Then TP = Θ(W/p)",
+     "say": "और कॉस्ट ऑप्टिमल मिनिमम टाइम। अगर आइसो एफ़िशिएंसी फ़ंक्शन एफ़ ऑफ़ पी हो, तो प्रॉब्लम कॉस्ट ऑप्टिमल तभी हल होगी जब डब्ल्यू कम से कम एफ़ ऑफ़ पी के ऑर्डर का हो। तब टी पी, डब्ल्यू तक़सीम पी के ऑर्डर का।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Asymptotic Analysis: Four Sorting Algorithms",
+   "handout": "Week 14 › Asymptotic Analysis of Parallel Programs",
+   "lang": "text",
+   "compile": false,
+   "code": "Fastest serial sort: TS = Θ(n log n)\n\nAlgo   p       TP          S             E             p × TP\nA1     n²      1           n log n       (log n)/n     n²\nA2     log n   n           log n         1             n log n\nA3     n       √n          √n log n      (log n)/√n    n^1.5\nA4     √n      √n log n    √n            1             n log n",
+   "steps": [
+    {
+     "lines": [
+      [
+       3,
+       7
+      ]
+     ],
+     "note": "Same problem, four parallel algorithms",
+     "say": "आख़िर में एसिम्प्टोटिक एनालिसिस। एन नंबर्स सॉर्ट करने हैं, बेस्ट सीरियल टाइम एन लॉग एन। और चार पैरेलल एल्गोरिदम्स, ए वन से ए फ़ोर।"
+    },
+    {
+     "lines": [
+      4
+     ],
+     "note": "Fastest: A1, then A3, A4, A2",
+     "say": "अगर पैमाना स्पीड है, तो ए वन सबसे तेज़, फिर ए थ्री, ए फ़ोर और ए टू।"
+    },
+    {
+     "lines": [
+      5,
+      7
+     ],
+     "note": "Efficiency 1 and cost n log n → cost-optimal",
+     "say": "लेकिन एफ़िशिएंसी देखें, तो ए टू और ए फ़ोर बेस्ट हैं। और कॉस्ट में भी यही दोनों कॉस्ट ऑप्टिमल हैं, ए वन और ए थ्री नहीं।"
+    },
+    {
+     "lines": [
+      1
+     ],
+     "note": "Identify your objective, then use the right metric!",
+     "say": "तो सबक़ ये, पहले मक़सद तय करो, फिर उसके मुताबिक़ सही मेट्रिक चुनो।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "Speedup is defined as:",
+   "options": [
+    "p × TP",
+    "TS / TP",
+    "TP / TS",
+    "p × TP − TS"
+   ],
+   "answer": 1,
+   "say": "चलिए क्विज़। पहला सवाल। स्पीडअप का फ़ॉर्मूला क्या है?",
+   "reveal_say": "जवाब है बी, टी एस तक़सीम टी पी। पी टी पी कॉस्ट है, और पी टी पी माइनस टी एस ओवरहेड।"
+  },
+  {
+   "type": "mcq",
+   "question": "Serial bubble sort takes 150 s, parallel odd-even sort 40 s and serial quicksort 30 s. The realistic speedup is:",
+   "options": [
+    "3.75",
+    "5",
+    "0.75",
+    "1.33"
+   ],
+   "answer": 2,
+   "say": "अगला। बबल सॉर्ट एक सौ पचास सेकंड, पैरेलल ऑड ईवन सॉर्ट चालीस सेकंड, और क्विक सॉर्ट तीस सेकंड। असली स्पीडअप कितना है?",
+   "reveal_say": "जवाब है सी, ज़ीरो दशमलव सात पाँच, क्योंकि बेसलाइन बेस्ट सीरियल प्रोग्राम, यानी क्विक सॉर्ट।"
+  },
+  {
+   "type": "mcq",
+   "question": "When the speedup becomes greater than p, it is called:",
+   "options": [
+    "Linear speedup",
+    "Superlinear speedup",
+    "Cost optimality",
+    "Isoefficiency"
+   ],
+   "answer": 1,
+   "say": "जब स्पीडअप प्रोसेसर्स की गिनती से ज़्यादा हो जाए, तो उसे क्या कहते हैं?",
+   "reveal_say": "जवाब है बी, सुपर लीनियर स्पीडअप। जैसे कैश वाली एग्ज़ाम्पल में दो दशमलव चार तीन।"
+  },
+  {
+   "type": "mcq",
+   "question": "A parallel system is cost-optimal when:",
+   "options": [
+    "Its parallel cost is asymptotically identical to the serial cost",
+    "It uses the maximum number of processors",
+    "Its speedup is greater than p",
+    "Its overhead grows faster than TS"
+   ],
+   "answer": 0,
+   "say": "पैरेलल सिस्टम कब कॉस्ट ऑप्टिमल होता है?",
+   "reveal_say": "जवाब है ए, जब उसकी पैरेलल कॉस्ट एसिम्प्टोटिकली सीरियल कॉस्ट जैसी हो। तब एफ़िशिएंसी कॉन्स्टेंट रहती है।"
+  },
+  {
+   "type": "mcq",
+   "question": "The isoefficiency function for adding n numbers on p processing elements is:",
+   "options": [
+    "Θ(p)",
+    "Θ(n log n)",
+    "Θ(p²)",
+    "Θ(p log p)"
+   ],
+   "answer": 3,
+   "say": "और आख़िरी। एन नंबर्स को पी प्रोसेसर्स पर जोड़ने का आइसो एफ़िशिएंसी फ़ंक्शन क्या है?",
+   "reveal_say": "जवाब है डी, पी लॉग पी, क्योंकि ओवरहेड तक़रीबन दो पी लॉग पी है।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision: Week 14",
+   "points": [
+    "Overheads: communication, idling, excess computation • To = p·TP − TS",
+    "S = TS / TP (best serial baseline) • 0 ≤ S ≤ p • superlinear: S > p",
+    "E = S / p • Cost = p·TP • cost-optimal → E = Θ(1)",
+    "Scaling down + granularity • sum of n on p PEs: TP = n/p + 2 log p",
+    "Scalable: grow W with p to keep E fixed • isoefficiency W = K·To",
+    "Adding n numbers: Θ(p log p) • lower bound Ω(p) • choose the right metric"
+   ],
+   "say": [
+    "तो एक नज़र में पूरा वीक। ओवरहेड्स तीन, कम्युनिकेशन, आइडलिंग और एक्सेस कम्प्यूटेशन, और फ़ॉर्मूला पी टी पी माइनस टी एस।",
+    "स्पीडअप, टी एस तक़सीम टी पी, बेसलाइन हमेशा बेस्ट सीरियल। ये ज़ीरो से पी तक, और पी से ज़्यादा हो तो सुपर लीनियर।",
+    "एफ़िशिएंसी एस तक़सीम पी, कॉस्ट पी टी पी, और कॉस्ट ऑप्टिमल यानी कॉन्स्टेंट एफ़िशिएंसी।",
+    "स्केलिंग डाउन और ग्रैन्युलैरिटी, और सम का फ़ॉर्मूला।",
+    "स्केलेबल सिस्टम और आइसो एफ़िशिएंसी।",
+    "पी लॉग पी, लोअर बाउंड ओमेगा पी, और सही मेट्रिक का चुनाव।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Week 14 Complete!",
+   "next": "Week 15: MapReduce, Hadoop, GFS & HDFS",
+   "say": "ये वीक न्यूमेरिकल्स वाला था, तो बबल सॉर्ट और कैश वाली दोनों एग्ज़ाम्पल्स एक बार ख़ुद हल कीजिए। क्विज़ में कितने सही हुए, कमेंट में बताइए। अगला वीक इस कोर्स का आख़िरी वीक है, मैप रिड्यूस, हडूप, जी एफ़ एस और एच डी एफ़ एस।"
+  }
+ ],
+ "youtube": {
+  "titles": [
+   "CS621 Week 14 in Urdu | Speedup, Efficiency, Cost, Scalability & Isoefficiency | VU",
+   "CS621 Parallel and Distributed Computing Week 14 | Easy Urdu Explanation | Virtual University",
+   "CS621 Week 14: Performance Metrics of Parallel Systems with Solved Examples | VU"
+  ],
+  "description": "Easy Urdu explanation of CS621 Week 14 with animations and solved examples: performance and analytical modeling, sources of overhead (communication, idling, excess computation), serial and parallel runtime, total overhead, speedup (adding n numbers, bubble sort vs quicksort example), speedup bounds and superlinear speedup (cache example 2.43), efficiency, cost and cost-optimality, scaling down and granularity, scalable parallel systems, isoefficiency metric and function, lower bound and degree of concurrency, minimum execution time and asymptotic analysis of four sorting algorithms.",
+  "tags": [
+   "cs621 week 14",
+   "speedup and efficiency",
+   "parallel overhead",
+   "cost optimal",
+   "isoefficiency",
+   "superlinear speedup",
+   "scalability of parallel systems",
+   "cs621 handouts"
+  ],
+  "hashtags": [
+   "#ParallelComputing",
+   "#Speedup"
+  ]
+ }
+}

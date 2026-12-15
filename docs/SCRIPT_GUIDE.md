@@ -97,6 +97,10 @@ title slide. Start the title `say` with what we learn today.
 | `stripe_layout` | 4 processes, shared file on 4 OSTs: 0 layout #1 + 1 MB stripes (31 MB/s), 1 layout #1 + 32 MB stripes (1789 MB/s), 2 layout #2 strided (443 MB/s) |
 | `mpiio_modes` | 0 independent MPI_File_write() by every task, 1 collective MPI_File_write_all(): one aggregator per node, big chunks |
 | `buffered_io` | 1 GB case study: 0 many small writes 1080 s, 1 four 64 MB buffers → 4.5 s (99.6% less) |
+| `overhead_profile` | 8 PEs execution profile: 0 essential/excess computation, communication, idling bars build, 1 overhead highlighted (To = p·TP − TS) |
+| `tree_sum` | adding 16 numbers: 0 on 16 PEs, binary tree in log n = 4 steps, 1 cost-optimal on 4 PEs (local sums + log p steps) |
+| `speedup_curve` | TP = n/p + 2 log p: 0 speedup vs p for n = 64…512 (saturates), 1 E vs p (n fixed, drops), 2 E vs W (p fixed, rises) |
+| `superlinear_cache` | cache example: 0 one CPU 80% hits → 21.6 ns, 1 two CPUs 90/8/2% → 17.8 ns → speedup 2.43 > 2 |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.
