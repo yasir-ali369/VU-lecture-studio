@@ -75,7 +75,8 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
            "io_patterns", "lustre", "stripe_layout", "mpiio_modes", "buffered_io",
-           "overhead_profile", "tree_sum", "speedup_curve", "superlinear_cache"}
+           "overhead_profile", "tree_sum", "speedup_curve", "superlinear_cache",
+           "word_count", "hadoop_cluster", "gfs_arch", "hdfs_nodes"}
 
 
 # ---------- helpers ----------
@@ -2798,6 +2799,256 @@ def superlinear_cache(d, area, s, stage, t):
     _cap(d, area, msg)
 
 
+
+# ---------- CS621 Week 15: MapReduce, Hadoop, GFS, HDFS ----------
+def _chip(d, x, y, w, h, text, col, k=1.0, fs=26):
+    if k <= 0:
+        return
+    cx, cy = x + w / 2, y + h / 2
+    d.rounded_rectangle((cx - w / 2 * k, cy - h / 2 * k, cx + w / 2 * k, cy + h / 2 * k), 8,
+                        fill=mix(S.CARD_2, col, 0.35), outline=col, width=2)
+    if k > 0.6:
+        ctext(d, cx, cy - fs * 0.62, text, S.font("bold", fs), S.TEXT)
+
+
+def word_count(d, area, s, stage, t):
+    """Word count on the handout corpus: 0 Map → (word, 1) pairs, 1 Sort/group by key, 2 Reduce → counts."""
+    x0, y0, x1, y1 = area
+    lines = ["Jane likes toast with jam", "Joe likes toast", "Joe burnt the toast"]
+    lcol = [S.ACCENT, S.ACCENT_2, _AMB]
+    pairs = [(w.lower(), i) for i, ln in enumerate(lines) for w in ln.split()]
+    keys = sorted({w for w, _ in pairs})
+    cols_x = [x0, x0 + 470, x0 + 850, x0 + 1300]
+    heads = ["Input", "Map → (word, 1)", "Sort / group", "Reduce → count"]
+    hf = S.font("bold", 30)
+    for c, h in enumerate(heads):
+        if c <= stage + 1:
+            d.text((cols_x[c], y0 + 4), h, font=hf, fill=S.MUTED)
+    top = y0 + 56
+    for i, ln in enumerate(lines):
+        y = top + i * 150 + 40
+        d.rounded_rectangle((cols_x[0], y, cols_x[0] + 430, y + 84), 12, fill=S.CARD_2, outline=lcol[i], width=3)
+        ctext(d, cols_x[0] + 215, y + 24, ln, S.font("bold", 28), S.TEXT)
+    ph = 40
+    for j, (w, li) in enumerate(pairs):
+        a = seg(t, 0.03 + j * 0.06, 0.15 + j * 0.06) if stage == 0 else 1.0
+        _chip(d, cols_x[1], top + j * (ph + 4), 320, ph, f"({w}, 1)", lcol[li], k=pop(a), fs=24)
+    if stage >= 1:
+        rh = (len(pairs) * (ph + 4)) / len(keys)
+        for k_i, key in enumerate(keys):
+            a = seg(t, 0.03 + k_i * 0.09, 0.2 + k_i * 0.09) if stage == 1 else 1.0
+            n = sum(1 for w, _ in pairs if w == key)
+            _chip(d, cols_x[2], top + k_i * rh, 400, rh - 10, f"{key}: " + ", ".join(["1"] * n), S.ACCENT_2,
+                  k=pop(a), fs=26)
+    if stage >= 2:
+        rh = (len(pairs) * (ph + 4)) / len(keys)
+        for k_i, key in enumerate(keys):
+            a = seg(t, 0.03 + k_i * 0.09, 0.2 + k_i * 0.09)
+            n = sum(1 for w, _ in pairs if w == key)
+            _chip(d, cols_x[3], top + k_i * rh, 300, rh - 10, f"{key}  {n}", S.GOOD, k=pop(a), fs=28)
+    msg = ["MAP: every line is split into words and each word emits the pair (word, 1)",
+           "SORT: the framework groups all pairs with the same key together",
+           "REDUCE: the values of each key are added → final word counts"][min(stage, 2)]
+    _cap(d, area, msg)
+
+
+def hadoop_cluster(d, area, s, stage, t):
+    """0 HDFS splits a big file into blocks scattered over the nodes, 1 MapReduce runs on each node over its own
+    blocks (work goes to the data), output written to HDFS, 2 the cluster grows by simply adding a node."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    cols = _pcols()
+    nb = 8
+    fx0, fx1, fy = x0 + 40, x1 - 40, y0 + 20
+    bw = (fx1 - fx0) / nb
+    d.text((fx0, fy), "big file", font=S.font("bold", 28), fill=S.MUTED)
+    nodes = 5 if stage >= 2 else 4
+    nw = (W - 80 - 4 * 30) / 5
+    ny0, ny1 = y1 - 400, y1 - 110
+    for b in range(nb):
+        d.rectangle((fx0 + b * bw + 2, fy + 44, fx0 + (b + 1) * bw - 2, fy + 104), outline=S.LINE, width=2)
+    for nidx in range(nodes):
+        k = pop(seg(t, 0.05, 0.4)) if (stage == 2 and nidx == 4) else 1.0
+        if k <= 0:
+            continue
+        nx = x0 + 40 + nidx * (nw + 30)
+        cx = nx + nw / 2
+        w = nw * k
+        d.rounded_rectangle((cx - w / 2, ny0, cx + w / 2, ny1), 16, fill=S.CARD, outline=S.GOOD if nidx == 4 else
+                            S.LINE, width=3)
+        if k > 0.6:
+            ctext(d, cx, ny0 + 12, f"Node {nidx + 1}" + ("  (new)" if nidx == 4 else ""), S.font("bold", 28),
+                  S.TEXT)
+    for b in range(nb):
+        nidx = b % 4
+        slot = b // 4
+        nx = x0 + 40 + nidx * (nw + 30)
+        tx, ty = nx + 20 + slot * (nw / 2 - 10), ny0 + 70
+        a = seg(t, 0.05 + b * 0.08, 0.3 + b * 0.08) if stage == 0 else 1.0
+        sx, sy = fx0 + b * bw, fy + 44
+        x, y = sx + (tx - sx) * a, sy + (ty - sy) * a
+        w = bw - 4 + ((nw / 2 - 30) - bw + 4) * a
+        d.rounded_rectangle((x, y, x + w, y + 60), 8, fill=mix(S.CARD_2, cols[b], 0.6), outline=cols[b], width=2)
+        ctext(d, x + w / 2, y + 14, f"B{b + 1}", S.font("bold", 26), S.TEXT)
+        if stage >= 1:
+            pr = seg(t, 0.1, 0.7) if stage == 1 else 1.0
+            py = ty + 80
+            d.rounded_rectangle((tx, py, tx + nw / 2 - 30, py + 40), 8, outline=S.ACCENT_2, width=2)
+            if pr * (nw / 2 - 34) > 4:
+                d.rounded_rectangle((tx + 2, py + 2, tx + 2 + (nw / 2 - 34) * pr, py + 38), 6,
+                                    fill=mix(S.CARD_2, S.ACCENT_2, 0.7))
+            ctext(d, tx + (nw / 2 - 30) / 2, py + 6, "map", S.font("bold", 24), S.TEXT)
+    if stage >= 1 and (stage > 1 or t > 0.72):
+        ctext(d, x0 + W / 2, (fy + 104 + ny0) / 2 - 18, "reduce → output written on HDFS", S.font("bold", 32), S.GOOD)
+    msg = ["HDFS: files are split into blocks that are scattered over the cluster",
+           "MapReduce: each node runs map & reduce on the blocks it stores — work goes to the data",
+           "Scalability: the cluster grows simply by adding new (cheap, commodity) nodes"][min(stage, 2)]
+    _cap(d, area, msg)
+
+
+def gfs_arch(d, area, s, stage, t):
+    """GFS: 0 client asks the master (file name, chunk index) → gets (chunk handle, locations),
+    1 client reads data directly from a chunkserver, 2 leases: primary orders mutations, secondaries follow."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    cli = (x0 + 20, y0 + 230, x0 + 320, y0 + 380)
+    mas = (x0 + W * 0.36, y0 + 10, x0 + W * 0.74, y0 + 200)
+    cs = [(x0 + W * 0.36 + i * (W * 0.215), y1 - 360, x0 + W * 0.36 + i * (W * 0.215) + W * 0.195, y1 - 120)
+          for i in range(3)]
+    box(d, cli, "Client", sub="application", fill=S.CARD_2, outline=S.ACCENT, size=36)
+    box(d, mas, "Master", sub="all metadata • chunk locations", fill=S.CARD_2,
+        outline=_AMB, size=36)
+    chunks = [["c1", "c2"], ["c1", "c3"], ["c2", "c3", "c1"]]
+    for i, b in enumerate(cs):
+        prim = stage >= 2 and i == 0
+        sec = stage >= 2 and i > 0
+        d.rounded_rectangle(b, 16, fill=S.CARD, outline=S.GOOD if prim else S.LINE, width=4 if prim else 3)
+        lab = f"Chunkserver {i + 1}" + ("  PRIMARY" if prim else ("  secondary" if sec else ""))
+        ctext(d, (b[0] + b[2]) / 2, b[1] + 10, lab, S.font("bold", 24), S.GOOD if prim else S.TEXT)
+        for j, c in enumerate(chunks[i]):
+            cx0 = b[0] + 14 + j * ((b[2] - b[0] - 28) / 3)
+            d.rounded_rectangle((cx0, b[1] + 60, cx0 + (b[2] - b[0] - 28) / 3 - 8, b[1] + 120), 8,
+                                fill=mix(S.CARD_2, S.ACCENT_2, 0.4), outline=S.ACCENT_2, width=2)
+            ctext(d, cx0 + ((b[2] - b[0] - 28) / 3 - 8) / 2, b[1] + 74, c, S.font("bold", 24), S.TEXT)
+        if stage < 2:
+            ctext(d, (b[0] + b[2]) / 2, b[1] + 140, "64 MB chunks • 3 replicas", S.font("medium", 22), S.MUTED)
+    f = S.font("bold", 26)
+    if stage == 0:
+        a = seg(t, 0.1, 0.4)
+        b = seg(t, 0.5, 0.8)
+        sx, sy = cli[2], cli[1] + 30
+        tx, ty = mas[0], mas[3] - 40
+        if a > 0:
+            arrow(d, sx, sy, sx + (tx - sx) * a, sy + (ty - sy) * a, _AMB, width=5, head=18)
+            if a >= 1:
+                d.text((sx + 20, sy - 110), "(file name, chunk index)", font=f, fill=_AMB)
+        if b > 0:
+            arrow(d, tx, ty + 30, tx + (sx - tx) * b, ty + 30 + (sy + 60 - ty - 30) * b, S.GOOD, width=5, head=18)
+            if b >= 1:
+                d.text((sx + 40, sy + 40), "(chunk handle, locations)", font=f, fill=S.GOOD)
+        msg = "Step 1: contact the single master → it returns the chunk handle and replica locations"
+    elif stage == 1:
+        b0 = cs[0]
+        tx, ty = b0[0], b0[1] + 40
+        sx, sy = cli[2], cli[3] - 30
+        a = seg(t, 0.1, 0.4)
+        if a > 0:
+            arrow(d, sx, sy, sx + (tx - sx) * a, sy + (ty - sy) * a, S.ACCENT_2, width=5, head=18)
+        for r in range(4):
+            fr = (t - 0.45 - r * 0.1) / 0.3
+            _dot(d, tx - 10, ty + 40, sx + 10, sy + 30, fr, S.GOOD, sz=18)
+        if t > 0.4:
+            d.text((cli[0], cli[3] + 30), "data flows directly —", font=f, fill=S.GOOD)
+            d.text((cli[0], cli[3] + 64), "never through the master", font=f, fill=S.GOOD)
+        msg = "Step 2: contact one of the chunkservers → obtain the data"
+    else:
+        p = cs[0]
+        for r, m in enumerate(["m1", "m2", "m3"]):
+            a = seg(t, 0.05 + r * 0.1, 0.25 + r * 0.1)
+            _dot(d, cli[2], cli[3] - 20, p[0], p[1] + 160, a, _AMB, sz=20)
+        for i in (1, 2):
+            b = cs[i]
+            a = seg(t, 0.5, 0.8)
+            if a > 0:
+                pa = cs[i - 1]
+                arrow(d, pa[2], b[1] + 200, pa[2] + (b[0] - pa[2]) * a, b[1] + 200, S.GOOD, width=5, head=16)
+        if t > 0.45:
+            ctext(d, (p[0] + p[2]) / 2, p[1] + 150, "order: m1 → m2 → m3", S.font("bold", 24), S.GOOD)
+        if t > 0.8:
+            for i in (1, 2):
+                b = cs[i]
+                ctext(d, (b[0] + b[2]) / 2, b[1] + 150, "same order ✓", S.font("bold", 24), S.GOOD)
+        msg = "Leases: the master grants a lease to a PRIMARY replica; it fixes the mutation order, secondaries follow"
+    _cap(d, area, msg)
+
+
+def hdfs_nodes(d, area, s, stage, t):
+    """HDFS: 0 file divided into 64 MB blocks stored on datanodes, which send block reports to the namenode,
+    1 namenode failure → filesystem unusable; prevention: namenode file backup + secondary namenode."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    cols = _pcols()
+    nn = (x0 + W * 0.3, y0 + 10, x0 + W * 0.7, y0 + 190)
+    failed = stage >= 1 and t > 0.1
+    box(d, nn, "Namenode (master)", sub="namespace image + edit log", fill=S.CARD_2,
+        outline=S.BAD if failed else _AMB, size=34)
+    nd = 4
+    dw = (W - 80 - 3 * 30) / nd
+    dy0, dy1 = y1 - 330, y1 - 120
+    for i in range(nd):
+        bx = x0 + 40 + i * (dw + 30)
+        d.rounded_rectangle((bx, dy0, bx + dw, dy1), 16, fill=S.CARD, outline=S.LINE, width=3)
+        ctext(d, bx + dw / 2, dy0 + 10, f"Datanode {i + 1}", S.font("bold", 26), S.TEXT)
+    blocks = [(0, 0), (1, 1), (2, 2), (3, 3), (4, 0), (5, 2)]
+    slot = {}
+    for b, (bi, ni) in enumerate(blocks):
+        k = slot.get(ni, 0)
+        slot[ni] = k + 1
+        bx = x0 + 40 + ni * (dw + 30) + 20 + k * (dw / 2 - 10)
+        by = dy0 + 70
+        a = seg(t, 0.05 + b * 0.07, 0.25 + b * 0.07) if stage == 0 else 1.0
+        if a <= 0:
+            continue
+        sx, sy = (nn[0] + nn[2]) / 2 - 60, nn[3] + 40
+        x, y = sx + (bx - sx) * a, sy + (by - sy) * a
+        d.rounded_rectangle((x, y, x + dw / 2 - 30, y + 60), 8, fill=mix(S.CARD_2, cols[bi], 0.6),
+                            outline=cols[bi], width=2)
+        ctext(d, x + (dw / 2 - 30) / 2, y + 6, f"block {bi + 1}", S.font("bold", 22), S.TEXT)
+        ctext(d, x + (dw / 2 - 30) / 2, y + 32, "64 MB", S.font("medium", 18), S.TEXT)
+    if stage == 0:
+        rp = seg(t, 0.62, 0.9)
+        for i in range(nd):
+            bx = x0 + 40 + i * (dw + 30) + dw / 2
+            if rp > 0:
+                ty = nn[3] + 6
+                tx = (nn[0] + nn[2]) / 2 + (i - 1.5) * 90
+                arrow(d, bx, dy0 - 4, bx + (tx - bx) * rp, dy0 - 4 + (ty - dy0 + 4) * rp, S.GOOD, width=3, head=14)
+        if rp >= 1:
+            ctext(d, x0 + W / 2, (nn[3] + dy0) / 2 - 10, "block reports", S.font("bold", 28), S.GOOD)
+        msg = "Files are divided into 64 MB blocks on datanodes (workers); the namenode keeps the metadata"
+    else:
+        if failed:
+            d.line((nn[0], nn[1], nn[2], nn[3]), fill=S.BAD, width=8)
+            d.line((nn[0], nn[3], nn[2], nn[1]), fill=S.BAD, width=8)
+        a = seg(t, 0.45, 0.65)
+        b = seg(t, 0.65, 0.85)
+        if a > 0:
+            k = pop(a)
+            bb = (x0 + 20, y0 + 40, x0 + 20 + 380 * k, y0 + 160)
+            if k > 0.3:
+                box(d, bb, "Namenode file backup", fill=S.CARD_2, outline=S.GOOD, size=28)
+        if b > 0:
+            k = pop(b)
+            bb = (x1 - 20 - 380 * k, y0 + 40, x1 - 20, y0 + 160)
+            if k > 0.3:
+                box(d, bb, "Secondary namenode", fill=S.CARD_2, outline=S.GOOD, size=28)
+        if t > 0.15:
+            ctext(d, x0 + W / 2, (nn[3] + dy0) / 2 - 10, "no namenode → filesystem unusable, files lost",
+                  S.font("bold", 30), S.BAD)
+        msg = "Namenode failure prevention: file backup and a secondary namenode (Hadoop 2.x: Federation, HA)"
+    _cap(d, area, msg)
+
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
@@ -2814,7 +3065,8 @@ FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem,
              task_graph=task_graph, granularity=granularity, recursive_min=recursive_min,
              io_patterns=io_patterns, lustre=lustre, stripe_layout=stripe_layout, mpiio_modes=mpiio_modes,
              buffered_io=buffered_io, overhead_profile=overhead_profile, tree_sum=tree_sum,
-             speedup_curve=speedup_curve, superlinear_cache=superlinear_cache)
+             speedup_curve=speedup_curve, superlinear_cache=superlinear_cache, word_count=word_count,
+             hadoop_cluster=hadoop_cluster, gfs_arch=gfs_arch, hdfs_nodes=hdfs_nodes)
 
 
 

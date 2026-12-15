@@ -1,0 +1,518 @@
+{
+ "subject": "CS621",
+ "lecture": 15,
+ "unit": "week",
+ "title": "MapReduce, Hadoop, GFS & HDFS",
+ "thumb_title": "MapReduce, Hadoop, GFS & HDFS",
+ "slides": [
+  {
+   "type": "title",
+   "heading": "MapReduce, Hadoop, GFS & HDFS",
+   "sub": "MapReduce & Word Count • Hadoop • Google File System • HDFS Blocks, Namenode & Datanodes",
+   "say": "गूगल हर रोज़ इतना डेटा प्रोसेस करता है कि एक कंप्यूटर पर सालों लग जाएँ। तो वो ये कैसे करता है? इसका जवाब है मैप रिड्यूस। ये इस कोर्स का आख़िरी वीक है। आज हम मैप रिड्यूस, हडूप, गूगल फ़ाइल सिस्टम और एच डी एफ़ एस सीखेंगे। आख़िर में क्विज़ भी है।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Week 15 Topics",
+   "chapter": "Week 15 Topics in Your Handout",
+   "handout": "Week 15 • 6 topics",
+   "points": [
+    {
+     "text": "MapReduce",
+     "say": "हैंडआउट में इस वीक के छह टॉपिक्स हैं। पहला, मैप रिड्यूस।"
+    },
+    {
+     "text": "MapReduce: Examples (Word Count)",
+     "say": "दूसरा, मैप रिड्यूस की एग्ज़ाम्पल्स, यानी वर्ड काउंट।"
+    },
+    {
+     "text": "Hadoop",
+     "say": "तीसरा, हडूप, जो मैप रिड्यूस का ओपन सोर्स प्लेटफ़ॉर्म है।"
+    },
+    {
+     "text": "GFS: Google File System",
+     "say": "चौथा, गूगल फ़ाइल सिस्टम, यानी जी एफ़ एस।"
+    },
+    {
+     "text": "GFS: Architecture Details",
+     "say": "पाँचवाँ, जी एफ़ एस का आर्किटेक्चर।"
+    },
+    {
+     "text": "HDFS: Hadoop Distributed File System",
+     "say": "और छठा, हडूप डिस्ट्रिब्यूटेड फ़ाइल सिस्टम। आख़िरी वीक है, तो पूरे जोश से!"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "What is MapReduce?",
+   "chapter": "MapReduce",
+   "handout": "Week 15 › What is MapReduce?",
+   "term": "MapReduce",
+   "meaning": "A software framework which supports parallel and distributed computing on large data sets.",
+   "example": "Simple data-parallel model for scalability and fault-tolerance • pioneered by Google • popularized by Hadoop",
+   "say": [
+    "तो पहला टॉपिक। मैप रिड्यूस एक सॉफ़्टवेयर फ़्रेमवर्क है, जो बड़े डेटा सेट्स पर पैरेलल और डिस्ट्रिब्यूटेड कम्प्यूटिंग सपोर्ट करता है।",
+    "ये एक सादा डेटा पैरेलल प्रोग्रामिंग मॉडल है, जो स्केलेबिलिटी और फ़ॉल्ट टॉलरेंस के लिए बना। इसे गूगल ने शुरू किया, जो रोज़ाना दो सौ पेटाबाइट डेटा प्रोसेस करता है। और ओपन सोर्स हडूप ने इसे मशहूर किया, जो याहू, फ़ेसबुक और एमेज़ॉन पर इस्तेमाल होता है।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "What is MapReduce Used For?",
+   "handout": "Week 15 › What is MapReduce used for? / MapReduce Usage In Research?",
+   "points": [
+    {
+     "text": "Google: search index, News clustering, translation",
+     "say": "मैप रिड्यूस कहाँ इस्तेमाल होता है? गूगल पर, सर्च का इंडेक्स बनाने, गूगल न्यूज़ में आर्टिकल्स की क्लस्टरिंग, और स्टैटिस्टिकल मशीन ट्रांसलेशन में।"
+    },
+    {
+     "text": "Facebook: data mining, ad optimization, spam detection",
+     "say": "फ़ेसबुक पर, डेटा माइनिंग, ऐड ऑप्टिमाइज़ेशन, और स्पैम पकड़ने में।"
+    },
+    {
+     "text": "Yahoo: “Web map” for Yahoo! Search, spam detection for Yahoo! Mail",
+     "say": "याहू पर, सर्च के लिए वेब मैप, और याहू मेल में स्पैम डिटेक्शन।"
+    },
+    {
+     "text": "Research: astronomy, bioinformatics, Wikipedia conflicts, NLP, physics",
+     "say": "और रिसर्च में भी, जैसे एस्ट्रोनॉमी की इमेजेज़, बायो इन्फ़ॉर्मेटिक्स, विकिपीडिया के झगड़ों का एनालिसिस, नेचुरल लैंग्वेज प्रोसेसिंग, पार्टिकल फ़िज़िक्स, और समुंदर के क्लाइमेट की सिमुलेशन।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "word_count",
+   "heading": "Word Count: Map → Sort → Reduce",
+   "chapter": "MapReduce: Examples",
+   "handout": "Week 15 › How MapReduce work? / The canonical MapReduce Example: Word Count",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "मैप रिड्यूस के तीन मेन फ़ेज़ हैं, मैप, सॉर्ट और रिड्यूस। हैंडआउट की मशहूर एग्ज़ाम्पल, वर्ड काउंट। तीन लाइनें हैं। मैप फ़ेज़ में हर लाइन के लफ़्ज़ अलग होते हैं, और हर लफ़्ज़ एक पेयर देता है, यानी वर्ड कॉमा वन।"
+    },
+    {
+     "stage": 1,
+     "say": "फिर सॉर्ट फ़ेज़। फ़्रेमवर्क एक जैसी की वाले सारे पेयर्स को एक साथ जमा करता है। जैसे टोस्ट के तीन वन, और जो के दो।"
+    },
+    {
+     "stage": 2,
+     "say": "और आख़िर में रिड्यूस। हर की की वैल्यूज़ जोड़ दी जाती हैं। तो टोस्ट तीन बार, लाइक्स दो बार, जो दो बार, और बाक़ी एक एक बार। बस, वर्ड काउंट तैयार।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "What the Framework Handles & Design Goals",
+   "handout": "Week 15 › MapReduce Actual Data and Control Flow / MapReduce Design Goals",
+   "points": [
+    {
+     "text": "Data flow in 5 stages over successive (key, value) pairs",
+     "say": "हैंडआउट मैप रिड्यूस का डेटा फ़्लो पाँच प्रोसेसिंग स्टेजेज़ में भी दिखाता है, जहाँ हर स्टेज की वैल्यू पेयर्स पर काम करती है।"
+    },
+    {
+     "text": "Framework runs the user's program efficiently on a distributed system",
+     "say": "फ़्रेमवर्क का मेन काम, यूज़र का प्रोग्राम डिस्ट्रिब्यूटेड सिस्टम पर अच्छी तरह चलाना।"
+    },
+    {
+     "text": "Handles: partitioning, master & workers, input, map + combiner",
+     "say": "इसलिए हर स्टेप फ़्रेमवर्क ख़ुद संभालता है। डेटा और कम्प्यूटेशन की पार्टिशनिंग, मास्टर और वर्कर्स तय करना, इनपुट पढ़ना, और मैप और कंबाइनर फ़ंक्शन।"
+    },
+    {
+     "text": "…synchronization, communication, sorting & grouping, reduce",
+     "say": "फिर सिंक्रोनाइज़ेशन, कम्युनिकेशन, सॉर्टिंग और ग्रुपिंग, और रिड्यूस फ़ंक्शन।"
+    },
+    {
+     "text": "Goals: scalability, low cost, fault-tolerance, easy",
+     "say": "और डिज़ाइन गोल्स। हज़ारों मशीन्स और दसियों हज़ार डिस्क्स तक स्केलेबिलिटी। सस्ती कमोडिटी मशीन्स और नेटवर्क से कम ख़र्च। ख़ुद ब ख़ुद फ़ॉल्ट टॉलरेंस, ताकि एडमिनिस्ट्रेटर्स कम चाहिए हों। और इस्तेमाल में आसान, ताकि प्रोग्रामर्स कम चाहिए हों।",
+     "detail": "1000s of machines • commodity hardware • fewer admins & programmers"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "What is Hadoop?",
+   "chapter": "Hadoop",
+   "handout": "Week 15 › What is Hadoop? / Key functions of Hadoop",
+   "term": "Hadoop",
+   "meaning": "An open source platform for distributed processing of large data; a simplified programming model that makes it easy to write distributed algorithms.",
+   "example": "Key functions: distribution of data and processing across machines • management of the cluster",
+   "say": [
+    "तीसरा टॉपिक, हडूप। ये बड़े डेटा की डिस्ट्रिब्यूटेड प्रोसेसिंग का ओपन सोर्स प्लेटफ़ॉर्म है। एक आसान प्रोग्रामिंग मॉडल, जिससे डिस्ट्रिब्यूटेड एल्गोरिदम्स लिखना आसान हो जाता है।",
+    "इसके दो अहम काम, डेटा और प्रोसेसिंग को मशीन्स पर बाँटना, और क्लस्टर को मैनेज करना।"
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Hadoop Components: HDFS + MapReduce",
+   "handout": "Week 15 › Hadoop Components / Hadoop scalability",
+   "left": {
+    "title": "HDFS",
+    "items": [
+     "A file system abstraction over a cluster",
+     "Stores large data by transparently spreading it on many machines",
+     "Places the data on the cluster"
+    ]
+   },
+   "right": {
+    "title": "MapReduce",
+    "items": [
+     "Simple model for parallel data processing programs",
+     "Executes the work near the data",
+     "Does the processing work"
+    ]
+   },
+   "say": [
+    "हडूप के दो कंपोनेंट्स। एच डी एफ़ एस, यानी क्लस्टर के ऊपर एक फ़ाइल सिस्टम, जो बहुत सा डेटा चुपचाप अलग अलग मशीन्स पर फैला कर रखता है।",
+    "और मैप रिड्यूस, जो डेटा प्रोसेसिंग को पैरेलल चलाता है, और काम डेटा के पास ही करता है। ख़ुलासा, एच डी एफ़ एस डेटा रखता है, और मैप रिड्यूस काम करता है। और स्केलेबिलिटी के लिए सस्ता हार्डवेयर काफ़ी है। हज़ार सी पी यू वाली एक मशीन, हज़ार सिंगल सी पी यू मशीन्स से बहुत महँगी पड़ती है।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "hadoop_cluster",
+   "heading": "Hadoop Principle: Work Goes to the Data",
+   "handout": "Week 15 › Hadoop Principle / Hadoop and MapReduce",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "हडूप का उसूल देखिए। ये असल में एक मिडलवेयर प्लेटफ़ॉर्म है जो मशीन्स का क्लस्टर मैनेज करता है। एच डी एफ़ एस में फ़ाइलें ब्लॉक्स में टूटती हैं, और ब्लॉक्स क्लस्टर में बिखर जाते हैं।"
+    },
+    {
+     "stage": 1,
+     "say": "मैप रिड्यूस इन बड़ी फ़ाइलों पर काम करता है। हर नोड अपने ही ब्लॉक्स पर मैप और रिड्यूस पैरेलल चलाता है, और आउटपुट वापस एच डी एफ़ एस पर लिखा जाता है।"
+    },
+    {
+     "stage": 2,
+     "say": "और क्लस्टर बढ़ाना हो, तो बस नए नोड्स जोड़ दो। प्रोग्राम में तक़रीबन कोई तब्दीली नहीं चाहिए।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Hadoop: Goods & Bads",
+   "handout": "Week 15 › Hadoop Goods & Bads",
+   "left": {
+    "title": "Good for",
+    "items": [
+     "Repetitive tasks on big size data"
+    ]
+   },
+   "right": {
+    "title": "Not good for",
+    "items": [
+     "Replacing an RDBMS",
+     "Complex processing with many phases or iterations",
+     "Small to medium size data"
+    ]
+   },
+   "say": [
+    "तो हडूप किस काम का है? बड़े साइज़ के डेटा पर बार बार होने वाले कामों के लिए बेहतरीन।",
+    "लेकिन ये आर डी बी एम एस की जगह नहीं ले सकता। कई फ़ेज़ेज़ या इटरेशन्स वाली पेचीदा प्रोसेसिंग, और छोटे या दरमियाने डेटा के लिए भी अच्छा नहीं। एम सी क्यू में ये अक्सर आता है।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "GFS: Google File System — Why?",
+   "chapter": "GFS: Google File System",
+   "handout": "Week 15 › GFS: Google File System / Why GFS? / GFS: Design Assumptions?",
+   "points": [
+    {
+     "text": "Built as the storage service for Google's search engine",
+     "detail": "Store huge crawled data redundantly on cheap, unreliable computers",
+     "say": "चौथा टॉपिक, जी एफ़ एस। ये बुनियादी तौर पर गूगल के सर्च इंजन की स्टोरेज सर्विस के लिए बना। वेब का क्रॉल किया हुआ डेटा बहुत ज़्यादा था, तो सस्ते और ना क़ाबिल ए भरोसा कंप्यूटर्स पर उसे कई कॉपीज़ में रखना था।"
+    },
+    {
+     "text": "Component failures are the norm, not the exception",
+     "say": "क्यों? क्योंकि यहाँ पुर्ज़ों का ख़राब होना आम बात है, इत्तेफ़ाक़ नहीं।"
+    },
+    {
+     "text": "Files are huge: typically 1000 nodes & 300 TB",
+     "say": "फ़ाइलें बहुत बड़ी हैं, आम तौर पर हज़ार नोड्स और तीन सौ टेराबाइट।"
+    },
+    {
+     "text": "Most mutations are appends, not random overwrites",
+     "say": "ज़्यादातर तब्दीलियाँ आख़िर में डेटा जोड़ने वाली हैं, बीच में ओवरराइट नहीं।"
+    },
+    {
+     "text": "Apps and file system co-designed • high bandwidth > low latency",
+     "say": "और जी एफ़ एस अपनी एप्लिकेशन्स के साथ मिल कर डिज़ाइन हुआ। वर्कलोड में बड़ी स्ट्रीमिंग रीड्स, छोटी रैंडम रीड्स, और बड़ी सीक्वेंशियल राइट्स हैं। और यहाँ लगातार ज़्यादा बैंडविड्थ, कम लेटेंसी से ज़्यादा इम्पॉर्टेंट है।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "GFS Interface",
+   "handout": "Week 15 › GFS: Interface",
+   "left": {
+    "title": "Familiar",
+    "items": [
+     "Create, delete",
+     "Open, close",
+     "Read, write"
+    ]
+   },
+   "right": {
+    "title": "Novel",
+    "items": [
+     "Snapshot: low cost",
+     "Record append: atomicity with multiple concurrent writes"
+    ]
+   },
+   "say": [
+    "अब जी एफ़ एस का इंटरफ़ेस। जाने पहचाने ऑपरेशन्स, क्रिएट, डिलीट, ओपन, क्लोज़, रीड, राइट।",
+    "और दो नए ऑपरेशन्स। स्नैपशॉट, जो बहुत कम लागत पर कॉपी बनाता है। और रिकॉर्ड अपेंड, जिसमें कई क्लाइंट्स एक साथ लिखें, फिर भी हर अपेंड एटॉमिक रहता है।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "gfs_arch",
+   "heading": "GFS Architecture",
+   "chapter": "GFS: Architecture Details",
+   "handout": "Week 15 › GFS Architecture: Master / Chunk Servers",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "पाँचवाँ टॉपिक, जी एफ़ एस आर्किटेक्चर। एक मास्टर, जो सारा मेटाडेटा रखता है। और कई चंक सर्वर्स, जो फ़ाइलें चौंसठ एम बी के फ़िक्स्ड चंक्स में रखते हैं, हर चंक का चौंसठ बिट का यूनीक हैंडल, और हर चंक की तीन कॉपीज़। क्लाइंट पहले मास्टर से पूछता है, और मास्टर चंक का हैंडल और लोकेशन्स बताता है।"
+    },
+    {
+     "stage": 1,
+     "say": "फिर क्लाइंट सीधा किसी एक चंक सर्वर से बात कर के डेटा लेता है। डेटा कभी मास्टर से हो कर नहीं गुज़रता। इसीलिए एक मास्टर बॉटलनेक नहीं बनता।"
+    },
+    {
+     "stage": 2,
+     "say": "और लीज़ेज़। मास्टर एक रेप्लिका को लीज़ देता है, वो प्राइमरी बन जाता है, बाक़ी सेकंडरीज़। प्राइमरी तब्दीलियों का ऑर्डर तय करता है, और सारी सेकंडरीज़ वही ऑर्डर फ़ॉलो करती हैं। इस तरह सारी रेप्लिकाज़ एक जैसी रहती हैं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "GFS Master: Metadata & Operations",
+   "handout": "Week 15 › GFS Architecture: Master-> Metadata / GFS Architecture: Master Operations",
+   "points": [
+    {
+     "text": "Stores: namespace, access control, chunk locations, leases, heartbeats",
+     "say": "मास्टर के पास क्या है? नेमस्पेस, एक्सेस कंट्रोल की जानकारी, चंक्स की लोकेशन्स, लीज़ मैनेजमेंट, और हार्टबीट्स।"
+    },
+    {
+     "text": "One master → global knowledge, better placement, simpler design",
+     "say": "एक मास्टर का फ़ायदा, पूरे सिस्टम की ग्लोबल जानकारी, बेहतर प्लेसमेंट और रेप्लिकेशन, और सादा डिज़ाइन।"
+    },
+    {
+     "text": "Metadata: namespaces, file → chunks, replica locations",
+     "detail": "Kept in memory, made persistent through logging",
+     "say": "मेटाडेटा तीन क़िस्म का है। फ़ाइल और चंक के नेमस्पेसेज़, फ़ाइल से चंक्स की मैपिंग, और चंक रेप्लिकाज़ की लोकेशन्स। ये मेमोरी में रहता है, और लॉगिंग से महफ़ूज़ रखा जाता है।"
+    },
+    {
+     "text": "Ops: replica placement, chunk creation, load balancing, reclaim",
+     "say": "और मास्टर के ऑपरेशन्स, रेप्लिका प्लेसमेंट, नए चंक्स और रेप्लिकाज़ बनाना, लोड बैलेंसिंग, और इस्तेमाल न होने वाली स्टोरेज वापस लेना।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "GFS Consistency Model & Limitations",
+   "handout": "Week 15 › GFS: Consistency Model / GFS Write Control & Dataflow / GFS: Limitations",
+   "points": [
+    {
+     "text": "Namespace mutations are atomic, handled only by the master",
+     "say": "अब कंसिस्टेंसी मॉडल। फ़ाइल नेमस्पेस की हर तब्दीली एटॉमिक है, और सिर्फ़ मास्टर करता है।"
+    },
+    {
+     "text": "Consistent: all clients see the same data",
+     "say": "किसी फ़ाइल रीजन की चार हालतें हो सकती हैं। कंसिस्टेंट, यानी सारे क्लाइंट्स एक ही डेटा देखें।"
+    },
+    {
+     "text": "Defined: same data, including the whole last mutation",
+     "say": "डिफ़ाइंड, यानी सब एक ही डेटा देखें, और उसमें आख़िरी तब्दीली पूरी की पूरी हो।"
+    },
+    {
+     "text": "Undefined but consistent: same data, but mingled from many clients",
+     "detail": "Concurrent writes may leave mixed fragments",
+     "say": "अनडिफ़ाइंड लेकिन कंसिस्टेंट, यानी सब एक ही डेटा देखें, लेकिन वो किसी एक राइट का नहीं, कई क्लाइंट्स के टुकड़े मिले हुए। और चौथी हालत, इनकंसिस्टेंट।"
+    },
+    {
+     "text": "Limitations: custom designed, specific environment, limited security",
+     "say": "और जी एफ़ एस की कमज़ोरियाँ, ये कस्टम डिज़ाइन है, सिर्फ़ ख़ास माहौल में चलता है, और सिक्योरिटी महदूद है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "HDFS: Background & Basic Features",
+   "chapter": "HDFS: Hadoop Distributed File System",
+   "handout": "Week 15 › HDFS: Background / HDFS: Basic Features",
+   "points": [
+    {
+     "text": "GFS not open source → Yahoo! reverse engineered it as HDFS",
+     "detail": "Part of Apache Hadoop, open source",
+     "say": "आख़िरी टॉपिक, एच डी एफ़ एस। गूगल का जी एफ़ एस ओपन सोर्स नहीं था। तो डग कटिंग और याहू ने उसे रिवर्स इंजीनियर कर के एच डी एफ़ एस बनाया। ये अपाची का ओपन सोर्स हडूप प्रोजेक्ट है।"
+    },
+    {
+     "text": "Highly fault-tolerant, high throughput, large data sets",
+     "say": "इसकी ख़ूबियाँ। बहुत फ़ॉल्ट टॉलरेंट, हाई थ्रूपुट, और बड़े डेटा सेट्स के लिए मुनासिब।"
+    },
+    {
+     "text": "Streaming access; built from commodity hardware",
+     "say": "डेटा तक स्ट्रीमिंग एक्सेस, और आम सस्ते हार्डवेयर से बन सकता है।"
+    },
+    {
+     "text": "Optimized for WORM: Write Once, Read Many times",
+     "say": "और ये वॉर्म पैटर्न के लिए बेहतरीन है, यानी राइट वन्स, रीड मेनी टाइम्स। एक बार लिखो, बार बार पढ़ो। ये लफ़्ज़ ज़रूर याद रखिए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "hdfs_nodes",
+   "heading": "HDFS Blocks, Namenode & Datanodes",
+   "handout": "Week 15 › HDFS: Blocks / HDFS: Nodes / HDFS: Datanodes",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "देखिए, एच डी एफ़ एस में फ़ाइलें ब्लॉक्स में बँटती हैं, डिफ़ॉल्ट ब्लॉक साइज़ चौंसठ मेगाबाइट। ब्लॉक, पढ़ने या लिखने की सबसे छोटी यूनिट है, जिससे स्टोरेज और रेप्लिकेशन आसान होते हैं। नोड्स दो क़िस्म के हैं। नेम नोड, यानी मास्टर, जो फ़ाइल सिस्टम का ट्री और मेटाडेटा रखता है, और लोकल डिस्क पर नेमस्पेस इमेज और एडिट लॉग। और डेटा नोड्स, यानी वर्कर्स, जो ब्लॉक्स रखते और देते हैं, और नेम नोड को बार बार अपने ब्लॉक्स की लिस्ट भेजते हैं।"
+    },
+    {
+     "stage": 1,
+     "say": "अब अगर नेम नोड ख़राब हो जाए? तो फ़ाइल सिस्टम इस्तेमाल ही नहीं हो सकता, और ब्लॉक्स से फ़ाइलें दोबारा नहीं बन सकतीं। यानी फ़ाइलें गुम। इसलिए बचाव के दो तरीक़े, नेम नोड की फ़ाइल का बैकअप, और सेकंडरी नेम नोड। और हडूप टू में एच डी एफ़ एस फ़ेडरेशन और हाई अवेलेबिलिटी भी आए।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "HDFS Metadata & Client Access",
+   "handout": "Week 15 › HDFS: Namenode / HDFS: Metadata / HDFS: Client Access",
+   "left": {
+    "title": "Metadata (like a library card catalog)",
+    "items": [
+     "Namenode keeps it in memory → memory limits number of files",
+     "Structural: data structure design & specification",
+     "Descriptive: individual instances / data content"
+    ]
+   },
+   "right": {
+    "title": "Client access",
+    "items": [
+     "Talks to the namenode and datanodes for the user",
+     "POSIX-like file system interface",
+     "User code need not know about namenode & datanodes"
+    ]
+   },
+   "say": [
+    "मेटाडेटा क्या है? लाइब्रेरी के कार्ड कैटलॉग जैसा, जो डेटा फ़ाइल्स के मवाद और संदर्भ को बयान करता है, ताकि डेटा आसानी से मिले। नेम नोड इसे मेमोरी में रखता है, इसलिए उसकी मेमोरी ही फ़ाइलों की गिनती की हद तय करती है। मेटाडेटा की दो क़िस्में, स्ट्रक्चरल, जो डेटा स्ट्रक्चर के डिज़ाइन पर फ़ोकस करता है, और डिस्क्रिप्टिव, जो डेटा के कंटेंट पर।",
+    "और क्लाइंट एक्सेस। क्लाइंट यूज़र की तरफ़ से नेम नोड और डेटा नोड्स से बात करता है, पॉज़िक्स जैसे इंटरफ़ेस से। इसलिए यूज़र के कोड को नेम नोड और डेटा नोड्स के बारे में जानने की ज़रूरत ही नहीं।"
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "The three main phases of MapReduce are:",
+   "options": [
+    "Split, Merge, Store",
+    "Map, Sort, Reduce",
+    "Read, Write, Close",
+    "Map, Combine, Store"
+   ],
+   "answer": 1,
+   "say": "चलिए आख़िरी क्विज़। पहला सवाल। मैप रिड्यूस के तीन मेन फ़ेज़ कौन से हैं?",
+   "reveal_say": "जवाब है बी, मैप, सॉर्ट और रिड्यूस।"
+  },
+  {
+   "type": "mcq",
+   "question": "In the handout's word count example, the count for the word “toast” is:",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answer": 2,
+   "say": "अगला। वर्ड काउंट की एग्ज़ाम्पल में टोस्ट कितनी बार आया?",
+   "reveal_say": "जवाब है सी, तीन। तीनों लाइनों में एक एक बार।"
+  },
+  {
+   "type": "mcq",
+   "question": "Hadoop is NOT good for:",
+   "options": [
+    "Repetitive tasks on big data",
+    "Running on commodity hardware",
+    "Processing small to medium size data",
+    "Scaling by adding nodes"
+   ],
+   "answer": 2,
+   "say": "हडूप किस काम के लिए अच्छा नहीं है?",
+   "reveal_say": "जवाब है सी, छोटा या दरमियाना डेटा। बाक़ी तीनों इसकी ख़ूबियाँ हैं।"
+  },
+  {
+   "type": "mcq",
+   "question": "GFS chunk servers store files in fixed-size chunks of:",
+   "options": [
+    "64 MB",
+    "4 KB",
+    "1 GB",
+    "16 MB"
+   ],
+   "answer": 0,
+   "say": "अगला सवाल। जी एफ़ एस के चंक सर्वर्स फ़ाइलें कितने साइज़ के चंक्स में रखते हैं?",
+   "reveal_say": "जवाब है ए, चौंसठ एम बी, और हर चंक की तीन कॉपीज़।"
+  },
+  {
+   "type": "mcq",
+   "question": "HDFS is designed to be optimal for which access pattern?",
+   "options": [
+    "Random overwrite",
+    "Write Once, Read Many times (WORM)",
+    "Write many, read once",
+    "Small random writes"
+   ],
+   "answer": 1,
+   "say": "और आख़िरी सवाल। एच डी एफ़ एस किस पैटर्न के लिए बेहतरीन बनाया गया?",
+   "reveal_say": "जवाब है बी, वॉर्म, यानी राइट वन्स, रीड मेनी टाइम्स।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision: Week 15",
+   "points": [
+    "MapReduce: framework for parallel & distributed computing on large data",
+    "Phases: Map → Sort → Reduce • word count (toast = 3)",
+    "Hadoop = HDFS (data) + MapReduce (processing) • work goes to the data",
+    "GFS: one master (metadata), chunkservers (64 MB, 3 replicas), leases",
+    "HDFS: open-source GFS • 64 MB blocks • WORM",
+    "Namenode (master) + datanodes (workers) • backup & secondary namenode"
+   ],
+   "say": [
+    "तो एक नज़र में आख़िरी वीक। मैप रिड्यूस, बड़े डेटा पर पैरेलल और डिस्ट्रिब्यूटेड कम्प्यूटिंग का फ़्रेमवर्क।",
+    "तीन फ़ेज़, मैप, सॉर्ट, रिड्यूस, और वर्ड काउंट।",
+    "हडूप यानी एच डी एफ़ एस और मैप रिड्यूस, और काम डेटा के पास।",
+    "फिर जी एफ़ एस का एक मास्टर, चंक सर्वर्स, और लीज़ेज़।",
+    "और एच डी एफ़ एस, यानी ओपन सोर्स जी एफ़ एस, चौंसठ एम बी ब्लॉक्स, और वॉर्म।",
+    "और नेम नोड, डेटा नोड्स, और नेम नोड का बचाव।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "CS621 Complete!",
+   "next": "CS621 Final Term Preparation",
+   "say": "मुबारक हो! इसके साथ सी एस छह दो एक के पूरे पंद्रह वीक्स मुकम्मल हो गए। जिसने पूरी प्लेलिस्ट देखी, उसकी तैयारी काफ़ी मज़बूत है। अब फ़ाइनल टर्म की तैयारी वाली वीडियो भी आएगी, तो चैनल से जुड़े रहिए। क्विज़ में कितने सही हुए, कमेंट में ज़रूर बताइए।"
+  }
+ ],
+ "youtube": {
+  "titles": [
+   "CS621 Week 15 in Urdu | MapReduce, Hadoop, GFS & HDFS | VU",
+   "CS621 Parallel and Distributed Computing Week 15 (Last Week) | Urdu | Virtual University",
+   "CS621 Week 15: MapReduce Word Count, Hadoop, Google File System & HDFS with Animations | VU"
+  ],
+  "description": "Easy Urdu explanation of CS621 Week 15, the last week of the course, with animations: what MapReduce is and where it is used, the Map, Sort and Reduce phases with the word count example, what the framework handles and its design goals, Hadoop and its components (HDFS + MapReduce), the Hadoop principle, Hadoop goods and bads, the Google File System (why GFS, design assumptions, interface), GFS architecture (master, chunkservers, metadata, leases, consistency model, limitations) and HDFS (features, WORM, blocks, namenode, datanodes, metadata, client access and namenode failure).",
+  "tags": [
+   "cs621 week 15",
+   "mapreduce",
+   "hadoop",
+   "google file system",
+   "hdfs",
+   "word count mapreduce",
+   "namenode datanode",
+   "cs621 handouts"
+  ],
+  "hashtags": [
+   "#ParallelComputing",
+   "#MapReduce"
+  ]
+ }
+}

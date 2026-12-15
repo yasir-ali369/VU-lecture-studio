@@ -101,6 +101,10 @@ title slide. Start the title `say` with what we learn today.
 | `tree_sum` | adding 16 numbers: 0 on 16 PEs, binary tree in log n = 4 steps, 1 cost-optimal on 4 PEs (local sums + log p steps) |
 | `speedup_curve` | TP = n/p + 2 log p: 0 speedup vs p for n = 64…512 (saturates), 1 E vs p (n fixed, drops), 2 E vs W (p fixed, rises) |
 | `superlinear_cache` | cache example: 0 one CPU 80% hits → 21.6 ns, 1 two CPUs 90/8/2% → 17.8 ns → speedup 2.43 > 2 |
+| `word_count` | handout corpus (Jane/Joe/toast): 0 Map → (word, 1), 1 Sort/group by key, 2 Reduce → counts |
+| `hadoop_cluster` | 0 big file → blocks scattered on 4 nodes (HDFS), 1 each node maps its own blocks, output on HDFS, 2 a new node is added |
+| `gfs_arch` | GFS: 0 client ↔ master (chunk handle, locations), 1 data directly from a chunkserver, 2 lease: primary orders mutations, secondaries follow |
+| `hdfs_nodes` | HDFS: 0 64 MB blocks on datanodes + block reports to the namenode, 1 namenode failure → backup + secondary namenode |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.
