@@ -150,3 +150,7 @@
    lang "text" and highlight the matching rows step by step — it cleared the COVERAGE warnings and makes the
    task-graph numbers checkable. preqa's "animation does not move" warning caught a static highlight stage.
 52. (2026-12-15) CS501 L08: handout says 'asr r1, r2, 5' divides by 10 — wrong (5 shifts = ÷32); narration says so. Also 'and r4,r3,r5' under add is a handout typo. New anim falcon_formats (Type I-IV bars, encoding 0C64h, near/far jump).
+53. (2026-12-15) Owner: when a subject's playlist is complete, delete ALL its videos, thumbnails and YouTube-text
+   packages (videos branch + subjects/<CODE>/out), but keep a record: subjects/<CODE>/RECORD.md (every video,
+   topic, length, title used) + lecture JSONs for re-render. Done for CS621. Don't rewrite the videos branch while
+   another account's render is running (its publish step pushes there) — wait for it to finish first.
