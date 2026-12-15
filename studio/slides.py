@@ -93,6 +93,11 @@ THEMES = {
                    line=(96, 92, 168), text=(248, 248, 255), muted=(206, 204, 240), dim=(140, 136, 196),
                    accent=(34, 211, 238), accent2=(163, 230, 53), glow1=(34, 211, 238), glow2=(163, 230, 53),
                    motif="grid", transition="slide", bullet="diamond"),
+    # MGT610 (2026-12-15): warm copper/brown + cream and teal — calm, "ethics/trust" feel
+    "copper": dict(bg_top=(46, 30, 22), bg_bottom=(26, 16, 12), card=(70, 46, 34), card2=(88, 60, 44),
+                   line=(150, 108, 80), text=(255, 248, 240), muted=(236, 214, 196), dim=(184, 150, 126),
+                   accent=(240, 150, 80), accent2=(94, 214, 196), glow1=(240, 150, 80), glow2=(94, 214, 196),
+                   motif="waves", transition="fade", bullet="circle"),
 }
 THEME_ORDER = list(THEMES)
 GOOD = (74, 222, 128)
