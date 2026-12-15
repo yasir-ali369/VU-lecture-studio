@@ -1,0 +1,605 @@
+{
+ "subject": "CS621",
+ "lecture": 12,
+ "unit": "week",
+ "title": "Principles of Parallel Algorithm Design",
+ "thumb_title": "Parallel Algorithm Design",
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Principles of Parallel Algorithm Design",
+   "sub": "Decomposition & Tasks • Task Dependency Graph • Granularity • Recursive, Data, Exploratory, Speculative",
+   "say": "शादी का खाना बनाना हो, तो एक बावर्ची सारा काम नहीं करता। कोई प्याज़ काटता है, कोई चावल धोता है, और कुछ काम दूसरे काम ख़त्म होने का इंतज़ार करते हैं। पैरेलल एल्गोरिदम डिज़ाइन भी बिल्कुल यही है। इस वीक हम सीखेंगे काम को टुकड़ों में कैसे तोड़ते हैं, टास्क डिपेंडेंसी ग्राफ़, ग्रैन्युलैरिटी, और डीकम्पोज़िशन की चार तकनीकें। आख़िर में क्विज़ भी है।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Week 12 Topics",
+   "chapter": "Week 12 Topics in Your Handout",
+   "handout": "Week 12 • 6 topics",
+   "points": [
+    {
+     "text": "Principles of Parallel Algorithm Design",
+     "say": "हैंडआउट में वीक ट्वेल्व के छह टॉपिक्स हैं। पहला, पैरेलल एल्गोरिदम डिज़ाइन के प्रिंसिपल्स।"
+    },
+    {
+     "text": "Task Dependency Graph",
+     "say": "दूसरा, टास्क डिपेंडेंसी ग्राफ़।"
+    },
+    {
+     "text": "Granularity of Task Decompositions",
+     "say": "तीसरा, टास्क डीकम्पोज़िशन की ग्रैन्युलैरिटी।"
+    },
+    {
+     "text": "Decomposition Techniques (Recursive)",
+     "say": "चौथा, डीकम्पोज़िशन तकनीकें, और रिकर्सिव डीकम्पोज़िशन।"
+    },
+    {
+     "text": "Data Decomposition Technique",
+     "say": "पाँचवाँ, डेटा डीकम्पोज़िशन।"
+    },
+    {
+     "text": "Exploratory and Speculative Decomposition",
+     "say": "और छठा, एक्सप्लोरेटरी और स्पेक्युलेटिव डीकम्पोज़िशन। ये पूरा वीक परिभाषाओं का है, तो डेफ़िनिशन्स पर ख़ास ध्यान दीजिए।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "Algorithm & Parallel Algorithm",
+   "chapter": "Principles of Parallel Algorithm Design",
+   "handout": "Week 12 › Parallel Algorithms",
+   "term": "Parallel algorithm",
+   "meaning": "A set of processes or tasks that may be executed simultaneously and may communicate with each other to solve a given problem.",
+   "example": "Algorithm: a prescribed set of well-defined rules or processes for the solution of a problem in a finite number of steps",
+   "say": [
+    "तो पहला टॉपिक। पहले एल्गोरिदम, यानी किसी प्रॉब्लम को महदूद स्टेप्स में हल करने के लिए साफ़ साफ़ तय शुदा रूल्स या प्रोसेसेज़ का सेट।",
+    "और जिन एल्गोरिदम्स में कई ऑपरेशन्स एक साथ चल सकें, वो पैरेलल एल्गोरिदम्स हैं। यानी प्रोसेसेज़ या टास्क्स का ऐसा सेट जो एक साथ चल सकें, और प्रॉब्लम हल करने के लिए आपस में बात भी कर सकें।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Key Steps, Decomposition & Tasks",
+   "handout": "Week 12 › What are the key steps in design of Parallel Algorithms?",
+   "points": [
+    {
+     "text": "Step 1: divide a computation into smaller computations",
+     "say": "पैरेलल एल्गोरिदम डिज़ाइन के दो अहम स्टेप्स। पहला, कम्प्यूटेशन को छोटी छोटी कम्प्यूटेशन्स में बाँटना।"
+    },
+    {
+     "text": "Step 2: assign them to different processors",
+     "say": "दूसरा, उन्हें अलग अलग प्रोसेसर्स को देना, ताकि पैरेलल चलें।"
+    },
+    {
+     "text": "Decomposition: dividing a computation into smaller parts",
+     "detail": "Some or all may potentially run in parallel",
+     "say": "अब दो डेफ़िनिशन्स। डीकम्पोज़िशन, यानी कम्प्यूटेशन को छोटे हिस्सों में बाँटने का प्रोसेस, जिनमें से कुछ या सब पैरेलल चल सकें।"
+    },
+    {
+     "text": "Tasks: programmer-defined units of computation",
+     "detail": "Created by decomposition",
+     "say": "और टास्क्स, यानी कम्प्यूटेशन की वो यूनिट्स जो प्रोग्रामर डीकम्पोज़िशन से बनाता है।"
+    },
+    {
+     "text": "Tasks can be dependent or independent",
+     "say": "और टास्क्स दो क़िस्म के होते हैं, डिपेंडेंट और इंडिपेंडेंट।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "granularity",
+   "heading": "Example: Dense Matrix-Vector Multiplication",
+   "handout": "Week 12 › Example decomposition: Dense matrix-vector Multiplication",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "हैंडआउट की एग्ज़ाम्पल, डेंस मैट्रिक्स वेक्टर मल्टिप्लिकेशन। वाई बराबर ए ज़र्ब बी। आउटपुट वाई का हर एलिमेंट, ए की एक रो और बी से अलग से बन सकता है। तो हर रो एक टास्क। ये टास्क्स इंडिपेंडेंट हैं, सब एक साथ चल सकते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Task Dependency Graph",
+   "chapter": "Task Dependency Graph",
+   "handout": "Week 12 › What is a task dependency graph?",
+   "points": [
+    {
+     "text": "Decomposition shown as a directed graph",
+     "say": "दूसरा टॉपिक, टास्क डिपेंडेंसी ग्राफ़। डीकम्पोज़िशन को एक डायरेक्टेड ग्राफ़ की शक्ल में दिखाया जा सकता है।"
+    },
+    {
+     "text": "Nodes = tasks",
+     "say": "इसके नोड्स टास्क्स हैं, यानी काम के टुकड़े।"
+    },
+    {
+     "text": "Edges = the result of one task is required for the next",
+     "say": "और एजेज़ बताते हैं कि एक टास्क का नतीजा अगले टास्क के लिए ज़रूरी है। ऐसे ग्राफ़ को टास्क डिपेंडेंसी ग्राफ़ कहते हैं।"
+    },
+    {
+     "text": "Critical path length = length of the LONGEST path",
+     "detail": "It sets the shortest possible parallel time",
+     "say": "और ग्राफ़ में एक डायरेक्टेड पाथ उन टास्क्स का सिलसिला है जो एक के बाद एक चलने ज़रूरी हैं। सबसे लंबा पाथ तय करता है कि प्रोग्राम पैरेलल में कम से कम कितने वक़्त में चल सकता है। इसकी लंबाई को क्रिटिकल पाथ लेंथ कहते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "The Handout's Car Database",
+   "handout": "Week 12 › Example TDG: Database Query Processing",
+   "lang": "text",
+   "compile": false,
+   "code": "ID#   Model    Year  Color  Dealer  Price\n4523  Civic    2002  Blue   MN      $18,000\n3476  Corolla  1999  White  IL      $15,000\n7623  Camry    2001  Green  NY      $21,000\n9834  Prius    2001  Green  CA      $18,000\n6734  Civic    2001  White  OR      $17,000\n5342  Altima   2001  Green  FL      $19,000\n3845  Maxima   2001  Blue   NY      $22,000\n8354  Accord   2000  Green  VT      $18,000\n4395  Civic    2001  Red    CA      $17,000\n7352  Civic    2002  Red    WA      $18,000",
+   "steps": [
+    {
+     "lines": [
+      1
+     ],
+     "note": "Query: MODEL = CIVIC AND YEAR = 2001 AND (COLOR = GREEN OR COLOR = WHITE)",
+     "say": "पहले हैंडआउट की टेबल देख लीजिए। दस गाड़ियाँ हैं, हर एक की आई डी, मॉडल, साल, रंग, डीलर और क़ीमत। और क्वेरी है, सिविक, दो हज़ार एक, और रंग ग्रीन या व्हाइट।"
+    },
+    {
+     "lines": [
+      2,
+      6,
+      10,
+      11
+     ],
+     "note": "Model = Civic → 4 rows",
+     "say": "अब सिविक वाली रोज़ ढूँढिए, कुल चार।"
+    },
+    {
+     "lines": [
+      6,
+      10
+     ],
+     "note": "Civic AND 2001 → 6734, 4395",
+     "say": "इनमें से दो हज़ार एक वाली सिर्फ़ दो हैं, छह सात तीन चार और चार तीन नौ पाँच।"
+    },
+    {
+     "lines": [
+      6
+     ],
+     "note": "…AND (Green OR White) → only 6734",
+     "say": "और इन दोनों में से ग्रीन या व्हाइट रंग सिर्फ़ एक, छह सात तीन चार, क्योंकि दूसरी लाल है। अब यही काम टास्क्स में बाँट कर ग्राफ़ में देखते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "task_graph",
+   "heading": "Example TDG: Database Query Processing",
+   "handout": "Week 12 › Example TDG: Database Query Processing",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब हैंडआउट की डेटाबेस वाली एग्ज़ाम्पल। क्वेरी है, मॉडल सिविक, साल दो हज़ार एक, और रंग ग्रीन या व्हाइट। नीचे चार टास्क्स आज़ादी से चलते हैं, हर एक एक शर्त वाली रोज़ ढूँढता है। फिर सिविक एंड दो हज़ार एक से दो रोज़ बचती हैं, और व्हाइट ऑर ग्रीन से छह। और आख़िरी टास्क दोनों को मिलाता है। जवाब सिर्फ़ एक गाड़ी, आई डी छह सात तीन चार, सफ़ेद सिविक, दो हज़ार एक।"
+    },
+    {
+     "stage": 1,
+     "say": "अब क्रिटिकल पाथ देखिए। सबसे लंबा रास्ता तीन टास्क्स का है, जो एक के बाद एक चलने ही हैं। तो चाहे कितने भी प्रोसेसर्स हों, ये क्वेरी कम से कम इन तीन स्टेप्स का वक़्त लेगी। यही क्रिटिकल पाथ का मतलब है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "granularity",
+   "heading": "Granularity: Fine vs Coarse",
+   "chapter": "Granularity of Task Decompositions",
+   "handout": "Week 12 › Granularity of Task Decompositions",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "तीसरा टॉपिक, ग्रैन्युलैरिटी, यानी टास्क का साइज़। कम्प्यूटेशन को बहुत ज़्यादा टास्क्स में तोड़ें, तो ये फ़ाइन ग्रेन्ड डीकम्पोज़िशन है। यहाँ हर रो एक टास्क।"
+    },
+    {
+     "stage": 1,
+     "say": "और कम टास्क्स में तोड़ें, तो कोर्स ग्रेन्ड। यहाँ चार टास्क्स, हर एक कई रोज़ संभालता है। आसान ट्रिक, फ़ाइन यानी बारीक, बहुत सारे छोटे टुकड़े, कोर्स यानी मोटे, थोड़े बड़े टुकड़े।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Degree of Concurrency & Its Limits",
+   "handout": "Week 12 › Granularity of Task Decompositions (Concurrency)",
+   "points": [
+    {
+     "text": "Degree of concurrency: number of tasks that can run in parallel",
+     "say": "अब डिग्री ऑफ़ कन्करेंसी, यानी कितने टास्क्स पैरेलल चल सकते हैं।"
+    },
+    {
+     "text": "Maximum degree: max such tasks at any point in time",
+     "say": "मैक्सिमम डिग्री, यानी किसी भी लम्हे पर ज़्यादा से ज़्यादा कितने टास्क्स साथ चले। डेटाबेस वाले ग्राफ़ में ये चार है, नीचे वाले चार टास्क्स।"
+    },
+    {
+     "text": "Average degree: average number over the whole execution",
+     "say": "और एवरेज डिग्री, पूरे एक्ज़ीक्यूशन में औसतन कितने टास्क्स पैरेलल चले।"
+    },
+    {
+     "text": "Finer is not always faster: inherent bound on granularity",
+     "say": "अब सवाल, क्या जितना बारीक तोड़ें उतना तेज़? नहीं। ग्रैन्युलैरिटी की एक क़ुदरती हद है।"
+    },
+    {
+     "text": "Tasks exchange data → communication overhead",
+     "say": "क्योंकि कन्करेंट टास्क्स को आपस में डेटा भी भेजना पड़ता है, और इससे कम्युनिकेशन ओवरहेड आता है। बहुत छोटे टुकड़े, बहुत ज़्यादा बात चीत।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "categories",
+   "heading": "Four Decomposition Techniques",
+   "chapter": "Decomposition Techniques",
+   "handout": "Week 12 › Decomposition Techniques",
+   "groups": [
+    {
+     "title": "General purpose",
+     "items": [
+      {
+       "label": "Recursive decomposition",
+       "sub": "divide and conquer"
+      },
+      {
+       "label": "Data decomposition",
+       "sub": "large data structures"
+      }
+     ]
+    },
+    {
+     "title": "Special purpose",
+     "items": [
+      {
+       "label": "Exploratory decomposition",
+       "sub": "search a space of solutions"
+      },
+      {
+       "label": "Speculative decomposition",
+       "sub": "branches not known in advance"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "stage": 0,
+     "say": "चौथा टॉपिक। हैंडआउट कहता है कोई एक नुस्ख़ा हर प्रॉब्लम पर नहीं चलता, लेकिन चार आम तकनीकें हैं। पहली दो बहुत सी प्रॉब्लम्स पर लगती हैं, रिकर्सिव डीकम्पोज़िशन और डेटा डीकम्पोज़िशन।"
+    },
+    {
+     "stage": 1,
+     "say": "और दो ख़ास क़िस्म की प्रॉब्लम्स के लिए, एक्सप्लोरेटरी डीकम्पोज़िशन और स्पेक्युलेटिव डीकम्पोज़िशन। ये चार नाम ज़रूर याद कीजिए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Recursive Decomposition",
+   "handout": "Week 12 › Recursive Decomposition",
+   "points": [
+    {
+     "text": "Suited to divide-and-conquer problems",
+     "say": "रिकर्सिव डीकम्पोज़िशन उन प्रॉब्लम्स के लिए है जो डिवाइड एंड कॉन्कर से हल होती हैं।"
+    },
+    {
+     "text": "Problem → set of sub-problems",
+     "say": "प्रॉब्लम को पहले कुछ सब प्रॉब्लम्स में तोड़ा जाता है।"
+    },
+    {
+     "text": "Recursively decomposed until the desired granularity",
+     "say": "फिर सब प्रॉब्लम्स को रिकर्सिवली और तोड़ते जाते हैं, जब तक मनचाही ग्रैन्युलैरिटी न आ जाए।"
+    },
+    {
+     "text": "Classic example: Quicksort",
+     "say": "इसकी क्लासिक एग्ज़ाम्पल क्विक सॉर्ट है। पिवट के एक तरफ़ छोटे, दूसरी तरफ़ बड़े, और फिर दोनों हिस्से अलग अलग, पैरेलल।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "RECURSIVE_MIN (Handout Pseudocode)",
+   "handout": "Week 12 › Recursive Decomposition Example: Finding Minimum Number",
+   "lang": "text",
+   "compile": false,
+   "code": "procedure RECURSIVE_MIN (A, n)\nbegin\n  if ( n = 1 ) then\n    min := A[0];\n  else\n    lmin := RECURSIVE_MIN (A, n/2);\n    rmin := RECURSIVE_MIN (&(A[n/2]), n - n/2);\n    if (lmin < rmin) then\n      min := lmin;\n    else\n      min := rmin;\n    endelse;\n  endelse;\n  return min;\nend RECURSIVE_MIN",
+   "steps": [
+    {
+     "lines": [
+      3,
+      4
+     ],
+     "note": "Base case: one element is its own minimum",
+     "say": "अब हैंडआउट का स्यूडो कोड, सबसे छोटा नंबर ढूँढना। अगर एक ही एलिमेंट बचा, तो वही मिनिमम।"
+    },
+    {
+     "lines": [
+      6,
+      7
+     ],
+     "note": "Two recursive calls on the two halves → two tasks",
+     "say": "वरना ऐरे के दो आधे, बायाँ और दायाँ, और दोनों पर रिकर्सिव कॉल। यही दो कॉल्स दो अलग टास्क्स हैं, जो पैरेलल चल सकते हैं।"
+    },
+    {
+     "lines": [
+      [
+       8,
+       11
+      ]
+     ],
+     "note": "Combine: keep the smaller of lmin and rmin",
+     "say": "फिर दोनों जवाबों में से छोटा रख लो। एनिमेशन में देखते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "recursive_min",
+   "heading": "Finding the Minimum Recursively",
+   "handout": "Week 12 › Recursive Decomposition Example: Finding Minimum Number",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "हैंडआउट का सेट, चार, नौ, एक, सात, आठ, ग्यारह, दो, बारह। पहले आधा, फिर आधा, जब तक हर एलिमेंट अकेला न हो।"
+    },
+    {
+     "stage": 1,
+     "say": "अब नीचे से ऊपर। चार और नौ में चार, एक और सात में एक, आठ और ग्यारह में आठ, दो और बारह में दो। फिर एक और दो, और आख़िर में जवाब, एक। हर लेवल के टास्क्स पैरेलल चलते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Data Decomposition: Two Steps",
+   "chapter": "Data Decomposition Technique",
+   "handout": "Week 12 › What is the Data Decomposition Technique?",
+   "points": [
+    {
+     "text": "Powerful, common method for algorithms on large data structures",
+     "say": "पाँचवाँ टॉपिक, डेटा डीकम्पोज़िशन। बड़े डेटा स्ट्रक्चर्स पर चलने वाले एल्गोरिदम्स में कन्करेंसी निकालने का ताक़तवर और आम तरीक़ा। ये दो स्टेप्स में होता है।"
+    },
+    {
+     "text": "Step 1: partition the data",
+     "say": "पहला स्टेप, जिस डेटा पर कम्प्यूटेशन होती है, उसे बाँटो।"
+    },
+    {
+     "text": "Step 2: this data partitioning → tasks",
+     "say": "दूसरा स्टेप, उसी डेटा के बँटवारे से कम्प्यूटेशन को टास्क्स में बाँटो।"
+    },
+    {
+     "text": "The way data is partitioned critically impacts performance",
+     "say": "और डेटा किस तरह बाँटा गया, इसका पैरेलल एल्गोरिदम की परफ़ॉर्मेंस पर बहुत गहरा असर होता है।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Output vs Input Data Decomposition",
+   "handout": "Week 12 › Decomposition based on Data Output / Input Data",
+   "left": {
+    "title": "Based on OUTPUT data",
+    "items": [
+     "Each output element computed independently",
+     "Partition the output → natural tasks",
+     "e.g. C = A × B: C split into 4 tasks"
+    ]
+   },
+   "right": {
+    "title": "Based on INPUT data",
+    "items": [
+     "When the output is not known in advance",
+     "e.g. minimum of a list, sorting",
+     "Each task works on its input part; partial results combined later"
+    ]
+   },
+   "say": [
+    "डेटा डीकम्पोज़िशन की क़िस्में। आउटपुट बेस्ड, जब आउटपुट का हर एलिमेंट बाक़ियों से आज़ाद बन सकता हो। तब आउटपुट को बाँट दो, टास्क्स ख़ुद बन जाते हैं। हैंडआउट की एग्ज़ाम्पल, दो एन बाय एन मैट्रिसेज़ ए और बी का गुणा, और आउटपुट सी के चार हिस्से, यानी चार टास्क्स।",
+    "इनपुट बेस्ड, जब आउटपुट पहले से मालूम ही न हो, जैसे लिस्ट का मिनिमम या सॉर्टिंग। यहाँ हर टास्क इनपुट का एक हिस्सा लेता है, जितना हो सके काम करता है, और बाद में पार्शियल नतीजे जोड़े जाते हैं। ट्रांज़ैक्शन्स और आइटमसेट्स वाली एग्ज़ाम्पल में तो इनपुट और आउटपुट, दोनों बाँटे गए।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Intermediate Data & the Owner Computes Rule",
+   "handout": "Week 12 › The Owner Computes Rule",
+   "points": [
+    {
+     "text": "Intermediate data: use a middle stage as the basis",
+     "detail": "Computation = sequence of transformations input → output",
+     "say": "तीसरी क़िस्म, इंटरमीडिएट डेटा। कम्प्यूटेशन को इनपुट से आउटपुट तक कई तब्दीलियों का सिलसिला समझा जा सकता है, तो बीच की किसी स्टेज को बुनियाद बना लो।"
+    },
+    {
+     "text": "Owner computes: owner of a data item does its computation",
+     "say": "और ओनर कम्प्यूट्स रूल। जिस प्रोसेस के पास कोई डेटा आइटम है, उससे जुड़ी सारी कम्प्यूटेशन वही करेगा।"
+    },
+    {
+     "text": "Input decomposition: owner does all work using that input",
+     "say": "इनपुट डीकम्पोज़िशन में इसका मतलब, जो कम्प्यूटेशन्स उस इनपुट को इस्तेमाल करें, वो उसी प्रोसेस में।"
+    },
+    {
+     "text": "Output decomposition: owner of the output computes it",
+     "say": "और आउटपुट डीकम्पोज़िशन में, आउटपुट वही प्रोसेस बनाएगा जिसके पास वो आउटपुट डेटा है। जैसे घर का काम घर वाला करे।"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "Exploratory Decomposition",
+   "chapter": "Exploratory and Speculative Decomposition",
+   "handout": "Week 12 › Exploratory Decomposition",
+   "term": "Exploratory decomposition",
+   "meaning": "Used to decompose problems whose underlying computations correspond to a search of a space for solutions.",
+   "example": "Decomposition goes hand-in-hand with execution • 0/1 integer programming, QAP, theorem proving, game playing",
+   "say": [
+    "आख़िरी टॉपिक। एक्सप्लोरेटरी डीकम्पोज़िशन उन प्रॉब्लम्स के लिए है जिनमें असल काम सॉल्यूशन्स की एक स्पेस में तलाश है।",
+    "यहाँ डीकम्पोज़िशन और एक्ज़ीक्यूशन साथ साथ चलते हैं। एग्ज़ाम्पल्स, ज़ीरो वन इंटीजर प्रोग्रामिंग, क्यू ए पी, थ्योरम प्रूविंग, और गेम्स खेलना। हैंडआउट की फ़िगर में पंद्रह वाली पज़ल है, जिसकी हर अगली चाल एक अलग टास्क बन कर अलग से खोजी जाती है, और जो पहले हल ढूँढ ले, बाक़ी रुक जाते हैं।"
+   ]
+  },
+  {
+   "type": "definition",
+   "heading": "Speculative Decomposition",
+   "handout": "Week 12 › Speculative Decomposition",
+   "term": "Speculative decomposition",
+   "meaning": "Used when a program may take one of many possible computationally significant branches, depending on the output of computations before it.",
+   "example": "Dependencies are not known a-priori • e.g. discrete event simulation",
+   "say": [
+    "स्पेक्युलेटिव डीकम्पोज़िशन तब, जब प्रोग्राम कई भारी ब्रांचेज़ में से किसी एक में जा सकता है, और कौन सी, ये पिछली कम्प्यूटेशन के नतीजे पर डिपेंड है।",
+    "यहाँ टास्क्स की डिपेंडेंसीज़ पहले से मालूम नहीं होतीं, तो इंडिपेंडेंट टास्क्स पहचानना ना मुमकिन है। हैंडआउट की एग्ज़ाम्पल, डिस्क्रीट इवेंट सिमुलेशन।"
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Speculative: Conservative vs Optimistic",
+   "handout": "Week 12 › Speculative Decomposition",
+   "left": {
+    "title": "Conservative approach",
+    "items": [
+     "Waits until dependencies are known",
+     "May yield LITTLE concurrency"
+    ]
+   },
+   "right": {
+    "title": "Optimistic approach",
+    "items": [
+     "Runs branches before knowing they are needed",
+     "May need a ROLL-BACK mechanism on error"
+    ]
+   },
+   "say": [
+    "स्पेक्युलेटिव डीकम्पोज़िशन के दो अप्रोचेज़ हैं। कंज़र्वेटिव, यानी एहतियात वाला, जो डिपेंडेंसी पक्की होने का इंतज़ार करता है, इसलिए इसमें कन्करेंसी कम मिल सकती है।",
+    "और ऑप्टिमिस्टिक, यानी उम्मीद वाला, जो पहले ही ब्रांच चला देता है। अगर अंदाज़ा ग़लत निकला, तो रोल बैक का मैकेनिज़्म चाहिए। एम सी क्यू में ये जोड़ी अक्सर उलट कर पूछी जाती है।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Hybrid Decompositions",
+   "handout": "Week 12 › Hybrid Decompositions",
+   "points": [
+    {
+     "text": "Often a mix of techniques is necessary",
+     "say": "और आख़िर में हाइब्रिड डीकम्पोज़िशन्स, यानी अक्सर कई तकनीकों का मिक्स चाहिए होता है।"
+    },
+    {
+     "text": "Quicksort: recursive alone limits concurrency → mix data + recursive",
+     "say": "क्विक सॉर्ट में सिर्फ़ रिकर्सिव डीकम्पोज़िशन कन्करेंसी को महदूद करती है, क्योंकि शुरू में पूरी लिस्ट पर एक ही टास्क चलता है। इसलिए डेटा और रिकर्सिव का मिक्स बेहतर है।"
+    },
+    {
+     "text": "Discrete event simulation: speculative + data decomposition",
+     "say": "डिस्क्रीट इवेंट सिमुलेशन में स्पेक्युलेटिव और डेटा डीकम्पोज़िशन का मिक्स।"
+    },
+    {
+     "text": "Even finding a minimum: data + recursive works well",
+     "say": "और लिस्ट का मिनिमम ढूँढने जैसी सादा प्रॉब्लम में भी डेटा और रिकर्सिव का मिक्स अच्छा काम करता है।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "The length of the longest path in a task dependency graph is called the:",
+   "options": [
+    "Degree of concurrency",
+    "Granularity",
+    "Critical path length",
+    "Task size"
+   ],
+   "answer": 2,
+   "say": "चलिए क्विज़। पहला सवाल। टास्क डिपेंडेंसी ग्राफ़ में सबसे लंबे पाथ की लंबाई को क्या कहते हैं?",
+   "reveal_say": "जवाब है सी, क्रिटिकल पाथ लेंथ। यही पैरेलल एक्ज़ीक्यूशन का कम से कम वक़्त तय करती है।"
+  },
+  {
+   "type": "mcq",
+   "question": "Decomposing a computation into a large number of tasks results in:",
+   "options": [
+    "Fine-grained decomposition",
+    "Coarse-grained decomposition",
+    "Speculative decomposition",
+    "Hybrid decomposition"
+   ],
+   "answer": 0,
+   "say": "अगला। कम्प्यूटेशन को बहुत ज़्यादा टास्क्स में तोड़ना क्या कहलाता है?",
+   "reveal_say": "ए, फ़ाइन ग्रेन्ड डीकम्पोज़िशन। कम टास्क्स हों तो कोर्स ग्रेन्ड।"
+  },
+  {
+   "type": "mcq",
+   "question": "A classic divide-and-conquer example of recursive decomposition is:",
+   "options": [
+    "Discrete event simulation",
+    "Database query processing",
+    "15-puzzle search",
+    "Quicksort"
+   ],
+   "answer": 3,
+   "say": "रिकर्सिव डीकम्पोज़िशन की क्लासिक डिवाइड एंड कॉन्कर एग्ज़ाम्पल कौन सी है?",
+   "reveal_say": "डी, क्विक सॉर्ट। डिस्क्रीट इवेंट सिमुलेशन स्पेक्युलेटिव की एग्ज़ाम्पल है, और पज़ल एक्सप्लोरेटरी की।"
+  },
+  {
+   "type": "mcq",
+   "question": "Finding the minimum in a list or sorting a list naturally uses decomposition based on:",
+   "options": [
+    "Output data",
+    "Input data",
+    "Intermediate data",
+    "Speculation"
+   ],
+   "answer": 1,
+   "say": "लिस्ट का मिनिमम ढूँढना या सॉर्टिंग, क़ुदरती तौर पर किस डीकम्पोज़िशन पर चलते हैं?",
+   "reveal_say": "बी, इनपुट डेटा, क्योंकि यहाँ आउटपुट पहले से मालूम नहीं होता।"
+  },
+  {
+   "type": "mcq",
+   "question": "In speculative decomposition, optimistic approaches may require:",
+   "options": [
+    "More processors only",
+    "A roll-back mechanism in case of an error",
+    "No dependencies at all",
+    "Fine-grained tasks"
+   ],
+   "answer": 1,
+   "say": "और आख़िरी। स्पेक्युलेटिव डीकम्पोज़िशन के ऑप्टिमिस्टिक अप्रोच में किस चीज़ की ज़रूरत पड़ सकती है?",
+   "reveal_say": "बी, ग़लती की सूरत में रोल बैक मैकेनिज़्म। कंज़र्वेटिव अप्रोच में कन्करेंसी कम मिलती है।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision: Week 12",
+   "points": [
+    "Decomposition → tasks (dependent / independent) → processors",
+    "TDG: nodes = tasks, edges = dependencies • critical path = longest",
+    "Fine-grained = many tasks • coarse = few • max & average concurrency",
+    "Recursive (Quicksort, RECURSIVE_MIN) • data • exploratory • speculative",
+    "Data: output, input, intermediate • owner computes rule",
+    "Speculative: conservative (little concurrency) vs optimistic (roll-back)"
+   ],
+   "say": [
+    "तो एक नज़र में पूरा वीक। डीकम्पोज़िशन से टास्क्स, और टास्क्स प्रोसेसर्स को।",
+    "टास्क डिपेंडेंसी ग्राफ़ में नोड्स टास्क्स, एजेज़ डिपेंडेंसीज़, और सबसे लंबा पाथ क्रिटिकल पाथ।",
+    "फ़ाइन ग्रेन्ड यानी बहुत टास्क्स, कोर्स ग्रेन्ड यानी थोड़े, और कन्करेंसी की मैक्सिमम और एवरेज डिग्री।",
+    "चार तकनीकें, रिकर्सिव, डेटा, एक्सप्लोरेटरी और स्पेक्युलेटिव।",
+    "डेटा डीकम्पोज़िशन आउटपुट, इनपुट या इंटरमीडिएट पर, और ओनर कम्प्यूट्स रूल।",
+    "और स्पेक्युलेटिव में कंज़र्वेटिव बनाम ऑप्टिमिस्टिक।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Week 12 Complete!",
+   "next": "Week 13: Parallel I/O & MPI-IO",
+   "say": "डेटाबेस वाला ग्राफ़ एक बार ख़ुद हैंडआउट की टेबल से बना कर देखिए, क्रिटिकल पाथ हमेशा के लिए समझ आ जाएगा। क्विज़ में कितने सही हुए, कमेंट में बताइए। अगले वीक पैरेलल आई ओ और एम पी आई आई ओ।"
+  }
+ ],
+ "youtube": {
+  "titles": [
+   "CS621 Week 12 in Urdu | Parallel Algorithm Design, Task Dependency Graph & Decomposition | VU",
+   "CS621 Parallel and Distributed Computing Week 12 | Easy Urdu Explanation | Virtual University",
+   "CS621 Week 12: Critical Path, Granularity & 4 Decomposition Techniques with Animations | VU"
+  ],
+  "description": "Easy Urdu explanation of CS621 Week 12 with animations: algorithms and parallel algorithms, key design steps, decomposition and tasks, dense matrix-vector multiplication, the task dependency graph and critical path length (database query example), granularity (fine vs coarse) and degree of concurrency, the four decomposition techniques, recursive decomposition (Quicksort, RECURSIVE_MIN), data decomposition (output, input, intermediate data, owner computes rule), exploratory decomposition, speculative decomposition (conservative vs optimistic) and hybrid decompositions.",
+  "tags": [
+   "cs621 week 12",
+   "parallel algorithm design",
+   "task dependency graph",
+   "critical path length",
+   "granularity fine coarse grained",
+   "recursive decomposition",
+   "data decomposition",
+   "cs621 handouts"
+  ],
+  "hashtags": [
+   "#ParallelComputing",
+   "#ParallelAlgorithms"
+  ]
+ }
+}

@@ -54,6 +54,9 @@ Presets (JSON: {"type": "anim", "preset": "...", "heading": "...", "steps": [{"s
                       3 buffered send, 4 ready send (dropped if receiver not ready)
   thread_models       0 many-to-one, 1 one-to-one, 2 many-to-many (user → kernel threads)
   thread_sync         0 best_cost race (→ 75, wrong), 1 with a mutex (→ 50), 2 condition variable wait / signal
+  task_graph          handout DB query TDG with ID#s: 0 build level by level, 1 critical path
+  granularity         matrix-vector: 0 fine-grained (task per row), 1 coarse-grained (4 tasks)
+  recursive_min       {4,9,1,7,8,11,2,12}: 0 divide, 1 combine mins → 1
   parallel_vs_distributed  0 one computer: processors + shared memory on a bus, 1 many computers + network
                       messages, 2 both
 """
@@ -69,7 +72,8 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "topology", "switching", "interconnect",
            "ops_timeline", "replication", "register_bus", "falcon_a",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
-           "msg_modes", "thread_models", "thread_sync"}
+           "msg_modes", "thread_models", "thread_sync",
+           "task_graph", "granularity", "recursive_min"}
 
 
 # ---------- helpers ----------
@@ -2084,6 +2088,132 @@ def thread_sync(d, area, s, stage, t):
             "Consumer wakes up and takes the task, one at a time"))
     d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
 
+
+# ---------- Week 12 (CS621): task graphs, granularity, recursive decomposition ----------
+def task_graph(d, area, s, stage, t):
+    """Handout's database query  MODEL = CIVIC AND YEAR = 2001 AND (COLOR = GREEN OR COLOR = WHITE) as a task
+    dependency graph. 0 tasks (with the ID#s each one finds) appear level by level, 1 critical path highlighted."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    lv = [y0 + 40, y0 + 250, y0 + 460]
+    nodes = {
+        "civic": (x0 + W * 0.13, lv[0], "Model = Civic", "4523 6734 4395 7352"),
+        "y2001": (x0 + W * 0.37, lv[0], "Year = 2001", "7623 9834 6734 5342 3845 4395"),
+        "white": (x0 + W * 0.63, lv[0], "Color = White", "3476 6734"),
+        "green": (x0 + W * 0.87, lv[0], "Color = Green", "7623 9834 5342 8354"),
+        "and1": (x0 + W * 0.25, lv[1], "Civic AND 2001", "6734 4395"),
+        "or1": (x0 + W * 0.75, lv[1], "White OR Green", "3476 6734 7623 9834 5342 8354"),
+        "final": (x0 + W * 0.5, lv[2], "Civic AND 2001 AND (White OR Green)", "6734"),
+    }
+    edges = [("civic", "and1"), ("y2001", "and1"), ("white", "or1"), ("green", "or1"), ("and1", "final"),
+             ("or1", "final")]
+    crit = {("civic", "and1"), ("and1", "final")}
+    level_of = {"civic": 0, "y2001": 0, "white": 0, "green": 0, "and1": 1, "or1": 1, "final": 2}
+    vis = {n: (1.0 if stage else seg(t, level_of[n] * 0.28, level_of[n] * 0.28 + 0.25)) for n in nodes}
+    path_k = seg(t, 0.05, 0.8) * 2 if stage >= 1 else 0     # 0..2: how many critical edges are lit so far
+    for a, b in edges:
+        if vis[b] > 0:
+            xa, ya = nodes[a][0], nodes[a][1] + 96
+            xb, yb = nodes[b][0], nodes[b][1]
+            arrow(d, xa, ya, xa + (xb - xa) * vis[b], ya + (yb - ya) * vis[b], S.LINE, width=4, head=18)
+            if (a, b) in crit and path_k > 0:
+                f = max(0.0, min(1.0, path_k - (1 if b == "final" else 0)))
+                if f > 0:
+                    arrow(d, xa, ya, xa + (xb - xa) * f, ya + (yb - ya) * f, S.GOOD, width=9, head=20)
+    for n, (x, y, title, ids) in nodes.items():
+        a = vis[n]
+        if a <= 0:
+            continue
+        w = 385 if n != "final" else 620
+        hot = stage >= 1 and ((n == "civic" and path_k > 0) or (n == "and1" and path_k >= 1) or
+                              (n == "final" and path_k >= 2))
+        k = pop(a)
+        d.rounded_rectangle((x - w / 2 * k, y, x + w / 2 * k, y + 96), 14, fill=S.CARD_2,
+                            outline=S.GOOD if hot else S.ACCENT_2, width=4)
+        if a > 0.6:
+            ctext(d, x, y + 10, title, S.font("bold", 28), S.TEXT)
+            ctext(d, x, y + 56, "ID# " + ids, S.font("medium", 20), S.MUTED)
+    msg = ["Nodes = tasks • an edge = the result of one task is needed by the next",
+           "Longest path = critical path: 3 tasks one after the other → shortest possible parallel time"][min(stage, 1)]
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
+
+def granularity(d, area, s, stage, t):
+    """Dense matrix-vector product y = A·b: 0 fine-grained (one task per row → n tasks),
+    1 coarse-grained (4 tasks of n/4 rows each)."""
+    x0, y0, x1, y1 = area
+    n = 12
+    cell = min(40, (y1 - y0 - 160) / n)
+    ax0, ay0 = x0 + 120, y0 + 30
+    cols = [S.ACCENT, S.ACCENT_2, S.GOOD, (245, 158, 11)]
+    k = seg(t, 0.05, 0.8)
+    for r in range(n):
+        shown = k * n > r
+        task = r if stage == 0 else r // (n // 4)
+        col = cols[task % 4] if shown else S.CARD_2
+        for c in range(n):
+            d.rectangle((ax0 + c * cell + 2, ay0 + r * cell + 2, ax0 + (c + 1) * cell - 2, ay0 + (r + 1) * cell - 2),
+                        fill=mix(S.CARD_2, col, 0.55 if shown else 0.0))
+        if shown and (stage == 0 or r % (n // 4) == 0):
+            lab = f"Task {task + 1}"
+            d.text((ax0 + n * cell + 360, ay0 + r * cell + (0 if stage == 0 else cell * 1.2)), lab,
+                   font=S.font("bold", 24 if stage == 0 else 34), fill=col)
+    bx = ax0 + n * cell + 40
+    for r in range(n):
+        d.rectangle((bx, ay0 + r * cell + 2, bx + cell - 4, ay0 + (r + 1) * cell - 2), fill=mix(S.CARD_2, S.TEXT, 0.25))
+    ctext(d, ax0 + n * cell / 2, ay0 + n * cell + 12, "matrix A", S.font("bold", 28), S.TEXT)
+    ctext(d, bx + cell / 2, ay0 + n * cell + 12, "b", S.font("bold", 28), S.TEXT)
+    ctext(d, bx + 140, ay0 + n * cell / 2 - 30, "=", S.font("bold", 60), S.TEXT)
+    yx = bx + 220
+    for r in range(n):
+        shown = k * n > r
+        task = r if stage == 0 else r // (n // 4)
+        d.rectangle((yx, ay0 + r * cell + 2, yx + cell - 4, ay0 + (r + 1) * cell - 2),
+                    fill=cols[task % 4] if shown else S.CARD_2)
+    ctext(d, yx + cell / 2, ay0 + n * cell + 12, "y", S.font("bold", 28), S.TEXT)
+    msg = ["FINE-grained: one task per row of A → a large number of small tasks",
+           "COARSE-grained: 4 tasks, each computes n/4 rows → a small number of large tasks"][min(stage, 1)]
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
+
+def recursive_min(d, area, s, stage, t):
+    """RECURSIVE_MIN on the handout's set {4,9,1,7,8,11,2,12}: 0 split in halves down to single elements,
+    1 combine upwards: each task keeps the smaller of lmin and rmin → 1."""
+    x0, y0, x1, y1 = area
+    A = [4, 9, 1, 7, 8, 11, 2, 12]
+    levels = [[A], [A[:4], A[4:]], [A[0:2], A[2:4], A[4:6], A[6:8]], [[v] for v in A]]
+    H = (y1 - y0 - 140) / 4
+    W = x1 - x0
+    k = seg(t, 0.05, 0.9)
+    for li, groups in enumerate(levels):
+        if stage == 0:
+            a = seg(t, li * 0.22, li * 0.22 + 0.25)
+        else:
+            a = 1.0
+        if a <= 0:
+            continue
+        y = y0 + 20 + li * H
+        for gi, g in enumerate(groups):
+            cx = x0 + W * (gi + 0.5) / len(groups)
+            if stage >= 1:
+                # combining: level 3 first, then 2, 1, 0
+                up = seg(t, (3 - li) * 0.22, (3 - li) * 0.22 + 0.2)
+                label = str(min(g)) if up >= 1 else "  ".join(map(str, g))
+                col = S.GOOD if up >= 1 else S.TEXT
+            else:
+                label, col = "  ".join(map(str, g)), S.TEXT
+            f = S.font("bold", 30)
+            w = max(70, f.getlength(label) + 40)
+            d.rounded_rectangle((cx - w / 2, y, cx + w / 2, y + 60), 12, fill=S.CARD_2,
+                                outline=S.GOOD if col == S.GOOD else S.ACCENT_2, width=3)
+            ctext(d, cx, y + 12, label, f, col)
+            if li > 0:
+                pcx = x0 + W * (gi // 2 + 0.5) / len(levels[li - 1])
+                d.line((cx, y, pcx, y - H + 60), fill=S.LINE, width=3)
+    msg = ["Divide: RECURSIVE_MIN(A, n/2) and RECURSIVE_MIN(&A[n/2], n − n/2) until n = 1",
+           "Conquer: each task returns the smaller of lmin and rmin → minimum = 1"][min(stage, 1)]
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 34), fill=S.MUTED)
+
 FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem, cores=cores, timeline=timeline,
              load_balance=load_balance, distributed_system=distributed_system,
              parallel_vs_distributed=parallel_vs_distributed, wora=wora, layers=layers, cycle=cycle,
@@ -2096,7 +2226,8 @@ FUNCS = dict(serial_vs_parallel=serial_vs_parallel, split_problem=split_problem,
              ops_timeline=ops_timeline, replication=replication,
              cpu_vs_gpu=cpu_vs_gpu, gpu_hierarchy=gpu_hierarchy, code_migration=code_migration,
              vm_migration=vm_migration, msg_modes=msg_modes,
-             thread_models=thread_models, thread_sync=thread_sync)
+             thread_models=thread_models, thread_sync=thread_sync,
+             task_graph=task_graph, granularity=granularity, recursive_min=recursive_min)
 
 
 

@@ -146,3 +146,6 @@
 51. (2026-12-14) CS501 L07: preqa caught 3 real faults before render — a long definition term cut off at the right
    edge (slide_definition now wraps the term to 2 lines), and the new falcon_a anim's I/O box touching the edge.
    Note: `render --frames-only` wipes .work/<NAME>/ (qa/ included) — run preqa AFTER it, then read the sheets.
+49. (2026-12-15) CS621 W12: when a handout has a data TABLE (DB query example), show it as a `code` slide with
+   lang "text" and highlight the matching rows step by step — it cleared the COVERAGE warnings and makes the
+   task-graph numbers checkable. preqa's "animation does not move" warning caught a static highlight stage.
