@@ -83,9 +83,22 @@ def load_subject(lec, write_theme=True):
     return sub
 
 
-GREET = ["हाय स्टूडेंट्स, कैसे हैं आप सब? उम्मीद है पढ़ाई अच्छी चल रही है।",
-         "हाय स्टूडेंट्स, उम्मीद है आप सब ठीक होंगे।",
-         "हाय स्टूडेंट्स, कैसे हैं आप? आज का टॉपिक एग्ज़ाम के लिए भी काफ़ी इम्पॉर्टेंट है।"]
+# Opening lines (owner rules 2026-12-14/15): a full, easy sentence for the voice; varied per video (fresh wording);
+# NEVER call a MID/FINAL prep video a "topic" — it is preparation, so prep videos have their own lines.
+GREET_LECTURE = ["हाय स्टूडेंट्स, कैसे हैं आप सब? उम्मीद है पढ़ाई अच्छी चल रही है।",
+                 "हाय स्टूडेंट्स, उम्मीद है आप सब ठीक होंगे।",
+                 "हाय स्टूडेंट्स, कैसे हैं आप? आज का टॉपिक एग्ज़ाम के लिए भी काफ़ी इम्पॉर्टेंट है।",
+                 "हाय स्टूडेंट्स, चाय का कप साथ रख लीजिए, आज एक मज़ेदार लेक्चर है।",
+                 "हाय स्टूडेंट्स, उम्मीद है आप सब ख़ैरियत से होंगे और पढ़ाई का मूड बना हुआ है।"]
+GREET_PREP = ["हाय स्टूडेंट्स, कैसे हैं आप सब? पेपर क़रीब है, तो आज मिल कर पक्की तैयारी करते हैं।",
+              "हाय स्टूडेंट्स, उम्मीद है आप सब ठीक होंगे। एग्ज़ाम से पहले ये वीडियो आपकी रिवीज़न आसान कर देगी।",
+              "हाय स्टूडेंट्स, कॉपी और पेन साथ रख लीजिए, आज सवालों की बारी है।",
+              "हाय स्टूडेंट्स, पेपर की टेंशन एक तरफ़ रखिए, आज सब कुछ एक जगह दोहरा लेते हैं।",
+              "हाय स्टूडेंट्स, उम्मीद है तैयारी अच्छी चल रही है, आज उसे और मज़बूत करते हैं।"]
+PREP_LINE = ["आज हम {code}, यानी {name}, के {what} की पूरी तैयारी करेंगे।",
+             "आज {code}, यानी {name}, के {what} के अहम सवाल एक एक कर के हल करेंगे।",
+             "इस वीडियो में {code}, यानी {name}, के {what} की तैयारी शुरू से आख़िर तक होगी।"]
+GREET = GREET_LECTURE   # kept for old imports
 
 
 def intro_text(lec, sub):
@@ -96,14 +109,17 @@ def intro_text(lec, sub):
     name = sub.get("spoken_name") or sub.get("name", "")
     n = lec["lecture"]
     key = f"{lec.get('subject')}-{n}"
-    hi = GREET[sum(ord(c) * (i + 1) for i, c in enumerate(key)) % 3]
+    h = sum(ord(c) * (i + 1) for i, c in enumerate(key))
     if is_num(n):
+        hi = GREET_LECTURE[h % len(GREET_LECTURE)]
         num = NUM_WORDS[int(n)] if int(n) < len(NUM_WORDS) else str(n)
         if unit_of(lec) == "week":
             return f"{hi} आज हम {code}, यानी {name}, का वीक नंबर {num} पढ़ेंगे।"
         return f"{hi} आज हम {code}, यानी {name}, का लेक्चर नंबर {num} देखेंगे।"
     what = {"MID": "मिडटर्म", "FINAL": "फ़ाइनल टर्म"}.get(str(n).upper(), str(n))
-    return f"{hi} आज हम {code}, यानी {name}, के {what} की पूरी तैयारी करेंगे।"
+    hi = GREET_PREP[h % len(GREET_PREP)]
+    line = PREP_LINE[(h // 7) % len(PREP_LINE)].format(code=code, name=name, what=what)
+    return f"{hi} {line}"
 
 
 # ---------------- beats ----------------

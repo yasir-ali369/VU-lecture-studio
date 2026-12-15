@@ -30,6 +30,12 @@ karni ho to students ko real life example do unke culture ka taa ke zyada samjhe
   list, etc. Short, natural, respectful, never forced — about one example per section/topic, more where it helps.
 - Talk WITH the students in between (as already required): ask, encourage, warn about common mistakes.
 
+## Prep videos are not a "topic" (owner rule 2026-12-15 — PERMANENT)
+"Mid term ki video mein bhi ye kehte ho ke aaj ka topic kaafi important hai — ye topic thori hai, preparation hai."
+MID/FINAL videos never call themselves a "topic" / "aaj ka topic". The automatic opening line uses its own prep
+greetings (`GREET_PREP` + `PREP_LINE` in studio/render.py, varied per video); lectures use `GREET_LECTURE`.
+Same in every hand-written line of a prep video: say "tayyari", "revision", "sawal", not "aaj ka topic".
+
 ## Ask approval before anything EXTRA (owner rule 2026-12-15 — PERMANENT)
 "Extra kuch karne se pehle pooch liya karo, approval." Do exactly what the owner asked. Anything beyond the words
 of his request — deleting more than he named (e.g. a MID video/thumbnail when he said "lectures"), re-making,

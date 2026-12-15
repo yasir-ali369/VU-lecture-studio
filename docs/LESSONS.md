@@ -172,3 +172,4 @@
    MID = Chapters 1-6. preqa now also flags on-screen characters the slide fonts can't draw (⌈ ⌉ ⌊ ⌋ ∈ showed as
    boxes) — write floor(n/2), ceil(n/2), '=' instead.
 58. (2026-12-15) CS401 handout also has only chapters (16) → text/C01..C16.txt; owner chose MID = Chapters 1-7. Handout slips avoided in MCQs: '80 rows and 25 columns' (really 80 columns × 25 rows), '0100 (decimal 255)' (really 256). preqa glyph check caught '≡'.
+59. (2026-12-15) Owner: MID videos said "aaj ka topic exam ke liye kaafi important hai" — it came from the shared GREET list (3rd line) in intro_text. Now prep videos use GREET_PREP + PREP_LINE (no "topic"), lectures GREET_LECTURE; both varied per video. Already-published MIDs with the old line: CS301, CS304, CS401, CS504, CS601, ENG201, MGT501, MGT503, MGT610 (re-render only if the owner approves).
