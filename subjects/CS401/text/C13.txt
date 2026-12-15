@@ -1,0 +1,1613 @@
+13 
+Secondary Storage 
+13.1. PHYSICAL FORMATION 
+A floppy disk is a circular plate with a fine coating of magnetic material 
+over it. The plate is enclosed in a plastic jacket which has a cover that can 
+slide to expose the magnetic surface. The drive motor attaches itself to the 
+central piece and rotates the plate. Two heads on both sides can read the 
+magnetically encoded data on the disk.  
+If the head is fixed and the motor rotates the disk the readable area on the 
+disk surface forms a circle called a track. Head moved to the next step forms 
+another track and so on. In hard disks the same structure is extended to a 
+larger number of tracks and plates. The tracks are further cut vertically into 
+sectors. This is a logical division of the area on the tracks. Each sector holds 
+512 bytes of data. A standard floppy disk has 80 tracks and 18 sectors per 
+track with two heads, one on each side totallying to 2880 sectors or 1440 KB 
+of data. Hard disks have varying number of heads and tracks pertaining to 
+their different capacities. 
+ 
+ 
+ 
+BIOS sees the disks as a combination of sectors, tracks, and heads, as a 
+raw storage device without concern to whether it is reading a file or directory. 
+BIOS provides the simplest and most powerful interface to the storage 
+medium. However this raw storage is meaningless to the user who needs to 
+store his files and organize them into directories. DOS builds a logical 
+structure on this raw storage space to provide these abstractions. This 
+logical formation is read and interpreted by DOS. If another file system is 
+build on the same storage medium the interpretations change. Main units of 
+the DOS structure are the boot sector in head 0, track 0, and sector 1, the 
+first FAT starting from head 0, track 0, sector 2, the second copy of FAT 
+starting from head 0, track 0, sector 11, and the root directory starting from 
+head 1, track 0, sector 2. The area from head 0, track 1, sector 16 to head 1, 
+track 79, sector 18 is used for storing the data of the files. Among this we will 
+be exploring the directory structure further. The 32 sectors reserved for the 
+root directory contain 512 directory entries. The format of a 32 byte directory 
+entry is shown below. 
+[[page 156]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+148
++00 Filename (8 bytes) 
++08 Extension (3 bytes) 
++0B Flag Byte (1 byte) 
++0C Reserved (1 byte) 
++0D Creation Date/Time (5 bytes) 
++12 Last Accessed Data (2 bytes) 
++14 Starting Cluster High Word (2 bytes) for FAT32 
++16 Time (2 bytes) 
++18 Date (2 bytes) 
++1A Starting Cluster Low Word (2 bytes) 
++1C File Size (4 bytes) 
+13.2. STORAGE ACCESS USING BIOS 
+We will be using BIOS disk services to directly see the data stored in the 
+directory entries by DOS. For this purpose we will be using the BIOS disk 
+services.  
+ 
+INT 13 - DISK - RESET DISK SYSTEM 
+AH = 00h 
+DL = drive  
+Return:  
+CF = error flag 
+AH = error code 
+INT 13 - DISK - READ SECTOR(S) INTO MEMORY 
+AH = 02h 
+AL = number of sectors to read (must be nonzero) 
+CH = low eight bits of cylinder number 
+CL = sector number 1-63 (bits 0-5) 
+     high two bits of cylinder (bits 6-7, hard disk only) 
+DH = head number 
+DL = drive number (bit 7 set for hard disk) 
+ES:BX -> data buffer 
+Return:  
+CF = error flag 
+AH = error code 
+AL = number of sectors transferred  
+INT 13 - DISK - WRITE DISK SECTOR(S) 
+AH = 03h 
+AL = number of sectors to write (must be nonzero) 
+CH = low eight bits of cylinder number 
+CL = sector number 1-63 (bits 0-5) 
+     high two bits of cylinder (bits 6-7, hard disk only) 
+DH = head number 
+DL = drive number (bit 7 set for hard disk) 
+ES:BX -> data buffer 
+Return:  
+CF = error flag 
+AH = error code 
+AL = number of sectors transferred 
+INT 13 - DISK - GET DRIVE PARAMETERS 
+AH = 08h 
+DL = drive (bit 7 set for hard disk) 
+Return:  
+CF = error flag 
+AH = error code 
+CH = low eight bits of maximum cylinder number 
+CL = maximum sector number (bits 5-0) 
+[[page 157]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+149
+     high two bits of maximum cylinder number (bits 7-6) 
+DH = maximum head number 
+DL = number of drives 
+ES:DI -> drive parameter table (floppies only) 
+ 
+ 
+ Example 13.1 
+001 
+002 
+003 
+004 
+005 
+006 
+007 
+008 
+009 
+010 
+011 
+012 
+013 
+014 
+015 
+016 
+017 
+018 
+019 
+020 
+021 
+022 
+023 
+024 
+025 
+026 
+027 
+028 
+029 
+030 
+031 
+032 
+033 
+034 
+035 
+036 
+037 
+038 
+039 
+040 
+041 
+; floppy directory using bios services 
+[org 0x0100] 
+              jmp  start 
+ 
+sector:       times 512 db 0          ; space for directory sector 
+entryname:    times 11 db 0           ; space for a file name 
+              db   10, 13, '$'        ; new line and terminating $ 
+ 
+start:        mov  ah, 0              ; service 0 – reset disk system 
+              mov  dl, 0              ; drive A: 
+              int  0x13               ; bios disk services 
+              jc   error              ; if error, terminate program 
+ 
+              mov  ah, 2              ; service 2 – read sectors 
+              mov  al, 1              ; count of sectors  
+              mov  ch, 0              ; cyliner 
+              mov  cl, 2              ; sector 
+              mov  dh, 1              ; head 
+              mov  dl, 0              ; drive A: 
+              mov  bx, sector         ; buffer to read sector 
+              int  0x13               ; bios disk services 
+              jc   error              ; if error, terminate program 
+ 
+              mov  bx, 0              ; start from first entry 
+nextentry:    mov  di, entryname      ; point di to space for filename 
+              mov  si, sector         ; point si to sector 
+              add  si, bx             ; move ahead to desired entry 
+              mov  cx, 11             ; one filename is 11 bytes long 
+              cld                     ; auto increment mode 
+              rep  movsb              ; copy filename 
+ 
+              mov  ah, 9              ; service 9 – output string 
+              mov  dx, entryname      ; filename to be printed 
+              int  0x21               ; dos services 
+ 
+              add  bx, 32             ; point to next dir entry 
+              cmp  bx, 512            ; is last entry in this sector  
+              jne  nextentry          ; no, print next entry 
+ 
+error:        mov  ax, 0x4c00         ; terminate program 
+              int  0x21 
+ 
+With the given services and the bits allocated for heads, tracks, and 
+sectors only 8GB disks can be accessed. This limitation can be overcome by 
+using INT 13 extensions that take a linear 64bit sector number and handle 
+all the head, track, sector conversion themselves. The important services in 
+this category are listed below. 
+ 
+INT 13 - INT 13 Extensions - EXTENDED READ 
+AH = 42h 
+DL = drive number 
+DS:SI -> disk address packet 
+Return:  
+CF = error flag 
+AH = error code 
+     disk address packet's block count field set to number of blocks 
+     successfully transferred 
+INT 13 - INT 13 Extensions - EXTENDED WRITE 
+AH = 43h 
+AL = write flags 
+[[page 158]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+150
+DL = drive number 
+DS:SI -> disk address packet  
+Return:  
+CF = error flag 
+AH = error code 
+     disk address packet's block count field set to number of blocks 
+     successfully transferred 
+ 
+The format of the disk address packet used above is as follows. 
+ 
+Offset Size Description  
+ 00h BYTE size of packet = 10h 
+ 01h BYTE reserved (0) 
+ 02h WORD number of blocks to transfer 
+ 04h DWORD -> transfer buffer 
+ 08h QWORD starting absolute block number 
+ 
+Hard disks have a different formation from floppy disks in that there is a 
+partition table at the start that allows several logical disks to be maintained 
+within a single physical disk. The physical sector 0 holds the master boot 
+record and a partition table towards the end. The first 446 bytes contain 
+MBR, then there are 4 16 byte partition entries and then there is a 2 byte 
+signature. A partition table entry has the following format. 
+ 
+Byte 0 – 0x80 for active 0x00 for inactive 
+Byte 1-3 – Starting CHS 
+Byte 4 – Partition Type 
+Byte 5-7 – Ending CHS 
+Byte 8-B – Starting LBA 
+Byte C-F – Size of Partition 
+ 
+Some important partition types are listed below. 
+ 
+00 Unused Entry 
+01 FAT12 
+05 Extended Partition 
+06 FAT16 
+0b FAT32 
+0c FAT32 LBA 
+0e FAT16 LBA 
+0f Extended LBA 
+07 NTFS 
+ 
+Extended partition type signals that the specified area is treated as a 
+complete hard disk with its own partition table and partitions. Therefore 
+extended partitions allow a recursion in partitioning and consequently an 
+infinite number of partitions are possible. The following program reads the 
+partition tables (primary and extended) using recursion and displays in an 
+indented form all partitions present on the first hard disk in the system. 
+ 
+ Example 13.2 
+001 
+002 
+003 
+004 
+005 
+006 
+007 
+; a program to display the partition table 
+[org 0x0100] 
+              jmp  start           
+                                   
+dap:          db   0x10, 0        ; disk address packet 
+              dw   1 
+              dd   0, 0, 0 
+[[page 159]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+151
+008 
+009-026 
+027 
+028 
+029 
+030 
+031 
+032 
+033 
+034 
+035 
+036 
+037 
+038 
+039 
+040 
+041 
+042 
+043 
+044 
+045 
+046 
+047 
+048 
+049 
+050 
+051 
+052 
+053 
+054 
+055 
+056 
+057 
+058 
+059 
+060 
+061 
+062 
+063 
+064 
+065 
+066 
+067 
+068 
+069 
+070 
+071 
+072 
+073 
+074 
+075 
+076 
+077 
+078 
+079 
+080 
+081 
+082 
+083 
+084 
+085 
+086 
+087 
+088 
+089 
+090 
+091 
+092 
+093 
+094 
+095 
+096 
+097 
+098 
+099 
+100 
+ 
+msg:          times 17 db ' ' 
+              db   10, 13, '$' 
+fat12:        db   'FAT12...$' 
+fat16:        db   'FAT16...$' 
+fat32:        db   'FAT32...$' 
+ntfs:         db   'NTFS....$' 
+extended:     db   'EXTEND..$' 
+unknown:      db   'UNKNOWN.$' 
+ 
+partypes:     dw   0x1, fat12     ; table of known partition types 
+              dw   0x5, extended 
+              dw   0x6, fat16 
+              dw   0xe, fat16 
+              dw   0xb, fat32 
+              dw   0xc, fat32 
+              dw   0x7, ntfs 
+              dw   0xf, extended 
+              dw   0x0, unknown 
+ 
+; subroutine to print a number in a string as hex 
+; takes address of string and a 16bit number as parameter 
+printnum:     push bp 
+              mov  bp, sp 
+              push ax 
+              push bx 
+              push cx 
+              push dx 
+              push di 
+ 
+              mov  di, [bp+6]          ; string to store the number 
+              add  di, 3 
+ 
+              mov  ax, [bp+4]          ; load number in ax 
+              mov  bx, 16              ; use base 16 for division 
+              mov  cx, 4 
+ 
+nextdigit:    mov  dx, 0 
+              div  bx                  ; divide by 16 
+              add  dl, 0x30            ; convert into ascii value 
+              cmp  dl, 0x39 
+              jbe  skipalpha 
+ 
+              add  dl, 7 
+ 
+skipalpha:    mov  [di], dl            ; update char in string 
+              dec  di 
+              loop nextdigit 
+ 
+              pop  di 
+              pop  dx 
+              pop  cx 
+              pop  bx 
+              pop  ax 
+              pop  bp 
+              ret  4 
+ 
+; subroutine to print the start and end of a partition 
+; takes the segment and offset of the partition table entry 
+printpart:    push bp 
+              mov  bp, sp 
+              push es 
+              push ax 
+              push di 
+ 
+              les  di, [bp+4]          ; point es:di to dap 
+ 
+              mov  ax, msg 
+              push ax 
+              push word [es:di+0xA] 
+              call printnum            ; print first half of start 
+ 
+              add  ax, 4 
+              push ax 
+              push word [es:di+0x8] 
+              call printnum            ; print second half of start 
+[[page 160]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+152
+101 
+102 
+103 
+104 
+105 
+106 
+107 
+108 
+109 
+110 
+111 
+112 
+113 
+114 
+115 
+116 
+117 
+118 
+119 
+120 
+121 
+123 
+124 
+125 
+126 
+127 
+128 
+129 
+130 
+131 
+132 
+133 
+134 
+135 
+136 
+137 
+138 
+139 
+140 
+141 
+142 
+143 
+144 
+145 
+146 
+147 
+148 
+149 
+150 
+151 
+152 
+153 
+154 
+155 
+156 
+157 
+158 
+159 
+160 
+161 
+162 
+163 
+164 
+165 
+166 
+167 
+168 
+169 
+170 
+171 
+172 
+173 
+174 
+175 
+176 
+177 
+ 
+              add  ax, 5 
+              push ax 
+              push word [es:di+0xE] 
+              call printnum            ; print first half of end 
+ 
+              add  ax, 4 
+              push ax 
+              push word [es:di+0xC] 
+              call printnum            ; print second half of end 
+ 
+              mov  dx, msg 
+              mov  ah, 9 
+              int  0x21                ; print the whole on the screen 
+ 
+              pop  di 
+              pop  ax 
+              pop  es 
+              pop  bp 
+              ret  4 
+ 
+; recursive subroutine to read the partition table 
+; take indentation level and 32bit absolute block number as parameters 
+readpart:     push bp 
+              mov  bp, sp 
+              sub  sp, 512             ; local space to read sector 
+              push ax 
+              push bx 
+              push cx 
+              push dx 
+              push si 
+ 
+              mov  ax, bp 
+              sub  ax, 512 
+              mov  word [dap+4], ax    ; init dest offset in dap 
+              mov  [dap+6], ds         ; init dest segment in dap 
+              mov  ax, [bp+4] 
+              mov  [dap+0x8], ax       ; init sector no in dap 
+              mov  ax, [bp+6] 
+              mov  [dap+0xA], ax       ; init second half of sector no 
+ 
+              mov  ah, 0x42            ; read sector in LBA mode 
+              mov  dl, 0x80            ; first hard disk 
+              mov  si, dap             ; address of dap 
+              int  0x13                ; int 13 
+ 
+              jc   failed              ; if failed, leave 
+ 
+              mov  si, -66             ; start of partition info 
+nextpart:     mov  ax, [bp+4]          ; read relative sector number 
+              add  [bp+si+0x8], ax     ; make it absolute 
+              mov  ax, [bp+6]          ; read second half  
+              adc  [bp+si+0xA], ax     ; make seconf half absolute 
+ 
+              cmp  byte [bp+si+4], 0   ; is partition unused 
+              je   exit 
+ 
+              mov  bx, partypes        ; point to partition types 
+              mov  di, 0 
+nextmatch:    mov  ax, [bx+di]          
+              cmp  [bp+si+4], al       ; is this partition known 
+              je   found               ; yes, so print its name 
+              add  di, 4               ; no, try next entry in table 
+              cmp  di, 32              ; are all entries compared 
+              jne  nextmatch           ; no, try another 
+ 
+found:        mov  cx, [bp+8]          ; load indentation level 
+              jcxz noindent            ; skip if no indentation needed 
+indent:       mov  dl, ' ' 
+              mov  ah, 2               ; display char service 
+              int  0x21                ; dos services 
+              loop indent              ; print required no of spaces 
+ 
+noindent:     add  di, 2 
+              mov  dx, [bx+di]         ; point to partition type name 
+              mov  ah, 9               ; print string service 
+[[page 161]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+153
+178 
+179 
+180 
+181 
+182 
+183 
+184 
+185 
+186 
+187 
+188 
+189 
+190 
+191 
+192 
+193 
+194 
+195 
+196 
+197 
+198 
+199 
+200 
+201 
+202 
+203 
+204 
+205 
+206 
+207 
+208 
+209 
+210 
+211 
+212 
+213 
+214 
+215 
+216 
+217 
+218 
+219 
+              int  0x21                ; dos services 
+ 
+              push ss 
+              mov  ax, bp 
+              add  ax, si 
+              push ax                  ; pass partition entry address 
+              call printpart           ; print start and end from it 
+ 
+              cmp  byte [bp+si+4], 5   ; is it an extended partition 
+              je   recurse             ; yes, make a recursive call 
+ 
+              cmp  byte [bp+si+4], 0xf ; is it an extended partition 
+              jne  exit                ; yes, make a recursive call 
+ 
+recurse:      mov  ax, [bp+8] 
+              add  ax, 2               ; increase indentation level 
+              push ax 
+              push word [bp+si+0xA]    ; push partition type address 
+              push word [bp+si+0x8] 
+              call readpart            ; recursive call 
+ 
+exit:         add  si, 16              ; point to next partition entry 
+              cmp  si, -2              ; gone past last entry 
+              jne  nextpart            ; no, read this entry 
+ 
+failed:       pop  si 
+              pop  dx 
+              pop  bx 
+              pop  cx 
+              pop  ax 
+              mov  sp, bp 
+              pop  bp 
+              ret  6 
+ 
+start:        xor  ax, ax 
+              push ax                  ; start from zero indentation 
+              push ax                  ; main partition table at 0 
+              push ax 
+              call readpart            ; read and print it 
+ 
+              mov  ax, 0x4c00          ; terminate program 
+              int  0x21 
+ 
+13.3. STORAGE ACCESS USING DOS 
+BIOS provides raw access to the storage medium while DOS gives a more 
+logical view and more cooked services. Everything is a file. A directory is a 
+specially organized file that is interpreted by the operating system itself. A 
+list of important DOS services for file manipulation is given below. 
+ 
+INT 21 - CREATE OR TRUNCATE FILE 
+AH = 3Ch 
+CX = file attributes 
+DS:DX -> ASCIZ filename 
+Return:  
+CF = error flag 
+AX = file handle or error code 
+INT 21 - OPEN EXISTING FILE 
+AH = 3Dh 
+AL = access and sharing modes  
+DS:DX -> ASCIZ filename 
+CL = attribute mask of files to look for (server call only) 
+Return:  
+CF = error flag 
+AX = file handle or error code 
+INT 21 - CLOSE FILE 
+AH = 3Eh 
+[[page 162]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+154
+BX = file handle 
+Return:  
+CF = error flag 
+AX = error code  
+INT 21 - READ FROM FILE  
+AH = 3Fh 
+BX = file handle 
+CX = number of bytes to read 
+DS:DX -> buffer for data 
+Return:  
+CF = error flag  
+AX = number of bytes actually read or error code 
+INT 21 - WRITE TO FILE  
+AH = 40h 
+BX = file handle 
+CX = number of bytes to write 
+DS:DX -> data to write 
+Return:  
+CF = error flag 
+AX = number of bytes actually written or error code 
+INT 21 - DELETE FILE 
+AH = 41h 
+DS:DX -> ASCIZ filename (no wildcards, but see notes) 
+Return:  
+CF = error flag 
+AX = error code 
+INT 21 - SET CURRENT FILE POSITION 
+AH = 42h 
+AL = origin of move 
+BX = file handle 
+CX:DX = offset from origin of new file position 
+Return:  
+CF = error flag 
+DX:AX = new file position in bytes from start of file 
+AX = error code in case of error 
+INT 21 - GET FILE ATTRIBUTES 
+AX = 4300h 
+DS:DX -> ASCIZ filename 
+Return:  
+CF = error flag 
+CX = file attributes  
+AX = error code 
+INT 21 - SET FILE ATTRIBUTES 
+AX = 4301h 
+CX = new file attributes  
+DS:DX -> ASCIZ filename 
+Return:  
+CF = error flag 
+AX = error code  
+ 
+We will use some of these services to find that two files are same in 
+contents or different. We will read the file names from the command prompt. 
+The command string is passed to the program in the program segment prefix 
+located at offset 0 in the current segment. The area from 0-7F contains 
+information for DOS, while the command tail length is stored at 80. From 81 
+to FF, the actual command tail is stored terminated by a CR (Carriage 
+Retrun). 
+ 
+[[page 163]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+155
+ Example 13.3 
+001 
+002 
+003 
+004 
+005 
+006 
+007 
+008 
+009 
+010 
+011 
+012 
+013 
+014 
+015 
+016 
+017 
+018 
+019 
+020 
+021 
+022 
+023 
+024 
+025 
+026 
+027 
+028 
+029 
+030 
+031 
+032 
+033 
+034 
+035 
+036 
+037 
+038 
+039 
+040 
+041 
+042 
+043 
+044 
+045 
+046 
+047 
+048 
+049 
+050 
+051 
+052 
+053 
+054 
+055 
+056 
+057 
+058 
+059 
+060 
+061 
+062 
+063 
+064 
+065 
+066 
+067 
+068 
+069 
+070 
+071 
+072 
+073 
+074 
+; file comparison using dos services 
+[org 0x0100] 
+              jmp  start 
+ 
+filename1:    times 128 db 0          ; space for first filename 
+filename2:    times 128 db 0          ; space for second filename 
+handle1:      dw   0                  ; handle for first file 
+handle2:      dw   0                  ; handle for second file 
+buffer1:      times 4096 db 0         ; buffer for first file 
+buffer2:      times 4096 db 0         ; buffer for second file 
+ 
+format:       db   'Usage error: diff <filename1> <filename2>$' 
+openfailed:   db   'First file could not be opened$' 
+openfailed2:  db   'Second file could not be opened$' 
+readfailed:   db   'First file could not be read$' 
+readfailed2:  db   'Second file could not be read$' 
+different:    db   'Files are different$' 
+same:         db   'Files are same$' 
+ 
+start:        mov  ch, 0               
+              mov  cl, [0x80]         ; command tail length in cx 
+              dec  cx                 ; leave the first space 
+              mov  di, 0x82           ; start of command tail in di 
+              mov  al, 0x20           ; space for parameter separation 
+              cld                     ; auto increment mode 
+              repne scasb             ; search space 
+              je   param2             ; if found, proceed 
+              mov  dx, format         ; else, select error message 
+              jmp  error              ; proceed to error printing 
+ 
+param2:       push cx                 ; save original cx 
+              mov  si, 0x82           ; set si to start of param 
+              mov  cx, di             ; set di to end of param 
+              sub  cx, 0x82           ; find param size in cx 
+              dec  cx                 ; excluding the space 
+              mov  di, filename1      ; set di to space for filename 1 
+              rep  movsb              ; copy filename there 
+              mov  byte [di], 0       ; terminate filename with 0 
+              pop  cx                 ; restore original cx  
+              inc  si                 ; go to start of next filename 
+              mov  di, filename2      ; set di to space for filename 2 
+              rep  movsb              ; copy filename there 
+              mov  byte [di], 0       ; terminate filename with 0 
+ 
+              mov  ah, 0x3d           ; service 3d – open file 
+              mov  al, 0              ; readonly mode 
+              mov  dx, filename1      ; address of filename 
+              int  0x21               ; dos services 
+              jnc  open2              ; if no error, proceed 
+              mov  dx, openfailed     ; else, select error message 
+              jmp  error              ; proceed to error printing 
+ 
+open2:        mov [handle1], ax       ; save handle for first file 
+              mov  ah, 0x3d           ; service 3d – open file 
+              mov  al, 0              ; readonly mode 
+              mov  dx, filename2      ; address of filename 
+              int  0x21               ; dos services 
+              jnc  store2             ; if no error, proceed 
+              mov  dx, openfailed2    ; else, select error message 
+              jmp  error              ; proceed to error printing 
+ 
+store2:       mov  [handle2], ax      ; save handle for second file 
+ 
+readloop:     mov  ah, 0x3f           ; service 3f – read file 
+              mov  bx, [handle1]      ; handle for file to read 
+              mov  cx, 4096           ; number of bytes to read 
+              mov  dx, buffer1        ; buffer to read in 
+              int  0x21               ; dos services 
+              jnc  read2              ; if no error, proceed 
+              mov  dx, readfailed     ; else, select error message 
+              jmp  error              ; proceed to error printing 
+ 
+read2:        push ax                 ; save number of bytes read 
+              mov  ah, 0x3f           ; service 3f – read file 
+[[page 164]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+156
+075 
+076 
+077 
+078 
+079 
+080 
+081 
+082 
+083 
+084 
+085 
+086 
+087 
+088 
+089 
+090 
+091 
+092 
+093 
+094 
+095 
+096 
+097 
+098 
+099 
+100 
+101 
+102 
+103 
+104 
+105 
+106 
+107 
+108 
+109 
+110 
+111 
+112 
+113 
+114 
+115 
+116 
+117 
+              mov  bx, [handle2]      ; handle for file to read 
+              mov  cx, 4096           ; number of bytes to read 
+              mov  dx, buffer2        ; buffer to read in 
+              int  0x21               ; dos services 
+              jnc  check              ; if no error, proceed 
+              mov  dx, readfailed2    ; else, select error message 
+              jmp  error              ; proceed to error printing 
+ 
+check:        pop  cx                 ; number of bytes read of file 1 
+              cmp  ax, cx             ; are number of byte same 
+              je   check2             ; yes, proceed to compare them 
+              mov  dx, different      ; no, files are different 
+              jmp  error              ; proceed to message printing 
+ 
+check2:       test ax, ax             ; are zero bytes read 
+              jnz  compare            ; no, compare them 
+              mov  dx, same           ; yes, files are same 
+              jmp  error              ; proceed to message printing 
+ 
+compare:      mov  si, buffer1        ; point si to file 1 buffer 
+              mov  di, buffer2        ; point di to file 2 buffer  
+              repe cmpsb              ; compare the two buffers 
+              je   check3             ; if equal, proceed 
+              mov  dx, different      ; else, files are different 
+              jmp  error              ; proceed to message printing 
+ 
+check3:       cmp  ax, 4096           ; were 4096 bytes read 
+              je   readloop           ; yes, try to read more 
+              mov  dx, same           ; no, files are same 
+ 
+error:        mov  ah, 9              ; service 9 – output message 
+              int  0x21               ; dos services 
+ 
+              mov  ah, 0x3e           ; service 3e – close file 
+              mov  bx, [handle1]      ; handle of file to close 
+              int  0x21               ; dos services 
+ 
+              mov  ah, 0x3e           ; service 3e – close file 
+              mov  bx, [handle2]      ; handle of file to close 
+              int  0x21               ; dos services 
+ 
+              mov  ax, 0x4c00         ; terminate program 
+              int  0x21 
+ 
+Another interesting service that DOS provides regarding files is executing 
+them. An important point to understand here is that whenever a program is 
+executed in DOS all available memory is allocated to it. No memory is 
+available to execute any new programs. Therefore memory must be freed 
+using explicit calls to DOS for this purpose before a program is executed. 
+Important services in this regard are listed below. 
+ 
+INT 21 - ALLOCATE MEMORY 
+AH = 48h 
+BX = number of paragraphs to allocate 
+Return:  
+CF = error flag 
+AX = segment of allocated block or error code in case of error 
+BX = size of largest available block in case of error 
+INT 21 - FREE MEMORY 
+AH = 49h 
+ES = segment of block to free 
+Return:  
+CF = error flag 
+AX = error code 
+INT 21 - RESIZE MEMORY BLOCK 
+AH = 4Ah 
+BX = new size in paragraphs 
+ES = segment of block to resize 
+[[page 165]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+157
+Return:  
+CF = error flag 
+AX = error code 
+BX = maximum paragraphs available for specified memory block 
+INT 21 - LOAD AND/OR EXECUTE PROGRAM 
+AH = 4Bh 
+AL = type of load (0 = load and execute) 
+DS:DX -> ASCIZ program name (must include extension) 
+ES:BX -> parameter block  
+Return:  
+CF = error flag 
+AX = error code 
+ 
+The format of parameter block is as follows. 
+ 
+Offset Size Description  
+ 00h WORD segment of environment to copy for child process  
+(copy caller's environment if 0000h) 
+ 02h DWORD pointer to command tail to be copied into child's PSP 
+ 06h DWORD pointer to first FCB to be copied into child's PSP 
+ 0Ah DWORD pointer to second FCB to be copied into child's PSP 
+ 0Eh DWORD (AL=01h) will hold subprogram's initial SS:SP on return 
+ 12h DWORD (AL=01h) will hold entry point (CS:IP) on return 
+ 
+As an example we will use the multitasking kernel client from the 
+multitasking chapter and modify it such that after running all three threads 
+it executes a new instance of the command prompt instead of indefinitely 
+hanging around. 
+ 
+ Example 13.4 
+001 
+002 
+003 
+004 
+005 
+006 
+007 
+008 
+009 
+010 
+011 
+012 
+013 
+014 
+015 
+016 
+017 
+018 
+019-062 
+063-104 
+104-127 
+128-146 
+147-192 
+193 
+194 
+195 
+196 
+197 
+198 
+199 
+200 
+201 
+202 
+203 
+204 
+; another multitasking TSR caller 
+[org 0x0100] 
+              jmp  start 
+ 
+; parameter block layout: 
+; cs,ip,ds,es,param 
+;  0, 2, 4, 6,  8 
+ 
+paramblock:   times 5 dw 0            ; space for parameters  
+lineno:       dw   0                  ; line number for next thread 
+chars:        db '\|/-'               ; chracters for rotating bar 
+message:      db 'moving hello'       ; moving string 
+message2:     db '            '       ; to erase previous string 
+messagelen:   dw 12                   ; length of above strings 
+tail:         db ' ',13 
+command:      db 'COMMAND.COM', 0 
+execblock:    times 11 dw 0 
+ 
+;;;;; COPY LINES 028-071 FROM EXAMPLE 10.1 (printnum) ;;;;; 
+;;;;; COPY LINES 073-114 FROM EXAMPLE 10.1 (printstr) ;;;;; 
+;;;;; COPY LINES 103-126 FROM EXAMPLE 11.5 (mytask) ;;;;; 
+;;;;; COPY LINES 128-146 FROM EXAMPLE 11.5 (mytask2) ;;;;; 
+;;;;; COPY LINES 148-193 FROM EXAMPLE 11.5 (mytask3) ;;;;; 
+ 
+start:        mov  [paramblock+0], cs ; code segment parameter 
+              mov  word [paramblock+2], mytask ; offset parameter 
+              mov  [paramblock+4], ds ; data segment parameter 
+              mov  [paramblock+6], es ; extra segment parameter 
+              mov  word [paramblock+8], 0 ; parameter for thread 
+              mov  si, paramblock     ; address of param block in si 
+              int  0x80               ; multitasking kernel interrupt 
+               
+              mov  [paramblock+0], cs ; code segment parameter 
+              mov  word [paramblock+2], mytask2 ; offset parameter 
+              mov  [paramblock+4], ds ; data segment parameter 
+[[page 166]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+158
+205 
+206 
+207 
+208 
+209 
+210 
+211 
+212 
+213 
+214 
+215 
+216 
+217 
+218 
+219 
+220 
+221 
+222 
+223 
+224 
+225 
+226 
+227 
+228 
+229 
+230 
+231 
+232 
+233 
+234 
+              mov  [paramblock+6], es ; extra segment parameter 
+              mov  word [paramblock+8], 0 ; parameter for thread 
+              mov  si, paramblock     ; address of param block in si 
+              int  0x80               ; multitasking kernel interrupt 
+ 
+              mov  [paramblock+0], cs ; code segment parameter 
+              mov  word [paramblock+2], mytask3 ; offset parameter 
+              mov  [paramblock+4], ds ; data segment parameter 
+              mov  [paramblock+6], es ; extra segment parameter 
+              mov  word [paramblock+8], 0 ; parameter for thread 
+              mov  si, paramblock     ; address of param block in si 
+              int  0x80               ; multitasking kernel interrupt 
+ 
+              mov  ah, 0x4a           ; service 4a – resize memory 
+              mov  bx, end            ; end of memory retained 
+              add  bx, 15             ; rounding up 
+              mov  cl, 4 
+              shr  bx, cl             ; converting into paras 
+              int  0x21               ; dos services 
+ 
+              mov  ah, 0x4b           ; service 4b - exec 
+              mov  al, 0              ; load and execute 
+              mov  dx, command        ; command to be executed 
+              mov  bx, execblock      ; address of execblock 
+              mov  word [bx+2], tail  ; offset of command tail 
+              mov  [bx+4], ds         ; segment of command tail 
+              int  0x21               ; dos services 
+ 
+              jmp $                   ; loop infinitely if returned 
+end: 
+ 
+13.4. DEVICE DRIVERS 
+Device drivers are operating system extensions that become part of the 
+operating system and extend its services to new devices. Device drivers in 
+DOS are very simple. They just have their services exposed through the file 
+system interface.  
+Device driver file starts with a header containing a link to the next driver in 
+the first four bytes followed by a device attribute word. The most important 
+bit in the device attribute word is bit 15 which dictates if it is a character 
+device or a block device. If the bit is zero the device is a character device and 
+otherwise a block device. Next word in the header is the offset of a strategy 
+routine, and then is the offset of the interrupt routine and then in one byte, 
+the number of units supported is stored. This information is padded with 
+seven zeroes. 
+Strategy routine is called whenever the device is needed and it is passed a 
+request header. Request header stores the unit requested, the command 
+code, space for return value and buffer pointers etc. Important command 
+codes include 0 to initialize, 1 to check media, 2 to build a BIOS parameter 
+block, 4 and 8 for read and write respectively. For every command the first 
+13 bytes of request header are same.  
+ 
+RH+0 BYTE  Length of request header 
+RH+1 BYTE  Unit requested 
+RH+2 BYTE  Command code 
+RH+3 BYTE  Driver’s return code 
+RH+5 9 BYTES Reserved 
+ 
+The request header details for different commands is listed below. 
+ 
+0 – Driver Initialization 
+Passed to driver 
+RH+18 DWORD Pointer to character after equal sign on CONFIG.SYS line 
+that loaded driver (read-only) 
+[[page 167]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+159
+RH+22 BYTE Drive number for first unit of this block driver 
+(0=A...)  
+Return from driver 
+RH+13 BYTE Number of units (block devices only) 
+RH+14 DWORD  Address of first free memory above driver (break 
+address) 
+RH+18 DWORD BPB pointer array (block devices only) 
+1 – Media Check 
+RH+13 BYTE Media descriptor byte 
+Return 
+RH+14 BYTE Media change code 
+   -1 if disk changed 
+   0 if dont know whether disk changed 
+   1 if disk not changed 
+RH+15 DWORD pointer to previous volume label if device attrib bit 
+11=1 (open/close/removable media supported) 
+2 – Build BPB 
+RH+13 BYTE Media descriptor byte 
+RH+14 DWORD  buffer address (one sector) 
+Return  
+RH+18 DWORD pointer to new BPB 
+if bit 13 (ibm format) is set buffer is first sector of fat, otherwise 
+scrach space 
+4 – Read / 8 – Write / 9 – Write with verify 
+RH+13 BYTE  Media descriptor byte 
+RH+14 DWORD  transfer address 
+RH+18 WORD byte or sector count 
+RH+20 WORD starting sector number (for block devices) 
+Return 
+RH+18 WORD actual byte or sectors transferred 
+RH+22 DWORD pointer to volume label if error 0Fh is returned 
+ 
+The BIOS parameter block discussed above is a structure that provides 
+parameters about the storage medium. It is stored in the first sector or the 
+boot sector of the device. Its contents are listed below.  
+ 
+00-01 bytes per sector 
+02 sectors per allocation unit 
+03-04 Number of reserved sectors ( 0 based) 
+05 number of file allocation tables 
+06-07 max number of root directory entries 
+08-09 total number of sectors in medium 
+0A media descriptor byte 
+0B-0C number of sectors occupied by a single FAT 
+0D-0E sectors per track (3.0 or later) 
+0F-10 number of heads (3.0 or later) 
+11-12 number of hidden sectors (3.0 or later) 
+13-14 high-order word of number of hidden sectors (4.0) 
+15-18 IF bytes 8-9 are zero, total number of sectors in medium 
+19-1E Reserved should be zero 
+ 
+We will be building an example device driver that takes some RAM and 
+expresses it as a secondary storage device to the operating system. Therefore 
+a new drive is added and that can be browsed to, filed copied to and from 
+just like ordinary drives expect that this drive is very fast as it is located in 
+the RAM. This program cannot be directly executed since it is not a user 
+program. This must be loaded by adding the line “device=filename.sys” in the 
+“config.sys” file in the root directory.  
+ 
+[[page 168]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+160
+ Example 13.5 
+001 
+002 
+003 
+004 
+005 
+006 
+007 
+008 
+009 
+010 
+011 
+012 
+013 
+014 
+015 
+016 
+017 
+018 
+019 
+020 
+021 
+022 
+023 
+024 
+025 
+026 
+027 
+028 
+029 
+030 
+031 
+032 
+033 
+034 
+035 
+036 
+037 
+038 
+039 
+040 
+041 
+042 
+043 
+044 
+045 
+046 
+047 
+048 
+049 
+050 
+051 
+052 
+053 
+054 
+055 
+056 
+057 
+058 
+059 
+060 
+061 
+062 
+063 
+064 
+065 
+066 
+067 
+068 
+069 
+070 
+071 
+072 
+073 
+074 
+; ram disk dos block device driver 
+header:     dd   -1                  ; no next driver 
+            dw   0x2000              ; driver attributes: block device 
+            dw   strategy            ; offset of strategy routine 
+            dw   interrupt           ; offset of interrupt routine 
+            db   1                   ; no of units supported 
+            times 7 db 0             ; reserved 
+ 
+request:    dd   0                   ; space for request header 
+ 
+ramdisk:    times 11 db 0            ; initial part of boot sector 
+bpb:        dw   512                 ; bytes per sector 
+            db   1                   ; sectors per cluster 
+            dw   1                   ; reserved sectors 
+            db   1                   ; fat copies 
+            dw   48                  ; root dir entries 
+            dw   105                 ; total sectors 
+            db   0xf8                ; media desc byte: fixed disk 
+            dw   1                   ; sectors per fat 
+            times 482 db 0           ; remaining part of boot sector 
+            db   0xfe, 0xff, 0xff    ; special bytes at start of FAT 
+            times 509 db 0           ; remaining FAT entries unused 
+            times 103*512 db 0       ; 103 sectors for data 
+bpbptr:     dw   bpb                 ; array of bpb pointers 
+ 
+dispatch:   dw   init                ; command 0: init 
+            dw   mediacheck          ; command 1: media check 
+            dw   getbpb              ; command 2: get bpb 
+            dw   unknown             ; command 3: not handled 
+            dw   input               ; command 4: input 
+            dw   unknown             ; command 5: not handled 
+            dw   unknown             ; command 6: not handled 
+            dw   unknown             ; command 7: not handled 
+            dw   output              ; command 8: output 
+            dw   output              ; command 9: output with verify 
+ 
+; device driver strategy routine 
+strategy:   mov  [cs:request], bx    ; save request header offset 
+            mov  [cs:request+2], es  ; save request header segment 
+            retf 
+ 
+; device driver interrupt routine 
+interrupt:  push ax 
+            push bx 
+            push cx 
+            push dx 
+            push si 
+            push di 
+            push ds 
+            push es 
+ 
+            push cs 
+            pop  ds 
+ 
+            les  di, [request] 
+            mov  word [es:di+3], 0x0100 
+            mov  bl, [es:di+2] 
+            mov  bh, 0 
+            cmp  bx, 9 
+            ja   skip 
+            shl  bx, 1 
+ 
+            call [dispatch+bx] 
+ 
+skip:       pop  es 
+            pop  ds 
+            pop  di 
+            pop  si 
+            pop  dx 
+            pop  cx 
+            pop  bx 
+            pop  ax 
+            retf 
+ 
+[[page 169]]
+Computer Architecture & Assembly Language Programming Course Code: CS401 
+CS401@vu.edu.pk  
+ 
+Virtual University of Pakistan 
+  
+ 
+161
+075 
+076 
+077 
+078 
+079 
+080 
+081 
+082 
+083 
+084 
+085 
+086 
+087 
+088 
+089 
+090 
+091 
+092 
+093 
+094 
+095 
+096 
+097 
+098 
+099 
+100 
+101 
+102 
+103 
+104 
+105 
+106 
+107 
+108 
+109 
+110 
+111 
+112 
+113 
+114 
+115 
+116 
+117 
+118 
+119 
+120 
+121 
+122 
+123 
+mediacheck: mov  byte [es:di+14], 1 
+            ret 
+ 
+getbpb:     mov  word [es:di+18], bpb 
+            mov  [es:di+20], ds 
+            ret 
+ 
+input:      mov  ax, 512 
+            mul  word [es:di+18] 
+            mov  cx, ax 
+ 
+            mov  ax, 512 
+            mul  word [es:di+20] 
+            mov  si, ax 
+            add  si, ramdisk 
+ 
+            les  di, [es:di+14] 
+            cld 
+            rep  movsb 
+            ret 
+ 
+output:     mov  ax, 512 
+            mul  word [es:di+18] 
+            mov  cx, ax 
+ 
+            lds  si, [es:di+14] 
+            mov  ax, 512 
+            mul  word [es:di+20] 
+            mov  di, ax 
+            add  di, ramdisk 
+ 
+            push cs 
+            pop  es 
+            cld 
+            rep  movsb 
+unknown:    ret 
+ 
+init:       mov  ah, 9 
+            mov  dx, message 
+            int  0x21 
+ 
+            mov  byte [es:di+13], 1 
+            mov  word [es:di+14], init 
+            mov  [es:di+16], ds 
+            mov  word [es:di+18], bpbptr 
+            mov  [es:di+20], ds 
+            ret 
+ 
+message:    db   13, 10, 'RAM Disk Driver loaded',13,10,'$' 
+ 
+ 
+ 
+ 
+[[page 170]]
+
+[[page 171]]

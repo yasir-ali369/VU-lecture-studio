@@ -171,3 +171,4 @@
 57. (2026-12-15) CS502 handout has NO lecture headings, only 9 chapters → saved as text/C01..C09.txt; owner chose
    MID = Chapters 1-6. preqa now also flags on-screen characters the slide fonts can't draw (⌈ ⌉ ⌊ ⌋ ∈ showed as
    boxes) — write floor(n/2), ceil(n/2), '=' instead.
+58. (2026-12-15) CS401 handout also has only chapters (16) → text/C01..C16.txt; owner chose MID = Chapters 1-7. Handout slips avoided in MCQs: '80 rows and 25 columns' (really 80 columns × 25 rows), '0100 (decimal 255)' (really 256). preqa glyph check caught '≡'.
