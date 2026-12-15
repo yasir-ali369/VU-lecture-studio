@@ -103,6 +103,11 @@ THEMES = {
                  line=(92, 96, 150), text=(250, 250, 255), muted=(210, 212, 240), dim=(140, 144, 196),
                  accent=(236, 72, 153), accent2=(251, 191, 36), glow1=(236, 72, 153), glow2=(251, 191, 36),
                  motif="hex", transition="up", bullet="square"),
+    # CS401 (2026-12-15): dark green-black "terminal" + green/cyan — assembly language feel
+    "terminal": dict(bg_top=(12, 26, 20), bg_bottom=(6, 14, 10), card=(22, 44, 34), card2=(30, 58, 44),
+                     line=(70, 124, 98), text=(236, 255, 244), muted=(196, 232, 214), dim=(126, 176, 150),
+                     accent=(74, 222, 128), accent2=(56, 189, 248), glow1=(74, 222, 128), glow2=(56, 189, 248),
+                     motif="blueprint", transition="wipe", bullet="square"),
 }
 THEME_ORDER = list(THEMES)
 GOOD = (74, 222, 128)
