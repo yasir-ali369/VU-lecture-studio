@@ -9,13 +9,14 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | CS301 | Data Structures | lecture | forest | 0/45 | https://genrica.com/vustuff/cs301/cs301_handouts_1_45.pdf |
 | CS302 | Digital Logic Design | lecture | teal (pink + yellow on dark teal) | 0/45 | https://genrica.com/vustuff/CS302/CS302_handouts_1_45.pdf |
 | CS304 | Object Oriented Programming | lecture | stone (indigo + orange on light stone grey (light theme)) | 0/45 | https://genrica.com/vustuff/CS304/CS304_handouts_1_45.pdf |
+| CS402 | Theory of Automata | lecture | indigo | 0/45 | https://genrica.com/vustuff/CS402/CS402_handouts_1_45.pdf |
 | CS403 | Database Management Systems | lecture | aurora (mint green + magenta on deep indigo) | 0/45 | https://genrica.com/vustuff/CS403/CS403_handouts_1_45.pdf |
 | CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 8/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
 | CS504 | Software Engineering - I | lecture | sky (teal + rose on light sky blue (light theme)) | 0/45 | https://genrica.com/vustuff/CS504/CS504_handouts_1_45.pdf |
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 4/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
 | CS601 | Data Communication | lecture | mint (emerald + violet on light mint (light theme)) | 0/45 | https://genrica.com/vustuff/CS601/CS601_handouts_1_45.pdf |
 | CS606 | Compiler Construction | lecture | ember | 0/45 | https://genrica.com/vustuff/CS606/CS606_handouts_1_45.pdf |
-| CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 15/15  ✅ complete (videos deleted 2026-12-15, see subjects/CS621/RECORD.md) | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
+| CS621 | Parallel and Distributed Computing | week | graphite (red + blue on dark grey) | 15/15 | subjects/CS621/handout/CS621-handouts.pdf (owner uploaded, no link) |
 | ENG201 | Business and Technical English Writing | lecture | crimson (gold + cyan on dark maroon) | 0/45 | https://genrica.com/vustuff/ENG201/ENG201_handouts_1_45.pdf |
 | MCM301 | Communication Skills | lecture | coral | 0/45 | https://genrica.com/vustuff/mcm301/mcm301_handouts_1_45.pdf |
 | MGT211 | Introduction to Business | lecture | sunrise (orange + blue on cream (light theme)) | 0/45 | https://genrica.com/vustuff/MGT211/MGT211_handouts_1_45.pdf |
@@ -52,6 +53,15 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-14 (27:37) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS304
+
+## CS402 — Theory of Automata
+
+- Handout: https://genrica.com/vustuff/CS402/CS402_handouts_1_45.pdf
+- Theme: indigo
+- Made lecture by lecture
+- Lectures made: **0 / 45** — next: Lecture 1
+- Midterm prep: done 2026-12-15 (22:15) | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS402
 
 ## CS403 — Database Management Systems
 
@@ -136,7 +146,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Made week by week
 - Weeks made: **15 / 15**
 - Midterm prep: done 2026-12-09 (26:45) | Final prep: not started
-- Videos: ALL deleted 2026-12-15 on owner request (playlist complete); videos branch history squashed (1.3 GB → ~0.97 GB). Record: `subjects/CS621/RECORD.md`; scripts kept for re-render.
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS621
 
 | Week | Status |
 |---|---|
@@ -247,3 +257,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-11 (22:33) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/PHY101
+
+## Storage
+
+- Repo size: 1.08 GB (GitHub limit ~5 GB)
