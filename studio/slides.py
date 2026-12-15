@@ -98,6 +98,11 @@ THEMES = {
                    line=(150, 108, 80), text=(255, 248, 240), muted=(236, 214, 196), dim=(184, 150, 126),
                    accent=(240, 150, 80), accent2=(94, 214, 196), glow1=(240, 150, 80), glow2=(94, 214, 196),
                    motif="waves", transition="fade", bullet="circle"),
+    # CS502 (2026-12-15): deep navy + electric magenta/amber — algorithms, crisp code look
+    "neon": dict(bg_top=(16, 18, 34), bg_bottom=(8, 9, 20), card=(30, 32, 58), card2=(42, 44, 76),
+                 line=(92, 96, 150), text=(250, 250, 255), muted=(210, 212, 240), dim=(140, 144, 196),
+                 accent=(236, 72, 153), accent2=(251, 191, 36), glow1=(236, 72, 153), glow2=(251, 191, 36),
+                 motif="hex", transition="up", bullet="square"),
 }
 THEME_ORDER = list(THEMES)
 GOOD = (74, 222, 128)
