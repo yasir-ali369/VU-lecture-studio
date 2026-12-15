@@ -1,0 +1,580 @@
+Chapter 7
+Greedy Algorithms
+An optimization problem is one in which you want to ﬁnd, not just a solution, but the best solution.
+Search techniques look at many possible solutions. E.g. dynamic programming or backtrack search. A “
+greedy algorithm” sometimes works well for optimization problems
+A greedy algorithm works in phases. At each phase:
+• You take the best you can get right now, without regard for future consequences.
+• You hope that by choosing a local optimum at each step, you will end up at a global optimum.
+For some problems, greedy approach always gets optimum. For others, greedy ﬁnds good, but not always
+best. If so, it is called a greedy heuristic, or approximation. For still others, greedy approach can do very
+poorly.
+7.1 Example: Counting Money
+Suppose you want to count out a certain amount of money, using the fewest possible bills (notes) and
+coins. A greedy algorithm to do this would be: at each step, take the largest possible note or coin that
+does not overshoot.
+while (N > 0){
+give largest denomination coin ≤ N
+reduce N by value of that coin
+}
+Consider the currency in U.S.A. There are paper notes for one dollar, ﬁve dollars, ten dollars, twenty
+dollars, ﬁfty dollars and hundred dollars. The notes are also called “bills”. The coins are one cent, ﬁve
+cents (called a “nickle”), ten cents (called a “dime”) and twenty ﬁve cents (a “quarter”). In Pakistan, the
+currency notes are ﬁve rupees, ten rupees, ﬁfty rupees, hundred rupees, ﬁve hundred rupees and thousand
+97
+[[page 98]]
+98 CHAPTER 7. GREEDY ALGORITHMS
+rupees. The coins are one rupee and two rupees. Suppose you are asked to give change of $6.39 (six
+dollars and thirty nine cents), you can choose:
+• a $5 note
+• a $1 note to make $6
+• a 25 cents coin (quarter), to make $6.25
+• a 10 cents coin (dime), to make $6.35
+• four 1 cents coins, to make $6.39
+Notice how we started with the highest note, $5, before moving to the next lower denomination.
+Formally, the Coin Change problem is: Given k denominations d1, d2, . . . , dk and given N, ﬁnd a way of
+writing
+N = i1d1 + i2d2 + · · · + ikdk
+such that
+i1 + i2 + · · · + ik is minimized.
+The “size” of problem is k.
+The greedy strategy works for the coin change problem but not always. Here is an example where it fails.
+Suppose, in some (ﬁctional) monetary system, “ krons” come in 1 kron, 7 kron, and 10 kron coins Using
+a greedy algorithm to count out 15 krons, you would get A 10 kron piece Five 1 kron pieces, for a total of
+15 krons This requires six coins. A better solution, however, would be to use two 7 kron pieces and one 1
+kron piece This only requires three coins The greedy algorithm results in a solution, but not in an optimal
+solution
+The greedy approach gives us an optimal solution when the coins are all powers of a ﬁxed denomination.
+N = i0D0 + i1D1 + i2D2 + · · · + ikDk
+Note that this is N represented in based D. U.S.A coins are multiples of 5: 5 cents, 10 cents and 25 cents.
+7.1.1 Making Change: Dynamic Programming Solution
+The general coin change problem can be solved using Dynamic Programming. Set up a Table,
+C[1..k, 0..N] in which the rows denote available denominations, di; (1 ≤ i ≤ k) and columns denote the
+amount from 0 . . . N units, (0 ≤ j ≤ N). C[i, j] denotes the minimum number of coins, required to pay
+an amount j using only coins of denominations 1 to i. C[k, N] is the solution required.
+To pay an amount j units, using coins of denominations 1 to i, we have two choices:
+1. either chose NOT to use any coins of denomination i,
+2. or chose at least one coin of denomination i, and also pay the amount (j − di).
+[[page 99]]
+7.2. GREEDY ALGORITHM: HUFFMAN ENCODING 99
+To pay (j − di) units it takes C[i, j − di] coins. Thus,
+C[i, j] = 1 + C[i, j − di]
+Since we want to minimize the number of coins used,
+C[i, j] = min(C[i − 1, j], 1 + C[i, j − di])
+Here is the dynamic programming based algorithm for the coin change problem.
+COINS(N)
+1 d[1..n] = {1, 4, 6} // (coinage, for example)
+2 for i = 1 to k
+3 do c[i, 0] ← 0
+4 for i = 1 to k
+5 do for j = 1 to N
+6 do if (i = 1 & j < d[i])
+7 then c[i, j] ←∞
+8 else if (i = 1)
+9 then c[i, j] ← 1 + c[1, j − d[1]]
+10 else if (j < d[i])
+11 then c[i, j] ← c[i − 1, j]
+12 else c[i, j] ← min (c[i − 1, j], 1 + c[i, j − d[i]])
+13 return c[k, N]
+7.1.2 Complexity of Coin Change Algorithm
+Greedy algorithm (non-optimal) takes O(k) time. Dynamic Programming takes O(kN) time. Note that
+N can be as large as 2k so the dynamic programming algorithm is really exponential in k.
+7.2 Greedy Algorithm: Huffman Encoding
+The Huffman codes provide a method of encoding data efﬁciently. Normally, when characters are coded
+using standard codes like ASCII. Each character is represented by a ﬁxed-length codeword of bits, e.g., 8
+bits per character. Fixed-length codes are popular because it is very easy to break up a string into its
+individual characters, and to access individual characters and substrings by direct indexing. However,
+ﬁxed-length codes may not be he most efﬁcient from the perspective of minimizing the total quantity of
+data.
+Consider the string “ abacdaacac”. if the string is coded with ASCII codes, the message length would be
+10 × 8 = 80 bits. We will see shortly that the same string encoded with a variable length Huffman
+encoding scheme will produce a shorter message.
+[[page 100]]
+100 CHAPTER 7. GREEDY ALGORITHMS
+7.2.1 Huffman Encoding Algorithm
+Here is how the Huffman encoding algorithm works. Given a message string, determine the frequency of
+occurrence (relative probability) of each character in the message. This can be done by parsing the
+message and counting how many time each character (or symbol) appears. The probability is the number
+of occurrence of a character divided by the total characters in the message. The frequencies and
+probabilities for the example string “ abacdaacac” are
+character a b c d
+frequency 5 1 3 1
+probability 0.5 0.1 0.3 0.1
+Next, create binary tree (leaf) node for each symbol (character) that occurs with nonzero frequency Set
+node weight equal to the frequency of the symbol. Now comes the greedy part: Find two nodes with
+smallest frequency. Create a new node with these two nodes as children, and with weight equal to the
+sum of the weights of the two children. Continue until we have a single tree.
+Finding two nodes with the smallest frequency can be done efﬁciently by placing the nodes in a
+heap-based priority queue. The min-heap is maintained using the frequencies. When a new node is
+created by combining two nodes, the new node is placed in the priority queue. Here is the Huffman tree
+building algorithm.
+HUFFMAN(N, symbol[1..N], freq[1..N])
+1 for i = 1 to N
+2 do t ← TreeNode(symbol[i], freq[i])
+3 pq.insert(t, freq[i]) // priority queue
+4 for i = 1 to N − 1
+5 do x = pq.remove(); y = pq.remove()
+6 z ← new TreeNode
+7 z.left ← x; z.right ← y
+8 z.freq ← x.freq + y.freq
+9 pq.insert(z, z.freq);
+10 return pq.remove(); // root
+Figure 7.1 shows the tree built for the example message “abacdaacac”
+[[page 101]]
+7.2. GREEDY ALGORITHM: HUFFMAN ENCODING 101
+b
+110
+a
+0
+c
+10
+d
+111
+0
+ 1
+0
+0
+1
+1
+Figure 7.1: Huffman binary tree for the string “abacdaacac”
+Preﬁx Property:
+The codewords assigned to characters by the Huffman algorithm have the property that no codeword is a
+preﬁx of any other:
+character a b c d
+frequency 5 1 3 1
+probability 0.5 0.1 0.3 0.1
+codeword 0 110 10 111
+The preﬁx property is evident by the fact that codewords are leaves of the binary tree. Decoding a preﬁx
+code is simple. We traverse the root to the leaf letting the input 0 or 1 tell us which branch to take.
+Expected encoding length:
+If a string of n characters over the alphabet C = {a, b, c, d} is encoded using 8-bit ASCII, the length of
+encoded string is 8n. For example, the string “abacdaacac” will require 8 × 10 = 80 bits. The same
+string encoded with Huffman codes will yield
+a b a c d a a c a c
+0 110 0 10 111 0 0 10 0 10
+This is just 17 bits, a signiﬁcant saving!. For a string of n characters over this alphabet, the expected
+encoded string length is
+n(0.5 · 1 + 0.1 · 3 + 0.3 · 2 + 0.1 · 3) = 1.7n
+In general, let p(x) be the probability of occurrence of a character, and let dT (x) denote the length of the
+codeword relative to some preﬁx tree T. The expected number of bits needed to encode a text with n
+characters is given by
+B(T ) = n
+∑
+x∈C
+p(x)dT (x)
+[[page 102]]
+102 CHAPTER 7. GREEDY ALGORITHMS
+7.2.2 Huffman Encoding: Correctness
+Huffman algorithm uses a greedy approach to generate a preﬁx code T that minimizes the expected
+length B(T ) of the encoded string. In other words, Huffman algorithm generates an optimum preﬁx code.
+The question that remains is that why is the algorithm correct?
+Recall that the cost of any encoding tree T is
+B(T ) = n
+∑
+x∈C
+p(x)dT (x)
+Our approach to prove the correctness of Huffman Encoding will be to show that any tree that differs
+from the one constructed by Huffman algorithm can be converted into one that is equal to Huffman’s tree
+without increasing its costs. Note that the binary tree constructed by Huffman algorithm is a full binary
+tree.
+Claim:
+Consider two characters x and y with the smallest probabilities. Then there is optimal code tree in which
+these two characters are siblings at the maximum depth in the tree.
+Proof:
+Let T be any optimal preﬁx code tree with two siblings b and c at the maximum depth of the tree. Such a
+tree is shown in Figure 7.2Assume without loss of generality that
+p(b) ≤ p(c) and p(x) ≤ p(y)
+x
+c
+y
+b
+T
+Figure 7.2: Optimal preﬁx code tree T
+Since x and y have the two smallest probabilities (we claimed this), it follows that
+p(x) ≤ p(b) and p(y) ≤ p(c)
+[[page 103]]
+7.2. GREEDY ALGORITHM: HUFFMAN ENCODING 103
+Since b and c are at the deepest level of the tree, we know that
+d(b) ≥ d(x) and d(c) ≥ d(y) (d is the depth)
+Thus we have
+p(b) − p(x) ≥ 0
+and
+d(b) − d(x) ≥ 0
+Hence their product is non-negative. That is,
+(p(b) − p(x)) · (d(b) − d(x)) ≥ 0
+Now swap the positions of x and b in the tree
+x
+c
+y
+b
+T
+Figure 7.3: Swap x and b in tree preﬁx tree T
+This results in a new tree T ′
+[[page 104]]
+104 CHAPTER 7. GREEDY ALGORITHMS
+x
+c
+y
+b
+T’
+Figure 7.4: Preﬁx tree T ′ after x and b are swapped
+Let’s see how the cost changes. The cost of T ′ is
+B(T ′) = B(T ) − p(x)d(x) + p(x)d(b) − p(b)d(b) + p(b)d(x)
+= B(T ) + p(x)[d(b) − d(x)] − p(b)[d(b) − d(x)]
+= B(T ) − (p(b) − p(x))(d(b) − d(x))
+≤ B(T ) because (p(b) − p(x))(d(b) − d(x)) ≥ 0
+Thus the cost does not increase, implying that T ′ is an optimal tree.
+By switching y with c we get the tree T ′′. Using a similar argument, we can show that T ′′ is also optimal.
+x
+c
+y
+b
+T’
+=⇒
+x
+c
+y
+b
+T’’
+The ﬁnal tree T ′′ satisﬁes the claim we made earlier, i.e., consider two characters x and y with the
+[[page 105]]
+7.3. ACTIVITY SELECTION 105
+smallest probabilities. Then there is optimal code tree in which these two characters are siblings at the
+maximum depth in the tree.
+The claim we just proved asserts that the ﬁrst step of Huffman algorithm is the proper one to perform (the
+greedy step). The complete proof of correctness for Huffman algorithm follows by induction on n.
+Claim: Huffman algorithm produces the optimal preﬁx code tree.
+Proof: The proof is by induction on n, the number of characters. For the basis case, n = 1, the tree
+consists of a single leaf node, which is obviously optimal. We want to show it is true with exactly n
+characters.
+Suppose we have exactly n characters. The previous claim states that two characters x and y with the
+lowest probability will be siblings at the lowest level of the tree. Remove x and y and replace them with a
+new character z whose probability is p(z) = p(x) + p(y). Thus n − 1 characters remain.
+Consider any preﬁx code tree T made with this new set of n − 1 characters. We can convert T into preﬁx
+code tree T ′ for the original set of n characters by replacing z with nodes x and y. This is essentially
+undoing the operation where x and y were removed an replaced by z. The cost of the new tree T ′ is
+B(T ′) = B(T ) − p(z)d(z) + p(x)[d(z) + 1] + p(y)[d(z) + 1]
+= B(T ) − (p(x) + p(y))d(z) + (p(x) + p(y))[d(z) + 1]
+= B(T ) + (p(x) + p(y))[d(z) + 1 − d(z)]
+= B(T ) + p(x) + p(y)
+The cost changes but the change depends in no way on the structure of the tree T (T is for n − 1
+characters). Therefore, to minimize the cost of the ﬁnal tree T ′, we need to build the tree T on n − 1
+characters optimally. By induction, this is exactly what Huffman algorithm does. Thus the ﬁnal tree is
+optimal.
+7.3 Activity Selection
+The activity scheduling is a simple scheduling problem for which the greedy algorithm approach provides
+an optimal solution. We are given a set S = {a1, a2, . . . , an} of n activities that are to be scheduled to use
+some resource. Each activity ai must be started at a given start time si and ends at a given ﬁnish time fi.
+An example is that a number of lectures are to be given in a single lecture hall. The start and end times
+have be set up in advance. The lectures are to be scheduled. There is only one resource (e.g., lecture hall)
+Some start and ﬁnish times may overlap. Therefore, not all requests can be honored. We say that two
+activities ai and aj are non-interfering if their start-ﬁnish intervals do not overlap. I.e,
+(si, fi) ∩ (sj, fj) = ∅. The activity selection problem is to select a maximum-size set of mutually
+non-interfering activities for use of the resource.
+So how do we schedule the largest number of activities on the resource? Intuitively, we do not like long
+[[page 106]]
+106 CHAPTER 7. GREEDY ALGORITHMS
+activities Because they occupy the resource and keep us from honoring other requests. This suggests the
+greedy strategy: Repeatedly select the activity with the smallest duration (fi − si) and schedule it,
+provided that it does not interfere with any previously scheduled activities. Unfortunately, this turns out
+to be non-optimal
+Here is a simple greedy algorithm that works: Sort the activities by their ﬁnish times. Select the activity
+that ﬁnishes ﬁrst and schedule it. Then, among all activities that do not interfere with this ﬁrst job,
+schedule the one that ﬁnishes ﬁrst, and so on.
+SCHEDULE(a[1..N])
+1 sort a[1..N] by ﬁnish times
+2 A ← {a[1]}; // schedule activity 1 ﬁrst
+3 prev ← 1; // most recently scheduled
+4 for i = 2 to N
+5 do if (a[i].start ≥ a[prev].finish)
+6 then A ← A ∪ a[i]; prev ← i
+Figure 7.5 shows an example of the activity scheduling algorithm. There are eight activities to be
+scheduled. Each is represented by a rectangle. The width of a rectangle indicates the duration of an
+activity. The eight activities are sorted by their ﬁnish times. The eight rectangles are arranged to show the
+sorted order. Activity a1 is scheduled ﬁrst. Activities a2 and a3 interfere with a1 so they ar not selected.
+The next to be selected is a4. Activities a5 and a6 interfere with a4 so are not chosen. The last one to be
+chosen is a7. Eventually, only three out of the eight are scheduled.
+Timing analysis: Time is dominated by sorting of the activities by ﬁnish times. Thus the complexity is
+O(N log N).
+[[page 107]]
+7.3. ACTIVITY SELECTION 107
+a
+1
+a
+2
+a
+3
+a
+4
+a
+5
+a
+6
+a
+7
+a
+8
+Input
+a
+1
+a
+2
+a
+3
+a
+4
+a
+5
+a
+6
+a
+7
+a
+8
+Add a
+1
+a
+1
+a
+2
+a
+3
+a
+4
+a
+5
+a
+6
+a
+7
+a
+8
+Add a
+4
+a
+1
+a
+2
+a
+3
+a
+4
+a
+5
+a
+6
+a
+7
+a
+8
+Add a
+7
+Figure 7.5: Example of greedy activity scheduling algorithm
+7.3.1 Correctness of Greedy Activity Selection
+Our proof of correctness is based on showing that the ﬁrst choice made by the algorithm is the best
+possible. And then using induction to show that the algorithm is globally optimal. The proof structure is
+noteworthy because many greedy correctness proofs are based on the same idea: Show that any other
+solution can be converted into the greedy solution without increasing the cost.
+Claim:
+Let S = {a1, a2, . . . , an} of n activities, sorted by increasing ﬁnish times, that are to be scheduled to use
+some resource. Then there is an optimal schedule in which activity a1 is scheduled ﬁrst.
+Proof:
+Let A be an optimal schedule. Let x be the activity in A with the smallest ﬁnish time. If x = a1 then we
+are done. Otherwise, we form a new schedule A′ by replacing x with activity a1.
+[[page 108]]
+108 CHAPTER 7. GREEDY ALGORITHMS
+X
+a
+2
+a
+3
+a
+4
+a
+5
+a
+6
+a
+7
+a
+8
+a
+1
+a
+2
+a
+3
+a
+4
+a
+5
+a
+6
+a
+7
+a
+8
+X = a
+1
+Figure 7.6: Activity X = a1
+We claim that A′ = A − {x} ∪ {a1} is a feasible schedule, i.e., it has no interfering activities. This
+because A − {x} cannot have any other activities that start before x ﬁnishes, since otherwise, these
+activities will interfere with x.
+X
+a
+3
+a
+4
+a
+5
+a
+6
+a
+7
+a
+8
+a
+1
+a
+3
+a
+4
+a
+5
+a
+6
+a
+7
+a
+8
+A - {X} +{a
+1
+}
+X
+Figure 7.7: New schedule A′ by replacing x with ctivity a1.
+Since a1 is by deﬁnition the ﬁrst activity to ﬁnish, it has an earlier ﬁnish time than x. Thus a1 cannot
+interfere with any of the activities in A − {x}. Thus, A′ is a feasible schedule. Clearly A and A′ contain
+the same number of activities implying that A′ is also optimal.
+Claim:
+[[page 109]]
+7.4. FRACTIONAL KNAPSACK PROBLEM 109
+The greedy algorithm gives an optimal solution to the activity scheduling problem.
+Proof:
+The proof is by induction on the number of activities. For the basis case, if there are no activities, then the
+greedy algorithm is trivially optimal. For the induction step, let us assume that the greedy algorithm is
+optimal on any set of activities of size strictly smaller than |S| and we prove the result for S. Let S′ be the
+set of activities that do not interfere with activity a1, That is
+S′ = {ai ∈ S|si ≥ f1}
+Any solution for S′ can be made into a solution for S by simply adding activity a1, and vice versa.
+Activity a1 is in the optimal schedule (by the above previous claim). It follows that to produce an optimal
+schedule for the overall problem, we should ﬁrst schedule a1 and then append the optimal schedule for
+S′. But by induction (since |S′| < |S|), this exactly what the greedy algorithm does.
+7.4 Fractional Knapsack Problem
+Earlier we saw the 0-1 knapsack problem. A knapsack can only carry W total weight. There are n items;
+the ith item is worth vi and weighs wi. Items can either be put in the knapsack or not. The goal was to
+maximize the value of items without exceeding the total weight limit of W. In contrast, in the fractional
+knapsack problem, the setup is exactly the same. But, one is allowed to take fraction of an item for a
+fraction of the weight and fraction of value. The 0-1 knapsack problem is hard to solve. However, there is
+a simple and efﬁcient greedy algorithm for the fractional knapsack problem.
+Let ρi = vi/wi denote the value per unit weight ratio for item i. Sort the items in decreasing order of ρi.
+Add items in decreasing order of ρi. If the item ﬁts, we take it all. At some point there is an item that
+does not ﬁt in the remaining space. We take as much of this item as possible thus ﬁlling the knapsack
+completely.
+[[page 110]]
+110 CHAPTER 7. GREEDY ALGORITHMS
+Greedy solution
+5
+ 10
+20
+30
+40
+knapsack
+ $30
+ 
+ 6
+ 2
+ 5
+ 3
+ 4
+$20
+ $100
+ $90
+ $160
+60
+5
+20
+35
+ $140
+$100
+$30
+$270
+Figure 7.8: Greedy solution to the fractional knapsack problem
+It is easy to see that the greedy algorithm is optimal for the fractional knapsack problem. Given a room
+with sacks of gold, silver and bronze, one (thief?) would probably take as much gold as possible. Then
+take as much silver as possible and ﬁnally as much bronze as possible. It would never beneﬁt to take a
+little less gold so that one could replace it with an equal weight of bronze.
+We can also observe that the greedy algorithm is not optimal for the 0-1 knapsack problem. Consider
+the example shown in the Figure 7.9. If you were to sort the items by ρi , then you would ﬁrst take the
+items of weight 5, then 20, and then (since the item of weight 40 does not ﬁt) you would settle for the
+item of weight 30, for a total value of $30 + $100 + $90 = $220. On the other hand, if you had been less
+greedy, and ignored the item of weight 5, then you could take the items of weights 20 and 40 for a total
+value of $100+$160 = $260. This is shown in Figure 7.10.
+[[page 111]]
+7.4. FRACTIONAL KNAPSACK PROBLEM 111
+5
+ 10
+ 20
+30
+40
+knapsack
+ $30
+ 
+ 6
+ 2
+ 5
+ 3
+ 4
+$20
+ $100
+ $90
+ $160
+60
+Greedy solution
+to 0-1 knapsack
+5
+20
+30
+ $90
+$100
+$30
+$220
+Figure 7.9: Greedy solution for the 0-1 knapsack problem (non-optimal)
+5
+ 10
+ 20
+30
+40
+knapsack
+ $30
+ 
+ 6
+ 2
+ 5
+ 3
+ 4
+$20
+ $100
+ $90
+ $160
+60
+Optimal solution
+to 0-1 knapsack
+20
+40
+$160
+$100
+$260
+Figure 7.10: Optimal solution for the 0-1 knapsack problem
+[[page 112]]
+112 CHAPTER 7. GREEDY ALGORITHMS
+[[page 113]]

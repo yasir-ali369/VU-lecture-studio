@@ -168,3 +168,6 @@
    (CS402 MID: bus conductor 'Gul/Gulberg' for prefix ambiguity, chai cups for Λ, LMS deadline = dead state ...).
    Reveal templates must also start with an easy word (not with the option letter/text).
 56. (2026-12-15) CS402 handout uses "Lecture N0. 1" (zero, not O) — split_handout PAT now accepts N[oO0].
+57. (2026-12-15) CS502 handout has NO lecture headings, only 9 chapters → saved as text/C01..C09.txt; owner chose
+   MID = Chapters 1-6. preqa now also flags on-screen characters the slide fonts can't draw (⌈ ⌉ ⌊ ⌋ ∈ showed as
+   boxes) — write floor(n/2), ceil(n/2), '=' instead.

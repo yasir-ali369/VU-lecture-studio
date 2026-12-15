@@ -1,0 +1,896 @@
+Chapter 1
+Introduction
+1.1 Origin of word: Algorithm
+The word Algorithm comes from the name of the muslim author Abu Ja’far Mohammad ibn Musa
+al-Khowarizmi. He was born in the eighth century at Khwarizm (Kheva), a town south of river Oxus in
+present Uzbekistan. Uzbekistan, a Muslim country for over a thousand years, was taken over by the
+Russians in 1873.
+His year of birth is not known exactly. Al-Khwarizmi parents migrated to a place south of Baghdad when
+he was a child. It has been established from his contributions that he ﬂourished under Khalifah
+Al-Mamun at Baghdad during 813 to 833 C.E. Al-Khwarizmi died around 840 C.E.
+Much of al-Khwarizmi’s work was written in a book titled al Kitab al-mukhatasar ﬁ hisab al-jabr
+wa’l-muqabalah (The Compendious Book on Calculation by Completion and Balancing). It is from the
+titles of these writings and his name that the words algebra and algorithm are derived. As a result of his
+work, al-Khwarizmi is regarded as the most outstanding mathematician of his time
+1.2 Algorithm: Informal Deﬁnition
+An algorithm is any well-deﬁned computational procedure that takes some values, or set of values, as
+input and produces some value, or set of values, as output. An algorithm is thus a sequence of
+computational steps that transform the input into output.
+1.3 Algorithms, Programming
+A good understanding of algorithms is essential for a good understanding of the most basic element of
+computer science: programming. Unlike a program, an algorithm is a mathematical entity, which is
+independent of a speciﬁc programming language, machine, or compiler. Thus, in some sense, algorithm
+7
+[[page 8]]
+8 CHAPTER 1. INTRODUCTION
+design is all about the mathematical theory behind the design of good programs.
+Why study algorithm design? There are many facets to good program design. Good algorithm design is
+one of them (and an important one). To be really complete algorithm designer, it is important to be aware
+of programming and machine issues as well. In any important programming project there are two major
+types of issues, macro issues and micro issues.
+Macro issues involve elements such as how does one coordinate the efforts of many programmers
+working on a single piece of software, and how does one establish that a complex programming system
+satisﬁes its various requirements. These macro issues are the primary subject of courses on software
+engineering.
+A great deal of the programming effort on most complex software systems consists of elements whose
+programming is fairly mundane (input and output, data conversion, error checking, report generation).
+However, there is often a small critical portion of the software, which may involve only tens to hundreds
+of lines of code, but where the great majority of computational time is spent. (Or as the old adage goes:
+80% of the execution time takes place in 20% of the code.) The micro issues in programming involve
+how best to deal with these small critical sections.
+It may be very important for the success of the overall project that these sections of code be written in the
+most efﬁcient manner possible. An unfortunately common approach to this problem is to ﬁrst design an
+inefﬁcient algorithm and data structure to solve the problem, and then take this poor design and attempt
+to ﬁne-tune its performance by applying clever coding tricks or by implementing it on the most expensive
+and fastest machines around to boost performance as much as possible. The problem is that if the
+underlying design is bad, then often no amount of ﬁne-tuning is going to make a substantial difference.
+Before you implement, ﬁrst be sure you have a good design. This course is all about how to design good
+algorithms. Because the lesson cannot be taught in just one course, there are a number of companion
+courses that are important as well. CS301 deals with how to design good data structures. This is not
+really an independent issue, because most of the fastest algorithms are fast because they use fast data
+structures, and vice versa. In fact, many of the courses in the computer science program deal with
+efﬁcient algorithms and data structures, but just as they apply to various applications: compilers,
+operating systems, databases, artiﬁcial intelligence, computer graphics and vision, etc. Thus, a good
+understanding of algorithm design is a central element to a good understanding of computer science and
+good programming.
+1.4 Implementation Issues
+One of the elements that we will focus on in this course is to try to study algorithms as pure mathematical
+objects, and so ignore issues such as programming language, machine, and operating system. This has
+the advantage of clearing away the messy details that affect implementation. But these details may be
+very important.
+For example, an important fact of current processor technology is that of locality of reference. Frequently
+accessed data can be stored in registers or cache memory. Our mathematical analysis will usually ignore
+these issues. But a good algorithm designer can work within the realm of mathematics, but still keep an
+[[page 9]]
+1.5. COURSE IN REVIEW 9
+open eye to implementation issues down the line that will be important for ﬁnal implementation. For
+example, we will study three fast sorting algorithms this semester, heap-sort, merge-sort, and quick-sort.
+From our mathematical analysis, all have equal running times. However, among the three (barring any
+extra considerations) quick sort is the fastest on virtually all modern machines. Why? It is the best from
+the perspective of locality of reference. However, the difference is typically small (perhaps 10-20%
+difference in running time).
+Thus this course is not the last word in good program design, and in fact it is perhaps more accurately just
+the ﬁrst word in good program design. The overall strategy that I would suggest to any programming
+would be to ﬁrst come up with a few good designs from a mathematical and algorithmic perspective.
+Next prune this selection by consideration of practical matters (like locality of reference). Finally
+prototype (that is, do test implementations) a few of the best designs and run them on data sets that will
+arise in your application for the ﬁnal ﬁne-tuning. Also, be sure to use whatever development tools that
+you have, such as proﬁlers (programs which pin-point the sections of the code that are responsible for
+most of the running time).
+1.5 Course in Review
+This course will consist of four major sections. The ﬁrst is on the mathematical tools necessary for the
+analysis of algorithms. This will focus on asymptotics, summations, recurrences. The second element
+will deal with one particularly important algorithmic problem: sorting a list of numbers. We will show a
+number of different strategies for sorting, and use this problem as a case-study in different techniques for
+designing and analyzing algorithms.
+The ﬁnal third of the course will deal with a collection of various algorithmic problems and solution
+techniques. Finally we will close this last third with a very brief introduction to the theory of
+NP-completeness. NP-complete problem are those for which no efﬁcient algorithms are known, but no
+one knows for sure whether efﬁcient solutions might exist.
+1.6 Analyzing Algorithms
+In order to design good algorithms, we must ﬁrst agree the criteria for measuring algorithms. The
+emphasis in this course will be on the design of efﬁcient algorithm, and hence we will measure
+algorithms in terms of the amount of computational resources that the algorithm requires. These
+resources include mostly running time and memory. Depending on the application, there may be other
+elements that are taken into account, such as the number disk accesses in a database program or the
+communication bandwidth in a networking application.
+In practice there are many issues that need to be considered in the design algorithms. These include
+issues such as the ease of debugging and maintaining the ﬁnal software through its life-cycle. Also, one
+of the luxuries we will have in this course is to be able to assume that we are given a clean, fully-speciﬁed
+mathematical description of the computational problem. In practice, this is often not the case, and the
+algorithm must be designed subject to only partial knowledge of the ﬁnal speciﬁcations. Thus, in practice
+[[page 10]]
+10 CHAPTER 1. INTRODUCTION
+it is often necessary to design algorithms that are simple, and easily modiﬁed if problem parameters and
+speciﬁcations are slightly modiﬁed. Fortunately, most of the algorithms that we will discuss in this class
+are quite simple, and are easy to modify subject to small problem variations.
+1.7 Model of Computation
+Another goal that we will have in this course is that our analysis be as independent as possible of the
+variations in machine, operating system, compiler, or programming language. Unlike programs,
+algorithms to be understood primarily by people (i.e. programmers) and not machines. Thus gives us
+quite a bit of ﬂexibility in how we present our algorithms, and many low-level details may be omitted
+(since it will be the job of the programmer who implements the algorithm to ﬁll them in).
+But, in order to say anything meaningful about our algorithms, it will be important for us to settle on a
+mathematical model of computation. Ideally this model should be a reasonable abstraction of a standard
+generic single-processor machine. We call this model a random access machine or RAM.
+A RAM is an idealized machine with an inﬁnitely large random-access memory. Instructions are
+executed one-by-one (there is no parallelism). Each instruction involves performing some basic operation
+on two values in the machines memory (which might be characters or integers; let’s avoid ﬂoating point
+for now). Basic operations include things like assigning a value to a variable, computing any basic
+arithmetic operation (+, - , × , integer division) on integer values of any size, performing any comparison
+(e.g. x ≤ 5) or boolean operations, accessing an element of an array (e.g. A[10]). We assume that each
+basic operation takes the same constant time to execute.
+This model seems to go a good job of describing the computational power of most modern (nonparallel)
+machines. It does not model some elements, such as efﬁciency due to locality of reference, as described
+in the previous lecture. There are some “loop-holes” (or hidden ways of subverting the rules) to beware
+of. For example, the model would allow you to add two numbers that contain a billion digits in constant
+time. Thus, it is theoretically possible to derive nonsensical results in the form of efﬁcient RAM
+programs that cannot be implemented efﬁciently on any machine. Nonetheless, the RAM model seems to
+be fairly sound, and has done a good job of modelling typical machine technology since the early 60’s.
+1.8 Example: 2-dimension maxima
+Let us do an example that illustrates how we analyze algorithms. Suppose you want to buy a car. You
+want the pick the fastest car. But fast cars are expensive; you want the cheapest. You cannot decide which
+is more important: speed or price. Deﬁnitely do not want a car if there is another that is both faster and
+cheaper. We say that the fast, cheap car dominates the slow, expensive car relative to your selection
+criteria. So, given a collection of cars, we want to list those cars that are not dominated by any other.
+Here is how we might model this as a formal problem.
+• Let a point p in 2-dimensional space be given by its integer coordinates, p = (p.x, p.y).
+[[page 11]]
+1.9. BRUTE-FORCE ALGORITHM 11
+• A point p is said to be dominated by point q if p.x ≤ q.x and p.y ≤ q.y.
+• Given a set of n points, P = {p1, p2, . . . , pn} in 2-space a point is said to be maximal if it is not
+dominated by any other point in P.
+The car selection problem can be modelled this way: For each car we associate (x, y) pair where x is the
+speed of the car and y is the negation of the price. High y value means a cheap car and low y means
+expensive car. Think of y as the money left in your pocket after you have paid for the car. Maximal
+points correspond to the fastest and cheapest cars.
+The 2-dimensional Maxima is thus deﬁned as
+• Given a set of points P = {p1, p2, . . . , pn} in 2-space, output the set of maximal points of P, i.e.,
+those points pi such that pi is not dominated by any other point of P.
+Here is set of maximal points for a given set of points in 2-d.
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+ 18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(4,4)
+(5,1)
+(4,11)
+(7,7)
+(7,13)
+(11,5)
+(12,12)
+(9,10)
+(14,10)
+(15,7)
+(13,3)
+Figure 1.1: Maximal points in 2-d
+Our description of the problem is at a fairly mathematical level. We have intentionally not discussed how
+the points are represented. We have not discussed any input or output formats. We have avoided
+programming and other software issues.
+1.9 Brute-Force Algorithm
+To get the ball rolling, let’s just consider a simple brute-force algorithm, with no thought to efﬁciency.
+Let P = {p1, p2, . . . , pn} be the initial set of points. For each point pi, test it against all other points pj. If
+pi is not dominated by any other point, then output it.
+[[page 12]]
+12 CHAPTER 1. INTRODUCTION
+This English description is clear enough that any (competent) programmer should be able to implement
+it. However, if you want to be a bit more formal, it could be written in pseudocode as follows:
+MAXIMA(int n, Point P[1 . . . n])
+1 for i ← 1 to n
+2 do maximal ← true
+3 for j ← 1 to n
+4 do
+5 if (i ⁄= j) and (P[i].x ≤ P[j].x) and (P[i].y ≤ P[j].y)
+6 then maximal ← false; break
+7 if (maximal = true)
+8 then output P[i]
+There are no formal rules to the syntax of this pseudo code. In particular, do not assume that more detail
+is better. For example, I omitted type speciﬁcations for the procedure Maxima and the variable maximal,
+and I never deﬁned what a Point data type is, since I felt that these are pretty clear from context or just
+unimportant details. Of course, the appropriate level of detail is a judgement call. Remember, algorithms
+are to be read by people, and so the level of detail depends on your intended audience. When writing
+pseudo code, you should omit details that detract from the main ideas of the algorithm, and just go with
+the essentials.
+You might also notice that I did not insert any checking for consistency. For example, I assumed that the
+points in P are all distinct. If there is a duplicate point then the algorithm may fail to output even a single
+point. (Can you see why?) Again, these are important considerations for implementation, but we will
+often omit error checking because we want to see the algorithm in its simplest form.
+Here are a series of ﬁgures that illustrate point domination.
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+ 18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(4,4)
+(5,1)
+(4,11)
+(7,7)
+(7,13)
+(11,5)
+(12,12)
+(9,10)
+ (14,10)
+(15,7)
+(13,3)
+Figure 1.2: Points that dominate (4, 11)
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+ 18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(4,4)
+(5,1)
+(4,11)
+(7,7)
+(7,13)
+(11,5)
+(12,12)
+(9,10)
+ (14,10)
+(15,7)
+(13,3)
+Figure 1.3: Points that dominate (9, 10)
+[[page 13]]
+1.10. RUNNING TIME ANALYSIS 13
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+ 18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(4,4)
+(5,1)
+(4,11)
+(7,7)
+(7,13)
+(11,5)
+(12,12)
+(9,10)
+ (14,10)
+(15,7)
+(13,3)
+Figure 1.4: Points that dominate (7, 7)
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+ 18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(4,4)
+(5,1)
+(4,11)
+(7,7)
+(7,13)
+(11,5)
+(12,12)
+(9,10)
+(14,10)
+(15,7)
+(13,3)
+Figure 1.5: The maximal points
+1.10 Running Time Analysis
+The main purpose of our mathematical analysis will be measuring the execution time. We will also be
+concerned about the space (memory) required by the algorithm.
+The running time of an implementation of the algorithm would depend upon the speed of the computer,
+programming language, optimization by the compiler etc. Although important, we will ignore these
+technological issues in our analysis.
+To measure the running time of the brute-force 2-d maxima algorithm, we could count the number of
+steps of the pseudo code that are executed or, count the number of times an element of P is accessed or,
+the number of comparisons that are performed.
+The running time depends upon the input size, e.g. n Different inputs of the same size may result in
+different running time. For example, breaking out of the inner loop in the brute-force algorithm depends
+not only on the input size of P but also the structure of the input.
+Two criteria for measuring running time are worst-case time and average-case time.
+Worst-case time is the maximum running time over all (legal) inputs of size n. Let I denote an input
+instance, let |I| denote its length, and let T (I) denote the running time of the algorithm on input I.
+Then
+Tworst(n) = max |I|=n T (I)
+Average-case time is the average running time over all inputs of size n. Let p(I) denote the probability
+of seeing this input. The average-case time is the weighted sum of running times with weights
+[[page 14]]
+14 CHAPTER 1. INTRODUCTION
+being the probabilities:
+Tavg(n) =
+∑
+|I|=n
+p(I)T (I)
+We will almost always work with worst-case time. Average-case time is more difﬁcult to compute; it is
+difﬁcult to specify probability distribution on inputs. Worst-case time will specify an upper limit on the
+running time.
+1.10.1 Analysis of the brute-force maxima algorithm.
+Assume that the input size is n, and for the running time we will count the number of time that any
+element of P is accessed. Clearly we go through the outer loop n times, and for each time through this
+loop, we go through the inner loop n times as well. The condition in the if-statement makes four accesses
+to P. The output statement makes two accesses for each point that is output. In the worst case every point
+is maximal (can you see how to generate such an example?) so these two access are made for each time
+through the outer loop.
+MAXIMA(int n, Point P[1 . . . n])
+1 for i ← 1 to n n times
+2 do maximal ← true
+3 for j ← 1 to n n times
+4 do
+5 if (i ⁄= j)&(P[i].x ≤ P[j].x)&(P[i].y ≤ P[j].y) 4 accesses
+6 then maximal ← false break
+7 if maximal
+8 then output P[i].x, P[i].y 2 accesses
+Thus we might express the worst-case running time as a pair of nested summations, one for the i-loop
+and the other for the j-loop:
+T (n) =
+n∑
+i=1
+(
+2 +
+n∑
+j=1
+4
+)
+=
+n∑
+i=1
+(4n + 2)
+= (4n + 2)n = 4n2 + 2n
+For small values of n, any algorithm is fast enough. What happens when n gets large? Running time
+does become an issue. When n is large, n2 term will be much larger than the n term and will dominate
+the running time.
+We will say that the worst-case running time is Θ(n2). This is called the asymptotic growth rate of the
+function. We will discuss this Θ-notation more formally later.
+[[page 15]]
+1.10. RUNNING TIME ANALYSIS 15
+The analysis involved computing a summation. Summation should be familiar but let us review a bit
+here. Given a ﬁnite sequence of values a1, a2, . . . , an, their sum a1 + a2 + . . . + an is expressed in
+summation notation as n∑
+i=1
+ai
+If n = 0, then the sum is additive identity, 0.
+Some facts about summation: If c is a constant
+n∑
+i=1
+cai = c
+n∑
+i=1
+ai
+and n∑
+i=1
+(ai + bi) =
+n∑
+i=1
+ai +
+n∑
+i=1
+bi
+Some important summations that should be committed to memory.
+Arithmetic series
+n∑
+i=1
+i = 1 + 2 + . . . + n
+= n(n + 1) 2 = Θ(n2)
+Quadratic series
+n∑
+i=1
+i2 = 1 + 4 + 9 + . . . + n2
+= 2n3 + 3n2 + n 6 = Θ(n3)
+Geometric series
+n∑
+i=1
+xi = 1 + x + x2 + . . . + xn
+= x(n+1) − 1 x − 1 = Θ(n2)
+If 0 < x < 1 then this is Θ(1), and if x > 1, then this is Θ(xn).
+Harmonic series For n ≥ 0
+Hn =
+n∑
+i=1
+1
+i
+= 1 + 1 2 + 1 3 + . . . + 1 n ≈ ln n
+= Θ(ln n)
+[[page 16]]
+16 CHAPTER 1. INTRODUCTION
+1.11 Analysis: A Harder Example
+Let us consider a harder example.
+NESTED-LOOPS()
+1 for i ← 1 to n
+2 do
+3 for j ← 1 to 2i
+4 do k = j . . .
+5 while (k ≥ 0)
+6 do k = k − 1 . . .
+How do we analyze the running time of an algorithm that has complex nested loop? The answer is we
+write out the loops as summations and then solve the summations. To convert loops into summations, we
+work from inside-out.
+Consider the inner most while loop.
+NESTED-LOOPS()
+1 for i ← 1 to n
+2 do for j ← 1 to 2i
+3 do k = j
+4 while (k ≥ 0)◀
+5 do k = k − 1
+It is executed for k = j, j − 1, j − 2, . . . , 0. Time spent inside the while loop is constant. Let I() be the
+time spent in the while loop. Thus
+I(j) =
+j∑
+k=0
+1 = j + 1
+Consider the middle for loop.
+NESTED-LOOPS()
+1 for i ← 1 to n
+2 do for j ← 1 to 2i ◀
+3 do k = j
+4 while (k ≥ 0)
+5 do k = k − 1
+[[page 17]]
+1.11. ANALYSIS: A HARDER EXAMPLE 17
+Its running time is determined by i. Let M() be the time spent in the for loop:
+M(i) =
+2i∑
+j=1
+I(j)
+=
+2i∑
+j=1
+(j + 1)
+=
+2i∑
+j=1
+j +
+2i∑
+j=1
+1
+= 2i(2i + 1) 2 + 2i
+= 2i2 + 3i
+Finally the outer-most for loop.
+NESTED-LOOPS()
+1 for i ← 1 to n ◀
+2 do for j ← 1 to 2i
+3 do k = j
+4 while (k ≥ 0)
+5 do k = k − 1
+Let T () be running time of the entire algorithm:
+T (n) =
+n∑
+i=1
+M(i)
+=
+n∑
+i=1
+(2i2 + 3i)
+=
+n∑
+i=1
+2i2 +
+n∑
+i=1
+3i
+= 22n3 + 3n2 + n 6 + 3n(n + 1) 2
+= 4n3 + 15n2 + 11n 6
+= Θ(n3)
+1.11.1 2-dimension Maxima Revisited
+Recall the 2-d maxima problem: Let a point p in 2-dimensional space be given by its integer coordinates,
+p = (p.x, p.y). A point p is said to dominated by point q if p.x ≤ q.x and p.y ≤ q.y. Given a set of n
+[[page 18]]
+18 CHAPTER 1. INTRODUCTION
+points, P = {p1, p2, . . . , pn} in 2-space a point is said to be maximal if it is not dominated by any other
+point in P. The problem is to output all the maximal points of P. We introduced a brute-force algorithm
+that ran in Θ(n2) time. It operated by comparing all pairs of points. Is there an approach that is
+signiﬁcantly better?
+The problem with the brute-force algorithm is that it uses no intelligence in pruning out decisions. For
+example, once we know that a point pi is dominated by another point pj, we do not need to use pi for
+eliminating other points. This follows from the fact that dominance relation is transitive. If pj dominates
+pi and pi dominates ph then pj also dominates ph; pi is not needed.
+1.11.2 Plane-sweep Algorithm
+The question is whether we can make an signiﬁcant improvement in the running time? Here is an idea for
+how we might do it. We will sweep a vertical line across the plane from left to right. As we sweep this
+line, we will build a structure holding the maximal points lying to the left of the sweep line. When the
+sweep line reaches the rightmost point of P , then we will have constructed the complete set of maxima.
+This approach of solving geometric problems by sweeping a line across the plane is called plane sweep.
+Although we would like to think of this as a continuous process, we need some way to perform the plane
+sweep in discrete steps. To do this, we will begin by sorting the points in increasing order of their
+x-coordinates. For simplicity, let us assume that no two points have the same y-coordinate. (This limiting
+assumption is actually easy to overcome, but it is good to work with the simpler version, and save the
+messy details for the actual implementation.) Then we will advance the sweep-line from point to point in
+n discrete steps. As we encounter each new point, we will update the current list of maximal points.
+We will sweep a vertical line across the 2-d plane from left to right. As we sweep, we will build a
+structure holding the maximal points lying to the left of the sweep line. When the sweep line reaches the
+rightmost point of P, we will have the complete set of maximal points. We will store the existing
+maximal points in a list The points that pi dominates will appear at the end of the list because points are
+sorted by x-coordinate. We will scan the list left to right. Every maximal point with y-coordinate less
+than pi will be eliminated from computation. We will add maximal points onto the end of a list and
+delete from the end of the list. We can thus use a stack to store the maximal points. The point at the top
+of the stack will have the highest x-coordinate.
+Here are a series of ﬁgures that illustrate the plane sweep. The ﬁgure also show the content of the stack.
+[[page 19]]
+1.11. ANALYSIS: A HARDER EXAMPLE 19
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(5,1)
+(4,11)
+(7,7)
+(3,13)
+(10,5)
+(12,12)
+(9,10)
+(14,10)
+(15,7)
+(13,3)
+sweep line
+stack
+(2,5)
+Figure 1.6: Sweep line at (2, 5)
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(5,1)
+(4,11)
+(7,7)
+(3,13)
+(10,5)
+(12,12)
+(9,10)
+(14,10)
+(15,7)
+(13,3)
+stack
+sweep line
+(3,13)
+Figure 1.7: Sweep line at (3, 13)
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(5,1)
+(4,11)
+(7,7)
+(3,13)
+(10,5)
+(12,12)
+(9,10)
+(14,10)
+(15,7)
+(13,3)
+stack
+sweep line
+(3,13)
+(4,11)
+Figure 1.8: Sweep line at (4, 11)
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(5,1)
+(4,11)
+(7,7)
+(3,13)
+(10,5)
+(12,12)
+(9,10)
+(14,10)
+(15,7)
+(13,3)
+stack
+sweep line
+(3,13)
+(4,11)
+(5,1)
+Figure 1.9: Sweep line at (5, 1)
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(5,1)
+(4,11)
+(7,7)
+(3,13)
+(10,5)
+(12,12)
+(9,10)
+(14,10)
+(15,7)
+(13,3)
+stack
+sweep line
+(3,13)
+(4,11)
+(7,7)
+Figure 1.10: Sweep line at (7, 7)
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(5,1)
+(4,11)
+(7,7)
+(3,13)
+(10,5)
+(12,12)
+(9,10)
+(14,10)
+(15,7)
+(13,3)
+stack
+sweep line
+(3,13)
+(4,11)
+(9,10)
+Figure 1.11: Sweep line at (9, 10)
+[[page 20]]
+20 CHAPTER 1. INTRODUCTION
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(5,1)
+(4,11)
+(7,7)
+(3,13)
+(10,5)
+(12,12)
+(9,10)
+(14,10)
+(15,7)
+(13,3)
+stack
+sweep line
+(3,13)
+(4,11)
+(10,5)
+(9,10)
+Figure 1.12: Sweep line at (10, 5)
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(5,1)
+(4,11)
+(7,7)
+(3,13)
+(10,5)
+(12,12)
+(9,10)
+(14,10)
+(15,7)
+(13,3)
+stack
+sweep line
+(3,13)
+(12,12)
+Figure 1.13: Sweep line at (12, 12)
+2
+ 4
+ 6
+ 8
+ 10
+ 14
+ 16
+18
+12
+2
+4
+6
+8
+10
+14
+12
+(2,5)
+(5,1)
+(4,11)
+(7,7)
+(3,13)
+(10,5)
+(12,12)
+(9,10)
+(14,10)
+(15,7)
+(13,3)
+stack
+(3,13)
+(12,12)
+(14,10)
+(15,7)
+Figure 1.14: The ﬁnal maximal set
+Here is the algorithm.
+PLANE-SWEEP-MAXIMA(n, P[1..n])
+1 sort P in increasing order by x;
+2 stack s;
+3 for i ← 1 to n
+4 do
+5 while (s.notEmpty() & s.top().y ≤ P[i].y)
+6 do s.pop();
+7 s.push(P[i]);
+8 output the contents of stack s;
+[[page 21]]
+1.11. ANALYSIS: A HARDER EXAMPLE 21
+1.11.3 Analysis of Plane-sweep Algorithm
+Sorting takes Θ(n log n); we will show this later when we discuss sorting. The for loop executes n
+times. The inner loop (seemingly) could be iterated (n − 1) times. It seems we still have an n(n − 1) or
+Θ(n2) algorithm. Got fooled by simple minded loop-counting. The while loop will not execute more n
+times over the entire course of the algorithm. Why is this? Observe that the total number of elements that
+can be pushed on the stack is n since we execute exactly one push each time during the outer for-loop.
+We pop an element off the stack each time we go through the inner while-loop. It is impossible to pop
+more elements than are ever pushed on the stack. Therefore, the inner while-loop cannot execute more
+than n times over the entire course of the algorithm. (Make sure that you understand this).
+The for-loop iterates n times and the inner while-loop also iterates n time for a total of Θ(n). Combined
+with the sorting, the runtime of entire plane-sweep algorithm is Θ(n log n).
+1.11.4 Comparison of Brute-force and Plane sweep algorithms
+How much of an improvement is plane-sweep over brute-force? Consider the ratio of running times:
+n2
+nlogn = n log n
+n logn n logn
+100 7 15
+1000 10 100
+10000 13 752
+100000 17 6021
+1000000 20 50171
+For n = 1, 000, 000, if plane-sweep takes 1 second, the brute-force will take about 14 hours!. From this
+we get an idea about the importance of asymptotic analysis. It tells us which algorithm is better for large
+values of n. As we mentioned before, if n is not very large, then almost any algorithm will be fast. But
+efﬁcient algorithm design is most important for large inputs, and the general rule of computing is that
+input sizes continue to grow until people can no longer tolerate the running times. Thus, by designing
+algorithms efﬁciently, you make it possible for the user to run large inputs in a reasonable amount of time.
+[[page 22]]
+22 CHAPTER 1. INTRODUCTION
+[[page 23]]

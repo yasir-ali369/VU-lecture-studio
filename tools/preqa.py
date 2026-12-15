@@ -85,6 +85,35 @@ def visible_text(s, beat):
     return s.get("heading", "") or s.get("label", "")
 
 
+def missing_glyphs(lec):
+    """On-screen characters the slide fonts cannot draw (they show up as empty boxes)."""
+    texts = []
+
+    def walk(x, key=""):
+        if isinstance(x, str):
+            if key not in ("say", "reveal_say", "say_after", "preset", "type", "anim", "lang"):
+                texts.append(x)
+        elif isinstance(x, dict):
+            for k, v in x.items():
+                walk(v, k)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v, key)
+    walk(lec.get("slides", []))
+    chars = {c for t in texts for c in t if ord(c) > 127}
+    bad = set()
+    for fam in ("medium", "semibold", "bold"):
+        f = S.font(fam, 40)
+
+        def bm(c):
+            im = Image.new("L", (90, 90))
+            ImageDraw.Draw(im).text((10, 10), c, font=f, fill=255)
+            return im.tobytes()
+        notdef = bm("\U000F0000")
+        bad |= {c for c in chars if bm(c) == notdef}
+    return sorted(bad)
+
+
 def sheet(frames, labels, out, cols=4, w=480):
     h = int(w * S.H / S.W)
     rows = (len(frames) + cols - 1) // cols
@@ -113,6 +142,10 @@ def check(path):
     qa.mkdir(parents=True, exist_ok=True)
     for old in qa.glob("*"):
         old.unlink()
+    mg = missing_glyphs(lec)
+    if mg:
+        problems.append("characters the font cannot draw (they show as boxes): " + " ".join(mg) +
+                        " — write them another way (e.g. floor(n/2), log base 4)")
     zones = chrome_zones()
     sheet_frames, sheet_labels, lines = [], [], []
     prev_anim = {}

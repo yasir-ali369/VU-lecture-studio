@@ -1,0 +1,145 @@
+Chapter 2
+Asymptotic Notation
+You may be asking that we continue to use the notation Θ() but have never deﬁned it. Let’s remedy this
+now. Given any function g(n), we deﬁne Θ(g(n)) to be a set of functions that asymptotically equivalent
+to g(n). Formally:
+Θ(g(n)) = {f(n) | there exist positive
+constants c1, c2 and n0 such that
+0 ≤ c1g(n) ≤ f(n) ≤ c2g(n)
+for all n ≥ n0}
+This is written as “f(n) ∈ Θ(g(n))” That is, f(n) and g(n) are asymptotically equivalent. This means
+that they have essentially the same growth rates for large n. For example, functions like
+• 4n2,
+• (8n2 + 2n − 3),
+• (n2/5 + √n − 10 log n)
+• n(n − 3)
+are all asymptotically equivalent. As n becomes large, the dominant (fastest growing) term is some
+constant times n2.
+Consider the function
+f(n) = 8n2 + 2n − 3
+Our informal rule of keeping the largest term and ignoring the constant suggests that f(n) ∈ Θ(n2). Let’s
+see why this bears out formally. We need to show two things for
+f(n) = 8n2 + 2n − 3
+Lower bound f(n) = 8n2 + 2n − 3 grows asymptotically at least as fast as n2,
+23
+[[page 24]]
+24 CHAPTER 2. ASYMPTOTIC NOTATION
+Upper bound f(n) grows no faster asymptotically than n2,
+Lower bound: f(n) grows asymptotically at least as fast as n2. For this, need to show that there exist
+positive constants c1 and n0, such that f(n) ≥ c1n2 for all n ≥ n0. Consider the reasoning
+f(n) = 8n2 + 2n − 3 ≥ 8n2 − 3 = 7n2 + (n2 − 3) ≥ 7n2
+Thus c1 = 7. We implicitly assumed that 2n ≥ 0 and n2 − 3 ≥ 0 These are not true for all n but if
+n ≥
+√
+3, then both are true. So select n0 ≥
+√
+3. We then have f(n) ≥ c1n2 for all n ≥ n0.
+Upper bound: f(n) grows asymptotically no faster than n2. For this, we need to show that there exist
+positive constants c2 and n0, such that f(n) ≤ c2n2 for all n ≥ n0. Consider the reasoning
+f(n) = 8n2 + 2n − 3 ≤ 8n2 + 2n ≤ 8n2 + 2n2 = 10n2
+Thus c2 = 10. We implicitly made the assumption that 2n ≤ 2n2. This is not true for all n but it is true
+for all n ≥ 1 So select n0 ≥ 1. We thus have f(n) ≤ c2n2 for all n ≥ n0.
+From lower bound we have n0 ≥
+√
+3 From upper bound we have n0 ≥ 1. Combining the two, we let n0
+be the larger of the two: n0 ≥
+√
+3. In conclusion, if we let c1 = 7, c2 = 10 and n0 ≥
+√
+3, we have
+7n2 ≤ 8n2 + 2n − 3 ≤ 10n2 for all n ≥ √ 3
+We have thus established
+0 ≤ c1g(n) ≤ f(n) ≤ c2g(n) for all n ≥ n0
+Here are plots of the three functions. Notice the bounds.
+0
+2e+10
+4e+10
+6e+10
+8e+10
+1e+11
+0 20000 40000 60000 80000 100000
+f(n)
+n
+Asymptotic Notation
+8n^2+2n-3
+7n^2
+10n^2
+Figure 2.1: Asymptotic Notation Example
+We have established that f(n) ∈ n2. Let’s show why f(n) is not in some other asymptotic class. First,
+let’s show that f(n) ⁄∈ Θ(n). Show that f(n) ⁄∈ Θ(n). If this were true, we would have had to satisfy
+[[page 25]]
+25
+both the upper and lower bounds. The lower bound is satisﬁed because f(n) = 8n2 + 2n − 3 does grow
+at least as fast asymptotically as n. But the upper bound is false. Upper bounds requires that there exist
+positive constants c2 and n0 such that f(n) ≤ c2n for all n ≥ n0.
+Informally we know that f(n) = 8n2 + 2n − 3 will eventually exceed c2n no matter how large we make
+c2. To see this, suppose we assume that constants c2 and n0 did exist such that 8n2 + 2n − 3 ≤ c2n for
+all n ≥ n0 Since this is true for all sufﬁciently large n then it must be true in the limit as n tends to
+inﬁnity. If we divide both sides by n, we have
+lim
+n→∞
+(
+8n + 2 − 3 n ) ≤ c2.
+It is easy to see that in the limit, the left side tends to ∞. So, no matter how large c2 is, the statement is
+violated. Thus f(n) ⁄∈ Θ(n).
+Let’s show that f(n) ⁄∈ Θ(n3). The idea would be to show that the lower bound f(n) ≥ c1n3 for all
+n ≥ n0 is violated. (c1 and n0 are positive constants). Informally we know this to be true because any
+cubic function will overtake a quadratic.
+If we divide both sides by n3:
+lim
+n→∞
+( 8
+n + 2 n2 − 3 n3
+)
+≥ c1
+The left side tends to 0. The only way to satisfy this is to set c1 = 0. But by hypothesis, c1 is positive.
+This means that f(n) ⁄∈ Θ(n3).
+The deﬁnition of Θ-notation relies on proving both a lower and upper asymptotic bound. Sometimes we
+only interested in proving one bound or the other. The O-notation is used to state only the asymptotic
+upper bounds.
+O(g(n)) = {f(n) | there exist positive
+constants c and n0 such that
+0 ≤ f(n) ≤ cg(n)
+for all n ≥ n0}
+The Ω-notation allows us to state only the asymptotic lower bounds.
+Ω(g(n)) = {f(n) | there exist positive
+constants c and n0 such that
+0 ≤ cg(n) ≤ f(n)
+for all n ≥ n0}
+[[page 26]]
+26 CHAPTER 2. ASYMPTOTIC NOTATION
+The three notations:
+Θ(g(n)) : 0 ≤ c1g(n) ≤ f(n) ≤ c2g(n)
+O(g(n)) : 0 ≤ f(n) ≤ cg(n)
+Ω(g(n)) : 0 ≤ cg(n) ≤ f(n)
+for all n ≥ n0
+These deﬁnitions suggest an alternative way of showing the asymptotic behavior. We can use limits for
+deﬁne the asymptotic behavior. Limit rule for Θ-notation:
+lim
+n→∞
+f(n)
+g(n) = c,
+for some constant c > 0 (strictly positive but not inﬁnity) then f(n) ∈ Θ(g(n)). Similarly, the limit rule
+for O-notation is
+lim
+n→∞
+f(n)
+g(n) = c,
+for some constant c ≥ 0 (nonnegative but not inﬁnite) then f(n) ∈ O(g(n)) and limit rule for
+Ω-notation:
+lim
+n→∞
+f(n)
+g(n) ⁄= 0,
+(either a strictly positive constant or inﬁnity) then f(n) ∈ Ω(g(n)).
+Here is a list of common asymptotic running times:
+• Θ(1): Constant time; can’t beat it!
+• Θ(log n): Inserting into a balanced binary tree; time to ﬁnd an item in a sorted array of length n
+using binary search.
+• Θ(n): About the fastest that an algorithm can run.
+• Θ(n log n): Best sorting algorithms.
+• Θ(n2), Θ(n3): Polynomial time. These running times are acceptable when the exponent of n is
+small or n is not to large, e.g., n ≤ 1000.
+• Θ(2n), Θ(3n): Exponential time. Acceptable only if n is small, e.g., n ≤ 50.
+• Θ(n!), Θ(nn): Acceptable only for really small n, e.g. n ≤ 20.
+[[page 27]]

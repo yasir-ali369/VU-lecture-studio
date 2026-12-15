@@ -1,0 +1,826 @@
+Chapter 6
+Dynamic Programming
+6.1 Fibonacci Sequence
+Suppose we put a pair of rabbits in a place surrounded on all sides by a wall. How many pairs of rabbits
+can be produced from that pair in a year if it is supposed that every month each pair begets a new pair
+which from the second month on becomes productive? Resulting sequence is
+1, 1, 2, 3, 5, 8, 13, 21, 34, 55, . . . where each number is the sum of the two preceding numbers.
+This problem was posed by Leonardo Pisano, better known by his nickname Fibonacci (son of Bonacci,
+born 1170, died 1250). This problem and many others were in posed in his book Liber abaci, published
+in 1202. The book was based on the arithmetic and algebra that Fibonacci had accumulated during his
+travels. The book, which went on to be widely copied and imitated, introduced the Hindu-Arabic
+place-valued decimal system and the use of Arabic numerals into Europe. The rabbits problem in the
+third section of Liber abaci led to the introduction of the Fibonacci numbers and the Fibonacci sequence
+for which Fibonacci is best remembered today.
+This sequence, in which each number is the sum of the two preceding numbers, has proved extremely
+fruitful and appears in many different areas of mathematics and science. The Fibonacci Quarterly is a
+modern journal devoted to studying mathematics related to this sequence. The Fibonacci numbers Fn are
+deﬁned as follows:
+F0 = 0
+F1 = 1
+Fn = Fn−1 + Fn−2
+73
+[[page 74]]
+74 CHAPTER 6. DYNAMIC PROGRAMMING
+The recursive deﬁnition of Fibonacci numbers gives us a recursive algorithm for computing them:
+FIB(n)
+1 if (n < 2)
+2 then return n
+3 else return FIB(n − 1) + FIB(n − 2)
+Figure ?? shows four levels of recursion for the call fib(8):
+ﬁb(4) ﬁb(3)
+ﬁb(5)
+ﬁb(3) ﬁb(2)
+ﬁb(4)
+ﬁb(6)
+ﬁb(3) ﬁb(2)
+ﬁb(4)
+ﬁb(2) ﬁb(1)
+ﬁb(3)
+ﬁb(5)
+ﬁb(7)
+ﬁb(3) ﬁb(2)
+ﬁb(4)
+ﬁb(2) ﬁb(1)
+ﬁb(3)
+ﬁb(5)
+ﬁb(2) ﬁb(1)
+ﬁb(3)
+ﬁb(1) ﬁb(0)
+ﬁb(2)
+ﬁb(4)
+ﬁb(6)
+ﬁb(8)
+Figure 6.1: Recursive calls during computation of Fibonacci number
+A single recursive call to ﬁb(n) results in one recursive call to ﬁb(n − 1), two recursive calls to
+ﬁb(n − 2), three recursive calls to ﬁb(n − 3), ﬁve recursive calls to ﬁb(n − 4) and, in general, Fk−1
+recursive calls to ﬁb(n − k) For each call, we’re recomputing the same ﬁbonacci number from scratch.
+We can avoid this unnecessary repetitions by writing down the results of recursive calls and looking them
+up again if we need them later. This process is called memoization. Here is the algorithm with
+memoization.
+MEMOFIB(n)
+1 if (n < 2)
+2 then return n
+3 if (F[n] is undefined)
+4 then F[n] ← MEMOFIB(n − 1) + MEMOFIB(n − 2)
+5 return F[n]
+If we trace through the recursive calls to MEMOFIB, we ﬁnd that array F[] gets ﬁlled from bottom up. I.e.,
+ﬁrst F[2], then F[3], and so on, up to F[n]. We can replace recursion with a simple for-loop that just ﬁlls
+up the array F[] in that order.
+[[page 75]]
+6.2. DYNAMIC PROGRAMMING 75
+This gives us our ﬁrst explicit dynamic programming algorithm.
+ITERFIB(n)
+1 F[0] ← 0
+2 F[1] ← 1
+3 for i ← 2 to n
+4 do
+5 F[i] ← F[i − 1] + F[i − 2]
+6 return F[n]
+This algorithm clearly takes only O(n) time to compute Fn. By contrast, the original recursive algorithm
+takes Θ(φn), φ = 1+
+√
+5
+2 ≈ 1.618. ITERFIB achieves an exponential speedup over the original recursive
+algorithm.
+6.2 Dynamic Programming
+Dynamic programming is essentially recursion without repetition. Developing a dynamic programming
+algorithm generally involves two separate steps:
+• Formulate problem recursively. Write down a formula for the whole problem as a simple
+combination of answers to smaller subproblems.
+• Build solution to recurrence from bottom up. Write an algorithm that starts with base cases and
+works its way up to the ﬁnal solution.
+Dynamic programming algorithms need to store the results of intermediate subproblems. This is often
+but not always done with some kind of table. We will now cover a number of examples of problems in
+which the solution is based on dynamic programming strategy.
+6.3 Edit Distance
+The words “computer” and “commuter” are very similar, and a change of just one letter, p-¿m, will
+change the ﬁrst word into the second. The word “sport” can be changed into “sort” by the deletion of the
+‘p’, or equivalently, ‘sort’ can be changed into ‘sport’ by the insertion of ‘p’. The edit distance of two
+strings, s1 and s2, is deﬁned as the minimum number of point mutations required to change s1 into s2,
+where a point mutation is one of:
+• change a letter,
+• insert a letter or
+[[page 76]]
+76 CHAPTER 6. DYNAMIC PROGRAMMING
+• delete a letter
+For example, the edit distance between FOOD and MONEY is at most four:
+FOOD −→ MOOD −→ MON⋏D
+−→ MONED −→ MONEY
+6.3.1 Edit Distance: Applications
+There are numerous applications of the Edit Distance algorithm. Here are some examples:
+Spelling Correction
+If a text contains a word that is not in the dictionary, a ‘close’ word, i.e. one with a small edit distance,
+may be suggested as a correction. Most word processing applications, such as Microsoft Word, have
+spelling checking and correction facility. When Word, for example, ﬁnds an incorrectly spelled word, it
+makes suggestions of possible replacements.
+Plagiarism Detection
+If someone copies, say, a C program and makes a few changes here and there, for example, change
+variable names, add a comment of two, the edit distance between the source and copy may be small. The
+edit distance provides an indication of similarity that might be too close in some situations.
+Computational Molecular Biology DNA is a polymer. The monomer units of DNA are nucleotides, and
+the polymer is known as a “polynucleotide.” Each nucleotide consists of a 5-carbon sugar (deoxyribose),
+a nitrogen containing base attached to the sugar, and a phosphate group. There are four different types of
+nucleotides found in DNA, differing only in the nitrogenous base. The four nucleotides are given one
+letter abbreviations as shorthand for the four bases.
+• A-adenine
+• G-guanine
+• C-cytosine
+• T-thymine
+Double-helix of DNA molecule with nucleotides Figure of Double-helix of DNA molecule with
+nucleotides goes here
+The edit distance like algorithms are used to compute a distance between DNA sequences (strings over
+A,C,G,T, or protein sequences (over an alphabet of 20 amino acids), for various purposes, e.g.:
+• to ﬁnd genes or proteins that may have shared functions or properties
+• to infer family relationships and evolutionary trees over different organisms.
+[[page 77]]
+6.3. EDIT DISTANCE 77
+Speech Recognition
+Algorithms similar to those for the edit-distance problem are used in some speech recognition systems.
+Find a close match between a new utterance and one in a library of classiﬁed utterances.
+6.3.2 Edit Distance Algorithm
+A better way to display this editing process is to place the words above the other:
+S D I M D M
+M A T H S
+A R T S
+The ﬁrst word has a gap for every insertion (I) and the second word has a gap for every deletion (D).
+Columns with two different characters correspond to substitutions (S). Matches (M) do not count. The
+Edit transcript is deﬁned as a string over the alphabet M, S, I, D that describes a transformation of one
+string into another. For example
+S D I M D M
+1+ 1+ 1+ 0+ 1+ 0+ = 4
+In general, it is not easy to determine the optimal edit distance. For example, the distance between
+ALGORITHM and ALTRUISTIC is at most 6.
+A L G O R I T H M
+A L T R U I S T I C
+Is this optimal?
+6.3.3 Edit Distance: Dynamic Programming Algorithm
+Suppose we have an m-character string A and an n-character string B. Deﬁne E(i, j) to be the edit
+distance between the ﬁrst i characters of A and the ﬁrst j characters of B. For example,
+i
+/bracehtipdownleft /bracehtipupright/bracehtipupleft /bracehtipdownright
+A L G O R I T H M
+A L T R/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+j
+U I S T I C
+The edit distance between entire strings A and B is E(m, n). The gap representation for the edit
+sequences has a crucial “optimal substructure” property. If we remove the last column, the remaining
+columns must represent the shortest edit sequence for the remaining substrings. The edit distance is 6 for
+the following two words.
+[[page 78]]
+78 CHAPTER 6. DYNAMIC PROGRAMMING
+A L G O R I T H M
+A L T R U I S T I C
+If we remove the last column, the edit distance reduces to 5.
+A L G O R I T H
+A L T R U I S T I
+We can use the optimal substructure property to devise a recursive formulation of the edit distance
+problem. There are a couple of obvious base cases:
+• The only way to convert an empty string into a string of j characters is by doing j insertions. Thus
+E(0, j) = j
+• The only way to convert a string of i characters into the empty string is with i deletions:
+E(i, 0) = i
+There are four possibilities for the last column in the shortest possible edit sequence:
+Deletion: Last entry in bottom row is empty.
+i=3
+/bracehtipdownleft /bracehtipupright/bracehtipupleft /bracehtipdownright
+A L G O R I T H M
+A L/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+j=2
+T R U I S T I C
+In this case
+E(i, j) = E(i − 1, j) + 1
+Insertion: The last entry in the top row is empty.
+i=5
+/bracehtipdownleft /bracehtipupright/bracehtipupleft /bracehtipdownright
+A L G O R I T H M
+A L T R U/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+j=5
+I S T I C
+In this case
+E(i, j) = E(i, j − 1) + 1
+[[page 79]]
+6.3. EDIT DISTANCE 79
+Substitution: Both rows have characters in the last column.
+i=4
+/bracehtipdownleft /bracehtipupright/bracehtipupleft /bracehtipdownright
+A L G O R I T H M
+A L T/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+j=3
+R U I S T I C
+If the characters are different, then
+E(i, j) = E(i − 1, j − 1) + 1
+i=5
+/bracehtipdownleft /bracehtipupright/bracehtipupleft /bracehtipdownright
+A L G O R I T H M
+A L T R/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+j=4
+U I S T I C
+If characters are same, no substitution is needed:
+E(i, j) = E(i − 1, j − 1)
+Thus the edit distance E(i, j) is the smallest of the four possibilities:
+E(i, j) = min
+
+
+E(i − 1, j) + 1
+E(i, j − 1) + 1
+E(i − 1, j − 1) + 1 if A[i] ⁄= B[j]
+E(i − 1, j − 1) if A[i] = B[j]
+
+
+Consider the example of edit between the words “ARTS” and “MATHS”:
+A R T S
+M A T H S
+The edit distance would be in E(4, 5). If we recursion to compute, we will have
+E(4, 5) = min
+
+
+E(3, 5) + 1
+E(4, 4) + 1
+E(3, 4) + 1 if A[4] ⁄= B[5]
+E(3, 4) if A[4] = B[5]
+
+
+Recursion clearly leads to the same repetitive call pattern that we saw in Fibonnaci sequence. To avoid
+this, we will use the DP approach. We will build the solution bottom-up. We will use the base case
+E(0, j) to ﬁll ﬁrst row and the base case E(i, 0) to ﬁll ﬁrst column. We will ﬁll the remaining E matrix
+row by row.
+[[page 80]]
+80 CHAPTER 6. DYNAMIC PROGRAMMING
+A R T S
+0 →1 →2 →3 →4
+M
+A
+T
+H
+S
+A R T S
+0 →1 →2 →3 →4
+M ↓ 1
+A ↓ 2
+T ↓ 3
+H ↓ 4
+S ↓ 5
+Table 6.1: First row and ﬁrst column entries using the base cases
+We can now ﬁll the second row. The table not only shows the values of the cells E[i, j] but also arrows
+that indicate how it was computed using values in E[i − 1, j], E[i, j − 1] and E[i − 1, j − 1]. Thus, if a cell
+E[i, j] has a down arrow from E[i − 1, j] then the minimum was found using E[i − 1, j]. For a right arrow,
+the minimum was found using E[i, j − 1]. For a diagonal down right arrow, the minimum was found
+using E[i − 1, j − 1]. There are certain cells that have two arrows pointed to it. In such a case, the
+minimum could be obtained from the diagonal E[i − 1, j − 1] and either of E[i − 1, j] and E[i, j − 1]. We
+will use these arrows later to determine the edit script.
+[[page 81]]
+6.3. EDIT DISTANCE 81
+A R T S
+0 →1 →2 →3 →4
+M ↓ 1 ↘ 1
+A ↓ 2
+T ↓ 3
+H ↓ 4
+S ↓ 5
+A R T S
+0 →1 →2 →3 →4
+M ↓ 1 ↘ 1 ↘ →2
+A ↓ 2
+T ↓ 3
+H ↓ 4
+S ↓ 5
+Table 6.2: Computing E[1, 1] and E[1, 2]
+A R T S
+0 →1 →2 →3 →4
+M ↓ 1 ↘ 1 ↘ →2 ↘ →3
+A ↓ 2
+T ↓ 3
+H ↓ 4
+S ↓ 5
+A R T S
+0 →1 →2 →3 →4
+M ↓ 1 ↘ 1 ↘ →2 ↘ →3 ↘ →4
+A ↓ 2
+T ↓ 3
+H ↓ 4
+S ↓ 5
+Table 6.3: Computing E[1, 3] and E[1, 4]
+An edit script can be extracted by following a unique path from E[0, 0] to E[4, 5]. There are three possible
+paths in the current example. Let us follow these paths and compute the edit script. In an actual
+implementation of the dynamic programming version of the edit distance algorithm, the arrows would be
+recorded using an appropriate data structure. For example, each cell in the matrix could be a record with
+ﬁelds for the value (numeric) and ﬂags for the three incoming arrows.
+[[page 82]]
+82 CHAPTER 6. DYNAMIC PROGRAMMING
+A R T S
+0 →1 →2 →3 →4
+M ↓ 1 ↘ 1 ↘ →2 ↘ →3 ↘ →4
+A ↓ 2 ↘ 1 ↘ →2 ↘ →3 ↘ →4
+T ↓ 3 ↓ 2 ↘ 2 ↘ 2 →3
+H ↓ 4 ↓ 3 ↘↓ 3 ↘↓ 3 ↘ 3
+S ↓ 5 ↓ 4 ↘↓ 4 ↘↓ 4 ↘ 3
+Table 6.4: The ﬁnal table with all E[i, j] entries computed
+A R T S
+0 →1 →2 →3 →4
+M ↓ 1 ↘ 1 ↘ →2 ↘ →3 ↘ →4
+A ↓ 2 ↘ 1 ↘ →2 ↘ →3 ↘ →4
+T ↓ 3 ↓ 2 ↘ 2 ↘ 2 →3
+H ↓ 4 ↓ 3 ↘↓ 3 ↘↓ 3 ↘ 3
+S ↓ 5 ↓ 4 ↘↓ 4 ↘↓ 4 ↘ 3
+Solution path 1:
+1+ 0+ 1+ 1+ 0 = 3
+D M S S M
+M A T H S
+A R T S
+[[page 83]]
+6.3. EDIT DISTANCE 83
+A R T S
+0 →1 →2 →3 →4
+M ↓ 1 ↘ 1 ↘ →2 ↘ →3 ↘ →4
+A ↓ 2 ↘ 1 ↘ →2 ↘ →3 ↘ →4
+T ↓ 3 ↓ 2 ↘ 2 ↘ 2 →3
+H ↓ 4 ↓ 3 ↘↓ 3 ↘↓ 3 ↘ 3
+S ↓ 5 ↓ 4 ↘↓ 4 ↘↓ 4 ↘ 3
+Table 6.5: Possible edit scripts. The red arrows from E[0, 0] to E[4, 5] show the paths that can be followed
+to extract edit scripts.
+A R T S
+0 →1 →2 →3 →4
+M ↓ 1 ↘ 1 ↘ →2 ↘ →3 ↘ →4
+A ↓ 2 ↘ 1 ↘ →2 ↘ →3 ↘ →4
+T ↓ 3 ↓ 2 ↘ 2 ↘ 2 →3
+H ↓ 4 ↓ 3 ↘↓ 3 ↘↓ 3 ↘ 3
+S ↓ 5 ↓ 4 ↘↓ 4 ↘↓ 4 ↘ 3
+Solution path 2:
+1+ 1+ 0+ 1+ 0 = 3
+S S M D M
+M A T H S
+A R T S
+[[page 84]]
+84 CHAPTER 6. DYNAMIC PROGRAMMING
+A R T S
+0 →1 →2 →3 →4
+M ↓ 1 ↘ 1 ↘ →2 ↘ →3 ↘ →4
+A ↓ 2 ↘ 1 ↘ →2 ↘ →3 ↘ →4
+T ↓ 3 ↓ 2 ↘ 2 ↘ 2 →3
+H ↓ 4 ↓ 3 ↘↓ 3 ↘↓ 3 ↘ 3
+S ↓ 5 ↓ 4 ↘↓ 4 ↘↓ 4 ↘ 3
+Solution path 3:
+1+ 0+ 1+ 0+ 1+ 0 = 3
+D M I M D M
+M A T H S
+A R T S
+6.3.4 Analysis of DP Edit Distance
+There are Θ(n2) entries in the matrix. Each entry E(i, j) takes Θ(1) time to compute. The total running
+time is Θ(n2).
+6.4 Chain Matrix Multiply
+Suppose we wish to multiply a series of matrices:
+A1A2 . . . An
+In what order should the multiplication be done? A p × q matrix A can be multiplied with a q × r matrix
+B. The result will be a p × r matrix C. In particular, for 1 ≤ i ≤ p and 1 ≤ j ≤ r,
+C[i, j] =
+q∑
+k=1
+A[i, k]B[k, j]
+There are (p · r) total entries in C and each takes O(q) to compute.
+C[i, j] =
+q∑
+k=1
+A[i, k]B[k, j]
+Thus the total number of multiplications is p · q · r. Consider the case of 3 matrices: A1 is 5 × 4, A2 is
+4 × 6 and A3 is 6 × 2 The multiplication can be carried out either as ((A1A2)A3) or (A1(A2A3)). The
+cost of the two is
+((A1A2)A3) = (5 · 4 · 6) + (5 · 6 · 2)= 180
+(A1(A2A3)) = (4 · 6 · 2) + (5 · 4 · 2) = 88
+[[page 85]]
+6.4. CHAIN MATRIX MULTIPLY 85
+There is considerable savings achieved even for this simple example. In general, however, in what order
+should we multiply a series of matrices A1A2 . . . An. Matrix multiplication is an associative but not
+commutative operation. We are free to add parenthesis the above multiplication but the order of matrices
+can not be changed. The Chain Matrix Multiplication Problem is stated as follows:
+Given a sequence A1, A2, . . . , An and dimensions p0, p1, . . . , pn where Ai is of dimension
+pi−1 × pi, determine the order of multiplication that minimizes the number of operations.
+We could write a procedure that tries all possible parenthesizations. Unfortunately, the number of ways
+of parenthesizing an expression is very large. If there are n items, there are n − 1 ways in which outer
+most pair of parentheses can placed.
+(A1)(A2A3A4 . . . An)
+or (A1A2)(A3A4 . . . An)
+or (A1A2A3)(A4 . . . An)
+. . . . . .
+or (A1A2A3A4 . . . An−1)(An)
+Once we split just after the kth matrix, we create two sublists to be parethesized, one with k and other
+with n − k matrices.
+(A1A2 . . . Ak) (Ak+1 . . . An)
+We could consider all the ways of parenthesizing these two. Since these are independent choices, if there
+are L ways of parenthesizing the left sublist and R ways to parenthesize the right sublist, then the total is
+L · R. This suggests the following recurrence for P(n), the number of different ways of parenthesizing n
+items:
+P(n) =
+{
+1 if n = 1,∑n−1
+k=1 P(k)P(n − k) if n ≥ 2
+This is related to a famous function in combinatorics called the Catalan numbers. Catalan numbers are
+related the number of different binary trees on n nodes. Catalan number is given by the formula:
+C(n) = 1 n + 1 (2n n )
+In particular, P(n) = C(n − 1) C(n) ∈ Ω(4n/n3/2) The dominating term is the exponential 4n thus
+P(n) will grow large very quickly. So this approach is not practical.
+6.4.1 Chain Matrix Multiplication-Dynamic Programming Formulation
+The dynamic programming solution involves breaking up the problem into subproblems whose solutions
+can be combined to solve the global problem. Let Ai..j be the result of multiplying matrices i through j. It
+is easy to see that Ai..j is a pi−1 × pj matrix.
+A3
+4×5
+A4
+5×2
+A5
+2×8
+A6
+8×7
+= A3..6
+4×7
+[[page 86]]
+86 CHAPTER 6. DYNAMIC PROGRAMMING
+At the highest level of parenthesization, we multiply two matrices
+A1..n = A1..k · Ak+1..n 1 ≤ k ≤ n − 1.
+The question now is: what is the optimum value of k for the split and how do we parenthesis the
+sub-chains A1..k and Ak+1..n. We can not use divide and conquer because we do not know what is the
+optimum k. We will have to consider all possible values of k and take the best of them. We will apply
+this strategy to solve the subproblems optimally.
+We will store the solutions to the subproblem in a table and build the table bottom-up (why)? For
+1 ≤ i ≤ j ≤ n, let m[i, j] denote the minimum number of multiplications needed to compute Ai..j. The
+optimum can be described by the following recursive formulation.
+• If i = j, there is only one matrix and thus m[i, i] = 0 (the diagonal entries).
+• If i < j, the we are asking for the product Ai..j.
+• This can be split by considering each k, i ≤ k < j, as Ai..k times Ak+1..j.
+The optimum time to compute Ai..k is m[i, k] and optimum time for Ak+1..j is in m[k + 1, j]. Since Ai..k
+is a pi−1 × pk matrix and Ak+1..j is pk × pj matrix, the time to multiply them is pi−1 × pk × pj. This
+suggests the following recursive rule:
+m[i, i] = 0
+m[i, j] = min
+i≤k<j
+(m[i, k] + m[k + 1, j] + pi−1pkpj)
+We do not want to calculate m entries recursively. So how should we proceed? We will ﬁll m along the
+diagonals. Here is how. Set all m[i, i] = 0 using the base condition. Compute cost for multiplication of a
+sequence of 2 matrices. These are m[1, 2], m[2, 3], m[3, 4], . . . , m[n − 1, n]. m[1, 2], for example is
+m[1, 2] = m[1, 1] + m[2, 2] + p0 · p1 · p2
+For example, for m for product of 5 matrices at this stage would be:
+m[1, 1] ←m[1, 2] ↓
+m[2, 2] ←m[2, 3] ↓
+m[3, 3] ←m[3, 4] ↓
+m[4, 4] ←m[4, 5] ↓
+m[5, 5]
+[[page 87]]
+6.4. CHAIN MATRIX MULTIPLY 87
+Next, we compute cost of multiplication for sequences of three matrices. These are
+m[1, 3], m[2, 4], m[3, 5], . . . , m[n − 2, n]. m[1, 3], for example is
+m[1, 3] = min
+{
+m[1, 1] + m[2, 3] + p0 · p1 · p3
+m[1, 2] + m[3, 3] + p0 · p2 · p3
+We repeat the process for sequences of four, ﬁve and higher number of matrices. The ﬁnal result will end
+up in m[1, n].
+Example: Let us go through an example. We want to ﬁnd the optimal multiplication order for
+A1
+(5×4)
+· A2
+(4×6)
+· A3
+(6×2)
+· A4
+(2×7)
+· A5
+(7×3)
+We will compute the entries of the m matrix starting with the base condition. We ﬁrst ﬁll that main
+diagonal:
+0
+0
+0
+0
+0
+Next, we compute the entries in the ﬁrst super diagonal, i.e., the diagonal above the main diagonal:
+m[1, 2] = m[1, 1] + m[2, 2] + p0 · p1 · p2 = 0 + 0 + 5 · 4 · 6 = 120
+m[2, 3] = m[2, 2] + m[3, 3] + p1 · p2 · p3 = 0 + 0 + 4 · 6 · 2 = 48
+m[3, 4] = m[3, 3] + m[4, 4] + p2 · p3 · p4 = 0 + 0 + 6 · 2 · 7 = 84
+m[4, 5] = m[4, 4] + m[5, 5] + p3 · p4 · p5 = 0 + 0 + 2 · 7 · 3 = 42
+The matrix m now looks as follows:
+0 120
+0 48
+0 84
+0 42
+0
+We now proceed to the second super diagonal. This time, however, we will need to try two possible
+values for k. For example, there are two possible splits for computing m[1, 3]; we will choose the split
+that yields the minimum:
+m[1, 3] = m[1, 1] + m[2, 3] + p0 · p1 · p3 == 0 + 48 + 5 · 4 · 2 = 88
+m[1, 3] = m[1, 2] + m[3, 3] + p0 · p2 · p3 = 120 + 0 + 5 · 6 · 2 = 180
+the minimum m[1, 3] = 88 occurs with k = 1
+[[page 88]]
+88 CHAPTER 6. DYNAMIC PROGRAMMING
+Similarly, for m[2, 4] and m[3, 5]:
+m[2, 4] = m[2, 2] + m[3, 4] + p1 · p2 · p4 = 0 + 84 + 4 · 6 · 7 = 252
+m[2, 4] = m[2, 3] + m[4, 4] + p1 · p3 · p4 = 48 + 0 + 4 · 2 · 7 = 104
+minimum m[2, 4] = 104 at k = 3
+m[3, 5] = m[3, 3] + m[4, 5] + p2 · p3 · p5 = 0 + 42 + 6 · 2 · 3 = 78
+m[3, 5] = m[3, 4] + m[5, 5] + p2 · p4 · p5 = 84 + 0 + 6 · 7 · 3 = 210
+minimum m[3, 5] = 78 at k = 3
+With the second super diagonal computed, the m matrix looks as follow:
+0 120 88
+0 48 104
+0 84 78
+0 42
+0
+We repeat the process for the remaining diagonals. However, the number of possible splits (values of k)
+increases:
+m[1, 4] = m[1, 1] + m[2, 4] + p0 · p1 · p4 = 0 + 104 + 5 · 4 · 7 = 244
+m[1, 4] = m[1, 2] + m[3, 4] + p0 · p2 · p4 = 120 + 84 + 5 · 6 · 7 = 414
+m[1, 4] = m[1, 3] + m[4, 4] + p0 · p3 · p4 = 88 + 0 + 5 · 2 · 7 = 158
+minimum m[1, 4] = 158 at k = 3
+m[2, 5] = m[2, 2] + m[3, 5] + p1 · p2 · p5 = 0 + 78 + 4 · 6 · 3 = 150
+m[2, 5] = m[2, 3] + m[4, 5] + p1 · p3 · p5 = 48 + 42 + 4 · 2 · 3 = 114
+m[2, 5] = m[2, 4] + m[5, 5] + p1 · p4 · p5 = 104 + 0 + 4 · 7 · 3 = 188
+minimum m[2, 5] = 114 at k = 3
+The matrix m at this stage is:
+[[page 89]]
+6.4. CHAIN MATRIX MULTIPLY 89
+0 120 88 158
+0 48 104 114
+0 84 78
+0 42
+0
+That leaves the m[1, 5] which can now be computed:
+m[1, 5] = m[1, 1] + m[2, 5] + p0 · p1 · p5 = 0 + 114 + 5 · 4 · 3 = 174
+m[1, 5] = m[1, 2] + m[3, 5] + p0 · p2 · p5 = 120 + 78 + 5 · 6 · 3 = 288
+m[1, 5] = m[1, 3] + m[4, 5] + p0 · p3 · p5 = 88 + 42 + 5 · 2 · 3 = 160
+m[1, 5] = m[1, 4] + m[5, 5] + p0 · p4 · p5 = 158 + 0 + 5 · 7 · 3 = 263
+minimum m[1, 5] = 160 at k = 3
+We thus have the ﬁnal cost matrix.
+0 120 88 158 160
+0 0 48 104 114
+0 0 0 84 78
+0 0 0 0 42
+0 0 0 0 0
+Here is the order in which m entries are calculated
+0 1 5 8 10
+0 0 2 6 9
+0 0 0 3 7
+0 0 0 0 4
+0 0 0 0 0
+and the split k values that led to a minimum m[i, j] value
+0 1 1 3 3
+0 2 3 3
+0 3 3
+0 4
+0
+[[page 90]]
+90 CHAPTER 6. DYNAMIC PROGRAMMING
+Based on the computation, the minimum cost for multiplying the ﬁve matrices is 160 and the optimal
+order for multiplication is
+((A1(A2A3))(A4A5))
+This can be represented as a binary tree
+A1
+A2 A3
+2
+1
+A4 A5
+4
+3
+Figure 6.2: Optimum matrix multiplication order for the ﬁve matrices example
+Here is the dynamic programming based algorithm for computing the minimum cost of chain matrix
+multiplication.
+MATRIX-CHAIN(p, N)
+1 for i = 1, N
+2 do m[i, i] ← 0
+3 for L = 2, N
+4 do
+5 for i = 1, n − L + 1
+6 do j ← i + L − 1
+7 m[i, j] ←∞
+8 for k = 1, j − 1
+9 do t ← m[i, k] + m[k + 1, j] + pi−1 · pk · pj
+10 if (t < m[i, j])
+11 then m[i, j] ← t; s[i, j] ← k
+Analysis: There are three nested loops. Each loop executes a maximum n times. Total time is thus
+Θ(n3).
+The s matrix stores the values k. The s matrix can be used to extracting the order in which matrices are to
+be multiplied. Here is the algorithm that caries out the matrix multiplication to compute Ai..j:
+[[page 91]]
+6.5. 0/1 KNAPSACK PROBLEM 91
+MULTIPLY(i, j)
+1 if (i = j)
+2 then return A[i]
+3 else k ← s[i, j]
+4 X ← MULTIPLY(i, k)
+5 Y ← MULTIPLY(k + 1, j)
+6 return X · Y
+6.5 0/1 Knapsack Problem
+A thief goes into a jewelry store to steal jewelry items. He has a knapsack (a bag) that he would like to
+ﬁll up. The bag has a limit on the total weight of the objects placed in it. If the total weight exceeds the
+limit, the bag would tear open. The value of of the jewelry items varies for cheap to expensive. The
+thief’s goal is to put items in the bag such that the value of the items is maximized and the weight of the
+items does not exceed the weight limit of the bag. Another limitation is that an item can either be put in
+the bag or not - fractional items are not allowed. The problem is: what jewelry should the thief choose
+that satisfy the constraints?
+Formally, the problem can be stated as follows: Given a knapsack with maximum capacity W, and a set S
+consisting of n items Each item i has some weight wi and value value vi (all wi , vi and W are integer
+values) How to pack the knapsack to achieve maximum total value of packed items? For example,
+consider the following scenario:
+Figure 6.3: Knapsack can hold W = 20
+Item i Weight wi Value vi
+1 2 3
+2 3 4
+3 4 5
+4 5 8
+5 9 10
+The knapsack problem belongs to the domain of optimization problems. Mathematically, the problem is
+maximize
+∑
+i∈T
+vi
+subject to
+∑
+i∈T
+wi ≤ W
+[[page 92]]
+92 CHAPTER 6. DYNAMIC PROGRAMMING
+The problem is called a “0-1” problem, because each item must be entirely accepted or rejected. How do
+we solve the problem. We could try the brute-force solution:
+• Since there are n items, there are 2n possible combinations of the items (an item either chosen or
+not).
+• We go through all combinations and ﬁnd the one with the most total value and with total weight
+less or equal to W
+Clearly, the running time of such a brute-force algorithm will be O(2n). Can we do better? The answer is
+“yes”, with an algorithm based on dynamic programming Let us recap the steps in the dynamic
+programming strategy:
+1. Simple Subproblems: We should be able to break the original problem to smaller subproblems
+that have the same structure
+2. Principle of Optimality: Recursively deﬁne the value of an optimal solution. Express the solution
+of the original problem in terms of optimal solutions for smaller problems.
+3. Bottom-up computation: Compute the value of an optimal solution in a bottom-up fashion by
+using a table structure.
+4. Construction of optimal solution: Construct an optimal solution from computed information.
+Let us try this: If items are labelled 1, 2, . . . , n, then a subproblem would be to ﬁnd an optimal solution
+for
+Sk = items labelled 1, 2, . . . , k
+This is a valid subproblem deﬁnition. The question is: can we describe the ﬁnal solution Sn in terms of
+subproblems Sk? Unfortunately, we cannot do that. Here is why. Consider the optimal solution if we can
+choose items 1 through 4 only.
+Solution S4
+• Items chosen are 1, 2, 3, 4
+• Total weight: 2 + 3 + 4 + 5 = 14
+• Total value: 3 + 4 + 5 + 8 = 20
+Item wi vi
+1 2 3
+2 3 4
+3 4 5
+4 5 8
+5 9 10
+Now consider the optimal solution when items 1 through 5 are available.
+[[page 93]]
+6.5. 0/1 KNAPSACK PROBLEM 93
+Solution S5
+• Items chosen are 1, 3, 4, 5
+• Total weight: 2 + 4 + 5 + 9 = 20
+• Total value: 3 + 5 + 8 + 10 = 26
+S4 is not part of S5!!
+Item wi vi
+1 2 3
+2 3 4
+3 4 5
+4 5 8
+5 9 10
+The solution for S4 is not part of the solution for S5. So our deﬁnition of a subproblem is ﬂawed and we
+need another one.
+6.5.1 0/1 Knapsack Problem: Dynamic Programming Approach
+For each i ≤ n and each w ≤ W, solve the knapsack problem for the ﬁrst i objects when the capacity is
+w. Why will this work? Because solutions to larger subproblems can be built up easily from solutions to
+smaller ones. We construct a matrix V[0 . . . n, 0 . . . W]. For 1 ≤ i ≤ n, and 0 ≤ j ≤ W, V[i, j] will store
+the maximum value of any set of objects {1, 2, . . . , i} that can ﬁt into a knapsack of weight j. V[n, W]
+will contain the maximum value of all n objects that can ﬁt into the entire knapsack of weight W.
+To compute entries of V we will imply an inductive approach. As a basis, V[0, j] = 0 for 0 ≤ j ≤ W
+since if we have no items then we have no value. We consider two cases:
+Leave object i: If we choose to not take object i, then the optimal value will come about by considering
+how to ﬁll a knapsack of size j with the remaining objects {1, 2, . . . , i − 1}. This is just V[i − 1, j].
+Take object i: If we take object i, then we gain a value of vi. But we use up wi of our capacity. With the
+remaining j − wi capacity in the knapsack, we can ﬁll it in the best possible way with objects
+{1, 2, . . . , i − 1}. This is vi + V[i − 1, j − wi]. This is only possible if wi ≤ j.
+This leads to the following recursive formulation:
+V[i, j] = −∞ if j < 0
+V[0, j] = 0 if j ≥ 0
+V[i, j] =
+{
+V[i − 1, j] if wi > j
+max
+{
+V[i − 1, j], vi + V[i − 1, j − wi]
+}
+if wi ≤ j
+A naive evaluation of this recursive deﬁnition is exponential. So, as usual, we avoid re-computation by
+making a table.
+Example: The maximum weight the knapsack can hold is W is 11. There are ﬁve items to choose from.
+Their weights and values are presented in the following table:
+[[page 94]]
+94 CHAPTER 6. DYNAMIC PROGRAMMING
+Weight limit (j): 0 1 2 3 4 5 6 7 8 9 10 11
+w1 = 1 v1 = 1
+w2 = 2 v2 = 6
+w3 = 5 v3 = 18
+w4 = 6 v4 = 22
+w5 = 7 v5 = 28
+The [i, j] entry here will be V[i, j], the best value obtainable using the ﬁrst i rows of items if the
+maximum capacity were j. We begin by initializating and ﬁrst row.
+Weight limit: 0 1 2 3 4 5 6 7 8 9 10 11
+w1 = 1 v1 = 1 0 1 1 1 1 1 1 1 1 1 1 1
+w2 = 2 v2 = 6 0
+w3 = 5 v3 = 18 0
+w4 = 6 v4 = 22 0
+w5 = 7 v5 = 28 0
+Recall that we take V[i, j] to be 0 if either i or j is ≤ 0. We then proceed to ﬁll in top-down, left-to-right
+always using
+V[i, j] = max
+{
+V[i − 1, j], vi + V[i − 1, j − wi]
+}
+Weight limit: 0 1 2 3 4 5 6 7 8 9 10 11
+w1 = 1 v1 = 1 0 1 1 1 1 1 1 1 1 1 1 1
+w2 = 2 v2 = 6 0 1 6 7 7 7 7 7 7 7 7 7
+w3 = 5 v3 = 18 0
+w4 = 6 v4 = 22 0
+w5 = 7 v5 = 28 0
+Weight limit: 0 1 2 3 4 5 6 7 8 9 10 11
+w1 = 1 v1 = 1 0 1 1 1 1 1 1 1 1 1 1 1
+w2 = 2 v2 = 6 0 1 6 7 7 7 7 7 7 7 7 7
+w3 = 5 v3 = 18 0 1 6 7 7 18 19 24 25 25 25 25
+w4 = 6 v4 = 22 0
+w5 = 7 v5 = 28 0
+As an illustration, the value of V[3, 7] was computed as follows:
+V[3, 7] =max
+{
+V[3 − 1, 7], v3 + V[3 − 1, 7 − w3]
+}
+=max
+{
+V[2, 7], 18 + V[2, 7 − 5]
+}
+=max
+{
+7, 18 + 6
+}
+=24
+[[page 95]]
+6.5. 0/1 KNAPSACK PROBLEM 95
+Weight limit: 0 1 2 3 4 5 6 7 8 9 10 11
+w1 = 1 v1 = 1 0 1 1 1 1 1 1 1 1 1 1 1
+w2 = 2 v2 = 6 0 1 6 7 7 7 7 7 7 7 7 7
+w3 = 5 v3 = 18 0 1 6 7 7 18 19 24 25 25 25 25
+w4 = 6 v4 = 22 0 1 6 7 7 18 22 24 28 29 29 40
+w5 = 7 v5 = 28 0
+Finally, we have
+Weight limit: 0 1 2 3 4 5 6 7 8 9 10 11
+w1 = 1 v1 = 1 0 1 1 1 1 1 1 1 1 1 1 1
+w2 = 2 v2 = 6 0 1 6 7 7 7 7 7 7 7 7 7
+w3 = 5 v3 = 18 0 1 6 7 7 18 19 24 25 25 25 25
+w4 = 6 v4 = 22 0 1 6 7 7 18 22 24 28 29 29 40
+w5 = 7 v5 = 28 0 1 6 7 7 18 22 28 29 34 35 40
+The maximum value of items in the knapsack is 40, the bottom-right entry). The dynamic programming
+approach can now be coded as the following algorithm:
+KNAPSACK(n, W)
+1 for w = 0, W
+2 do V[0, w] ← 0
+3 for i = 0, n
+4 do V[i, 0] ← 0
+5 for w = 0, W
+6 do if (wi ≤ w & vi + V[i − 1, w − wi] > V[i − 1, w])
+7 then V[i, w] ← vi + V[i − 1, w − wi]
+8 else V[i, w] ← V[i − 1, w]
+The time complexity is clearly O(n · W). It must be cautioned that as n and W get large, both time and
+space complexity become signiﬁcant.
+Constructing the Optimal Solution
+The algorithm for computing V[i, j] does not keep record of which subset of items gives the optimal
+solution. To compute the actual subset, we can add an auxiliary boolean array keep[i, j] which is 1 if we
+decide to take the ith item and 0 otherwise. We will use all the values keep[i, j] to determine the optimal
+subset T of items to put in the knapsack as follows:
+• If keep[n, W] is 1, then n ∈ T. We can now repeat this argument for keep[n − 1, W − wn].
+• If kee[n, W] is 0, the n ⁄∈ T and we repeat the argument for keep[n − 1, W].
+[[page 96]]
+96 CHAPTER 6. DYNAMIC PROGRAMMING
+We will add this to the knapsack algorithm:
+KNAPSACK(n, W)
+1 for w = 0, W
+2 do V[0, w] ← 0
+3 for i = 0, n
+4 do V[i, 0] ← 0
+5 for w = 0, W
+6 do if (wi ≤ w & vi + V[i − 1, w − wi] > V[i − 1, w])
+7 then V[i, w] ← vi + V[i − 1, w − wi]; keep[i, w] ← 1
+8 else V[i, w] ← V[i − 1, w]; keep[i, w] ← 0
+9 // output the selected items
+10 k ← W
+11 for i = n downto 1
+12 do if (keep[i, k] = 1)
+13 then output i
+14 k ← k − wi
+Here is the keep matrix for the example problem.
+Weight limit: 0 1 2 3 4 5 6 7 8 9 10 11
+w1 = 1 v1 = 1 0 1 1 1 1 1 1 1 1 1 1 1
+w2 = 2 v2 = 6 0 0 1 1 1 1 1 1 1 1 1 1
+w3 = 5 v3 = 18 0 0 0 0 0 1 1 1 1 1 1 1
+w4 = 6 v4 = 22 0 0 0 0 0 0 1 0 1 1 1 1
+w5 = 7 v5 = 28 0 0 0 0 0 0 0 1 1 1 1 0
+When the item selection algorithm is applied, the selected items are 4 and 3. This is indicated by the
+boxed entries in the table above.
+[[page 97]]

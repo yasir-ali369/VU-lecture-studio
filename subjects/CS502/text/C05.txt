@@ -1,0 +1,1612 @@
+Chapter 5
+Linear Time Sorting
+The lower bound implies that if we hope to sort numbers faster than O(n log n), we cannot do it by
+making comparisons alone. Is it possible to sort without making comparisons? The answer is yes, but
+only under very restrictive circumstances. Many applications involve sorting small integers (e.g. sorting
+characters, exam scores, etc.). We present three algorithms based on the theme of speeding up sorting in
+special cases, by not making comparisons.
+5.1 Counting Sort
+We will consider three algorithms that are faster and work by not making comparisons. Counting sort
+assumes that the numbers to be sorted are in the range 1 to k where k is small. The basic idea is to
+determine the rank of each number in ﬁnal sorted array.
+Recall that the rank of an item is the number of elements that are less than or equal to it. Once we know
+the ranks, we simply copy numbers to their ﬁnal position in an output array.
+The question is how to ﬁnd the rank of an element without comparing it to the other elements of the
+array?. The algorithm uses three arrays. As usual, A[1..n] holds the initial input, B[1..n] holds the sorted
+output and C[1..k] is an array of integers. C[x] is the rank of x in A, where x ∈ [1..k]. The algorithm is
+remarkably simple, but deceptively clever. The algorithm operates by ﬁrst constructing C. This is done in
+two steps. First we set C[x] to be the number of elements of A[j] that are equal to x. We can do this
+initializing C to zero, and then for each j, from 1 to n, we increment C[A[j]] by 1. Thus, if A[j] = 5, then
+the 5th element of C is incremented, indicating that we have seen one more 5. To determine the number
+of elements that are less than or equal to x, we replace C[x] with the sum of elements in the sub array
+R[1 : x]. This is done by just keeping a running total of the elements of C.
+C[x] now contains the rank of x. This means that if x = A[j] then the ﬁnal position of A[j] should be at
+position C[x] in the ﬁnal sorted array. Thus, we set B[C[x]] = A[j]. Notice We need to be careful if there
+are duplicates, since we do not want them to overwrite the same location of B. To do this, we decrement
+57
+[[page 58]]
+58 CHAPTER 5. LINEAR TIME SORTING
+C[i] after copying.
+COUNTING-SORT( array A, array B, int k)
+1 for i ← 1 to k
+2 do C[i] ← 0 k times
+3 for j ← 1 to length[A]
+4 do C[A[j]] ← C[A[j]] + 1 n times
+5 // C[i] now contains the number of elements = i
+6 for i ← 2 to k
+7 do C[i] ← C[i] + C[i − 1] k times
+8 // C[i] now contains the number of elements ≤ i
+9 for j ← length[A] downto 1
+10 do B[C[A[j]]] ← A[j]
+11 C[A[j]] ← C[A[j]] − 1 n times
+There are four (unnested) loops, executed k times, n times, k − 1 times, and n times, respectively, so the
+total running time is Θ(n + k) time. If k = O(n), then the total running time is Θ(n).
+Figure 5.1 through 5.19 shows an example of the algorithm. You should trace through the example to
+convince yourself how it works.
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+1          2          3           4          5          6       
+ 7           8          9         10         11
+Input
+0
+0
+ 0
+ 0
+ 0
+ 0
+ 0
+C
+[1
+..k
+]
+1         2           3          4          5          6        
+ 7
+k = 7
+Figure 5.1: Initial A and C arrays.
+[[page 59]]
+5.1. COUNTING SORT 59
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+1          2          3           4          5          6
+ 7           8          9         10         11
+Input
+1
+0
+ 0
+ 0
+ 0
+ 0
+ 0
+C
+[1
+..k
+]
+1         2           3          4          5          6
+ 7
+k
+Figure 5.2: A[1] = 7 processed
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+1          2          3           4          5          6
+ 7           8          9         10         11
+Input
+1
+1
+ 0
+ 0
+ 0
+ 0
+ 0
+C
+[1
+..k
+]
+1         2           3          4          5          6
+ 7
+k
+Figure 5.3: A[2] = 1 processed
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+1          2          3           4          5          6
+ 7           8          9         10         11
+Input
+1
+1
+ 0
+ 1
+ 0
+ 0
+ 0
+C
+[1
+..k
+]
+1         2           3          4          5          6
+ 7
+k
+Figure 5.4: A[3] = 3 processed
+[[page 60]]
+60 CHAPTER 5. LINEAR TIME SORTING
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+1          2          3           4          5          6
+ 7           8          9         10         11
+Input
+1
+2
+ 0
+ 1
+ 0
+ 0
+ 0
+C
+[1
+..k
+]
+1         2           3          4          5          6
+ 7
+k
+Figure 5.5: A[4] = 1 processed
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+1          2          3           4          5          6
+ 7           8          9         10         11
+Input
+1
+2
+ 1
+ 1
+ 0
+ 0
+ 0
+C
+[1
+..k
+]
+1         2           3          4          5          6
+ 7
+k
+Figure 5.6: A[5] = 2 processed
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+1          2          3           4          5          6
+ 7           8          9         10         11
+Input
+2
+2
+ 2
+ 2
+ 2
+ 1
+ 0
+C
+[1
+..k
+]
+1         2           3          4          5          6
+ 7
+finally
+Figure 5.7: C now contains count of elements of A
+[[page 61]]
+5.1. COUNTING SORT 61
+2
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+1          2          3           4          5          6
+ 7           8          9         10         11
+2
+ 11
+9
+9
+8
+6
+4
+C
+1          2           3          4          5          6
+ 7
+for
+i
+= 2 to 7
+do
+C
+[
+i
+] =
+C
+[
+i
+] +
+C
+[
+i
+-
+1]
+Input
+2
+2
+ 2
+ 2
+ 1
+ 0
+C
+[1
+..k
+]
+1         2           3          4          5          6
+ 7
+6 elements
+<=
+ 3
+Figure 5.8: C set to rank each number of A
+3
+11
+2
+ 4
+ 6
+ 8
+ 9
+ 9
+C
+1         2           3          4          5          6
+ 7
+2
+ 11
+9
+9
+8
+5
+4
+C
+C
+[
+A
+[11]] =
+C
+[
+A
+[11]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+A
+[1
+..
+n
+]
+Input
+B
+[6] =
+B
+[
+C
+[3]] =
+B
+[
+C
+[
+A
+[11]]] =
+A
+[11] = 3
+Figure 5.9: A[11] placed in output array B
+[[page 62]]
+62 CHAPTER 5. LINEAR TIME SORTING
+11
+2
+ 4
+ 5
+ 8
+ 9
+ 9
+C
+1         2           3          4          5          6
+ 7
+2
+ 11
+9
+9
+7
+5
+4
+C
+C
+[
+A
+[10]] =
+C
+[
+A
+[10]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+Input
+B
+[8] =
+B
+[
+C
+[4]] =
+B
+[
+C
+[
+A
+[10]]] =
+A
+[10] = 4
+4
+Figure 5.10: A[10] placed in output array B
+7
+ 2
+11
+2
+ 4
+ 5
+ 7
+ 9
+ 9
+C
+1         2           3          4          5          6
+ 7
+2
+ 11
+9
+9
+7
+5
+3
+C
+C
+[
+A
+[9]] =
+C
+[
+A
+[9]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 4
+ 3
+A
+[1
+..
+n
+]
+Input
+B
+[4] =
+B
+[
+C
+[2]] =
+B
+[
+C
+[
+A
+[9]]] =
+A
+[9] = 2
+4
+2
+Figure 5.11: A[9] placed in output array B
+[[page 63]]
+5.1. COUNTING SORT 63
+11
+2
+ 3
+ 5
+ 7
+ 9
+ 9
+C
+1         2           3          4          5          6
+ 7
+2
+ 10
+9
+9
+7
+5
+3
+C
+C
+[
+A
+[8]] =
+C
+[
+A
+[8]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+Input
+B
+[11] =
+B
+[
+C
+[7]] =
+B
+[
+C
+[
+A
+[8]]] =
+A
+[8] = 7
+4
+2
+ 7
+Figure 5.12: A[8] placed in output array B
+10
+2
+ 3
+ 5
+ 7
+ 9
+ 9
+C
+1         2           3          4          5          6
+ 7
+2
+ 10
+9
+8
+7
+5
+3
+C
+C
+[
+A
+[5]] =
+C
+[
+A
+[5]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+Input
+B
+[9] =
+B
+[
+C
+[5]] =
+B
+[
+C
+[
+A
+[7]]] =
+A
+[7] = 5
+4
+2
+ 7
+5
+Figure 5.13: A[7] placed in output array B
+[[page 64]]
+64 CHAPTER 5. LINEAR TIME SORTING
+10
+2
+ 3
+ 5
+ 7
+ 8
+ 9
+C
+1         2           3          4          5          6
+ 7
+2
+ 10
+9
+8
+6
+5
+3
+C
+C
+[
+A
+[6]] =
+C
+[
+A
+[6]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+Input
+B
+[7] =
+B
+[
+C
+[4]] =
+B
+[
+C
+[
+A
+[6]]] =
+A
+[6] = 4
+4
+2
+ 7
+5
+4
+Figure 5.14: A[6] placed in output array B
+10
+2
+ 3
+ 5
+ 7
+ 8
+ 9
+C
+1         2           3          4          5          6
+ 7
+2
+ 10
+9
+8
+6
+5
+2
+C
+C
+[
+A
+[5]] =
+C
+[
+A
+[5]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+Input
+B
+[3] =
+B
+[
+C
+[2]] =
+B
+[
+C
+[
+A
+[5]]] =
+A
+[5] = 2
+4
+2
+ 7
+5
+4
+2
+Figure 5.15: A[5] placed in output array B
+[[page 65]]
+5.1. COUNTING SORT 65
+10
+2
+ 2
+ 5
+ 7
+ 8
+ 9
+C
+1         2           3          4          5          6
+ 7
+1
+ 10
+9
+8
+6
+5
+2
+C
+C
+[
+A
+[4]] =
+C
+[
+A
+[4]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+Input
+B
+[2] =
+B
+[
+C
+[1]] =
+B
+[
+C
+[
+A
+[4]]] =
+A
+[4] = 1
+4
+2
+ 7
+5
+4
+2
+1
+Figure 5.16: A[4] placed in output array B
+10
+1
+ 2
+ 5
+ 7
+ 8
+ 9
+C
+1         2           3          4          5          6
+ 7
+1
+ 10
+9
+8
+6
+4
+2
+C
+C
+[
+A
+[3]] =
+C
+[
+A
+[3]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+Input
+B
+[5] =
+B
+[
+C
+[3]] =
+B
+[
+C
+[
+A
+[3]]] =
+A
+[3] = 3
+4
+2
+ 7
+5
+4
+2
+1
+ 3
+Figure 5.17: A[3] placed in output array B
+[[page 66]]
+66 CHAPTER 5. LINEAR TIME SORTING
+10
+1
+ 2
+ 4
+ 7
+ 8
+ 9
+C
+1         2           3          4          5          6
+ 7
+0
+ 10
+9
+8
+6
+4
+2
+C
+C
+[
+A
+[3]] =
+C
+[
+A
+[3]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+Input
+B
+[1] =
+B
+[
+C
+[1]] =
+B
+[
+C
+[
+A
+[2]]] =
+A
+[2] = 1
+4
+2
+ 7
+5
+4
+2
+1
+ 3
+1
+Figure 5.18: A[2] placed in output array B
+10
+0
+ 2
+ 4
+ 7
+ 8
+ 9
+C
+1         2           3          4          5          6
+ 7
+0
+ 9
+9
+8
+6
+4
+2
+C
+C
+[
+A
+[1]] =
+C
+[
+A
+[1]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+ 5
+ 7
+ 2
+ 4
+ 3
+A
+[1
+..
+n
+]
+Input
+B
+[10] =
+B
+[
+C
+[7]] =
+B
+[
+C
+[
+A
+[1]]] =
+A
+[1] = 7
+4
+2
+ 7
+5
+4
+2
+1
+ 3
+1
+ 7
+Figure 5.19: B now contains the ﬁnal sorted data.
+Counting sort is not an in-place sorting algorithm but it is stable. Stability is important because data are
+often carried with the keys being sorted. radix sort (which uses counting sort as a subroutine) relies on it
+to work correctly. Stability achieved by running the loop down from n to 1 and not the other way around:
+[[page 67]]
+5.1. COUNTING SORT 67
+COUNTING-SORT( array A, array B, int k)
+1 ...
+2 for j ← length[A] downto 1
+3 do B[C[A[j]]] ← A[j]
+4 C[A[j]] ← C[A[j]] − 1
+Figure 5.20 illustrates the stability. The numbers 1, 2, 3, 4, and 7, each appear twice. The two 4’s have
+been given the superscript “*”. Numbers are placed in the output B array starting from the right. The two
+4’s maintain their relative position in the B array. If the sorting algorithm had caused 4∗∗ to end up on the
+left of 4∗, the algorithm would be termed unstable.
+[[page 68]]
+68 CHAPTER 5. LINEAR TIME SORTING
+11
+2
+ 4
+ 5
+ 8
+ 9
+ 9
+C
+1         2           3          4          5          6
+ 7
+2
+ 11
+9
+9
+7
+5
+4
+C
+C
+[
+A
+[10]] =
+C
+[
+A
+[10]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+*
+ 5
+ 7
+ 2
+ 4
+**
+ 3
+A
+[1
+..
+n
+]
+ Input
+B
+[8] =
+B
+[
+C
+[4]] =
+B
+[
+C
+[
+A
+[10]]] =
+A
+[10] = 4
+4
+**
+10
+2
+ 3
+ 5
+ 7
+ 8
+ 9
+C
+1         2           3          4          5          6
+ 7
+2
+ 10
+9
+8
+6
+5
+3
+C
+C
+[
+A
+[6]] =
+C
+[
+A
+[6]]
+-
+1
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+7
+ 1
+ 3
+ 1
+ 2
+ 4
+*
+ 5
+ 7
+ 2
+ 4
+**
+ 3
+A
+[1
+..
+n
+]
+ Input
+B
+[7] =
+B
+[
+C
+[4]] =
+B
+[
+C
+[
+A
+[6]]] =
+A
+[6] = 4
+4
+**
+2
+ 7
+5
+4
+*
+1          2         3           4         5          6
+ 7           8          9         10         11
+B
+[1
+..
+n
+]
+Output
+3
+##
+7’
+ 1
+^
+ 3
+#
+ 1
+^^
+ 2
++
+ 4
+*
+ 5
+ 7”
+ 2
+++
+ 4
+**
+ 3
+##
+A
+[1
+..
+n
+]
+Input
+4
+**
+2
+++
+ 7
+”
+5
+4
+*
+2
++
+1
+^^
+ 3
+#
+1
+^
+ 7’
+Figure 5.20: Stability of counting sort
+[[page 69]]
+5.2. BUCKET OR BIN SORT 69
+5.2 Bucket or Bin Sort
+Assume that the keys of the items that we wish to sort lie in a small ﬁxed range and that there is only one
+item with each value of the key. Then we can sort with the following procedure:
+1. Set up an array of “bins” - one for each value of the key - in order,
+2. Examine each item and use the value of the key to place it in the appropriate bin.
+Now our collection is sorted and it only took n operations, so this is an O(n) operation. However, note
+that it will only work under very restricted conditions. To understand these restrictions, let’s be a little
+more precise about the speciﬁcation of the problem and assume that there are m values of the key. To
+recover our sorted collection, we need to examine each bin. This adds a third step to the algorithm above,
+3. Examine each bin to see whether there’s an item in it.
+which requires m operations. So the algorithm’s time becomes:
+T (n) = c1n + c2m
+and it is strictly O(n + m). If m ≤ n, this is clearly O(n). However if m >> n, then it is O(m). An
+implementation of bin sort might look like:
+BUCEKTSORT( array A, int n, int M)
+1 // Pre-condition: for 1 ≤ i ≤ n, 0 ≤ a[i] < M
+2 // Mark all the bins empty
+3 for i ← 1 to M
+4 do bin[i] ← Empty
+5 for i ← 1 to n
+6 do bin[A[i]] ← A[i]
+If there are duplicates, then each bin can be replaced by a linked list. The third step then becomes:
+3. Link all the lists into one list.
+We can add an item to a linked list in O(1) time. There are n items requiring O(n) time. Linking a list to
+another list simply involves making the tail of one list point to the other, so it is O(1). Linking m such
+lists obviously takes O(m) time, so the algorithm is still O(n + m). Figures 5.21 through 5.23 show the
+algorithm in action using linked lists.
+[[page 70]]
+70 CHAPTER 5. LINEAR TIME SORTING
+.78
+.17
+.39
+.26
+.72
+.94
+.21
+.12
+.68
+.23
+.78
+.17
+.39
+.26
+.72
+.94
+.21
+.12
+.68
+.23
+.78
+.78
+.17
+.17
+.26
+.26
+.94
+.94
+.12
+.12
+.39
+.39
+.39
+.68
+.68
+.72
+.72
+.23
+.23
+.21
+.21
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Step 1:
+ insertion sort
+within each list
+Figure 5.21: Bucket sort: step 1, placing keys in bins in sorted order
+.78
+.17
+.39
+.26
+.72
+.94
+.21
+.12
+.68
+.23
+.78
+.17
+.39
+.26
+.72
+.94
+.21
+.12
+.68
+.23
+.78
+.78
+.17
+.17
+.26
+.26
+.94
+.94
+.12
+.12
+.39
+.39
+.39
+.68
+.68
+.72
+.72
+.23
+.23
+.21
+.21
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Step 2:
+ concatenate the
+lists
+Figure 5.22: Bucket sort: step 2, concatenate the lists
+[[page 71]]
+5.3. RADIX SORT 71
+.78
+.17
+.39
+.26
+.72
+.94
+.21
+.12
+.68
+.23
+.78
+.17
+.39
+.26
+.72
+.94
+.21
+.12
+.68
+.23
+.78
+.78
+.17
+.17
+.26
+.26
+.94
+.12
+.39
+.39
+.68
+.72
+.23
+.23
+.21
+Figure 5.23: Bucket sort: the ﬁnal sorted sequence
+5.3 Radix Sort
+The main shortcoming of counting sort is that it is useful for small integers, i.e., 1..k where k is small. If
+k were a million or more, the size of the rank array would also be a million. Radix sort provides a nice
+work around this limitation by sorting numbers one digit at a time.
+576 49[4] 9[5]4 [1]76 176
+494 19[4] 5[7]6 [1]94 194
+194 95[4] 1[7]6 [2]78 278
+296 ⇒ 57[6] ⇒ 2[7]8 ⇒ [2]96 ⇒ 296
+278 29[6] 4[9]4 [4]94 494
+176 17[6] 1[9]4 [5]76 576
+954 27[8] 2[9]6 [9]54 954
+Here is the algorithm that sorts A[1..n] where each number is d digits long.
+RADIX-SORT( array A, int n, int d)
+1 for i ← 1 to d
+2 do stably sort A w.r.t ith lowest order digit
+[[page 72]]
+72 CHAPTER 5. LINEAR TIME SORTING
+[[page 73]]

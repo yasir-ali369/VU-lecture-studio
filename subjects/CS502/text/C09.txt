@@ -1,0 +1,503 @@
+Chapter 9
+Complexity Theory
+So far in the course, we have been building up a “bag of tricks” for solving algorithmic problems.
+Hopefully you have a better idea of how to go about solving such problems. What sort of design
+paradigm should be used: divide-and-conquer, greedy, dynamic programming.
+What sort of data structures might be relevant: trees, heaps, graphs. What is the running time of the
+algorithm. All of this is ﬁne if it helps you discover an acceptably efﬁcient algorithm to solve your
+problem.
+The question that often arises in practice is that you have tried every trick in the book and nothing seems
+to work. Although your algorithm can solve small problems reasonably efﬁciently (e.g., n ≤ 20), for the
+really large problems you want to solve, your algorithm never terminates. When you analyze its running
+time, you realize that it is running in exponential time, perhaps n
+√n, or 2n, or 22n , or n! or worse!.
+By the end of 60’s, there was great success in ﬁnding efﬁcient solutions to many combinatorial problems.
+But there was also a growing list of problems for which there seemed to be no known efﬁcient
+algorithmic solutions.
+People began to wonder whether there was some unknown paradigm that would lead to a solution to
+there problems. Or perhaps some proof that these problems are inherently hard to solve and no
+algorithmic solutions exist that run under exponential time.
+Near the end of the 1960’s, a remarkable discovery was made. Many of these hard problems were
+interrelated in the sense that if you could solve any one of them in polynomial time, then you could solve
+all of them in polynomial time. this discovery gave rise to the notion of NP-completeness.
+This area is a radical departure from what we have been doing because the emphasis will change. The
+goal is no longer to prove that a problem can be solved efﬁciently by presenting an algorithm for it.
+Instead we will be trying to show that a problem cannot be solved efﬁciently.
+Up until now all algorithms we have seen had the property that their worst-case running time are bounded
+above by some polynomial in n. A polynomial time algorithm is any algorithm that runs in O(nk) time.
+A problem is solvable in polynomial time if there is a polynomial time algorithm for it.
+Some functions that do not look like polynomials (such as O(n log n) are bounded above by polynomials
+(such as O(n2)). Some functions that do look like polynomials are not. For example, suppose you have
+169
+[[page 170]]
+170 CHAPTER 9. COMPLEXITY THEORY
+an algorithm that takes as input a graph of size n and an integer k and run in O(nk) time.
+Is this a polynomial time algorithm? No, because k is an input to the problem so the user is allowed to
+choose k = n, implying that the running time would be O(nn). O(nn) is surely not a polynomial in n.
+The important aspect is that the exponent must be a constant independent of n.
+9.1 Decision Problems
+Most of the problems we have discussed involve optimization of one form of another. Find the shortest
+path, ﬁnd the minimum cost spanning tree, maximize the knapsack value. For rather technical reasons,
+the NP-complete problems we will discuss will be phrased as decision problems.
+A problem is called a decision problem if its output is a simple “yes” or “no” (or you may this of this as
+true/false, 0/1, accept/reject.) We will phrase may optimization problems as decision problems. For
+example, the MST decision problem would be: Given a weighted graph G and an integer k, does G have
+a spanning tree whose weight is at most k?
+This may seem like a less interesting formulation of the problem. It does not ask for the weight of the
+minimum spanning tree, and it does not even ask for the edges of the spanning tree that achieves this
+weight. However, our job will be to show that certain problems cannot be solved efﬁciently. If we show
+that the simple decision problem cannot be solved e¡ciently, then the more general optimization problem
+certainly cannot be solved efﬁciently either.
+9.2 Complexity Classes
+Before giving all the technical deﬁnitions, let us say a bit about what the general classes look like at an
+intuitive level.
+Class P: This is the set of all decision problems that can be solved in polynomial time. We will
+generally refer to these problems as being “easy” or “efﬁciently solvable”.
+Class NP: This is the set of all decision problems that can be veriﬁed in polynomial time. This class
+contains P as a subset. It also contains a number of problems that are believed to be very “ hard” to
+solve.
+Class NP: The term “NP” does not mean “not polynomial”. Originally, the term meant “
+non-deterministic polynomial” but it is a bit more intuitive to explain the concept from the
+perspective of veriﬁcation.
+Class NP-hard: In spite of its name, to say that a problem is NP-hard does not mean that it is hard to
+solve. Rather, it means that if we could solve this problem in polynomial time, then we could solve
+all NP problems in polynomial time. Note that for a problem to NP-hard, it does not have to be in
+the class NP.
+[[page 171]]
+9.3. POLYNOMIAL TIME VERIFICATION 171
+Class NP-complete: A problem is NP-complete if (1) it is in NP and (2) it is NP-hard.
+The Figure 9.1 illustrates one way that the sets P, NP, NP-hard, and NP-complete (NPC) might look. We
+say might because we do not know whether all of these complexity classes are distinct or whether they
+are all solvable in polynomial time. The Graph Isomorphism, which asks whether two graphs are
+identical up to a renaming of their vertices. It is known that this problem is in NP, but it is not known to
+be in P. The other is QBF, which stands for Quantiﬁed Boolean Formulas. In this problem you are given a
+boolean formula and you want to know whether the formula is true or false.
+NPC
+P
+NP
+NP-hard
+Quantified Boolean
+Formulas
+No Hamiltonian cycle
+0/1 knapsack
+Hamiltonian cycle
+Satisfiability
+Graph Isomorphism
+MST
+Strong connectivity
+Figure 9.1: Complexity Classes
+9.3 Polynomial Time Veriﬁcation
+Before talking about the class of NP-complete problems, it is important to introduce the notion of a
+veriﬁcation algorithm. Many problems are hard to solve but they have the property that it easy to verify
+the solution if one is provided. Consider the Hamiltonian cycle problem.
+Given an undirected graph G, does G have a cycle that visits every vertex exactly once? There is no
+known polynomial time algorithm for this problem.
+[[page 172]]
+172 CHAPTER 9. COMPLEXITY THEORY
+Non-Hamiltonian
+ Hamiltonian
+Figure 9.2: Hamiltonian Cycle
+However, suppose that a graph did have a Hamiltonian cycle. It would be easy for someone to convince
+of this. They would simply say: “the cycle is ⟨v3, v7, v1, . . . , v13⟩ We could then inspect the graph and
+check that this is indeed a legal cycle and that it visits all of the vertices of the graph exactly once. Thus,
+even though we know of no efﬁcient way to solve the Hamiltonian cycle problem, there is a very efﬁcient
+way to verify that a a given cycle is indeed a Hamiltonian cycle.
+The piece of information that allows veriﬁcation is called a certiﬁcate. Note that not all problems have
+the property that they are easy to verify. For example, consider the following two:
+1. UHC = {(G)|G has a unique Hamiltonian cycle}
+2. HC = {(G)|G has no Hamiltonian cycle}
+Suppose that a graph G is in UHC. What information would someone give us that would allow us to
+verify this? They could give us an example of the unique Hamiltonian cycle and we could verify that it is
+a Hamiltonian cycle. But what sort of certiﬁcate could they give us to convince us that this is the only
+one?
+They could give another cycle that is not Hamiltonian. But this does not mean that there is not another
+cycle somewhere that is Hamiltonian. They could try to list every other cycle of length n, but this is not
+efﬁcient at all since there are n! possible cycles in general. Thus it is hard to imagine that someone could
+give us some information that would allow us to efﬁciently verify that the graph is in UHC.
+9.4 The Class NP
+The class NP is a set of all problems that can be veriﬁed by a polynomial time algorithm. Why is the set
+called “NP” and not “VP”? The original term NP stood for non-deterministic polynomial time. This
+[[page 173]]
+9.5. REDUCTIONS 173
+referred to a program running on a non-deterministic computer that can make guesses. Such a computer
+could non-deterministically guess the value of the certiﬁcate. and then verify it in polynomial time. We
+have avoided introducing non-determinism here; it is covered in other courses such as automata or
+complexity theory.
+Observe that P ⊆ NP. In other words, if we can solve a problem in polynomial time, we can certainly
+verify the solution in polynomial time. More formally, we do not need to see a certiﬁcate to solve the
+problem; we can solve it in polynomial time anyway.
+However, it is not known whether P = NP. It seems unreasonable to think that this should be so. Being
+able to verify that you have a correct solution does not help you in ﬁnding the actual solution. The belief
+is that P ⁄= NP but no one has a proof for this.
+9.5 Reductions
+The class NP-complete (NPC) problems consists of a set of decision problems (a subset of class NP) that
+no one knows how to solve efﬁciently. But if there were a polynomial solution for even a single
+NP-complete problem, then ever problem in NPC will be solvable in polynomial time. For this, we need
+the concept of reductions.
+Consider the question: Suppose there are two problems, A and B. You know (or you strongly believe at
+least) that it is impossible to solve problem A in polynomial time. You want to prove that B cannot be
+solved in polynomial time. We want to show that
+(A ⁄∈ P) ⇒ (B ⁄∈ P)
+How would you do this? Consider an example to illustrate reduction: The following problem is
+well-known to be NPC:
+3-color: Given a graph G, can each of its vertices be labelled with one of 3 different colors such that two
+adjacent vertices have the same label (color).
+Coloring arises in various partitioning problems where there is a constraint that two objects cannot be
+assigned to the same set of partitions. The term “coloring” comes from the original application which
+was in map drawing. Two countries that share a common border should be colored with different colors.
+It is well known that planar graphs can be colored (maps) with four colors. There exists a polynomial
+time algorithm for this. But determining whether this can be done with 3 colors is hard and there is no
+polynomial time algorithm for it. In Figure 9.3, the graph on the left can be colored with 3 colors while
+the graph on the right cannot be colored.
+[[page 174]]
+174 CHAPTER 9. COMPLEXITY THEORY
+3-Colorable
+ Not 3-colorable
+Figure 9.3: Examples of 3-colorable and non-3-colorable graphs
+Example1: Fish tank problem
+Consider the following problem than can be solved with the graph coloring approach. A tropical ﬁsh
+hobbyist has six different types of ﬁsh designated by A, B, C, D, E, and F, respectively. Because of
+predator-prey relationships, water conditions and size, some ﬁsh can be kept in the same tank. The
+following table shows which ﬁsh cannot be together:
+Type Cannot be with
+A B, C
+B A ,C, E
+C A, B, D, E
+D C, F
+E B, C, F
+F D, E
+These constraints can be displayed as a graph where an edge between two vertices exists if the two
+species cannot be together. This is shown in Figure 9.4. For example, A cannot be with B and C; there is
+an edge between A and B and between A and C.
+Given these constraints, What is the smallest number of tanks needed to keep all the ﬁsh? The answer
+can be found by coloring the vertices in the graph such that no two adjacent vertices have the same color.
+This particular graph is 3-colorable and therefore, 3 ﬁsh tanks are enough. This is depicted in Figure 9.5.
+The 3 ﬁsh tanks will hold ﬁsh as follows:
+Tank 1 Tank 2 Tank 3
+A, D F, C B, E
+[[page 175]]
+9.5. REDUCTIONS 175
+A
+B
+C
+D
+F
+E
+Figure 9.4: Graph representing constraints be-
+tween ﬁsh species
+A
+B
+C
+D
+F
+E
+Figure 9.5: Fish tank graph colored with 3 colors
+The 3-color (3Col) problem will the play the role of A, which we strongly suspect to not be solvable in
+polynomial time. For our problem B, consider the following problem: Given a graph G = (V, E), we say
+that a subset of vertices V ′ ⊆ V forms a clique if for every pair of vertices u, v ∈ V ′, the edge
+(u, v) ∈ V ′ That is, the subgraph induced by V ′ is a complete graph.
+Clique Cover: Given a graph G and an integer k, can we ﬁnd k subsets of vertices V1, V2, . . . , Vk, such
+that ⋃ i Vi = V, and that each Vi is a clique of G.
+The following ﬁgure shows a graph that has a clique cover of size 3. There are three subgraphs that are
+complete.
+Clique cover (size=3)
+Figure 9.6: Graph with clique cover of size 3
+[[page 176]]
+176 CHAPTER 9. COMPLEXITY THEORY
+The clique cover problem arises in applications of clustering. We put an edge between two nodes if they
+are similar enough to be clustered in the same group. We want to know whether it is possible to cluster all
+the vertices into k groups.
+Suppose that you want to solve the CCov problem. But after a while of fruitless effort, you still cannot
+ﬁnd a polynomial time algorithm for the CCov problem. How can you prove that CCov is likely to not
+have a polynomial time solution?
+You know that 3Col is NP-complete and hence, experts believe that 3Col ⁄∈ P. You feel that there is some
+connection between the CCov problem and the 3Col problem. Thus, you want to show that
+(3Col ⁄∈ P) ⇒ (CCov ⁄∈ P)
+Both problems involve partitioning the vertices into groups. In the clique cover problem, for two vertices
+to be in the same group, they must be adjacent to each other. In the 3-coloring problem, for two vertices
+to be in the same color group, they must not be adjacent. In some sense, the problems are almost the
+same but the adjacency requirements are exactly reversed.
+We claim that we can reduce the 3-coloring problem into the clique cover problem as follows: Given a
+graph G for which we want to determine its 3-colorability, output the pair (G, 3) where G denotes the
+complement of G. Feed the pair (G, 3) into a routine for clique cover.
+For example, the graph G in Figure 9.7 is 3-colorable and its complement (G, 3) is coverable by 3
+cliques. The graph G in Figure 9.8 is not 3-colorable; it is also not coverable by cliques.
+3-Colorable
+ Coverable by 3
+cliques
+G
+ G
+Figure 9.7: 3-colorable G and clique coverable (G, 3)
+[[page 177]]
+9.6. POLYNOMIAL TIME REDUCTION 177
+Not 3-colorable
+ Not coverable
+H
+ H
+Figure 9.8: G is not 3-colorable and (G, 3) is not clique coverable
+9.6 Polynomial Time Reduction
+Deﬁnition: We say that a decision problem L1 is polynomial-time reducible to decision problem L2
+(written L1 ≤p L2) if there is polynomial time computable function f such that for all x, x ∈ L1 if and
+only if f(x) ∈ L2.
+In the previous example we showed that
+3Col ≤P CCov
+In particular, we have f(G) = (G, 3). It is easy to complement a graph in O(n2) (i.e., polynomial time).
+For example, ﬂip the 0’s and 1’s in the adjacency matrix.
+The way this is used in NP-completeness is that we have strong evidence that L1 is not solvable in
+polynomial time. Hence, the reduction is effectively equivalent to saying that “since L1 is not likely to be
+solvable in polynomial time, then L2 is also not likely to be solvable in polynomial time.
+9.7 NP-Completeness
+The set of NP-complete problems is all problems in the complexity class NP for which it is known that if
+any one is solvable in polynomial time, then they all are. Conversely, if any one is not solvable in
+polynomial time, then none are.
+Deﬁnition: A decision problem L is NP-Hard if
+L′ ≤P L for all L′ ∈ NP.
+[[page 178]]
+178 CHAPTER 9. COMPLEXITY THEORY
+Deﬁnition: L is NP-complete if
+1. L ∈ NP and
+2. L′ ≤P L for some known NP-complete problem L′.
+Given this formal deﬁnition, the complexity classes are:
+P: is the set of decision problems that are solvable in polynomial time.
+NP: is the set of decision problems that can be veriﬁed in polynomial time.
+NP-Hard: L is NP-hard if for all L′ ∈ NP, L′ ≤P L. Thus if we could solve L in polynomial time, we
+could solve all NP problems in polynomial time.
+NP-Complete L is NP-complete if
+1. L ∈ NP and
+2. L is NP-hard.
+The importance of NP-complete problems should now be clear. If any NP-complete problem is solvable
+in polynomial time, then every NP-complete problem is also solvable in polynomial time. Conversely, if
+we can prove that any NP-complete problem cannot be solved in polynomial time, the every
+NP-complete problem cannot be solvable in polynomial time.
+9.8 Boolean Satisﬁability Problem: Cook’s Theorem
+We need to have at least one NP-complete problem to start the ball rolling. Stephen Cook showed that
+such a problem existed. He proved that the boolean satisﬁability problem is NP-complete. A boolean
+formula is a logical formulation which consists of variables xi. These variables appear in a logical
+expression using logical operations
+1. negation of x: x
+2. boolean or: (x ∨ y)
+3. boolean and: (x ∧ y)
+For a problem to be in NP, it must have an efﬁcient veriﬁcation procedure. Thus virtually all NP
+problems can be stated in the form, “does there exists X such that P(X)”, where X is some structure (e.g.
+a set, a path, a partition, an assignment, etc.) and P(X) is some property that X must satisfy (e.g. the set
+of objects must ﬁll the knapsack, or the path must visit every vertex, or you may use at most k colors and
+no two adjacent vertices can have the same color). In showing that such a problem is in NP, the certiﬁcate
+consists of giving X, and the veriﬁcation involves testing that P(X) holds.
+[[page 179]]
+9.8. BOOLEAN SATISFIABILITY PROBLEM: COOK’S THEOREM 179
+In general, any set X can be described by choosing a set of objects, which in turn can be described as
+choosing the values of some boolean variables. Similarly, the property P(X) that you need to satisfy, can
+be described as a boolean formula. Stephen Cook was looking for the most general possible property he
+could, since this should represent the hardest problem in NP to solve. He reasoned that computers (which
+represent the most general type of computational devices known) could be described entirely in terms of
+boolean circuits, and hence in terms of boolean formulas. If any problem were hard to solve, it would be
+one in which X is an assignment of boolean values (true/false, 0/1) and P(X) could be any boolean
+formula. This suggests the following problem, called the boolean satisﬁability problem.
+SAT: Given a boolean formula, is there some way to assign truth values (0/1, true/false) to the variables
+of the formula, so that the formula evaluates to true?
+A boolean formula is a logical formula which consists of variables xi , and the logical operations x
+meaning the negation of x, boolean-or (x ∨ y) and boolean-and (x ∧ y). Given a boolean formula, we
+say that it is satisﬁable if there is a way to assign truth values (0 or 1) to the variables such that the ﬁnal
+result is 1. (As opposed to the case where no matter how you assign truth values the result is always 0.)
+For example
+(x1 ∧ (x2 ∨ x3)) ∧ ((x2 ∧ x3) ∨ x1)
+is satisﬁable, by the assignment x1 = 1, x2 = 0 and x3 = 0. On the other hand,
+(x1 ∨ (x2 ∧ x3)) ∧ (x1 ∨ (x2 ∧ x3)) ∧ (x2 ∨ x3) ∧ (x2 ∨ x3)
+is not satisﬁable. Such a boolean formula can be represented by a logical circuit made up of OR, AND
+and NOT gates. For example, Figure 9.9 shows the circuit for the boolean formula
+((x1 ∧ x4) ∨ x2) ∧ ((x3 ∧ x4) ∨ x2) ∧ x5
+x
+1
+x
+2
+x
+3
+x
+4
+x
+5
+Figure 9.9: Logical circuit for a boolean formula
+[[page 180]]
+180 CHAPTER 9. COMPLEXITY THEORY
+Cook’s Theorem: SAT is NP-complete
+We will not prove the theorem; it is quite complicated. In fact, it turns out that a even more restricted
+version of the satisﬁability problem is NP-complete.
+A literal is a variable x or its negation x. A boolean formula is in 3-Conjunctive Normal Form (3-CNF)
+if it is the boolean-and of clauses where each clause is the boolean-or of exactly three literals. For
+example,
+(x1 ∨ x2 ∨ x3) ∧ (x1 ∨ x3 ∨ x4) ∧ (x2 ∨ x3 ∨ x4)
+is in 3-CNF form. 3SAT is the problem of determining whether a formula is 3-CNF is satisﬁable. 3SAT
+is NP-complete. We can use this fact to prove that other problems are NP-complete. We will do this with
+the independent set problem.
+Independent Set Problem: Given an undirected graph G = (V, E) and an integer k, does G contain a
+subset V ′ of k vertices such that no two vertices in V ′ are adjacent to each other.
+Independent set of size 4
+Figure 9.10:
+The independent set problem arises when there is some sort of selection problem where there are mutual
+restrictions pairs that cannot both be selected. For example, a company dinner where an employee and
+his or her immediate supervisor cannot both be invited.
+Claim: IS is NP-complete
+The proof involves two parts. First, we need to show that IS ∈ NP. The certiﬁcate consists of k vertices
+of V ′. We simply verify that for each pair of vertices u, v ∈ V ′, there is no edge between them. Clearly,
+this can be done in polynomial time, by an inspection of the adjacency matrix.
+Second, we need to establish that IS is NP-hard This can be done by showing that some known
+NP-compete (3SAT) is polynomial-time reducible to IS. That is, 3SAT ≤P IS.
+[[page 181]]
+9.8. BOOLEAN SATISFIABILITY PROBLEM: COOK’S THEOREM 181
+An important aspect to reductions is that we do not attempt to solve the satisﬁability problem. Remember:
+It is NP-complete, and there is not likely to be any polynomial time solution. The idea is to translate the
+similar elements of the satisﬁable problem to corresponding elements of the independent set problem.
+What is to be selected?
+3SAT: Which variables are to be assigned the value true, or equivalently, which literals will be true and
+which will be false.
+IS: Which vertices will be placed in V ′.
+Requirements:
+3SAT: Each clause must contain at least one true valued literal.
+IS: V ′ must contain at least k vertices.
+Restrictions:
+3SAT: If xi is assigned true, then xi must be false and vice versa.
+IS: If u is selected to be in V ′ and v is a neighbor of u then v cannot be in V ′.
+We want a function which given any 3-CNF boolean formula F , converts it into a pair (G, k) such that
+the above elements are translated properly. Our strategy will be to turn each literal into a vertex. The
+vertices will be in clause clusters of three, one for each clause. Selecting a true literal from some clause
+will correspond to selecting a vertex to add to V ′. We will set k equal to the number of clauses, to force
+the independent set subroutine to select one true literal from each clause. To keep the IS subroutine from
+selecting two literals from one clause and none from some other, we will connect all the vertices in each
+clause cluster with edges. To keep the IS subroutine from selecting a literal and its complement to be
+true, we will put an edge between each literal and its complement.
+A formal description of the reduction is given below. The input is a boolean formula F in 3-CNF, and the
+output is a graph G and integer k.
+3SAT-TO-IS(F)
+1 k ← number of clauses in F
+2 for ( each clause C in F )
+3 do create a clause cluster of
+4 3 vertices from literals of C
+5 for ( each clause cluster (x1, x2, x3) )
+6 do create an edge (xi, xj) between
+7 all pairs of vertices in the cluster
+8 for ( each vertex xi )
+9 do create an edge between xi and
+10 all its complement vertices xi
+[[page 182]]
+182 CHAPTER 9. COMPLEXITY THEORY
+11 return (G, k) // output is graph G and integer k
+If F has k clauses, then G has exactly 3k vertices. Given any reasonable encoding of F , it is an easy
+programming exercise to create G (say as an adjacency matrix) in polynomial time. We claim that F is
+satisﬁable if and only if G has an independent set of size k.
+Example: Suppose that we are given the 3-CNF formula:
+(x1 ∨ x2 ∨ x3) ∧ (x1 ∨ x2 ∨ x3) ∧ (x1 ∨ x2 ∨ x3) ∧ (x1 ∨ x2 ∨ x3)
+The following series of ﬁgures show the reduction which produces the graph and sets k = 4. First, each of
+the four literals is converted into a three-vertices graph. This is shown in Figure 9.11
+x
+1
+ x
+3
+x
+2
+x
+1
+ x
+3
+x
+2
+x
+3
+x
+1
+x
+2
+x
+3
+x
+1
+x
+2
+Figure 9.11: Four graphs, one for each of the 3-terms literal
+Next, each term is connected to its complement. This is shown in Figure 9.12.
+[[page 183]]
+9.8. BOOLEAN SATISFIABILITY PROBLEM: COOK’S THEOREM 183
+x
+1
+ x
+3
+x
+2
+x
+1
+ x
+3
+x
+2
+x
+3
+x
+1
+x
+2
+x
+3
+x
+1
+x
+2
+Figure 9.12: Each term is connected to its complement
+The boolean formula is satisﬁed by the assignment x1 = 1, x2 = 1 x3 = 0. This implies that the ﬁrst
+literal of the ﬁrst and last clauses are 1, the second literal of the second clause is 1, and the third literal of
+the third clause is 1. By selecting vertices corresponding to true literals in each clause, we get an
+independent set of size k = 4. This is shown in Figure 9.13.
+x
+1
+ x
+3
+x
+2
+x
+1
+ x
+3
+x
+2
+x
+3
+x
+1
+x
+2
+x
+3
+x
+1
+x
+2
+Figure 9.13: Independent set corresponding to x1 = 1, x2 = 1 x3 = 0
+Correctness Proof:
+We claim that F is satisﬁable if and only if G has an independent set of size k. If F is satisﬁable, then each
+of the k clauses of F must have at least one true literal. Let V ′ denote the corresponding vertices from
+each of the clause clusters (one from each cluster). Because we take vertices from each cluster, there are
+[[page 184]]
+184 CHAPTER 9. COMPLEXITY THEORY
+no inter-cluster edges between them, and because we cannot set a variable and its complement to both be
+true, there can be no edge of the form (xi, xi) between the vertices of V ′ . Thus, V ′ is an independent set
+of size k.
+Conversely, G has an independent set V ′ of size k. First observe that we must select a vertex from each
+clause cluster, because there are k clusters, and we cannot take two vertices from the same cluster
+(because they are all interconnected). Consider the assignment in which we set all of these literals to 1.
+This assignment is logically consistent, because we cannot have two vertices labelled xi and xi in the
+same cluster.
+Finally the transformation clearly runs in polynomial time. This completes the NP-completeness proof.
+Also observe that the the reduction had no knowledge of the solution to either problem. Computing the
+solution to either will require exponential time. Instead, the reduction simple translated the input from
+one problem into an equivalent input to the other problem.
+9.9 Coping with NP-Completeness
+With NP-completeness we have seen that there are many important optimization problems that are likely
+to be quite hard to solve exactly. Since these are important problems, we cannot simply give up at this
+point, since people do need solutions to these problems. Here are some strategies that are used to cope
+with NP-completeness:
+Use brute-force search: Even on the fastest parallel computers this approach is viable only for the
+smallest instance of these problems.
+Heuristics: A heuristic is a strategy for producing a valid solution but there are no guarantees how close
+it to optimal. This is worthwhile if all else fails.
+General search methods: Powerful techniques for solving general combinatorial optimization
+problems. Branch-and-bound, A*-search, simulated annealing, and genetic algorithms
+Approximation algorithm: This is an algorithm that runs in polynomial time (ideally) and produces a
+solution that is within a guaranteed factor of the optimal solution.

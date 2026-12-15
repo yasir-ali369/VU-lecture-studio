@@ -1,0 +1,2410 @@
+Chapter 8
+Graphs
+We begin a major new topic: Graphs. Graphs are important discrete structures because they are a ﬂexible
+mathematical model for many application problems. Any time there is a set of objects and there is some
+sort of “connection” or “relationship” or “interaction” between pairs of objects, a graph is a good way to
+model this. Examples of this can be found in computer and communication networks transportation
+networks, e.g., roads VLSI, logic circuits surface meshes for shape description in computer-aided design
+and GIS precedence constraints in scheduling systems.
+A graph G = (V, E) consists of a ﬁnite set of vertices V (or nodes) and E, a binary relation on V called
+edges. E is a set of pairs from V. If a pair is ordered, we have a directed graph. For unordered pair, we
+have an undirected graph.
+1
+ 3
+2
+ 4
+graph
+1
+ 3
+2
+ 4
+multi graph
+1
+ 3
+2
+ 4
+directed graph
+(digraph)
+1
+2
+ 4
+digraph
+self-loop
+Figure 8.1: Types of graphs
+A vertex w is adjacent to vertex v if there is an edge from v to w.
+113
+[[page 114]]
+114 CHAPTER 8. GRAPHS
+1
+ 3
+2
+ 4
+adjacent vertices
+1 & 2
+1 & 3
+1 & 4
+2 & 4
+Figure 8.2: Adjacent vertices
+In an undirected graph, we say that an edge is incident on a vertex if the vertex is an endpoint of the
+edge. of the edge
+1
+ 3
+2
+ 4
+e1 incident on vertices 1 & 2
+e1
+e2
+e3
+e4
+e2 incident on vertices 1 & 3
+e3 incident on vertices 1 & 4
+e4 incident on vertices 2 & 4
+Figure 8.3: Incidence of edges on vertices
+In a digraph, the number of edges coming out of a vertex is called the out-degree of that vertex. Number
+of edges coming in is the in-degree. In an undirected graph, we just talk of degree of a vertex. It is the
+number of edges incident on the vertex.
+[[page 115]]
+115
+1
+ 3
+2
+ 4
+in: 1
+out: 3
+in: 1
+out: 1
+in: 1
+out: 2
+in: 3
+out: 0
+Figure 8.4: In and out degrees of vertices of a graph
+For a digraph G = (V, E),
+∑
+v∈V
+in-degree(v) =
+∑
+v∈V
+out-degree(v) = |E|
+where |E| means the cardinality of the set E, i.e., the number of edges.
+For an undirected graph G = (V, E),
+∑
+v∈V
+degree(v) = 2|E|
+where |E| means the cardinality of the set E, i.e., the number of edges.
+A path in a directed graphs is a sequence of vertices ⟨v0, v1, . . . , vk⟩ such that (vi−1, vi) is an edge for
+i = 1, 2, . . . , k. The length of the paths is the number of edges, k. A vertex w is reachable from vertex
+u is there is a path from u to w. A path is simple if all vertices (except possibly the ﬁst and last) are
+distinct.
+A cycle in a digraph is a path containing at least one edge and for which v0 = vk. A Hamiltonian cycle
+is a cycle that visits every vertex in a graph exactly once. A Eulerian cycle is a cycle that visits every
+edge of the graph exactly once. There are also “path” versions in which you do not need return to the
+starting vertex.
+[[page 116]]
+116 CHAPTER 8. GRAPHS
+1
+ 3
+2
+ 4
+     cycles:
+1-3-4-2-1
+1-4-2-1
+1-2-1
+Figure 8.5: Cycles in a directed graph
+A graph is said to be acyclic if it contains no cycles. A graph is connected if every vertex can reach
+every other vertex. A directed graph that is acyclic is called a directed acyclic graph (DAG).
+There are two ways of representing graphs: using an adjacency matrix and using an adjacency list. Let
+G = (V, E) be a digraph with n = |V| and let e = |E|. We will assume that the vertices of G are indexed
+{1, 2, . . . , n}.
+An adjacency matrix is a n × n matrix deﬁned for 1 ≤ v, w ≤ n.
+A[v, w] =
+{
+1 if (v, w) ∈ E
+0 otherwise
+An adjacency list is an array Adj[1..n] of pointers where for 1 ≤ v ≤ n, Adj[v] points to a linked list
+containing the vertices which are adjacent to v
+Adjacency matrix requires Θ(n2) storage and adjacency list requires Θ(n + e) storage.
+1
+2
+ 3
+0
+1
+ 2
+ 3
+1
+2
+3
+1
+ 1
+ 1
+1
+1
+0
+0
+ 0
+Adjacency Matrix
+1
+ 2
+ 3
+3
+2
+1
+2
+3
+Adj
+Adjacency List
+Figure 8.6: Graph Representations
+8.1 Graph Traversal
+To motivate our ﬁrst algorithm on graphs, consider the following problem. We are given an undirected
+graph G = (V, E) and a source vertex s ∈ V. The length of a path in a graph is the number of edges on
+[[page 117]]
+8.1. GRAPH TRAVERSAL 117
+the path. We would like to ﬁnd the shortest path from s to each other vertex in the graph. The ﬁnal result
+will be represented in the following way. For each vertex v ∈ V, we will store d[v] which is the distance
+(length of the shortest path) from s to v. Note that d[s] = 0. We will also store a predecessor (or parent)
+pointer π[v] which is the ﬁrst vertex along the shortest path if we walk from v backwards to s. We will set
+π[s] = Nil.
+There is a simple brute-force strategy for computing shortest paths. We could simply start enumerating
+all simple paths starting at s, and keep track of the shortest path arriving at each vertex. However, there
+can be as many as n! simple paths in a graph. To see this, consider a fully connected graph shown in
+Figure 8.7
+v
+s
+u
+ w
+Figure 8.7: Fully connected graph
+There n choices for source node s, (n − 1) choices for destination node, (n − 2) for ﬁrst hop (edge) in
+the path, (n − 3) for second, (n − 4) for third down to (n − (n − 1)) for last leg. This leads to n! simple
+paths. Clearly this is not feasible.
+8.1.1 Breadth-ﬁrst Search
+Here is a more efﬁcient algorithm called the breadth-ﬁrst search (BFS) Start with s and visit its adjacent
+nodes. Label them with distance 1. Now consider the neighbors of neighbors of s. These would be at
+distance 2. Now consider the neighbors of neighbors of neighbors of s. These would be at distance 3.
+Repeat this until no more unvisited neighbors left to visit. The algorithm can be visualized as a wave
+front propagating outwards from s visiting the vertices in bands at ever increasing distances from s.
+[[page 118]]
+118 CHAPTER 8. GRAPHS
+s
+Figure 8.8: Source vertex for breadth-ﬁrst-search (BFS)
+s
+1
+1
+1
+Figure 8.9: Wave reaching distance 1 vertices during BFS
+s
+1
+1
+1
+2
+2
+2
+2
+2
+2
+Figure 8.10: Wave reaching distance 2 vertices during BFS
+[[page 119]]
+8.1. GRAPH TRAVERSAL 119
+s
+1
+1
+1
+2
+2
+2
+2
+2
+2
+3
+3
+3
+3
+3
+Figure 8.11: Wave reaching distance 3 vertices during BFS
+8.1.2 Depth-ﬁrst Search
+Breadth-ﬁrst search is one instance of a general family of graph traversal algorithms. Traversing a graph
+means visiting every node in the graph. Another traversal strategy is depth-ﬁrst search (DFS). DFS
+procedure can be written recursively or non-recursively. Both versions are passed s initially.
+RECURSIVEDFS(v)
+1 if (v is unmarked )
+2 then mark v
+3 for each edge (v, w)
+4 do RECURSIVEDFS(w)
+ITERATIVEDFS(s)
+1 PUSH(s)
+2 while stack not empty
+3 do v ← POP()
+4 if v is unmarked
+5 then mark v
+6 for each edge (v, w)
+7 do PUSH(w)
+8.1.3 Generic Graph Traversal Algorithm
+The generic graph traversal algorithm stores a set of candidate edges in some data structures we’ll call a
+“bag”. The only important properties of the “bag” are that we can put stuff into it and then later take stuff
+[[page 120]]
+120 CHAPTER 8. GRAPHS
+back out. Here is the generic traversal algorithm.
+TRAVERSE(s)
+1 put (∅, s) in bag
+2 while bag not empty
+3 do take (p, v) from bag
+4 if (v is unmarked )
+5 then mark v
+6 parent (v) ← p
+7 for each edge (v, w)
+8 do put (v, w) in bag
+Notice that we are keeping edges in the bag instead of vertices. This is because we want to remember,
+whenever we visit v for the ﬁrst time, which previously-visited vertex p put v into the bag. The vertex p
+is call the parent of v.
+The running time of the traversal algorithm depends on how the graph is represented and what data
+structure is used for the bag. But we can make a few general observations.
+• Since each vertex is visited at most once, the for loop in line 7 is executed at most V times.
+• Each edge is put into the bag exactly twice; once as (u, v) and once as (v, u), so line 8 is executed
+at most 2E times.
+• Finally, since we can’t take out more things out of the bag than we put in, line 3 is executed at most
+2E + 1 times.
+• Assume that the graph is represented by an adjacency list so the overhead of the for loop in line 7 is
+constant per edge.
+If we implement the bag by using a stack, we have depth-ﬁrst search (DFS) or traversal.
+TRAVERSE(s)
+1 push(∅, s)
+2 while stack not empty
+3 do pop(p, v)
+4 if (v is unmarked )
+5 then mark v
+6 parent (v) ← p
+7 for each edge (v, w)
+8 do push(v, w)
+Figures 8.12 to 8.20 show a trace of the DFS algorithm applied to a graph. The ﬁgures show the content
+of the stack during the execution of the algorithm.
+[[page 121]]
+8.1. GRAPH TRAVERSAL 121
+a
+b
+c
+ f
+e
+g
+d
+s
+, s
+stack
+Figure 8.12: Trace of Depth-ﬁrst-search algorithm: source vertex ‘s’
+a
+b
+c
+ f
+e
+g
+d
+s
+stack
+(a,b)
+(a,c)
+Figure 8.13: Trace of DFS algorithm: vertex ‘a’ popped
+a
+b
+c
+ f
+e
+g
+d
+s
+stack
+(a,b)
+(c,b)
+(c,d)
+(c,a)
+(c,f)
+Figure 8.14: Trace of DFS algorithm: vertex ‘c’ popped
+[[page 122]]
+122 CHAPTER 8. GRAPHS
+a
+b
+c
+ f
+e
+g
+d
+s
+stack
+(f,d)
+(f,c)
+(f,g)
+(a,b)
+(c,b)
+(c,d)
+(c,a)
+(f,e)
+Figure 8.15: Trace of DFS algorithm: vertex ‘f’ popped
+a
+b
+c
+ f
+e
+g
+d
+s
+stack
+(g,f)
+(g,e)
+(f,d)
+(f,c)
+(a,b)
+(c,b)
+(c,d)
+(c,a)
+(f,e)
+Figure 8.16: Trace of DFS algorithm: vertex ‘g’ popped
+[[page 123]]
+8.1. GRAPH TRAVERSAL 123
+a
+b
+c
+ f
+e
+g
+d
+s
+(e,d)
+(e,f)
+(e,g)
+(e,b)
+stack
+(g,f)
+(f,d)
+(f,c)
+(a,b)
+(c,b)
+(c,d)
+(c,a)
+(f,e)
+Figure 8.17: Trace of DFS algorithm: vertex ‘e’ popped
+a
+b
+c
+ f
+e
+g
+d
+s
+(e,d)
+(e,f)
+(e,g)
+stack
+(g,f)
+(f,d)
+(f,c)
+(a,b)
+(c,b)
+(c,d)
+(c,a)
+(f,e)
+Figure 8.18: Trace of DFS algorithm: vertex ‘b’ popped
+[[page 124]]
+124 CHAPTER 8. GRAPHS
+a
+b
+c
+ f
+e
+g
+d
+s
+stack
+Figure 8.19: Trace of DFS algorithm: vertex ‘d’ popped
+a
+b
+c
+ f
+e
+g
+d
+s
+BFS Tree
+Figure 8.20: Trace of DFS algorithm: the ﬁnal DFS tree
+Each execution of line 3 or line 8 in the TRAVERSE-DFS algorithm takes constant time. So the overall
+running time is O(V + E). Since the graph is connected, V ≤ E + 1, this is O(E).
+If we implement the bag by using a queue, we have breadth-ﬁrst search (BFS). Each execution of line 3
+[[page 125]]
+8.1. GRAPH TRAVERSAL 125
+or line 8 still takes constant time. So overall running time is still O(E).
+TRAVERSE(s)
+1 enqueue(∅, s)
+2 while queue not empty
+3 do dequeue(p, v)
+4 if (v is unmarked )
+5 then mark v
+6 parent (v) ← p
+7 for each edge (v, w)
+8 do enqueue(v, w)
+If the graph is represented using an adjacency matrix, the ﬁnding of all the neighbors of vertex in line 7
+takes O(V) time. Thus depth-ﬁrst and breadth-ﬁrst take O(V2) time overall.
+Either DFS or BFS yields a spanning tree of the graph. The tree visits every vertex in the graph. This fact
+is established by the following lemma:
+Lemma:
+The generic TRAVERSE(S) marks every vertex in any connected graph exactly once and the set of edges
+(v, parent(v)) with parent(v) ⁄= ∅ form a spanning tree of the graph.
+Proof:
+First, it should be obvious that no vertex is marked more than once. Clearly, the algorithm marks s. Let
+v ⁄= s be a vertex and let s → · · · → u → v be a path from s to v with the minimum number of edges.
+Since the graph is connected, such a path always exists. If the algorithm marks u, then it must put (u, v)
+into the bag, so it must take (u, v) out of the bag at which point v must be marked. Thus, by induction on
+the shortest-path distance from s, the algorithm marks every vertex in the graph.
+Call an edge (v, parent(v)) with parent(v) ⁄= ∅, a parent edge. For any node v, the path of parent
+edges v → parent(v) → parent(parent(v)) → . . . eventually leads back to s. So the set of parent
+edges form a connected graph.
+Clearly, both end points of every parent edge are marked, and the number of edges is exactly one less
+than the number of vertices. Thus, the parent edges form a spanning tree.
+8.1.4 DFS - Timestamp Structure
+As we traverse the graph in DFS order, we will associate two numbers with each vertex. When we ﬁrst
+discover a vertex u, store a counter in d[u]. When we are ﬁnished processing a vertex, we store a counter
+in f[u]. These two numbers are time stamps.
+Consider the recursive version of depth-ﬁrst traversal
+[[page 126]]
+126 CHAPTER 8. GRAPHS
+DFS(G)
+1 for (each u ∈ V)
+2 do color[u] ← white
+3 pred[u] ← nil
+4 time ← 0
+5 for each u ∈ V
+6 do if (color[u] = white)
+7 then DFSVISIT(u)
+The DFSVISIT routine is as follows:
+DFSVISIT(u)
+1 color[u] ← gray; // mark u visited
+2 d[u] ← ++ time
+3 for (each v ∈ Adj[u])
+4 do if (color[v] = white)
+5 then pred[v] ← u
+6 DFSVISIT(v)
+7 color[u] ← black; // we are done with u
+8 f[u] ← ++ time;
+Figures 8.21 through 8.25 present a trace of the execution of the time stamping algorithm. Terms like
+“2/5” indicate the value of the counter (time). The number before the “/” is the time when a vertex was
+discovered (colored gray) and the number after the “/” is the time when the processing of the vertex
+ﬁnished (colored black).
+d
+b
+e
+f
+a
+g
+c
+b
+ a
+c
+1/..
+2/..
+3/..
+DFS(a)
+DFS(b)
+DFS(c)
+Figure 8.21: DFS with time stamps: recursive calls initiated at vertex ‘a’
+[[page 127]]
+8.1. GRAPH TRAVERSAL 127
+return c
+return b
+b
+ a
+c
+1/..
+2/..
+3/..
+b
+ a
+c
+1/..
+2/5
+3/4
+Figure 8.22: DFS with time stamps: processing of ‘b’ and ‘c’ completed
+DFS(f)
+DFS(g)
+b
+ a
+c
+1/..
+2/5
+3/4
+ f
+g
+b
+ a
+c
+1/..
+2/5
+3/4
+ 7/..
+6/..
+Figure 8.23: DFS with time stamps: recursive processing of ‘f’ and ‘g’
+[[page 128]]
+128 CHAPTER 8. GRAPHS
+f
+g
+b
+ a
+c
+1/..
+2/5
+3/4
+ 7/..
+6/..
+return g
+return f
+return a
+f
+g
+b
+ a
+c
+1/10
+2/5
+3/4
+ 7/8
+6/9
+Figure 8.24: DFS with time stamps: processing of ‘f’ and ‘g’ completed
+f
+g
+b
+ a
+c
+1/10
+2/5
+3/4
+ 7/8
+6/9
+d
+ e
+11/14
+ 12/13
+DFS(d)
+DFS(e)
+return e
+return f
+Figure 8.25: DFS with time stamps: processing of ‘d’ and ‘e’
+Notice that the DFS tree structure (actually a collection of trees, or a forest) on the structure of the graph
+is just the recursion tree, where the edge (u, v) arises when processing vertex u we call DFSVISIT(V) for
+some neighbor v. For directed graphs the edges that are not part of the tree (indicated as dashed edges in
+Figures 8.21 through 8.25) edges of the graph can be classiﬁed as follows:
+Back edge: (u, v) where v is an ancestor of u in the tree.
+[[page 129]]
+8.1. GRAPH TRAVERSAL 129
+Forward edge: (u, v) where v is a proper descendent of u in the tree.
+Cross edge: (u, v) where u and v are not ancestor or descendent of one another. In fact, the edge may
+go between different trees of the forest.
+The ancestor and descendent relation can be nicely inferred by the parenthesis lemma. u is a descendent
+of v if and only if [d[u], f[u]] ⊆ [d[v], f[v]]. u is a ancestor of v if and only if [d[u], f[u]] ⊇ [d[v], f[v]]. u
+is unrelated to v if and only if [d[u], f[u]] and [d[v], f[v]] are disjoint. The is shown in Figure 8.26. The
+width of the rectangle associated with a vertex is equal to the time the vertex was discovered till the time
+the vertex was completely processed (colored black). Imagine an opening parenthesis ‘(’ at the start of
+the rectangle and and closing parenthesis ‘)’ at the end of the rectangle. The rectangle (parentheses) for
+vertex ‘b’ is completely enclosed by the rectangle for ‘a’. Rectangle for ‘c’ is completely enclosed by
+vertex ‘b’ rectangle.
+1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+ 10
+ 11
+ 12
+ 13
+ 14
+a
+b
+ f
+d
+g
+c
+e
+Figure 8.26: Parenthesis lemma
+Figure 8.27 shows the classiﬁcation of the non-tree edges based on the parenthesis lemma. Edges are
+labelled ‘F’, ‘B’ and ‘C’ for forward, back and cross edge respectively.
+[[page 130]]
+130 CHAPTER 8. GRAPHS
+f
+g
+b
+ a
+c
+1/10
+2/5
+3/4
+ 7/8
+6/9
+d
+ e
+11/14
+ 12/13
+F
+C
+C
+ C
+B
+Figure 8.27: Classﬁcation of non-tree edges in the DFS tree for a graph
+For undirected graphs, there is no distinction between forward and back edges. By convention they are
+all called back edges. Furthermore, there are no cross edges (can you see why not?)
+8.1.5 DFS - Cycles
+The time stamps given by DFS allow us to determine a number of things about a graph or digraph. For
+example, we can determine whether the graph contains any cycles. We do this with the help of the
+following two lemmas.
+Lemma: Given a digraph G = (V, E), consider any DFS forest of G and consider any edge (u, v) ∈ E.
+If this edge is a tree, forward or cross edge, then f[u] > f[v]. If this edge is a back edge, then
+f[u] ≤ f[v].
+Proof: For the non-tree forward and back edges the proof follows directly from the parenthesis lemma.
+For example, for a forward edge (u, v), v is a descendent of u and so v’s start-ﬁnish interval is
+contained within u’s implying that v has an earlier ﬁnish time. For a cross edge (u, v) we know
+that the two time intervals are disjoint. When we were processing u, v was not white (otherwise
+(u, v) would be a tree edge), implying that v was started before u. Because the intervals are
+disjoint, v must have also ﬁnished before u.
+[[page 131]]
+8.2. PRECEDENCE CONSTRAINT GRAPH 131
+Lemma: Consider a digraph G = (V, E) and any DFS forest for G. G has a cycle if and only if the DFS
+forest has a back edge.
+Proof: If there is a back edge (u, v) then v is an ancestor of u and by following tree edge from v to u,
+we get a cycle.
+We show the contrapositive: suppose there are no back edges. By the lemma above, each of the
+remaining types of edges, tree, forward, and cross all have the property that they go from vertices
+with higher ﬁnishing time to vertices with lower ﬁnishing time. Thus along any path, ﬁnish times
+decrease monotonically, implying there can be no cycle.
+The DFS forest in Figure 8.27 has a back edge from vertex ‘g’ to vertex ‘a’. The cycle is ‘a-g-f’.
+Beware: No back edges means no cycles. But you should not infer that there is some simple relationship
+between the number of back edges and the number of cycles. For example, a DFS tree may only have a
+single back edge, and there may anywhere from one up to an exponential number of simple cycles in the
+graph.
+A similar theorem applies to undirected graphs, and is not hard to prove.
+8.2 Precedence Constraint Graph
+A directed acyclic graph (DAG) arise in many applications where there are precedence or ordering
+constraints. There are a series of tasks to be performed and certain tasks must precede other tasks. For
+example, in construction, you have to build the ﬁrst ﬂoor before the second ﬂoor but you can do electrical
+work while doors and windows are being installed. In general, a precedence constraint graph is a DAG in
+which vertices are tasks and the edge (u, v) means that task u must be completed before task v begins.
+For example, consider the sequence followed when one wants to dress up in a suit. One possible order
+and its DAG are shown in Figure 8.28. Figure 8.29 shows the DFS with time stamps of the DAG.
+[[page 132]]
+132 CHAPTER 8. GRAPHS
+underwear
+pants
+belt
+shirt
+coat
+tie
+socks
+shoes
+Figure 8.28: Order of dressing up in a suit
+underwear
+pants
+belt
+shirt
+tie
+coat
+socks
+shoes
+11/14
+1/10
+2/9
+3/6
+4/5
+7/8
+12/13
+15/16
+Figure 8.29: DFS of dressing up DAG with time stamps
+Another example of precedence constraint graph is the sets of prerequisites for CS courses in a typical
+undergraduate program.
+[[page 133]]
+8.3. TOPOLOGICAL SORT 133
+C1 Introduction to Computers
+C2 Introduction to Computer Programming
+C3 Discrete Mathematics
+C4 Data Structures C2
+C5 Digital Logic Design C2
+C6 Automata Theory C3
+C7 Analysis of Algorithms C3, C4
+C8 Computer Organization and Assembly C2
+C9 Data Base Systems C4, C7
+C10 Computer Architecture C4, C5,C8
+C11 Computer Graphics C4,C7
+C12 Software Engineering C7,C11
+C13 Operating System C4,C7,C11
+C14 Compiler Construction C4,C6,C8
+C15 Computer Networks C4,C7,C10
+Table 8.1: Prerequisites for CS courses
+The prerequisites can be represented with a precedence constraint graph which is shown in Figure 8.30
+C4
+C5
+C6
+C7
+C1
+C2
+C3
+C8
+C9
+C10
+C11
+C12
+C13
+C14
+C15
+Figure 8.30: Precedence constraint graph for CS courses
+8.3 Topological Sort
+A topological sort of a DAG is a linear ordering of the vertices of the DAG such that for each edge (u, v),
+u appears before v in the ordering.
+Computing a topological ordering is actually quite easy, given a DFS of the DAG. For every edge (u, v)
+in a DAG, the ﬁnish time of u is greater than the ﬁnish time of v (by the lemma). Thus, it sufﬁces to
+output the vertices in the reverse order of ﬁnish times.
+[[page 134]]
+134 CHAPTER 8. GRAPHS
+We run DFS on the DAG and when each vertex is ﬁnished, we add it to the front of a linked. Note that in
+general, there may be many legal topological orders for a given DAG.
+TOPOLOGICALSORT(G)
+1 for (each u ∈ V)
+2 do color[u] ← white
+3 L ← new LinkedList()
+4 for each u ∈ V
+5 do if (color[u] = white)
+6 then TOPVISIT(u)
+7 return L
+TOPVISIT(u)
+1 color[u] ← gray; // mark u visited
+2 for (each v ∈ Adj[u])
+3 do if (color[v] = white)
+4 then TOPVISIT(v)
+5 Append u to the front of L
+Figure 8.31 shows the linear order obtained by the topological sort of the sequence of putting on a suit.
+The DAG is still the same; it is only that the order in which the vertices of the graph have been laid out is
+special. As a result, all directed edges go from left to right.
+socks
+15/16
+under-
+wear
+1/10
+shirt
+11/14
+tie
+12/13
+pants
+2/9
+belt
+3/6
+shoes
+7/8
+coat
+4/5
+underwear
+pants
+belt
+shirt
+coat
+tie
+socks
+shoes
+Figure 8.31: Topological sort of the dressing up sequence
+This is a typical example of how DFS used in applications. The running time is Θ(V + E).
+[[page 135]]
+8.4. STRONG COMPONENTS 135
+8.4 Strong Components
+We consider an important connectivity problem with digraphs. When diagraphs are used in
+communication and transportation networks, people want to know that their networks are complete.
+Complete in the sense that that it is possible from any location in the network to reach any other location
+in the digraph.
+A digraph is strongly connected if for every pair of vertices u, v ∈ V, u can reach v and vice versa. We
+would like to write an algorithm that determines whether a digraph is strongly connected. In fact, we will
+solve a generalization of this problem, of computing the strongly connected components of a digraph.
+We partition the vertices of the digraph into subsets such that the induced subgraph of each subset is
+strongly connected. We say that two vertices u and v are mutually reachable if u can reach v and vice
+versa. Consider the directed graph in Figure 8.32. The strong components are illustrated in Figure 8.33.
+D
+E
+G
+F
+C
+A
+ B
+I
+H
+Digraph
+Figure 8.32: A directed graph
+[[page 136]]
+136 CHAPTER 8. GRAPHS
+D
+E
+G
+F
+C
+A
+ B
+I
+H
+Digraph and Strong Components
+Figure 8.33: Digraph with strong components
+It is easy to see that mutual reachability is an equivalence relation. This equivalence relation partitions
+the vertices into equivalence classes of mutually reachable vertices and these are the strong components.
+If we merge the vertices in each strong component into a single super vertex, and join two super vertices
+(A, B) if and only if there are vertices u ∈ A and v ∈ B such that (u, v) ∈ E, then the resulting digraph is
+called the component digraph. The component digraph is necessarily acyclic. The is illustrated in Figure
+8.34.
+D,E
+A,B,C
+Component DAG
+F,G,H,I
+Figure 8.34: Component DAG of super vertices
+[[page 137]]
+8.4. STRONG COMPONENTS 137
+8.4.1 Strong Components and DFS
+Consider DFS of a digraph given in Figure ??. Once you enter a strong component, every vertex in the
+component is reachable. So the DFS does not terminate until all the vertices in the component have been
+visited. Thus all vertices in a strong component must appear in the same tree of the DFS forest.
+Depth-first search of digraph
+A
+E
+D
+I
+H
+ F
+G
+C
+B
+1/8
+2/3
+5/6
+4/7
+9/12
+10/11
+13/18
+14/17
+15/16
+Figure 8.35: DFS of a digraph
+ﬁg:dfsofdigraph
+Observe that each strong component is a subtree in the DFS forest. Is it always true for any DFS? The
+answer is “no”. In general, many strong components may appear in the same DFS tree as illustrated in
+Figure 8.36
+A
+1/18
+D
+ 14/17
+B
+2/13
+C
+3/4
+ F
+5/12
+ E
+ 15/16
+I
+7/10
+G
+6/11
+H
+8/9
+Figure 8.36: Another DFS tree of the digraph
+[[page 138]]
+138 CHAPTER 8. GRAPHS
+Is there a way to order the DFS such that it true? Fortunately, the answer is “yes”. Suppose that you knew
+the component DAG in advance. (This is ridiculous, because you would need to know the strong
+components and this is the problem we are trying to solve.) Further, suppose that you computed a
+reversed topological order on the component DAG. That is, for edge (u, v) in the component DAG, then
+v comes before u. This is presented in Figure 8.37. Recall that the component DAG consists of super
+vertices.
+Reversed topological order
+D,E
+A,B,C
+ F,G,H,I
+D,E
+ A,B,C
+F,G,H,I
+Topological order  of component DAG
+Figure 8.37: Reversed topological sort of component DAG
+Now, run DFS, but every time you need a new vertex to start the search from, select the next available
+vertex according to this reverse topological order of the component digraph. Here is an informal
+justiﬁcation. Clearly once the DFS starts within a given strong component, it must visit every vertex
+within the component (and possibly some others) before ﬁnishing. If we do not start in reverse
+topological, then the search may “leak out” into other strong components, and put them in the same DFS
+tree. For example, in the Figure 8.36, when the search is started at vertex ‘a’, not only does it visit its
+component with ‘b’ and ‘c’, but it also visits the other components as well. However, by visiting
+components in reverse topological order of the component tree, each search cannot “leak out” into other
+components, because other components would have already have been visited earlier in the search.
+This leaves us with the intuition that if we could somehow order the DFS, so that it hits the strong
+components according to a reverse topological order, then we would have an easy algorithm for
+computing strong components. However, we do not know what the component DAG looks like. (After
+all, we are trying to solve the strong component problem in the ﬁrst place). The trick behind the strong
+component algorithm is that we can ﬁnd an ordering of the vertices that has essentially the necessary
+property, without actually computing the component DAG.
+We will discuss the algorithm without proof. Deﬁne GT to be the digraph with the same vertex set at G
+but in which all edges have been reversed in direction. This is shown in Figure 8.38. Given an adjacency
+list for G, it is possible to compute GT in Θ(V + E) time.
+[[page 139]]
+8.4. STRONG COMPONENTS 139
+D
+E
+G
+F
+C
+A
+ B
+I
+H
+Digraph 
+ G
+T
+Figure 8.38: The digraph GT
+Observe that the strongly connected components are not affected by reversal of all edges. If u and v are
+mutually reachable in G, then this is certainly true in GT . All that changes is that the component DAG is
+completely reversed. The ordering trick is to order the vertices of G according to their ﬁnish times in a
+DFS. Then visit the nodes of GT in decreasing order of ﬁnish times. All the steps of the algorithm are
+quite easy to implement, and all operate in Θ(V + E) time. Here is the algorithm:
+STRONGCOMPONENTS(G)
+1 Run DFS(G) computing ﬁnish times f[u]
+2 Compute GT
+3 Sort vertices of GT in decreasing f[u]
+4 Run DFS(GT ) using this order
+5 Each DFS tree is a strong component
+The execution of the algorithm is illustrated in Figures 8.39, 8.40 and 8.41.
+[[page 140]]
+140 CHAPTER 8. GRAPHS
+A
+1/18
+D
+ 14/17
+B
+2/13
+C
+3/4
+ F
+5/12
+ E
+ 15/16
+I
+7/10
+G
+6/11
+H
+8/9
+A
+ D
+ E
+ B
+ F
+ G
+ I
+ H
+ C
+Note that maximum finish
+times of components are in
+valid topological order
+18,17,12
+vertices ordered by decreasing 
+ f[u]
+Figure 8.39: DFS of digraph with vertices in descending order by ﬁnish times
+D
+E
+G
+F
+C
+A
+ B
+I
+H
+Digraph 
+ G
+T
+A
+ D
+ E
+ B
+ F
+ G
+ I
+ H
+ C
+Run DFS on G
+ T
+ in this vertex order
+Figure 8.40: Digraph GT and the vertex order for DFS
+[[page 141]]
+8.4. STRONG COMPONENTS 141
+Final DFS with Components
+A
+E
+D
+I
+H
+F
+G
+C
+B
+Figure 8.41: Final DFS with strong components of GT
+The complete proof for why this algorithm works is in CLR. We will discuss the intuition behind why the
+algorithm visits vertices in decreasing order of ﬁnish times and why the graph is revered. Recall that the
+main intent is to visit the strong components in a reverse topological order. The problem is how to order
+the vertices so that this is true. Recall from the topological sorting algorithm, that in a DAG, ﬁnish times
+occur in reverse topological order (i.e., the ﬁrst vertex in the topological order is the one with the highest
+ﬁnish time). So, if we wanted to visit the components in reverse topological order, this suggests that we
+should visit the vertices in increasing order of ﬁnish time, starting with the lowest ﬁnishing time.
+This is a good starting idea, but it turns out that it doesn’t work. The reason is that there are many vertices
+in each strong component, and they all have different ﬁnish times. For example, in Figure 8.36, observe
+that in the ﬁrst DFS, the lowest ﬁnish time (of 4) is achieved by vertex ‘c’, and its strong component is
+ﬁrst, not last, in topological order.
+However, there is something to notice about the ﬁnish times. If we consider the maximum ﬁnish time in
+each component, then these are related to the topological order of the component graph. In fact it is
+possible to prove the following (but we won’t).
+Lemma: Consider a digraph G on which DFS has been run. Label each component with the maximum
+ﬁnish time of all the vertices in the component, and sort these in decreasing order. Then this order
+is a topological order for the component digraph.
+For example, in Figure 8.36, the maximum ﬁnish times for each component are 18 (for {a, b, c}), 17 (for
+{d,e}), and 12 (for {f,g,h,i}). The order (18, 17, 12) is a valid topological order for the component
+digraph. The problem is that this is not what we wanted. We wanted a reverse topological order for the
+component digraph. So, the ﬁnal trick is to reverse the digraph. This does not change the component
+graph, but it reverses the topological order, as desired.
+[[page 142]]
+142 CHAPTER 8. GRAPHS
+8.5 Minimum Spanning Trees
+A common problem is communications networks and circuit design is that of connecting together a set of
+nodes by a network of total minimum length. The length is the sum of lengths of connecting wires.
+Consider, for example, laying cable in a city for cable t.v.
+The computational problem is called the minimum spanning tree (MST) problem. Formally, we are given
+a connected, undirected graph G = (V, E) Each edge (u, v) has numeric weight of cost. We deﬁne the
+cost of a spanning tree T to be the sum of the costs of edges in the spanning tree
+w(T ) =
+∑
+(u,v)∈T
+w(u, v)
+A minimum spanning tree is a tree of minimum weight.
+Figures ??, ?? and ?? show three spanning trees for the same graph. The ﬁrst is a spanning tree but is not
+a MST; the other two are.
+a
+b
+c
+ f
+e
+g
+d
+9
+4
+8
+ 2
+2
+10
+9
+8
+1
+5
+7
+ 6
+Cost = 33
+Figure 8.42: A spanning tree
+that is not MST
+a
+b
+c
+ f
+e
+g
+d
+9
+4
+8
+ 2
+2
+10
+9
+8
+1
+5
+7
+ 6
+Cost = 22
+Figure 8.43: A minimum
+spanning tree
+a
+b
+c
+ f
+e
+d
+9
+4
+8
+ 2
+2
+10
+9
+8
+1
+5
+7
+Cost = 22
+Figure 8.44: Another mini-
+mum spanning tree
+We will present two greedy algorithms (Kruskal’s and Prim’s) for computing MST. Recall that a greedy
+algorithm is one that builds a solution by repeatedly selecting the cheapest among all options at each
+stage. Once the choice is made, it is never undone.
+Before presenting the two algorithms, let us review facts about free trees. A free tree is a tree with no
+vertex designated as the root vertex. A free tree with n vertices has exactly n − 1 edges. There exists a
+unique path between any two vertices of a free tree. Adding any edge to a free tree creates a unique cycle.
+Breaking any edge on this cycle restores the free tree. This is illustrated in Figure 8.45. When the edges
+(b, e) or (b, d) are added to the free tree, the result is a cycle.
+[[page 143]]
+8.5. MINIMUM SPANNING TREES 143
+1
+Free tree
+a
+b
+c
+ f
+e
+g
+d
+9
+4
+8
+ 2
+2
+10
+9
+8
+5
+7
+ 6
+a
+b
+c
+ f
+e
+g
+d
+9
+4
+8
+ 2
+2
+10
+9
+8
+5
+7
+ 6
+a
+b
+c
+ f
+e
+g
+d
+9
+4
+8
+ 2
+2
+10
+9
+8
+5
+7
+ 6
+Figure 8.45: Free tree facts
+8.5.1 Computing MST: Generic Approach
+Let G = (V, E) be an undirected, connected graph whose edges have numeric weights. The intuition
+behind greedy MST algorithm is simple: we maintain a subset of edges E of the graph . Call this subset
+A. Initially, A is empty. We will add edges one at a time until A equals the MST.
+A subset A ⊆ E is viable if A is a subset of edges of some MST. An edge (u, v) ∈ E − A is safe if
+A ∪ {(u, v)} is viable. In other words, the choice (u, v) is a safe choice to add so that A can still be
+extended to form a MST.
+Note that if A is viable, it cannot contain a cycle. A generic greedy algorithm operates by repeatedly
+adding any safe edge to the current spanning tree.
+When is an edge safe? Consider the theoretical issues behind determining whether an edge is safe or not.
+Let S be a subset of vertices S ⊆ V. A cut (S, V − S) is just a partition of vertices into two disjoint
+subsets. An edge (u, v) crosses the cut if one endpoint is in S and the other is in V − S.
+Given a subset of edges A, a cut respects A if no edge in A crosses the cut. It is not hard to see why
+respecting cuts are important to this problem. If we have computed a partial MST and we wish to know
+which edges can be added that do not induce a cycle in the current MST, any edge that crosses a
+respecting cut is a possible candidate.
+[[page 144]]
+144 CHAPTER 8. GRAPHS
+8.5.2 Greedy MST
+An edge of E is a light edge crossing a cut if among all edges crossing the cut, it has the minimum
+weight. Intuition says that since all the edges that cross a respecting cut do not induce a cycle, then the
+lightest edge crossing a cut is a natural choice. The main theorem which drives both algorithms is the
+following:
+MST Lemma: Let G = (V, E) be a connected, undirected graph with real-valued weights on the edges.
+Let A be a viable subset of E (i.e., a subset of some MST). Let (S, V − S) be any cut that respects
+A and let (u, v) be a light edge crossing the cut. Then the edge (u, v) is safe for A. This is
+illustrated in Figure 8.46.
+7
+8
+6
+10
+u
+ v
+x
+A
+4
+9
+y
+Figure 8.46: Subset A with a cut (wavy line) that respects A
+MST Proof: It would simplify the proof if we assume that all edge weights are distinct. Let T be any
+MST for G. If T contains (u, v) then we are done. This is shown in Figure 8.47 where the lightest
+edge (u, v) with cost 4 has been chosen.
+[[page 145]]
+8.5. MINIMUM SPANNING TREES 145
+u
+ v
+x
+A
+4
+y
+Figure 8.47: MST T which contains light edge (u, v)
+Suppose no MST contains (u, v). Such a tree is shown in Figure 8.48. We will derive a
+contradiction.
+u
+ v
+x
+A
+4
+y
+8
+Figure 8.48: MST T which does not contains light edge (u, v)
+Add (u, v) to T thus creating a cycle as illustrated in Figure 8.49.
+[[page 146]]
+146 CHAPTER 8. GRAPHS
+u
+ v
+x
+A
+4
+y
+8
+Figure 8.49: Cycle created due to T + (u, v)
+Since u and v are on opposite sides of the cut, and any cycle must cross the cut an even number of
+times, there must be at least one other edge (x, y) in T that crosses the cut. The edge (x, y) is not in
+A because the cut respects A. By removing (x, y) we restore a spanning tree, call it T ′. This is
+shown in Figure 8.50
+u
+ v
+x
+A
+4
+y
+Figure 8.50: Tree T ′ = T − (x, y) + (u, v)
+We have w(T ′) = w(T ) − w(x, y) + w(u, v). Since (u, v) is the lightest edge crossing the cut we
+have w(u, v) < w(x, y). Thus w(T ′) < w(T ) which contradicts the assumption that T was an
+MST.
+[[page 147]]
+8.5. MINIMUM SPANNING TREES 147
+8.5.3 Kruskal’s Algorithm
+Kruskal’s algorithm works by adding edges in increasing order of weight (lightest edge ﬁrst). If the next
+edge does not induce a cycle among the current set of edges, then it is added to A. If it does, we skip it
+and consider the next in order. As the algorithm runs, the edges in A induce a forest on the vertices. The
+trees of this forest are eventually merged until a single tree forms containing all vertices.
+The tricky part of the algorithm is how to detect whether the addition of an edge will create a cycle in A.
+Suppose the edge being considered has vertices (u, v). We want a fast test that tells us whether u and v
+are in the same tree of A. This can be done using the Union-Find data structure which supports the
+following O(log n) operations:
+Create-set(u): Create a set containing a single item u.
+Find-set(u): Find the set that contains u
+Union(u,v): merge the set containing u and set containing v into a common set.
+In Kruskal’s algorithm, the vertices will be stored in sets. The vertices in each tree of A will be a set. The
+edges in A can be stored as a simple list. Here is the algorithm: Figures 8.51 through ?? demonstrate the
+algorithm applied to a graph.
+KRUSKAL(G = (V, E))
+1 A ← {}
+2 for ( each u ∈ V)
+3 do create set(u)
+4 sort E in increasing order by weight w
+5 for ( each (u, v) in sorted edge list)
+6 do if (find(u) ⁄= find(v))
+7 then add (u, v) to A
+8 union(u, v)
+9 return A
+[[page 148]]
+148 CHAPTER 8. GRAPHS
+a
+8
+b
+c
+ f
+e
+d
+4
+12
+10
+30
+2
+14
+16
+3
+5
+g
+18
+2
+6
+a
+8
+b
+c
+ f
+e
+d
+4
+12
+10
+30
+14
+16
+3
+5
+g
+18
+2
+6
+a
+8
+b
+c
+ f
+e
+d
+4
+12
+10
+30
+14
+16
+5
+g
+18
+2
+6
+Figure 8.51: Kruskal algorithm: (b, d) and (d, e) added
+a
+8
+b
+c
+ f
+e
+d
+12
+10
+30
+14
+16
+5
+g
+18
+26
+a
+8
+b
+c
+ f
+e
+d
+12
+10
+30
+14
+16
+g
+18
+26
+a
+b
+c
+ f
+e
+d
+12
+10
+30
+14
+16
+g
+18
+26
+unsafe
+ 8
+Color indicates union set
+Figure 8.52: Kruskal algorithm: (c, g) and (a, e) added
+a
+b
+c
+ f
+e
+d
+12
+10
+30
+14
+16
+g
+18
+26
+unsafe
+a
+b
+c
+ f
+e
+d
+12
+ 30
+14
+16
+g
+18
+26
+a
+b
+c
+ f
+e
+d
+12
+ 30
+14
+16
+g
+18
+26
+Figure 8.53: Kruskal algorithm: unsafe edges
+[[page 149]]
+8.5. MINIMUM SPANNING TREES 149
+a
+b
+c
+ f
+e
+d
+30
+16
+g
+18
+26
+a
+b
+c
+ f
+e
+d
+30
+g
+18
+26
+a
+b
+c
+ f
+e
+d
+30
+14
+16
+g
+18
+26
+Figure 8.54: Kruskal algorithm: (e, f)added
+a
+b
+c
+ f
+e
+d
+30
+g
+26
+a
+b
+c
+ f
+e
+d
+30
+g
+a
+b
+c
+ f
+e
+d
+g
+Figure 8.55: Kruskal algorithm: more unsafe edges and ﬁnal MST
+Analysis:
+Since the graph is connected, we may assume that E ≥ V − 1. Sorting edges ( line 4) takes Θ(E log E).
+The for loop (line 5) performs O(E) find and O(V) union operations. Total time for union − find is
+O(Eα(V)) where α(V) is the inverse Ackerman function. α(V) < 4 for V less the number of atoms in
+the entire universe. Thus the time is dominated by sorting. Overall time for Kruskal is
+Θ(E log E) = Θ(E log V) if the graph is sparse.
+8.5.4 Prim’s Algorithm
+Kruskal’s algorithm worked by ordering the edges, and inserting them one by one into the spanning tree,
+taking care never to introduce a cycle. Intuitively Kruskal’s works by merging or splicing two trees
+together, until all the vertices are in the same tree.
+In contrast, Prim’s algorithm builds the MST by adding leaves one at a time to the current tree. We start
+with a root vertex r; it can be any vertex. At any time, the subset of edges A forms a single tree (in
+Kruskal’s, it formed a forest). We look to add a single vertex as a leaf to the tree.
+[[page 150]]
+150 CHAPTER 8. GRAPHS
+12
+10
+6
+7
+11
+4
+5
+u
+r
+Figure 8.56: Prim’s algorithm: a cut of the graph
+Consider the set of vertices S currently part of the tree and its complement (V − S) as shown in Figure
+8.56. We have cut of the graph. Which edge should be added next? The greedy strategy would be to add
+the lightest edge which in the ﬁgure is edge to ’u’. Once u is added, Some edges that crossed the cut are
+no longer crossing it and others that were not crossing the cut are as shown in Figure 8.57
+12
+10
+6
+7
+3
+9
+5
+u
+r
+Figure 8.57: Prim’s algorithm: u selected
+We need an efﬁcient way to update the cut and determine the light edge quickly. To do this, we will make
+use of a priority queue. The question is what do we store in the priority queue? It may seem logical that
+edges that cross the cut should be stored since we choose light edges from these. Although possible, there
+is more elegant solution which leads to a simpler algorithm.
+[[page 151]]
+8.5. MINIMUM SPANNING TREES 151
+For each vertex u ∈ (V − S) (not part of the current spanning tree), we associate a key key[u]. The
+key[u] is the weight of the lightest edge going from u to any vertex in S. If there is no edge from u to a
+vertex in S, we set the key value to ∞. We also store in pred[u] the end vertex of this edge in S. We will
+also need to know which vertices are in S and which are not. To do this, we will assign a color to each
+vertex. If the color of a vertex is black then it is in S otherwise not. Here is the algorithm:
+PRIM((G, w, r))
+1 for ( each u ∈ V)
+2 do key [u] ←∞; pq.insert (u, key[u])
+3 color [u] ← white
+4 key [r] ← 0; pred [r] ← nil; pq.decrease key (r, key [r]);
+5 while ( pq.not empty ())
+6 do u ← pq.extract min ()
+7 for ( each u ∈ adj [u])
+8 do if ( color [v] == white )and( w (u, v) < key [v])
+9 then key [v] = w (u, v)
+10 pq.decrease key (v, key [v])
+11 pred [v] = u
+12 color [u] = black
+Figures 8.58 through 8.60 illustrate the algorithm applied to a graph. The contents of the priority queue
+are shown as the algorithm progresses. The arrows indicate the predecessor pointers and the numeric
+labels in each vertex is its key value.
+PQ: 4,8,?,?,?,?
+10
+4
+8
+9
+8
+ 7
+5
+6
+2
+ 9
+ 2
+1
+4
+8
+?
+?
+?
+?
+PQ: 8,8,10,?,?
+10
+4
+8
+9
+8
+ 7
+5
+6
+2
+ 9
+ 2
+1
+8
+8
+10
+?
+?
+Figure 8.58: Prim’s algorithm: edge with weight 4 selected
+[[page 152]]
+152 CHAPTER 8. GRAPHS
+PQ: 1,2,10,?
+10
+4
+8
+9
+8
+ 7
+5
+6
+2
+ 9
+ 2
+1
+2
+10
+1
+?
+PQ: 2,2,5
+10
+4
+8
+9
+8
+ 7
+5
+6
+2
+ 9
+ 2
+1
+2
+5
+2
+Figure 8.59: Prim’s algorithm: edges with weights 8 and 1 selected
+PQ: 2,5
+10
+4
+8
+9
+8
+ 7
+5
+6
+2
+ 9
+ 2
+1
+5
+2
+PQ: <empty>
+10
+4
+8
+9
+8
+ 7
+5
+6
+2
+ 9
+ 2
+1
+Figure 8.60: Prim’s algorithm: the ﬁnal MST
+Analysis:
+It takes O(log V) to extract a vertex from the priority queue. For each incident edge, we spend potentially
+O(log V) time decreasing the key of the neighboring vertex. Thus the total time is
+O(log V + deg(u) log V). The other steps of update are constant time.
+So the overall running time is
+T (V, E) =
+∑
+u∈V
+(log V + deg(u) log V)
+= log V
+∑
+u∈V
+(1 + deg(u))
+= (log V)(V + 2E) = Θ((V + E) log V)
+[[page 153]]
+8.6. SHORTEST PATHS 153
+Since G is connected, V is asymptotically no greater than E so this is Θ(E log V), same as Kruskal’s
+algorithm.
+8.6 Shortest Paths
+A motorist wishes to ﬁnd the shortest possible route between Peshawar and Karachi. Given a road map of
+Pakistan on which the distance between each pair of adjacent cities is marked Can the motorist determine
+the shortest route?
+In the shortest-paths problem We are given a weighted, directed graph G = (V, E) The weight of path
+p =< v0, v1, . . . , vk > is the sum of the constituent edges:
+w(p) =
+k∑
+i=1
+w(vi−1, vi)
+We deﬁne the shortest-path weight from u to v by
+δ(u, v) =
+{
+min{w(p) : u
+p
+↝ v} if there is a path from u to v
+∞ otherwise
+Problems such as shortest route between cities can be solved efﬁciently by modelling the road map as a
+graph. The nodes or vertices represent cities and edges represent roads. Edge weights can be interpreted
+as distances. Other metrics can also be used, e.g., time, cost, penalties and loss.
+Similar scenarios occur in computer networks like the Internet where data packets have to be routed. The
+vertices are routers. Edges are communication links which may be be wire or wireless. Edge weights can
+be distance, link speed, link capacity link delays, and link utilization.
+The breadth-ﬁrst-search algorithm we discussed earlier is a shortest-path algorithm that works on
+un-weighted graphs. An un-weighted graph can be considered as a graph in which every edge has weight
+one unit.
+There are a few variants of the shortest path problem. We will cover their deﬁnitions and then discuss
+algorithms for some.
+Single-source shortest-path problem: Find shortest paths from a given (single) source vertex s ∈ V to
+every other vertex v ∈ V in the graph G.
+Single-destination shortest-paths problem: Find a shortest path to a given destination vertex t from
+each vertex v. We can reduce the this problem to a single-source problem by reversing the direction
+of each edge in the graph.
+Single-pair shortest-path problem: Find a shortest path from u to v for given vertices u and v. If we
+solve the single-source problem with source vertex u, we solve this problem also. No algorithms
+for this problem are known to run asymptotically faster than the best single-source algorithms in
+the worst case.
+[[page 154]]
+154 CHAPTER 8. GRAPHS
+All-pairs shortest-paths problem: Find a shortest path from u to v for every pair of vertices u and v.
+Although this problem can be solved by running a single-source algorithm once from each vertex,
+it can usually be solved faster.
+8.6.1 Dijkstra’s Algorithm
+Dijkstra’s algorithm is a simple greedy algorithm for computing the single-source shortest-paths to all
+other vertices. Dijkstra’s algorithm works on a weighted directed graph G = (V, E) in which all edge
+weights are non-negative, i.e., w(u, v) ≥ 0 for each edge (u, v) ∈ E.
+Negative edges weights maybe counter to intuition but this can occur in real life problems. However, we
+will not allow negative cycles because then there is no shortest path. If there is a negative cycle between,
+say, s and t, then we can always ﬁnd a shorter path by going around the cycle one more time.
+4
+-8
+5
+ 3
+2
+1
+s
+ t
+Figure 8.61: Negative weight cycle
+The basic structure of Dijkstra’s algorithm is to maintain an estimate of the shortest path from the source
+vertex to each vertex in the graph. Call this estimate d[v]. Intuitively, d[v] will the length of the shortest
+path that the algorithm knows of from s to v. This value will always be greater than or equal to the true
+shortest path distance from s to v. I.e., d[v] ≥ δ(u, v). Initially, we know of no paths, so d[v] = ∞.
+Moreover, d[s] = 0 for the source vertex.
+As the algorithm goes on and sees more and more vertices, it attempts to update d[v] for each vertex in
+the graph. The process of updating estimates is called relaxation. Here is how relaxation works.
+Intuitively, if you can see that your solution is not yet reached an optimum value, then push it a little
+closer to the optimum. In particular, if you discover a path from s to v shorter than d[v], then you need to
+update d[v]. This notion is common to many optimization algorithms.
+Consider an edge from a vertex u to v whose weight is w(u, v). Suppose that we have already computed
+current estimates on d[u] and d[v]. We know that there is a path from s to u of weight d[u]. By taking
+[[page 155]]
+8.6. SHORTEST PATHS 155
+this path and following it with the edge (u, v) we get a path to v of length d[u] + w(u, v). If this path is
+better than the existing path of length d[v] to v, we should take it. The relaxation process is illustrated in
+the following ﬁgure. We should also remember that the shortest way back to the source is through u by
+updating the predecessor pointer.
+2
+2
+2
+10
+s
+u
+v
+t
+d[u]=4
+d[v]=10
+Figure 8.62: Vertex u relaxed
+2
+2
+2
+10
+s
+u
+v
+t
+d[u]=4
+d[v]=d[u]+w(u,v)=6
+Figure 8.63: Vertex v relaxed
+RELAX((u, v))
+1 if (d[u] + w(u, v) < d[v])
+2 then d[v] ← d[u] + w(u, v)
+3 pred[v] = u
+Observe that whenever we set d[v] to a ﬁnite value, there is always evidence of a path of that length.
+Therefore d[v] ≥ δ(s, v). If d[v] = δ(s, v), then further relaxations cannot change its value.
+It is not hard to see that if we perform RELAX(U,V) repeatedly over all edges of the graph, the d[v]
+values will eventually converge to the ﬁnal true distance value from s. The cleverness of any shortest path
+algorithm is to perform the updates in a judicious manner, so the convergence is as fast as possible.
+Dijkstra’s algorithm is based on the notion of performing repeated relaxations. The algorithm operates by
+maintaining a subset of vertices, S ⊆ V, for which we claim we know the true distance, d[v] = δ(s, v).
+Initially S = ∅, the empty set. We set d[u] = 0 and all others to ∞. One by one we select vertices from
+V − S to add to S.
+How do we select which vertex among the vertices of V − S to add next to S? Here is greediness comes
+in. For each vertex u ∈ (V − S), we have computed a distance estimate d[u].
+The greedy thing to do is to take the vertex for which d[u] is minimum, i.e., take the unprocessed vertex
+that is closest by our estimate to s. Later, we justify why this is the proper choice. In order to perform
+[[page 156]]
+156 CHAPTER 8. GRAPHS
+this selection efﬁciently, we store the vertices of V − S in a priority queue.
+DIJKSTRA((G, w, s))
+1 for ( each u ∈ V)
+2 do d[u] ←∞
+3 pq.insert (u, d[u])
+4 d[s] ← 0; pred [s] ← nil; pq.decrease key (s, d[s]);
+5 while ( pq.not empty ())
+6 do u ← pq.extract min ()
+7 for ( each v ∈ adj[u])
+8 do if (d[u] + w(u, v) < d[v])
+9 then d[v] = d[u] + w(u, v)
+10 pq.decrease key (v, d[v])
+11 pred [v] = u
+Note the similarity with Prim’s algorithm, although a different key is used here. Therefore the running
+time is the same, i.e., Θ(E log V).
+Figures 8.64 through ?? demonstrate the algorithm applied to a directed graph with no negative weight
+edges.
+0
+0
+s
+7
+2
+3
+ 2
+1
+5
+8
+ 4
+ 5
+ 0
+ s
+7
+2
+3
+ 2
+1
+5
+8
+ 4
+ 5
+7
+2
+select 0
+Figure 8.64: Dijkstra’s algorithm: select 0
+[[page 157]]
+8.6. SHORTEST PATHS 157
+2
+0
+s
+7
+2
+3
+ 2
+1
+5
+8
+ 4
+ 5
+7
+2
+0
+s
+7
+2
+3
+ 2
+1
+5
+8
+ 4
+ 5
+5
+2
+10
+7
+select 2
+Figure 8.65: Dijkstra’s algorithm: select 2
+5
+0
+s
+7
+2
+3
+ 2
+1
+5
+8
+ 4
+ 5
+5
+2
+10
+7
+0
+s
+7
+2
+3
+ 2
+1
+5
+8
+ 4
+ 5
+5
+2
+6
+7
+select 5
+Figure 8.66: Dijkstra’s algorithm: select 5
+6
+0
+s
+7
+2
+3
+ 2
+1
+5
+8
+ 4
+ 5
+5
+2
+6
+7
+0
+s
+7
+2
+3
+ 2
+1
+5
+8
+ 4
+ 5
+5
+2
+6
+7
+select 6
+Figure 8.67: Dijkstra’s algorithm: select 6
+[[page 158]]
+158 CHAPTER 8. GRAPHS
+7
+0
+s
+7
+2
+3
+ 2
+1
+5
+8
+ 4
+ 5
+5
+2
+6
+7
+select 7
+Figure 8.68: Dijkstra’s algorithm: select 7
+ﬁg:dijlast
+8.6.2 Correctness of Dijkstra’s Algorithm
+We will prove the correctness of Dijkstr’s algorithm by Induction. We will use the deﬁnition that δ(s, v)
+denotes the minimal distance from s to v.
+For the base case
+1. S = {s}
+2. d(s) = 0, which is δ(s, s)
+Assume that d(v) = δ(s, v) for every v ∈ S and all neighbors of v have been relaxed. If d(u) ≤ d(u′)
+for every u′ ∈ V then d(u) = δ(s, u), and we can transfer u from V to S, after which d(v) = δ(s, v) for
+every v ∈ S.
+We do this as a proof by contradiction. Suppose that d(u) > δ(s, u). The shortest path from s to u,
+p(s, u), must pass through one or more vertices exterior to S. Let x be the last vertex inside S and y be
+the ﬁrst vertex outside S on this path to u. Then p(s, u) = p(s, x) ∪ {(x, y)} ∪ p(y, u).
+[[page 159]]
+8.6. SHORTEST PATHS 159
+s
+S
+x
+ y
+u
+Figure 8.69: Correctness of Dijkstra’s algorithm
+The length of p(s, u) is δ(s, u) = δ(s, y) + δ(y, u). Because y was relaxed when x was put into S,
+d(y) = δ(s, y) by the convergence property. Thus d(y) ≤ δ(s, u) ≤ d(u). But, because d(u) is the
+smallest among vertices not in S, d(u) ≤ d(y) . The only possibility is d(u) = d(y), which requires
+d(u) = δ(s, u) contradicting the assumption.
+By the upper bound property, d(u) ≥ δ(s, u). Since d(u) > δ(s, u) is false, d(u) = δ(s, u), which is
+what we wanted to prove. Thus, if we follow the algorithm’s procedure, transferring from V to S, the
+vertex in V with the smallest value of d(u) then all vertices in S have d(v) = δ(s, v)
+8.6.3 Bellman-Ford Algorithm
+Dijkstra’s single-source shortest path algorithm works if all edges weights are non-negative and there are
+no negative cost cycles. Bellman-Ford allows negative weights edges and no negative cost cycles. The
+algorithm is slower than Dijkstra’s, running in Θ(VE) time.
+Like Dijkstra’s algorithm, Bellman-Ford is based on performing repeated relaxations. Bellman-Ford
+applies relaxation to every edge of the graph and repeats this V − 1 times. Here is the algorithm; its is
+[[page 160]]
+160 CHAPTER 8. GRAPHS
+illustrated in Figure 8.70.
+BELLMAN-FORD(G, w, s)
+1 for ( each u ∈ V)
+2 do d[u] ←∞
+3 pred[u] = nil
+4
+5 d[s] ← 0;
+6 for i = 1 to V − 1
+7 do for ( each (u, v) in E )
+8 do RELAX(u, v)
+0
+s
+8
+4
+-6
+5
+8
+4
+0
+s
+8
+4
+-6
+5
+0
+s
+8
+4
+-6
+5
+8
+2
+9
+0
+s
+8
+4
+-6
+5
+8
+2
+7
+2
+1
+3
+4
+Figure 8.70: The Bellman-Ford algorithm
+8.6.4 Correctness of Bellman-Ford
+Think of Bellman-Ford as a sort of bubble-sort analog for shortest path. The shortest path information is
+propagated sequentially along each shortest path in the graph. Consider any shortest path from s to some
+other vertex u: ⟨v0, v1, . . . , vk⟩ where v0 = s and vk = u.
+Since a shortest path will never visit the same vertex twice, we know that k ≤ V − 1. Hence the path
+consists of at most V − 1 edges. Since this a shortest path, it is δ(s, vi), the true shortest path cost from s
+[[page 161]]
+8.6. SHORTEST PATHS 161
+to vi that satisﬁes the equation:
+δ(s, vi) = δ(s, vi−1) + w(vi−1, vi)
+Claim: We assert that after the ith pass of the “for-i” loop, d[vi] = δ(s, vi).
+Proof: The proof is by induction on i. Observe that after the initialization (pass 0), d[v1] = d[s] = 0.
+In general, prior to the ith pass through the loop, the induction hypothesis tells us that
+d[vi−1] = δ(s, vi−1). After the ith pass, we have done relaxation on the edge (vi−1, vi) (since we do
+relaxation along all edges). Thus after the ith pass we have
+d[vi] ≤ d[vi−1] + w(vi−1, vi)
+= δ(s, vi−1) + w(vi−1, vi)
+= δ(s, vi)
+Recall from Dijkstra’s algorithm that d[vi] is never less than δ(s, vi). Thus, d[vi] is in fact equal to
+δ(s, vi). This completes the induction proof.
+In summary, after i passes through the for loop, all vertices that are i edges away along the shortest path
+tree from the source have the correct values stored in d[u]. Thus, after the (V − 1)st iteration of the for
+loop, all vertices u have correct distance values stored in d[u].
+8.6.5 Floyd-Warshall Algorithm
+We consider the generalization of the shortest path problem: to compute the shortest paths between all
+pairs of vertices. This is called the all-pairs shortest paths problem.
+Let G = (V, E) be a directed graph with edge weights. If (u, v) ∈ E is an edge then w(u, v) denotes its
+weight. δ(u, v) is the distance of the minimum cost path between u and v. We will allow G to have
+negative edges weights but will not allow G to have negative cost cycles. We will present an Θ(n3)
+algorithm for the all pairs shortest path. The algorithm is called the Floyd-Warshall algorithm and is
+based on dynamic programming.
+We will use an adjacency matrix to represent the digraph. Because the algorithm is matrix based, we will
+employ the common matrix notation, using i, j and k to denote vertices rather than u, v and w.
+The input is an n × n matrix of edge weights:
+wij =
+
+
+
+0 if i = j
+w(i, j) if i ⁄= j and (i, j) ∈ E
+∞ if i ⁄= j and (i, j) ⁄∈ E
+The output will be an n × n distance matrix D = dij, where dij = δ(i, j), the shortest path cost from
+vertex i to j.
+[[page 162]]
+162 CHAPTER 8. GRAPHS
+The algorithm dates back to the early 60’s. As with other dynamic programming algorithms, the genius
+of the algorithm is in the clever recursive formulation of the shortest path problem. For a path
+p = ⟨v1, v2, . . . , vl, we say that the vertices v2, v3, . . . , vl−1 are the intermediate vertices of this path.
+Formulation: Deﬁne d(k) ij to be the shortest path from i to j such that any intermediate vertices on the
+path are chosen from the set {1, 2, . . . , k}. The path is free to visit any subset of these vertices and in any
+order. How do we compute d(k) ij assuming we already have the previous matrix d(k−1)? There are two
+basic cases:
+1. Don’t go through vertex k at all.
+2. Do go through vertex k.
+i
+ j
+d
+ik
+(k-1)
+d
+ij
+(k-1)
+d
+kj
+(k-1)
+vertices i to k-1
+k
+Figure 8.71: Two cases for all-pairs shortest path
+Don’t go through k at all
+Then the shortest path from i to j uses only intermediate vertices {1, 2, . . . , k − 1}. Hence the length of
+the shortest is d(k−1) ij
+Do go through k
+First observe that a shortest path does not go through the same vertex twice, so we can assume that we
+pass through k exactly once. That is, we go from i to k and then from k to j. In order for the overall path
+to be as short as possible, we should take the shortest path from i to k and the shortest path from k to j.
+Since each of these paths uses intermediate vertices {1, 2, . . . , k − 1}, the length of the path is
+d(k−1) ik + d(k−1) kj .
+The following illustrate the process in which the value of dk 3,2 is updated as k goes from 0 to 4.
+[[page 163]]
+8.6. SHORTEST PATHS 163
+4
+1
+1
+2
+3
+1
+ 8
+4
+2
+2
+Figure 8.72: k = 0, d(0) 3,2 = ∞ (no path)
+4
+1
+1
+2
+3
+1
+ 8
+4
+2
+2
+Figure 8.73: k = 1, d(1) 3,2 = 12 (3 → 1 → 2)
+4
+1
+1
+2
+3
+1
+ 8
+4
+2
+2
+Figure 8.74: k = 2, d(2) 3,2 = 12 (3 → 1 → 2)
+4
+1
+1
+2
+3
+1
+ 8
+4
+2
+2
+Figure 8.75: k = 3, d(3) 3,2 = 12 (3 → 1 → 2)
+[[page 164]]
+164 CHAPTER 8. GRAPHS
+4
+1
+1
+2
+3
+1
+ 8
+4
+2
+2
+Figure 8.76: k = 4, d(4) 3,2 = 7 (3 → 1 → 4 → 2)
+This suggests the following recursive (DP) formulation:
+d(0) ij = wij
+d(k) ij = min ( d(k−1) ij , d(k−1) ik + d(k−1) kj )
+The ﬁnal answer is d(n) ij because this allows all possible vertices as intermediate vertices.
+As is the case with DP algorithms, we will avoid recursive evaluation by generating a table for d(k) ij . The
+algorithm also includes mid-vertex pointers stored in mid[i, j] for extracting the ﬁnal path.
+FLOYD-WARSHALL(n, w[1..n, 1..n])
+1 for (i = 1, n)
+2 do for (j = 1, n)
+3 do d[i, j] ← w[i, j]; mid[i, j] ← null
+4 for (k = 1, n)
+5 do for (i = 1, n)
+6 do for (j = 1, n)
+7 do if (d[i, k] + d[k, j] < d[i, j])
+8 then d[i, j] = d[i, k] + d[k, j]
+9 mid[i, j] = k
+Clearly, the running time is Θ(n3). The space used by the algorithm is Θ(n2).
+Figure 8.77 through 8.81 demonstrate the algorithm when applied to a graph. The matrix to left of the
+graph contains the matrix d entries. A circle around an entry di,k indicates that it was updated in the
+current k iteration.
+[[page 165]]
+8.6. SHORTEST PATHS 165
+4
+1
+1
+2
+3
+1
+ 8
+4
+2
+9
+0
+ 8
+ 1
+0
+ 1
+0
+4
+0
+9
+2
+d
+(0)
+Figure 8.77: Floyd-Warshall Algorithm example: d(0)
+4
+1
+1
+2
+3
+1
+ 8
+4
+2
+9
+0
+ 8
+ 1
+0
+ 1
+0
+4
+0
+9
+2
+d
+(1)
+12
+ 5
+12
+5
+Figure 8.78: Floyd-Warshall Algorithm example: d(1)
+[[page 166]]
+166 CHAPTER 8. GRAPHS
+4
+1
+1
+2
+3
+1
+ 8
+4
+2
+3
+0
+ 8
+ 1
+0
+ 1
+0
+4
+0
+3
+2
+d
+(2)
+12
+ 5
+12
+5
+9
+9
+Figure 8.79: Floyd-Warshall Algorithm example: d(2)
+0
+ 8
+ 1
+0
+ 1
+0
+4
+0
+3
+2
+d
+(2)
+12
+ 5
+9
+7
+6
+5
+4
+1
+1
+2
+3
+1
+ 8
+4
+2
+3
+12
+5
+ 9
+5
+7
+6
+Figure 8.80: Floyd-Warshall Algorithm example: d(3)
+[[page 167]]
+8.6. SHORTEST PATHS 167
+4
+1
+1
+2
+3
+1
+ 3
+4
+2
+3
+0
+ 3
+ 1
+0
+ 1
+0
+4
+0
+3
+2
+d
+(4)
+7
+ 5
+7
+5
+4
+4
+7
+6
+5
+5
+7
+6
+Figure 8.81: Floyd-Warshall Algorithm example: d(4)
+Extracting Shortest Path:
+The matrix d holds the ﬁnal shortest distance between pairs of vertices. In order to compute the shortest
+path, the mid-vertex pointers mid[i, j] can be used to extract the ﬁnal path. Whenever we discovered that
+the shortest path from i to j passed through vertex k, we set mid[i, j] = k. If the shortest path did not
+pass through k then mid[i, j] = null.
+To ﬁnd the shortest path from i to j, we consult mid[i, j]. If it is null, then the shortest path is just the
+edge (i, j). Otherwise we recursively compute the shortest path from i to mid[i, j] and the shortest path
+from mid[i, j] to j.
+PATH(i, j)
+1 if (mid[i, j] == null)
+2 then output(i, j)
+3 else PATH(i, mid[i, j])
+4 PATH(mid[i, j], j)
+[[page 168]]
+168 CHAPTER 8. GRAPHS
+[[page 169]]
