@@ -1,0 +1,288 @@
+Lecture N0. 40 
+Reading Material 
+ 
+Introduction to Computer Theory   Chapter 15 
+ 
+Summary 
+Recap of example of PDA corresponding to CFG, CFG corresponding to PDA. Theorem, HERE state, 
+Definition of Conversion form, different situations of PDA to be converted into conversion form 
+ 
+Example 
+Consider the following CFG 
+  S → XY 
+  X → aX | bX |a 
+  Y → Ya | Yb | a 
+First of all, converting the CFG to be in CNF, introduce the nonterminals A and B as 
+  A → a 
+  B → b 
+The following CFG is in CNF 
+ S → XY 
+ X → AX | BX |a 
+ Y → YA | YB | a 
+ A → a 
+ B → b 
+The PDA corresponding to the above CFG will be 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Theorem 
+Given a PDA that accepts the language L, there exists a CFG that generates exactly L. 
+ 
+Before the CFG corresponding to the given PDA is determined, the PDA is converted into the standard form 
+which is called the conversion form. 
+Before the PDA is converted into conversion form a new state HERE is defined which is placed in the middle of 
+any edge. 
+Like READ and POP states, HERE states are also numbered e.g.  
+ 
+PUSH S 
+ACCEPT START 
+READ1 
+a 
+READ2 
+A 
+POP 
+∆  
+Y 
+∆  
+READ3 
+READ5 
+PUSH Y 
+PUSH X 
+PUSH X 
+PUSH B 
+X 
+a a 
+PUSH X 
+PUSH A 
+S 
+READ4 
+b 
+B 
+PUSH A 
+PUSH Y 
+PUSH B 
+PUSH Y 
+X 
+X Y 
+Y 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+119
+ 
+ 
+ 
+becomes 
+ 
+ 
+ 
+ 
+Conversion form of PDA 
+Definition 
+A PDA is in conversion form if it fulfills the following conditions: 
+There is only one ACCEPT state. 
+There are no REJECT states. 
+Every READ or HERE is followed immediately by a POP i.e. every edge leading out of any READ or HERE 
+state goes directly into a POP state. 
+No two POPs exist in a row on the same path without a READ or HERE between them whether or not there are 
+any intervening PUSH states (i.e. the POP states must be separated by READs or HEREs). 
+All branching, deterministic or nondeterministic occurs at READ or HERE states, none at POP states and every 
+edge has only one label. 
+Even before we get to START, a “bottom of STACK” symbol $ is placed on the STACK. If this symbol is ever 
+popped in the processing it must be replaced immediately. The STACK is never popped beneath this symbol. 
+Right before entering ACCEPT this symbol is popped out and left. 
+The PDA must begin with the sequence   
+ 
+ 
+ 
+ 
+The entire input string must be read before the machine can accept the word. 
+Different situations of a PDA to be converted into conversion form are discussed as follows 
+ 
+To satisfy condition 3, 
+ 
+ 
+ 
+ 
+ 
+becomes 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+To satisfy condition 4, 
+ 
+ 
+ 
+becomes 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+  
+a b READ7 READ9 
+  
+a 
+ 
+b READ7 
+ 
+HERE3 READ9 
+START PUSH $   $ POP HERE 
+   
+a 
+b 
+b READ7  READ8 
+READ7 
+  
+a 
+b 
+PUSH b 
+PUSH a 
+PUSH $ 
+ 
+a 
+b 
+$ 
+b READ8 POP 
+POP4 
+  
+a b POP5 
+POP4 
+  
+a 
+ 
+b HERE POP5 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+120
+∆ 
+$ 
+STACK 
+To satisfy condition 5 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+becomes 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+To satisfy condition 5 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+becomes 
+ 
+ 
+  
+ 
+ 
+ 
+ 
+ 
+ 
+To satisfy condition 6, it is supposed that the STACK is initially in the position shown below 
+ 
+  
+READ1 
+  
+a 
+ 
+ 
+a 
+b 
+POP1 
+READ3 
+READ2 
+READ1 
+  
+a 
+ 
+b 
+ 
+a 
+ 
+a 
+POP2 READ2 
+POP3 READ3 
+ 
+READ1 
+  
+a 
+PUSH a 
+PUSH b 
+ 
+a 
+b 
+POP READ2 
+READ1 
+ 
+ 
+PUSH a 
+PUSH b 
+ 
+a 
+b 
+ 
+a 
+a 
+POP1 
+POP2 
+READ2 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+121
+Theory of Automata

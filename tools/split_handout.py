@@ -17,7 +17,7 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
-PAT = re.compile(r"^\s*(?:Lecture|Lesson|Lec\.?)\s*(?:No\.?|Number|#)?\s*[:\-–—]?\s*0*(\d{1,3})\b",
+PAT = re.compile(r"^\s*(?:Lecture|Lesson|Lec\.?)\s*(?:N[oO0]\.?|Number|#)?\s*[:\-–—]?\s*0*(\d{1,3})\b",
                  re.IGNORECASE | re.MULTILINE)
 # some PDFs (e.g. CS606) print bold headings twice per letter: "LLeeccttuurree  1100" = Lecture 10
 # others (e.g. MGT602) put it at the END of the heading line: "INTRODUCTION   Lesson 01"

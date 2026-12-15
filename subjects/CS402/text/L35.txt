@@ -1,0 +1,169 @@
+Lecture N0. 35 
+Reading Material 
+ 
+Introduction to Computer Theory   Chapter 13 
+ 
+Summary 
+ 
+Examples of building TG’s corresponding to the Regular Grammar, Null productions with examples, Nullable 
+productions with examples, Unit production with example, Chomsky Normal Form (Definition) 
+  
+Example 
+Consider the following CFG 
+ S → aA|bB 
+ A → aS|a 
+ B → bS|b 
+then the corresponding TG will be 
+ 
+ 
+ 
+  
+ 
+ 
+The corresponding RE may be (aa+bb)+. 
+ 
+Example 
+Consider the following CFG 
+ S → aaS|bbS|abX|baX|Λ 
+ X → aaX|bbX|abS|baS,  
+then the corresponding TG will be 
+ 
+ 
+  
+ 
+The corresponding language is EVEN-EVEN. 
+ 
+Null Production 
+Definition 
+The production of the form nonterminal → Λ is said to be null production.  
+ 
+Example: Consider the CFG, S → aA|bB|Λ, A → aa|Λ, B → aS 
+Here S → Λ and A → Λ are null productions.  
+ 
+Note 
+If a CFG has a null production, then it is possible to construct another CFG without null production accepting 
+the same language with the exception of the word Λ i.e. if the language contains the word Λ then the new 
+language cannot have the word Λ. 
+ 
+Following is a method to construct a CFG without null production for a given CFG 
+ 
+Method 
+Delete all the Null productions and add new productions e.g.  
+consider the productions of a certain CFG  X → aNbNa, N → Λ, delete the production N → Λ and using the 
+production X → aNbNa, add the new productions  X → aNba, X → abNa and X → aba  
+Thus the new CFG will contain the productions X → aNba|abNa|aba|aNbNa 
+Note: It is to be noted that X → aNbNa will still be included in the new CFG. 
+ 
+Nullable Production 
+ab,ba  
+     
+  
+     
+ 
+S- 
+ab,ba 
+aa,bb aa,bb 
+X 
+ 
+     
+ 
++   Λ 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+100
+Definition 
+A production is called nullable production if it is of the form N  → Λ  
+or  
+there is a derivation that starts at N and leads to Λ i.e. N1 → N2, N2 → N3, N3 → N4, …, Nn →Λ, where N, N1, 
+N2, …, Nn are non terminals.  
+ 
+Example 
+Consider the following CFG 
+  S → AA|bB, A → aa|B, B → aS | Λ 
+Here S → AA and A → B are nullable productions, while B → Λ is null a production. 
+Following is an example describing the method to convert the given CFG containing null productions and 
+nullable productions into the one without null productions 
+ 
+Example 
+Consider the following CFG  
+ S → XaY|YY|aX|ZYX  
+ X → Za|bZ|ZZ|Yb 
+ Y → Ya|XY|Λ 
+ Z → aX|YYY 
+It is to be noted that in the given CFG, the productions S → YY, X → ZZ, Z → YYY are Nullable productions, 
+while Y → Λ is Null production.  
+Here the method of removing null productions, as discussed earlier, will be used along with replacing 
+nonterminals corresponding to nullable productions like nonterminals for null productions are replaced.  
+Thus the required CFG will be 
+ S →XaY|Xa|aY|a|YY|Y|aX|ZYX|YX|ZX|ZY| X|Z 
+ X → Za|a|bZ|b|ZZ|Z|Yb 
+ Y → Ya|a|XY|X|Y 
+ Z → aX|a|YYY|YY|Y  
+ 
+Example 
+Consider the following CFG 
+ S → XY, X → Zb, Y → bW 
+ Z → AB, W → Z, A → aA|bA|Λ 
+ B →Ba|Bb|Λ. 
+Here A → Λ and B → Λ are null productions, while Z → AB, W → Z are nullable productions. The new CFG 
+after, applying the method, will be 
+ S → XY  
+ X → Zb|b 
+ Y → bW|b 
+ Z → AB|A|B 
+ W → Z 
+ A → aA|a|bA|b 
+ B →Ba|a|Bb|b 
+ 
+Note 
+While adding new productions all Nullable productions should be handled with care. All Nullable productions 
+will be used to add new productions, but only the Null production will be deleted.  
+ 
+Unit production 
+The productions of the form nonterminal → one nonterminal, is called the unit production. 
+Following is an example showing how to eliminate the unit productions from a given CFG.  
+ 
+Example 
+Consider the following CFG  
+ S → A|bb  
+ A → B|b  
+ B → S|a 
+Separate the unit productions from the nonunit productions as shown below  
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+101
+unit prods. nonunit prods. 
+ S → A   S → bb 
+ A → B   A → b 
+ B → S   B → a 
+ 
+ S → A gives S → b   (using A → b) 
+ S → A → B gives S → a   (using B → a) 
+ A → B gives A → a   (using B → a) 
+ A → B → S gives A → bb   (using S → bb) 
+ B → S gives B → bb   (using S → bb) 
+ B → S → A gives B → b   (using A → b) 
+ 
+Thus the new CFG will be  
+ S → a|b|bb, A → a|b|bb, B → a|b|bb. 
+Which generates the finite language {a,b,bb}. 
+ 
+Chomsky Normal Form 
+If a CFG has only productions of the form 
+nonterminal → string of two nonterminals 
+or 
+nonterminal → one terminal  
+then the CFG is said to be in Chomsky Normal Form (CNF). 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+102
+Theory of Automata

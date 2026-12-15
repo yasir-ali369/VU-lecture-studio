@@ -1,0 +1,447 @@
+Lecture N0. 30 
+Reading Material 
+ 
+Introduction to Computer Theory   Chapter 11,12 
+ 
+Summary  
+Deciding whether two languages are equivalent or not, example, deciding whether an FA accept any string or 
+not, method 3, examples, finiteness of a language 
+  
+Example 
+Consider two languages L1 and L2, expressed by the REs r1=a* and r2=∧+aa* respectively. To determine 
+whether L1 and L2 are equivalent, let the corresponding FAs be  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+As discussed earlier, the FA corresponding to the language (L1 ∩  L2 c ) ∪ ( L1 c ∩  L2 )  helps in this regard i.e. if 
+this FA accepts any word then L1 and L2 are not equivalent other wise L1 and L2 are equivalent.  
+Following are the FAs corresponding to L1c  and L2c 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+FAs corresponding to (FA1 c ∩ FA2)c and (FA2 c ∩ FA1)c may be as follows 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Both the FAs have no final state, so these FAs accept nothing. This implies that their union will not also accept 
+any string. Hence FA corresponding to the language (L1 ∩  L2 c ) ∪ ( L1 c ∩  L2 )  accepts nothing. Thus both the 
+languages are equivalent. 
+ 
+Example 
+Following is an FA, for which it is required to decide whether it accepts any string or not? Using steps discussed 
+in method 2, the following FA can be checked whether it accepts any word or not. 
+ 
+  p1±   p2 b 
+a a,b 
+FA1 
+b 
+a  
+ 
+a 
+  
+a,b  
+ r1± 
+r2 
+r3+ 
+b FA2 
+  q1-   q2+ b 
+a a,b 
+FA1 c 
+b 
+a   
+a 
+  
+a,b  
+ s1- 
+s2+ 
+s3 
+b FA2 c 
+b 
+a   
+a 
+  
+a,b  
+ - 
+ 
+ b 
+(FA1 c∩FA2)c 
+q1 , r1 
+q1 , r3 
+q2 , r2 
+b 
+a   
+a 
+  
+a,b  
+ - 
+ 
+ b 
+(FA2 c∩FA1)c 
+p1 , s1 
+p2 , s2 
+p1 , s3 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+84
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+1- 
+2 3 
+4+ 
+5 6 
+a 
+a a 
+a 
+a 
+b b b 
+b 
+a,b 
+b 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+3 
+a 
+a 
+a 
+b 
+1- 
+2 
+4+ 
+5 6 
+a 
+a 
+b b b 
+a,b 
+b 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+1- 
+2 3 
+4+ 
+5 6 
+a 
+a 
+a 
+a 
+b b 
+b 
+a,b 
+b 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+1- 
+2 3 
+4+ 
+5 6 
+a 
+a 
+a 
+b 
+b 
+a,b 
+b 
+ 
+ 
+ 
+ 
+ 
+ 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+85
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+As no final state of the FA is marked, so the given FA accepts no word. 
+Method 3 
+If the FA has N states, then test  the words of length less than N. If no word is accepted by this FA, then it will 
+accept no word. 
+ 
+Note: It is to be noted that all the methods discussed above, to determine whether an FA accepts certain word, 
+are effective procedures. 
+ 
+Example: To determine whether the following FA accepts certain word, using method 3, all the strings of length 
+less than 4 (i.e. less than the number of states of the FA) are sufficient to be tested 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+i.e. ∧, a, b, aa, ab, ba, bb, aaa, aab, aba, abb, baa, bab, bba, bbb are required to be tested. 
+It can be observed that the strings aa, baa, aaa are accepted by this FA, hence the language accepted by this FA 
+is not empty.  
+ 
+Example 
+Consider the following FA. To determine whether this FA accepts some word, all the strings of length less than 
+4 (i.e. less than the number of states of this FA) are to be tested 
+ 
+ 
+ 
+ 
+ 
+ 
+It can be observed that none of the strings Λ, a, b, aa, ab, ba, bb, aaa, aab, aba, abb, baa, bab, bba, bbb, is 
+accepted by this FA. Thus the given FA cannot accept any word. 
+ 
+Observation 
+To find whether a regular expression defines an infinite language or not? The following possibilities are 
+required to be checked.  
+If a regular expression contains * then it may define an infinite language, with the exception ∧* as ∧* = ∧ e.g. 
+(∧+a∧*)(∧*+∧)* defines finite language. While (∧*+a∧*)* (∧*+∧)* defines an infinite language.  
+ 
+ 
+ 
+     
+ 
+3 
+2 
+ 
+ 
+ 
+     
+ 4 + 1- a 
+a a 
+b 
+a 
+b 
+b 
+b 
+ 
+     
+  
+     
+ 
+3 4+ 
+a,b 
+a  
+     
+ 
+b 
+ 
+     
+ 
+1- 2 
+a 
+a,b b 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+1- 
+2 3 
+4+ 
+5 6 
+a 
+a 
+a 
+b 
+b 
+b 
+ 
+ 
+ 
+ 
+ 
+ 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+86
+There are so many ways to decide whether an FA accepts a finite language or an infinite. Following is a theorem 
+in this regard 
+ 
+Theorem 
+Let F be an FA having N states  
+If F accepts a word w s.t. N ≤ length(w) < 2N    
+then F accepts infinite language. 
+If F accepts an infinite language then there are some words w s.t. N ≤ length(w) < 2N  
+The first part can be proved, using the pumping lemma version II.  
+ 
+Remark 
+There is an effective procedure to decide whether an FA accepts finite or infinite language. For a machine with 
+N number of states, the total number of strings to be tested, defined over an alphabet of m letters, is mN +mN+1 
++ mN+2 +… +m2N-1. After testing all these strings on the machine, if any is accepted then the machine accepts 
+infinite language other wise not. e.g. for machine of three states and alphabet of two letters,  2 3 +2 4 +2 5 = 56 
+strings are to be tested. 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+87
+2
+13
+5
+21
+84
+92 1
++
+++
++
+=A
+Theory of Automata

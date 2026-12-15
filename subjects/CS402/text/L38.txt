@@ -1,0 +1,445 @@
+Lecture N0. 38 
+Reading Material 
+ 
+Introduction to Computer Theory   Chapter 14 
+ 
+Summary 
+Example of PDA with table for running a string, Equivalent PDA, PDA for EVEN EVEN Language. Non-
+Derterministic PDA, Example of Non-Derterministic PDA, Definition of PUSH DOWN Automata, Example of 
+Non-Derterministic PDA.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Note 
+The process of running the string aaabbb can also be expressed in the following table 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+PUSH a 
+START 
+REJECT 
+REJECT ACCEPT 
+READ1 
+a READ2 
+a 
+b 
+POP2 
+b, ∆ 
+∆  
+POP1 
+∆  
+b 
+∆  
+a 
+a,b 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+110
+aaabbb∆ … ∆ … 
+ 
+POP2 
+aaabbb∆ … ∆ … ACCEPT 
+aaabbb∆ … ∆ … READ2 
+aaabbb∆ … 
+  
+∆ … 
+ 
+POP1 
+aaabbb∆ … 
+ 
+a∆ … 
+ 
+READ2 
+aaabbb∆ … 
+ 
+a∆ … 
+ 
+POP1 
+ 
+aaabbb∆ … aa∆ … READ2 
+TAPE STACK STATE 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+It may be observed that the above PDA accepts the language {anbn : n=0,1,2,3, …}. 
+ 
+Note 
+It may be noted that the TAPE alphabet Σ and STACK alphabet Γ, may be different in general and hence the 
+PDA equivalent to that accepting {anbn: n=0,1,2,3…} discussed above may be 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Following is an example of PDA corresponding to an FA 
+ 
+Example 
+Consider the following FA corresponding to the EVEN-EVEN language 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+The corresponding PDA will be 
+PUSH X 
+REJECT ACCEPT 
+START 
+READ1 
+X READ2 
+a 
+b 
+POP2 
+∆  
+POP1 
+∆  
+b 
+∆  
+∆  a 
+X 
+a  
+     
+ 
+a 
+ 
+     
+ 
+     
+ a  
+     
+ 
+a 
+b b b b 
+± 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+111
+ 
+  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Nondeterministic PDA 
+Like TGs and NFAs, if in a PDA there are more than one outgoing edges at READ or POP states with one label, 
+then it creates nondeterminism and the PDA is called nondeterministic PDA.  
+In nondeterministic PDA no edge is labeled by string of terminals or nonterminals, like that can be observed in 
+TGs. Also if there is no edge for any letter to be read from the TAPE, the machine crashes and the string is 
+rejected. 
+In nondeterministic PDA a string may trace more than one path. If there exists at least one path traced by a 
+string leading to ACCEPT state, then the string is supposed to be accepted, otherwise rejected. 
+Following is an example of nondeterministic PDA  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Here the nondeterminism can be observed at state READ1.  It can be observed that the above PDA accepts the 
+language  
+EVENPALINDROME={w reverse(w): w∈{a, b}*} 
+  ={Λ, aa, bb, aaaa, abba, baab, bbbb, …} 
+Now the definition of PDA including the possibility of nondeterminism may be given as follows 
+ 
+a 
+a 
+a 
+a 
+b b b b 
+∆ 
+∆ 
+∆ 
+ 
+ 
+ 
+ 
+START 
+ACCEPT REJECT 
+∆ 
+REJECT 
+REJECT 
+READ1 
+ 
+READ2 
+ 
+READ3 
+ 
+READ4 
+ 
+PUSH a 
+ACCEPT 
+START 
+READ1 
+a 
+READ2 
+a 
+b 
+POP2 
+b 
+a 
+∆  
+POP1 
+∆  
+b 
+∆  
+PUSH b 
+POP3 
+a 
+b 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+112+4*4 S POP 
++4*4 +S READ1 
+4+4*4 +S POP 
+4+4*4 S+S PUSH4 S 
+4+4*4 +S PUSH3 + 
+4+4*4 S PUSH2 S 
+4+4*4 ∆ POP 
+4+4*4 S PUSH1 S 
+        4+4*4 ∆ START 
+TAPE STACK STATE 
+PUSHDOWN AUTOMATON (PDA)[ including the possibility of non determinism] 
+Pushdown Automaton (PDA), consists of the following 
+1. An alphabet Σ of input letters. 
+2. An input TAPE with infinite many locations in one direction.  Initially the input string is placed in it 
+starting from first cell, the remaining part of the TAPE is empty. 
+3. An alphabet Γ of STACK characters. 
+4. A pushdown STACK which is initially empty, with infinite many locations in one direction. Initially 
+the STACK contains blanks. 
+5. One START state with only one out-edge and no in-edge. 
+6. Two halt states i.e. ACCEPT and REJECT states, with in-edges and no out-edges. 
+7. A PUSH state that introduces characters onto the top of the STACK. 
+8. A POP state that reads the top character of the STACK, (may contain more than one out-edges with 
+same label). 
+9. A READ state that reads the next unused letter from the TAPE, (may contain more than one out-edges 
+with same label).  
+ 
+Example: Consider the CFG  
+  S → S+S|S*S|4 
+Following is the PDA accepting the corresponding CFL 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+The string 4 + 4 * 4 traces the path  shown in the following table 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+PUSH1 S 
+ACCEPT 
+START 
+READ1 
+4 
+READ2 
+* 
+S 
+POP 
+∆  + 
+∆  
+S 
+READ3 
+READ4 
+PUSH3 + 
+PUSH2 S 
+PUSH4 S 
+PUSH5 S 
+PUSH6 * 
+PUSH7 S 
+S 
++ * 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+113
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Note 
+It may be noted that the letters are deleted from the TAPE instead of underlined. 
+It may also be noted that the choice of path at POP state can be determined by the left most deviation of the 
+string belonging to the CFL.  
+ 
+*4 S POP 
+*4 *S READ1 
+4*4 *S POP 
+4*4 S*S PUSH7 S 
+4*4 *S PUSH6 * 
+4*4 S PUSH5 S 
+4*4 ∆ POP 
+4*4 S READ2 
+TAPE STACK STATE 
+4 S READ3 
+∆ ∆ ACCEPT 
+∆ ∆ READ4 
+∆ ∆ POP 
+∆ ∆ READ1 
+4 ∆ POP 
+Theory of Automata                                                                                                                               (CS402)          
+                                                                                                           
+ 
+© Copyright Virtual University of Pakistan 
+ 
+114
+Theory of Automata

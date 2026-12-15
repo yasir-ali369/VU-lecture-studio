@@ -19,6 +19,17 @@ university's own logo).
   that another subject already has (8 themes; add a new one when they run out).
 
 
+## Fresh human talk in EVERY video + local real-life examples (owner rule 2026-12-15 — PERMANENT, lectures, MID, FINAL)
+"Midterm mein bhi human ki tarah baat kiya karo, har video mein same dialog na bolo, badal badal ke bolo; koi baat
+karni ho to students ko real life example do unke culture ka taa ke zyada samjhein."
+- Never reuse the same stock lines from video to video (question intros, answer lines, section openers, outro).
+  Every MID/FINAL generator gets its OWN intro/reveal/section/outro wording, written fresh for that subject.
+  `tools/check_lecture.py` warns when a narration sentence already appears in another subject's video.
+- Explain hard ideas with everyday Pakistani student life: chai dhaba, cricket, rickshaw/bus route, load-shedding,
+  Easypaisa/JazzCash, bazaar bargaining, Eid shopping, mobile load, VU LMS/quiz deadlines, hostel, ammi's grocery
+  list, etc. Short, natural, respectful, never forced — about one example per section/topic, more where it helps.
+- Talk WITH the students in between (as already required): ask, encourage, warn about common mistakes.
+
 ## Ask approval before anything EXTRA (owner rule 2026-12-15 — PERMANENT)
 "Extra kuch karne se pehle pooch liya karo, approval." Do exactly what the owner asked. Anything beyond the words
 of his request — deleting more than he named (e.g. a MID video/thumbnail when he said "lectures"), re-making,

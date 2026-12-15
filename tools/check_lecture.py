@@ -246,6 +246,31 @@ def check(path):
     if n_talk < 4:
         warns.append(f"only {n_talk} narration pieces talk to the students - owner rule: talk with them in between "
                      f"(a question, a reassurance, an exam tip, a comment request), 4+ per video")
+    # owner rule 2026-12-15 (permanent): fresh wording in every video — no stock lines reused from other videos
+    sent = re.compile(r"[^।?!.]+[।?!.]")
+    def _sents(l):
+        out = set()
+        for sl in l.get("slides", []):
+            for tx in says(sl):
+                for m in sent.findall(tx or ""):
+                    m = re.sub(r"\s+", " ", m).strip()
+                    if len(m.split()) >= 4:
+                        out.add(m)
+        return out
+    mine = _sents(lec)
+    seen = {}
+    for other in ROOT.glob("subjects/*/lectures/*.json"):
+        if other.resolve() == Path(path).resolve():
+            continue
+        try:
+            for m in _sents(json.loads(other.read_text(encoding="utf-8"))) & mine:
+                seen.setdefault(m, other.parent.parent.name + "/" + other.stem)
+        except (ValueError, OSError):
+            pass
+    if len(seen) > 3:
+        ex = "; ".join(f"'{m[:50]}' ({w})" for m, w in list(seen.items())[:4])
+        warns.append(f"{len(seen)} narration sentences already used in other videos - owner rule: fresh wording "
+                     f"in every video, e.g. {ex}")
     coverage(lec, path, warns)
     mins = total / 60
     if mins > 30:

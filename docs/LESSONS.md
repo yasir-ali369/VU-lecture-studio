@@ -162,3 +162,9 @@
    YouTube text (its mp4 was already gone). He had not asked for the MID. Rule since then: anything beyond his exact
    words → ask first (RULES "Ask approval before anything EXTRA"). (The MID files are still in main's git history
    before commit acc23c5 if he ever wants them back.)
+55. (2026-12-15) Owner rule "fresh human talk": all older MID generators shared the same INTRO/REVEAL lines
+   (e.g. 'सवाल नंबर ..., और ये काफ़ी आता है'). check_lecture now warns when >3 narration sentences already exist in
+   another subject's video. Every new MID/FINAL: write its own intro/reveal/section/outro lines + local examples
+   (CS402 MID: bus conductor 'Gul/Gulberg' for prefix ambiguity, chai cups for Λ, LMS deadline = dead state ...).
+   Reveal templates must also start with an easy word (not with the option letter/text).
+56. (2026-12-15) CS402 handout uses "Lecture N0. 1" (zero, not O) — split_handout PAT now accepts N[oO0].

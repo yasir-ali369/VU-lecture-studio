@@ -18,7 +18,8 @@ only when he asks**; quality first, render time doesn't matter; no salam (auto i
 Devanagari letters with everyday Urdu words; every subject its own theme; QA before and after render;
 YouTube titles/description/tags in chat in separate code boxes. **Narration must sound like a real human teacher,
 never AI/bot-like** (see RULES "Sound human"). **Every line must be clear for the voice model and talk with the
-students in between** (RULES "Clear for the voice", permanent for lectures, MID and FINAL).
+students in between** (RULES "Clear for the voice", permanent for lectures, MID and FINAL). **Fresh wording in every video (no repeated
+stock lines across videos) + real-life examples from Pakistani students' everyday life** (RULES "Fresh human talk", permanent).
 
 ## Start of a chat
 1. Read the 3 docs above, `PROGRESS.md` (what is made, what's next, storage) and every
