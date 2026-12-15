@@ -149,3 +149,4 @@
 49. (2026-12-15) CS621 W12: when a handout has a data TABLE (DB query example), show it as a `code` slide with
    lang "text" and highlight the matching rows step by step — it cleared the COVERAGE warnings and makes the
    task-graph numbers checkable. preqa's "animation does not move" warning caught a static highlight stage.
+52. (2026-12-15) CS501 L08: handout says 'asr r1, r2, 5' divides by 10 — wrong (5 shifts = ÷32); narration says so. Also 'and r4,r3,r5' under add is a handout typo. New anim falcon_formats (Type I-IV bars, encoding 0C64h, near/far jump).

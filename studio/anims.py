@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -3304,6 +3304,84 @@ def falcon_a(d, area, s, stage, t):
 
 
 FUNCS["falcon_a"] = falcon_a
+
+
+# ---------- CS501 Lecture 8: FALCON-A instruction formats ----------
+_FMT = {
+    0: ("Type I", "nop, reset, halt, int, iret", [("op-code", 5, "A"), ("unused", 11, "L")]),
+    1: ("Type II", "movi, in, out, ret, jz, jnz, jpl, jmi, jump", [("op-code", 5, "A"), ("ra", 3, "B"), ("c2 (constant)", 8, "G")]),
+    2: ("Type III", "addi, subi, andi, ori, shiftl, shiftr, asr, load, store", [("op-code", 5, "A"), ("ra", 3, "B"), ("rb", 3, "G"), ("c1", 5, "Y")]),
+    3: ("Type IV", "add, sub, mul, div, and, or", [("op-code", 5, "A"), ("ra", 3, "B"), ("rb", 3, "G"), ("rc", 3, "Y"), ("unused", 2, "L")]),
+}
+
+
+def _fmt_bar(d, x0, x1, y, fields, k=1.0, bits=None, h=80):
+    cols = {"A": S.ACCENT, "B": S.ACCENT_2, "G": S.GOOD, "Y": mix(S.ACCENT, S.GOOD, 0.5), "L": S.LINE}
+    cw = (x1 - x0) / 16
+    b = 0
+    for nm, n, c in fields:
+        col = cols[c]
+        fx0, fx1 = x0 + b * cw, x0 + (b + n) * cw - 6
+        d.rounded_rectangle((fx0, y, fx1, y + h), 10, fill=S.CARD_2, outline=mix(S.LINE, col, k), width=4)
+        lab = f"{nm}  ({n})" if n >= 4 else nm
+        ctext(d, (fx0 + fx1) / 2, y + (12 if bits else h / 2 - 20), lab,
+              S.font("bold", 30 if n >= 3 else 24), col if c != "L" else S.MUTED)
+        if bits:
+            ctext(d, (fx0 + fx1) / 2, y + h - 48, bits[b:b + n], S.font("bold", 36), S.TEXT)
+        b += n
+    sf = S.font("medium", 22)
+    ctext(d, x0 + cw / 2, y - 34, "15", sf, S.DIM)
+    ctext(d, x1 - cw / 2, y - 34, "0", sf, S.DIM)
+
+
+def falcon_formats(d, area, s, stage, t):
+    """0-3: Type I / II / III / IV instruction formats (built-up list, current one highlighted),
+    4: binary encoding of addi r4, r3, 4 → 0C64h, 5: near (PC-relative) vs far (register-relative) jump."""
+    x0, y0, x1, y1 = area
+    cx = (x0 + x1) / 2
+    if stage <= 3:
+        rowh = (y1 - y0 - 80) / 4
+        for i in range(stage + 1):
+            nm, ins, fields = _FMT[i]
+            k = seg(t, 0.0, 0.5) if i == stage else 1.0
+            y = y0 + 30 + i * rowh
+            cur = i == stage
+            d.text((x0 + 10, y + 14), nm, font=S.font("bold", 38), fill=S.ACCENT if cur else S.MUTED)
+            _fmt_bar(d, x0 + 230, x1 - 20, y, fields, k if cur else 0.35, h=70)
+            if cur:
+                ctext(d, (x0 + 230 + x1 - 20) / 2, y + 84, ins, S.font("medium", 28), mix(S.DIM, S.TEXT, seg(t, 0.4, 0.8)))
+        msg = "Every FALCON-A instruction is 16 bits; the op-code is always bits 15-11"
+    elif stage == 4:
+        k1, k2, k3 = seg(t, 0.0, 0.3), seg(t, 0.3, 0.6), seg(t, 0.6, 0.9)
+        ctext(d, cx, y0 + 10, "addi  r4, r3, 4", S.font("bold", 60), S.ACCENT)
+        ctext(d, cx, y0 + 90, "Type III:   op-code = 1,   ra = r4,   rb = r3,   c1 = 4", S.font("medium", 32), S.MUTED)
+        bits = "0000110001100100"
+        shown = "".join(c if j < int(16 * k2 + 0.5) else " " for j, c in enumerate(bits)) if k2 < 1 else bits
+        _fmt_bar(d, x0 + 80, x1 - 80, y0 + 220, _FMT[2][2], max(k1, 0.3), bits=shown, h=140)
+        if k3 > 0:
+            ctext(d, cx, y0 + 430, "0000 1100 0110 0100", S.font("bold", 46), mix(S.DIM, S.TEXT, k3))
+            ctext(d, cx, y0 + 500, "=  0C64h", S.font("bold", 64), mix(S.DIM, S.GOOD, k3))
+        msg = "Encode: op-code → 5 bits, each register → 3 bits, the constant → binary in its field"
+    else:
+        k1, k2 = seg(t, 0.0, 0.45), seg(t, 0.5, 0.95)
+        w = (x1 - x0 - 120) / 2
+        for j, (title, cond, rtl, k, col) in enumerate((
+                ("Near jump (PC-relative)", "ra = 0", "PC ← PC + C2", k1, S.ACCENT),
+                ("Far jump (register-relative)", "ra ≠ 0", "PC ← R[ra] + C2", k2, S.ACCENT_2))):
+            bx = x0 + 40 + j * (w + 40)
+            if k <= 0:
+                continue
+            d.rounded_rectangle((bx, y0 + 20, bx + w, y1 - 120), 22, fill=S.CARD, outline=col, width=4)
+            ctext(d, bx + w / 2, y0 + 50, title, S.font("bold", 40), col)
+            ctext(d, bx + w / 2, y0 + 140, "jump [ra + C2]", S.font("bold", 46), S.TEXT)
+            ctext(d, bx + w / 2, y0 + 230, f"when {cond}", S.font("medium", 36), S.MUTED)
+            box(d, (bx + 60, y0 + 310, bx + w - 60, y0 + 420), rtl, fill=S.CARD_2, outline=col, size=44)
+            ctext(d, bx + w / 2, y0 + 460, "C2: 8 bits, sign-extended: -128 .. +127", S.font("medium", 28), S.MUTED)
+        msg = "Same jump instruction: ra = 0 → near (PC-relative), ra ≠ 0 → far (register-relative)"
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 32), fill=S.MUTED)
+
+
+FUNCS["falcon_formats"] = falcon_formats
 
 
 def _safe_draw(d):
