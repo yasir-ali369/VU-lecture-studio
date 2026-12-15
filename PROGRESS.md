@@ -12,6 +12,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | CS402 | Theory of Automata | lecture | indigo | 0/45 | https://genrica.com/vustuff/CS402/CS402_handouts_1_45.pdf |
 | CS403 | Database Management Systems | lecture | aurora (mint green + magenta on deep indigo) | 0/45 | https://genrica.com/vustuff/CS403/CS403_handouts_1_45.pdf |
 | CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 8/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
+| CS502 | Fundamentals of Algorithms | lecture | neon | 0/45 | https://genrica.com/vustuff/CS502/CS502_handouts.pdf |
 | CS504 | Software Engineering - I | lecture | sky (teal + rose on light sky blue (light theme)) | 0/45 | https://genrica.com/vustuff/CS504/CS504_handouts_1_45.pdf |
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 4/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
 | CS601 | Data Communication | lecture | mint (emerald + violet on light mint (light theme)) | 0/45 | https://genrica.com/vustuff/CS601/CS601_handouts_1_45.pdf |
@@ -94,6 +95,15 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | L08 | done 2026-12-15 (8:00) |
 
 Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS501-L01.mp4 (2026-12-10), CS501-L02.mp4 (2026-12-10), CS501-MID.mp4 (2026-12-10), CS501-L03.mp4 (2026-12-11), CS501-L04.mp4 (2026-12-11)
+
+## CS502 — Fundamentals of Algorithms
+
+- Handout: https://genrica.com/vustuff/CS502/CS502_handouts.pdf
+- Theme: neon
+- Made lecture by lecture
+- Lectures made: **0 / 45** — next: Lecture 1
+- Midterm prep: done 2026-12-15 (22:11) | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS502
 
 ## CS504 — Software Engineering - I
 
@@ -270,4 +280,4 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 
 ## Storage
 
-- Repo size: 0.94 GB (GitHub limit ~5 GB)
+- Repo size: 0.99 GB (GitHub limit ~5 GB)
