@@ -25,6 +25,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 4/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
 | MGT503 | Principles of Management | lecture | lavender (pink + sky blue on light lavender (light theme)) | 0/45 | https://genrica.com/vustuff/MGT503/MGT503_handouts_1_45.pdf |
 | MGT602 | Entrepreneurship | lecture | olive | 0/45 | https://genrica.com/vustuff/MGT602/MGT602_handouts_1_45.pdf |
+| MGT610 | Business Ethics | lecture | copper | 0/45 | https://genrica.com/vustuff/MGT610/MGT610_handouts_1_45.pdf |
 | PHY101 | Physics | lecture | royal (blue + yellow on navy) | 0/45 | https://nvaeducation.com/books/vu/phy101/physics/handouts |
 
 ## CS301 — Data Structures
@@ -249,6 +250,15 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Midterm prep: done 2026-12-12 (22:17) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/MGT602
 
+## MGT610 — Business Ethics
+
+- Handout: https://genrica.com/vustuff/MGT610/MGT610_handouts_1_45.pdf
+- Theme: copper
+- Made lecture by lecture
+- Lectures made: **0 / 45** — next: Lecture 1
+- Midterm prep: done 2026-12-15 (22:35) | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/MGT610
+
 ## PHY101 — Physics
 
 - Handout: https://nvaeducation.com/books/vu/phy101/physics/handouts
@@ -260,4 +270,4 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 
 ## Storage
 
-- Repo size: 1.08 GB (GitHub limit ~5 GB)
+- Repo size: 0.94 GB (GitHub limit ~5 GB)
