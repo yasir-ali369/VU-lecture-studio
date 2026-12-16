@@ -29,6 +29,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | MGT602 | Entrepreneurship | lecture | olive | 0/45 | https://genrica.com/vustuff/MGT602/MGT602_handouts_1_45.pdf |
 | MGT610 | Business Ethics | lecture | copper | 0/45 | https://genrica.com/vustuff/MGT610/MGT610_handouts_1_45.pdf |
 | PHY101 | Physics | lecture | royal (blue + yellow on navy) | 0/45 | https://nvaeducation.com/books/vu/phy101/physics/handouts |
+| STA301 | Statistics and Probability | lecture | plum | 0/45 | https://genrica.com/vustuff/STA301/STA301_handouts_1_45.pdf |
 
 ## CS301 — Data Structures
 
@@ -288,6 +289,15 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Midterm prep: done 2026-12-11 (22:33) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/PHY101
 
+## STA301 — Statistics and Probability
+
+- Handout: https://genrica.com/vustuff/STA301/STA301_handouts_1_45.pdf
+- Theme: plum
+- Made lecture by lecture
+- Lectures made: **0 / 45** — next: Lecture 1
+- Midterm prep: done 2026-12-16 (22:42) | Final prep: not started
+- Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/STA301
+
 ## Storage
 
-- Repo size: 1.05 GB (GitHub limit ~5 GB)
+- Repo size: 1.09 GB (GitHub limit ~5 GB)
