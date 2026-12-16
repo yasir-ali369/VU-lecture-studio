@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -3540,6 +3540,118 @@ def eagle_formats(d, area, s, stage, t):
 
 FUNCS["rtl_fetch"] = rtl_fetch
 FUNCS["eagle_formats"] = eagle_formats
+
+
+# ---------- CS501 Lecture 10: FALCON-E ----------
+_FMT_E = {
+    1: ("Type A", "nop, ret, iret, near jmp", [("op-code", 5, "A"), ("displacement / not used", 27, "L")]),
+    2: ("Type B", "push, pop, ld, st", [("op-code", 5, "A"), ("ra", 3, "B"), ("immediate / displacement", 24, "G")]),
+    3: ("Type C", "lds, sts, in, out, addi, andi, ori ...", [("op-code", 5, "A"), ("ra", 3, "B"), ("rb", 3, "G"),
+                                                          ("immediate (17)", 17, "Y"), ("func", 4, "B")]),
+    4: ("Type D", "add, sub, and, or, mul, div ...", [("op-code", 5, "A"), ("ra", 3, "B"), ("rb", 3, "G"), ("rc", 3, "Y"),
+                                                    ("unused", 14, "L"), ("func", 4, "B")]),
+}
+
+
+def _bar32(d, x0, x1, y, fields, k=1.0, h=70):
+    cols = {"A": S.ACCENT, "B": S.ACCENT_2, "G": S.GOOD, "Y": mix(S.ACCENT, S.GOOD, 0.5), "L": S.LINE}
+    cw = (x1 - x0) / 32
+    b = 0
+    for nm, n, c in fields:
+        col = cols[c]
+        fx0, fx1 = x0 + b * cw, x0 + (b + n) * cw - 5
+        d.rounded_rectangle((fx0, y, fx1, y + h), 9, fill=S.CARD_2, outline=mix(S.LINE, col, k), width=4)
+        f = S.font("bold", 26 if n >= 8 else 22 if n >= 4 else 20)
+        lab = nm if n >= 4 or len(nm) <= 3 else nm[:3]
+        ctext(d, (fx0 + fx1) / 2, y + h / 2 - 16, lab, f, col if c != "L" else S.MUTED)
+        b += n
+    sf = S.font("medium", 22)
+    ctext(d, x0 + cw / 2, y - 32, "31", sf, S.DIM)
+    ctext(d, x1 - cw / 2, y - 32, "0", sf, S.DIM)
+
+
+def falcon_e(d, area, s, stage, t):
+    """0 programmer's view (R0-R7 32-bit, BP, SP, PC, IR; memory 2^32 x 8, 4-byte word, little-endian),
+    1-4 the four 32-bit instruction formats Type A..D (list builds up), 5 little-endian word at address 8."""
+    x0, y0, x1, y1 = area
+    cx = (x0 + x1) / 2
+    hh = y1 - y0
+    small = S.font("medium", 28)
+    if stage == 0:
+        a1, a2, a3 = seg(t, 0.0, 0.4), seg(t, 0.35, 0.65), seg(t, 0.6, 0.9)
+        cpu = (x0 + 30, y0 + 10, x0 + 960, y1 - 80)
+        d.rounded_rectangle(cpu, 22, outline=S.ACCENT, width=4, fill=S.CARD)
+        d.text((cpu[0] + 24, cpu[1] + 14), "CPU", font=S.font("bold", 36), fill=S.ACCENT)
+        for i in range(8):
+            k = seg(a1, i / 10, i / 10 + 0.3)
+            if k <= 0:
+                continue
+            col, row = i % 2, i // 2
+            x = cpu[0] + 60 + col * 230
+            y = cpu[1] + 90 + row * 100
+            box(d, (x, y, x + 200, y + 80), f"R{i}", sub="32 bits", fill=S.CARD_2,
+                outline=mix(S.LINE, S.ACCENT_2, k), size=30)
+        if a1 > 0.8:
+            for j, nm in enumerate(("BP", "SP", "PC", "IR")):
+                y = cpu[1] + 90 + j * 100
+                box(d, (cpu[0] + 560, y, cpu[2] - 40, y + 80), nm, sub="32 bits",
+                    fill=S.CARD_2, outline=S.GOOD, size=34)
+            ctext(d, (cpu[0] + 560 + cpu[2] - 40) / 2, cpu[1] + 500, "special registers", small, S.MUTED)
+        ctext(d, cpu[0] + 280, cpu[1] + 500, "8 GPRs", small, S.MUTED)
+        if a2 > 0:
+            mx, mw = x0 + 1020, x1 - x0 - 1050
+            d.rounded_rectangle((mx, y0 + 10, mx + mw, y1 - 80), 22, outline=S.ACCENT_2, width=4, fill=S.CARD)
+            d.text((mx + 24, y0 + 24), "Main memory", font=S.font("bold", 34), fill=S.ACCENT_2)
+            rows = int(6 * a2)
+            for r in range(rows):
+                y = y0 + 90 + r * 58
+                lab = ["0", "1", "2", "3", "...", "2³² − 1"][r]
+                d.rounded_rectangle((mx + 200, y, mx + mw - 40, y + 48), 8, fill=S.CARD_2, outline=S.LINE, width=2)
+                d.text((mx + 24, y + 8), lab, font=small, fill=S.MUTED)
+                if lab != "...":
+                    ctext(d, (mx + 200 + mx + mw - 40) / 2, y + 6, "8 bits", small, S.TEXT)
+            if a3 > 0:
+                ctext(d, mx + mw / 2, y1 - 200, "2³² cells × 1 byte", S.font("bold", 32), mix(S.DIM, S.TEXT, a3))
+                ctext(d, mx + mw / 2, y1 - 156, "word = 4 bytes • little-endian", small, mix(S.DIM, S.GOOD, a3))
+        msg = "FALCON-E: 8 × 32-bit GPRs + BP, SP, PC, IR • 4 GB byte memory • 32-bit words, little-endian"
+    elif stage <= 4:
+        rowh = (y1 - y0 - 80) / 4
+        for i in range(1, stage + 1):
+            nm, ins, fields = _FMT_E[i]
+            cur = i == stage
+            k = seg(t, 0.0, 0.5) if cur else 1.0
+            y = y0 + 30 + (i - 1) * rowh
+            d.text((x0 + 10, y + 12), nm, font=S.font("bold", 36), fill=S.ACCENT if cur else S.MUTED)
+            _bar32(d, x0 + 220, x1 - 20, y, fields, k if cur else 0.35)
+            if cur:
+                ctext(d, (x0 + 220 + x1 - 20) / 2, y + 82, ins, S.font("medium", 28), mix(S.DIM, S.TEXT, seg(t, 0.4, 0.8)))
+        msg = "Every FALCON-E instruction is 32 bits (one word); the op-code is the first 5 bits"
+    else:
+        k1, k2 = seg(t, 0.0, 0.3), seg(t, 0.3, 0.95)
+        wy = y0 + hh * 0.06
+        ctext(d, cx, wy - 6, "32-bit word = 12 34 56 78 h", S.font("bold", 40), S.TEXT)
+        vals = ["12", "34", "56", "78"]
+        for j, v in enumerate(vals):
+            bx = cx - 380 + j * 190
+            box(d, (bx, wy + 60, bx + 170, wy + 170), v, sub="MSB" if j == 0 else "LSB" if j == 3 else None,
+                fill=S.CARD_2, outline=S.ACCENT if j == 3 else S.LINE, size=48)
+        my = y0 + hh * 0.42
+        for i in range(4):
+            adr, v = 8 + i, vals[3 - i]
+            x = cx - 520 + i * 270
+            kk = seg(k2, i * 0.22, i * 0.22 + 0.3)
+            d.rounded_rectangle((x, my + 60, x + 230, my + 160), 12, fill=S.CARD_2,
+                                outline=S.ACCENT_2 if kk > 0.95 else S.LINE, width=4)
+            ctext(d, x + 115, my + 10, f"address {adr}", S.font("bold", 30), S.MUTED)
+            if kk > 0:
+                ctext(d, x + 115, my + 80, v, S.font("bold", 54), mix(S.DIM, S.ACCENT_2, kk))
+        if k1 > 0:
+            ctext(d, cx, my + 210, "M[8]<31..0> := M[11] © M[10] © M[9] © M[8]", S.font("bold", 34), mix(S.DIM, S.GOOD, k1))
+        msg = "Little-endian: the least significant byte goes to the LOWEST address (FALCON-A was big-endian)"
+    d.text((x0 + 10, y1 - 50), msg, font=S.font("medium", 30), fill=S.MUTED)
+
+
+FUNCS["falcon_e"] = falcon_e
 
 
 def _safe_draw(d):

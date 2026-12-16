@@ -83,6 +83,7 @@ title slide. Start the title `say` with what we learn today.
 | `register_bus` | 0 point-to-point (5 regs → 20 links), 1 shared bus + tri-state (R1out → LR5), 2 R4 ← R3 + R2 in 3 steps (A, adder, C), 3 barrel shifter rotate right 2 in one clock (`rotate`: true/false) |
 | `falcon_a` | 0 programmer's view (R0-R7 16-bit, PC, IR, memory 2^16 x 8, I/O 256), 1 instruction bits (5-bit op-code, 3-bit register fields, 16-bit instruction), 2 big-endian (1234h → 12 at 100, 34 at 101) |
 | `falcon_formats` | 0-3 Type I/II/III/IV formats (list builds up), 4 encoding of addi r4, r3, 4 → 0C64h, 5 near vs far jump |
+| `falcon_e` | 0 programmer's view (R0-R7 32-bit, BP, SP, PC, IR, 2^32 × 8 memory, little-endian), 1-4 Type A/B/C/D 32-bit formats, 5 little-endian word at address 8 |
 | `cpu_vs_gpu` | 0 few big CPU cores vs hundreds of small GPU cores (throughput), 1 CPU offloads the kernel to the GPU |
 | `gpu_hierarchy` | 0 grid of blocks, 1 threads (registers, local memory), 2 shared / global / constant / texture memory + host |
 | `code_migration` | 0 code / resource / execution segments, 1 weak mobility (code only), 2 strong (all segments), 3 dynamically configuring a client |
