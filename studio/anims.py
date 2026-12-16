@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -3382,6 +3382,164 @@ def falcon_formats(d, area, s, stage, t):
 
 
 FUNCS["falcon_formats"] = falcon_formats
+
+
+# ---------- CS501 Lecture 9: RTL fetch-execute, EAGLE formats ----------
+def rtl_fetch(d, area, s, stage, t):
+    """0 instruction fetch: Strt sets Run, then IR ← M[PC], PC ← PC + 2 in the same clock (old PC used),
+    1 ',' = same clock pulse vs ';' = successive clock pulses, 2 execute: op-code picks ONE of the disjoint
+    conditional statements, then iF again (the fetch-execute cycle)."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    f30, f36 = S.font("bold", 30), S.font("bold", 36)
+    if stage == 0:
+        mem = [(8, "addi r1, r2, 3"), (10, "sub  r3, r4, r5"), (12, "load r6, 4[r2]"), (14, "halt")]
+        mx0, mx1 = x0 + W * 0.56, x1 - 20
+        d.text((mx0, y0 + 4), "Memory  M", font=f30, fill=S.MUTED)
+        rh = 86
+        a = seg(t, 0.35, 0.65)
+        for i, (adr, ins) in enumerate(mem):
+            y = y0 + 50 + i * (rh + 12)
+            hot = adr == 10 and a > 0
+            d.rounded_rectangle((mx0, y, mx1, y + rh), 12, fill=S.CARD_2, outline=S.ACCENT if hot else S.LINE,
+                                width=4 if hot else 2)
+            d.text((mx0 + 18, y + 24), str(adr), font=f30, fill=S.MUTED)
+            d.text((mx0 + 110, y + 22), ins, font=f36, fill=S.TEXT)
+        # run / start
+        k0 = seg(t, 0.05, 0.25)
+        run_on = k0 >= 1
+        d.rounded_rectangle((x0 + 20, y0 + 50, x0 + 240, y0 + 130), 40, fill=S.ACCENT_2 if k0 > 0.3 else S.CARD_2,
+                            outline=S.ACCENT_2, width=3)
+        ctext(d, x0 + 130, y0 + 72, "Strt", f36, S.BG_BOTTOM if k0 > 0.3 else S.TEXT)
+        d.ellipse((x0 + 290, y0 + 60, x0 + 350, y0 + 120), fill=S.GOOD if run_on else S.CARD_2, outline=S.GOOD, width=3)
+        d.text((x0 + 370, y0 + 70), "Run = " + ("1" if run_on else "0"), font=f36, fill=S.GOOD if run_on else S.MUTED)
+        # PC and IR
+        pc = (x0 + 20, y0 + 200, x0 + 420, y0 + 300)
+        ir = (x0 + 20, y0 + 360, x0 + 620, y0 + 460)
+        b = seg(t, 0.65, 0.85)
+        pcv = "12" if b >= 0.5 else "10"
+        box(d, pc, f"PC = {pcv}", fill=S.CARD_2, outline=S.ACCENT if b > 0 else S.LINE, size=44)
+        box(d, ir, "IR = " + ("sub r3, r4, r5" if a >= 1 else "…"), fill=S.CARD_2,
+            outline=S.ACCENT_2 if a > 0 else S.LINE, size=40)
+        if a > 0:
+            ty = y0 + 50 + 1 * (rh + 12) + rh / 2
+            arrow(d, mx0 - 6, ty, mx0 - 6 + (ir[2] + 10 - mx0 + 6) * a, ty + (ir[1] + 50 - ty) * a, S.ACCENT_2,
+                  width=5, head=18)
+        if b > 0:
+            ctext(d, pc[2] + 120, pc[1] + 30, "+2", S.font("bold", 44), S.ACCENT)
+        if t > 0.86:
+            ctext(d, x0 + W * 0.28, y0 + 500, "old PC (10) is used for M[PC]; PC becomes 12 afterwards",
+                  S.font("bold", 28), S.GOOD)
+        msg = "iF := ( !Run&Strt : Run ← 1,  Run : (IR ← M[PC], PC ← PC + 2; iE) )"
+    elif stage == 1:
+        cw = (W - 300) / 3
+        lx = x0 + 260
+        for c in range(3):
+            xx = lx + c * cw
+            d.rounded_rectangle((xx + 6, y0 + 10, xx + cw - 6, y0 + 70), 12, fill=S.CARD_2, outline=S.LINE, width=2)
+            ctext(d, xx + cw / 2, y0 + 22, f"clock {c + 1}", f30, S.MUTED)
+        rows = [("A , B", [(0, "A"), (0, "B")], S.ACCENT_2, "same clock pulse • order does not matter"),
+                ("A ; B", [(0, "A"), (1, "B")], _AMB, "successive clock pulses • A finishes before B")]
+        for r, (lab, items, col, note) in enumerate(rows):
+            y = y0 + 130 + r * 230
+            k = seg(t, 0.1 + r * 0.4, 0.4 + r * 0.4)
+            d.text((x0 + 10, y + 40), lab, font=S.font("bold", 52), fill=col)
+            for j, (c, nm) in enumerate(items):
+                if k <= 0:
+                    continue
+                xx = lx + c * cw
+                yy = y + (j * 70 if c == items[0][0] and j and items[0][0] == items[1][0] else 0)
+                kk = pop(k)
+                d.rounded_rectangle((xx + 20, yy, xx + 20 + (cw - 40) * kk, yy + 60), 12,
+                                    fill=mix(S.CARD_2, col, 0.5), outline=col, width=3)
+                if kk > 0.6:
+                    ctext(d, xx + cw / 2, yy + 10, nm, f36, S.TEXT)
+            if k >= 1:
+                d.text((lx, y + 150), note, font=S.font("medium", 30), fill=S.TEXT)
+        msg = "Rule: all right-hand sides are evaluated first, then the left-hand sides are updated"
+    else:
+        rows = [("op = 0", "add:   R[ra] ← R[rb] + R[rc]"), ("op = 1", "addi:  R[ra] ← R[rb] + c1"),
+                ("op = 2", "sub:   R[ra] ← R[rb] − R[rc]"), ("op = 29", "load:  R[ra] ← M[R[rb] + c1]"),
+                ("op = 31", "halt:  Run ← 0")]
+        lx0, lx1 = x0 + W * 0.3, x1 - 20
+        d.text((x0 + 10, y0 + 10), "IR → op = 2", font=S.font("bold", 44), fill=S.ACCENT_2)
+        d.text((lx0, y0 + 10), "iE := (", font=S.font("bold", 34), fill=S.MUTED)
+        hot = seg(t, 0.3, 0.55)
+        for i, (c, txt) in enumerate(rows):
+            y = y0 + 60 + i * 80
+            sel = i == 2 and hot > 0
+            d.rounded_rectangle((lx0, y, lx1, y + 66), 12, fill=mix(S.CARD_2, S.GOOD, 0.35 * hot) if sel else S.CARD_2,
+                                outline=S.GOOD if sel else S.LINE, width=4 if sel else 2)
+            d.text((lx0 + 20, y + 14), c + " :", font=f30, fill=S.GOOD if sel else S.MUTED)
+            d.text((lx0 + 200, y + 14), txt, font=f30, fill=S.TEXT if (sel or hot <= 0) else S.DIM)
+        yb = y0 + 60 + 5 * 80
+        d.text((lx0, yb), ");   iF  ← back to fetch", font=S.font("bold", 34), fill=S.ACCENT)
+        back = seg(t, 0.65, 0.95)
+        if back > 0:
+            cx, cy = x0 + W * 0.13, y0 + 300
+            d.arc((cx - 130, cy - 130, cx + 130, cy + 130), -90, -90 + 360 * back, fill=S.ACCENT, width=8)
+            if back >= 1:
+                ctext(d, cx, cy - 46, "fetch", f36, S.ACCENT_2)
+                arrow(d, cx - 16, cy - 2, cx - 16, cy + 34, S.MUTED, width=4, head=12)
+                arrow(d, cx + 16, cy + 34, cx + 16, cy - 2, S.MUTED, width=4, head=12)
+                ctext(d, cx, cy + 44, "execute", f36, S.GOOD)
+        msg = "The conditions are disjoint: only ONE op-code matches, so only one statement runs"
+    _cap(d, area, msg)
+
+
+_EAGLE_ORIG = [("Z", "halt, nop, init, reset", [("op-code", 8, "A")], 8),
+               ("Y", "add, sub, mul, div, and, or, not", [("op-code", 5, "A"), ("ra", 3, "B")], 8),
+               ("X", "mov  (only two-operand instruction)", [("op", 2, "A"), ("ra", 3, "B"), ("rb", 3, "G")], 8),
+               ("W", "br", [("op-code", 8, "A"), ("constant", 8, "Y")], 16),
+               ("V", "addi, subi, load, store, in, out, br.., shifts", [("op-code", 5, "A"), ("ra", 3, "B"), ("constant", 8, "Y")], 16)]
+_EAGLE_MOD = [("Z", "cla, halt, nop, reset", [("op-code", 5, "A"), ("unused", 3, "L")], 8),
+              ("Y", "add, sub, mul, div, and, or, not, a2r, r2a", [("op-code", 5, "A"), ("ra", 3, "B")], 8),
+              ("X", "addi, subi, ldacc, stacc, in, out, shifts", [("op-code", 5, "A"), ("ra", 3, "B"), ("C1", 8, "Y")], 16),
+              ("W", "movia, br, brn, brnz, brp, brz", [("op-code", 5, "A"), ("unused", 3, "L"), ("C1", 8, "Y")], 16)]
+
+
+def _bits_bar(d, x0, x1, y, fields, k=1.0, h=70):
+    cols = {"A": S.ACCENT, "B": S.ACCENT_2, "G": S.GOOD, "Y": mix(S.ACCENT, S.GOOD, 0.5), "L": S.LINE}
+    cw = (x1 - x0) / 16
+    b = 0
+    for nm, n, c in fields:
+        col = cols[c]
+        fx0, fx1 = x0 + b * cw, x0 + (b + n) * cw - 6
+        d.rounded_rectangle((fx0, y, fx1, y + h), 10, fill=S.CARD_2, outline=mix(S.LINE, col, k), width=4)
+        lab = f"{nm} ({n})" if n >= 3 else nm
+        ctext(d, (fx0 + fx1) / 2, y + h / 2 - 18, lab, S.font("bold", 28 if n >= 3 else 24), col if c != "L" else S.MUTED)
+        b += n
+
+
+def eagle_formats(d, area, s, stage, t):
+    """0: original EAGLE half-word formats Z, Y, X (8 bits), 1: + one-word formats W, V (16 bits),
+    2: the modified EAGLE's 4 formats (every op-code 5 bits)."""
+    x0, y0, x1, y1 = area
+    rows = _EAGLE_ORIG if stage < 2 else _EAGLE_MOD
+    n = len(rows)
+    rowh = (y1 - y0 - 90) / n
+    bx0, bx1 = x0 + 170, x0 + 170 + (x1 - x0 - 190) * 0.7
+    for i, (nm, ins, fields, bits) in enumerate(rows):
+        if stage == 0 and i >= 3:
+            continue
+        cur = (stage == 0 and i < 3) or (stage == 1 and i >= 3) or stage == 2
+        k = seg(t, 0.05 + (i % 3 if stage < 2 else i) * 0.15, 0.3 + (i % 3 if stage < 2 else i) * 0.15) if cur else 1.0
+        y = y0 + 20 + i * rowh
+        d.text((x0 + 10, y + 12), f"Type {nm}", font=S.font("bold", 34), fill=S.ACCENT if cur else S.MUTED)
+        _bits_bar(d, bx0, bx1, y, fields, k=k if cur else 0.35, h=min(70, rowh - 40))
+        lab = "8 bits (half word)" if bits == 8 else "16 bits (1 word)"
+        d.text((bx0 + (bx1 - bx0) * bits / 16 + 14, y + 4), lab, font=S.font("bold", 26),
+               fill=S.ACCENT_2 if cur else S.DIM)
+        d.text((bx0 + (bx1 - bx0) * bits / 16 + 14, y + 36), ins, font=S.font("medium", 26),
+               fill=S.TEXT if cur else S.DIM)
+    msg = ["Original EAGLE • half-word formats: Z (op-code only), Y (one register), X (mov: two registers)",
+           "One-word formats: W (op-code + constant) and V (register + 8-bit constant) • 5 formats in total",
+           "Modified EAGLE: 4 formats, every op-code is 5 bits • X and W carry an 8-bit constant C1"][min(stage, 2)]
+    _cap(d, area, msg)
+
+
+FUNCS["rtl_fetch"] = rtl_fetch
+FUNCS["eagle_formats"] = eagle_formats
 
 
 def _safe_draw(d):

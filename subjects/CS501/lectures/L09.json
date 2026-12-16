@@ -1,0 +1,174 @@
+{
+  "subject": "CS501",
+  "lecture": 9,
+  "title": "FALCON-A and EAGLE using RTL",
+  "thumb_title": "RTL, EAGLE & Modified EAGLE",
+  "slides": [
+    {"type": "title", "heading": "FALCON-A and EAGLE using RTL",
+     "sub": "Behavioral RTL • Fields & Processor State • Fetch-Execute in RTL • EAGLE • Limitations • Modified EAGLE",
+     "say": "अम्मी की रेसिपी की डायरी देखी है? उसमें लिखा होता है, पहले प्याज़ भूनो, फिर टमाटर डालो, और साथ साथ मसाला। प्रोसेसर की भी एक ऐसी ही डायरी होती है, जिसे आर टी एल कहते हैं। इस लेक्चर में हम फ़ाल्कन ए का पूरा काम आर टी एल में लिखेंगे, और फिर एक नया प्रोसेसर देखेंगे, ईगल, और उसका सुधरा हुआ वर्ज़न।"},
+
+    {"type": "points", "heading": "Your Handout: Lecture 9 Topics", "chapter": "Lecture 9 Topics", "handout": "Lecture 9 › Summary",
+     "points": [
+       {"text": "Use of Behavioral RTL to describe the FALCON-A", "detail": "Fields, processor state, effective address, fetch & execute", "say": "हैंडआउट में तीन हिस्से हैं। पहला, बिहेवियरल आर टी एल से फ़ाल्कन ए का बयान। यानी इंस्ट्रक्शन के फ़ील्ड्स, प्रोसेसर स्टेट, और फ़ेच एक्ज़ीक्यूट साइकल।"},
+       {"text": "The EAGLE (original version)", "detail": "Accumulator-based, 5 instruction formats", "say": "दूसरा, ईगल का असल वर्ज़न। ये एक्युमुलेटर बेस्ड मशीन है।"},
+       {"text": "The Modified EAGLE", "detail": "Fixes the limitations of the original", "say": "और तीसरा, मॉडिफ़ाइड ईगल, जो पुराने वर्ज़न की कमज़ोरियाँ दूर करता है। आख़िर में छह एम सी क्यूज़ भी हैं, तो आख़िर तक साथ रहिए।"}
+     ]},
+
+    {"type": "compare", "heading": "Behavior vs Structure", "chapter": "Behavioral RTL", "handout": "Lecture 9 › Behavior vs. Structure / Register Transfer Language",
+     "left": {"title": "Behavioral RTL", "items": ["WHAT the machine does (its functionality)", "Algorithms as process statements", "Sequential or concurrent statements"]},
+     "right": {"title": "Structural RTL", "items": ["HOW it is built (hardware implementation)", "Logic circuits: components + interconnections", "Lower level of abstraction"]},
+     "say": ["कंप्यूटर डिज़ाइन टॉप डाउन होता है। पहले पूरे सिस्टम का बिहेवियर तय करते हैं, फिर मॉड्यूल्स का, और आख़िर में हर मॉड्यूल का स्ट्रक्चर। आर टी एल यानी रजिस्टर ट्रांसफ़र लैंग्वेज, मशीन का बिहेवियर और स्ट्रक्चर लिखने का एक फ़ॉर्मल तरीक़ा है। बिहेवियरल आर टी एल बताती है कि मशीन क्या करती है।",
+             "और स्ट्रक्चरल आर टी एल बताती है कि मशीन कैसे बनी है, यानी लॉजिक सर्किट, उसके पुर्ज़े और उनके कनेक्शन्स। आसान मिसाल लीजिए। चाय वाले से कहना, एक कप दूध पत्ती, ये बिहेवियर है। और उसकी केतली, चूल्हा और छलनी, ये स्ट्रक्चर है। बिहेवियरल डिस्क्रिप्शन ऊँचे लेवल की एब्स्ट्रैक्शन है, और इस लेक्चर में हम इसी पर रहेंगे।"]},
+
+    {"type": "code", "heading": "Registers and Their Fields in RTL", "handout": "Lecture 9 › Specifying Registers / Naming of the Fields in a Register", "lang": "text", "compile": false,
+     "code": "IR<15..0>               16-bit instruction register\nop<4..0> := IR<15..11>  operation code field\nra<2..0> := IR<10..8>   target register field\nrb<2..0> := IR<7..5>    operand or address index\nrc<2..0> := IR<4..2>    second operand\nc1<4..0> := IR<4..0>    short displacement field\nc2<7..0> := IR<7..0>    long displacement / immediate field",
+     "steps": [
+       {"lines": [1], "note": "Name, then the bit numbers in < >", "say": "देखिए, आर टी एल में रजिस्टर का नाम लिखते हैं, और उसके बिट्स ऐंगल ब्रैकेट्स में। आई आर पंद्रह डॉट डॉट ज़ीरो, यानी सोलह बिट का इंस्ट्रक्शन रजिस्टर।"},
+       {"lines": [2], "note": ":= gives a NAME, it does not copy data", "say": "अब फ़ील्ड्स को नाम देना। ये कोलन इक्वल वाला निशान नेमिंग ऑपरेटर है। ऑप, यानी आई आर के बिट्स पंद्रह से ग्यारह। याद रखिए, इससे डेटा की कोई नई कॉपी नहीं बनती। ये बस एक उर्फ़ियत है, जैसे मोहल्ले में किसी का नाम बिल्लू पड़ जाए, बंदा वही रहता है।"},
+       {"lines": [[3, 5]], "note": "Three register fields, 3 bits each", "say": "इसी तरह आर ए, टारगेट रजिस्टर। आर बी, ऑपरेंड या ऐड्रेस इंडेक्स। और आर सी, दूसरा ऑपरेंड। हर एक तीन बिट्स का।"},
+       {"lines": [[6, 7]], "note": "c1: 5 bits • c2: 8 bits", "say": "और दो कॉन्स्टेंट फ़ील्ड्स। सी वन, पाँच बिट्स की छोटी डिस्प्लेसमेंट। सी टू, आठ बिट्स की लंबी डिस्प्लेसमेंट या इमीडिएट वैल्यू।"}
+     ]},
+
+    {"type": "points", "heading": "The Processor State of FALCON-A", "handout": "Lecture 9 › Describing the Processor State using RTL",
+     "points": [
+       {"text": "Processor state = contents of all CPU registers at a given time", "detail": "Must be restored after procedure calls and interrupts", "say": "प्रोसेसर स्टेट यानी किसी लम्हे पर सी पी यू के सारे रजिस्टर्स की वैल्यूज़। प्रोसीजर कॉल या इंटरप्ट के बाद इसे वापस लाना ज़रूरी है, ताकि काम वहीं से चले जहाँ रुका था। जैसे लोड शेडिंग के बाद गेम वहीं से शुरू हो जहाँ सेव किया था।"},
+       {"text": "PC<15..0>: program counter (address of the next instruction)", "say": "इसमें पहला, पी सी, यानी प्रोग्राम काउंटर, जो अगली इंस्ट्रक्शन का ऐड्रेस रखता है।"},
+       {"text": "IR<15..0>: instruction register (the current instruction)", "say": "फिर आई आर, जिसमें मौजूदा इंस्ट्रक्शन रहती है।"},
+       {"text": "Run: one-bit run/halt indicator • Strt: start signal", "say": "फिर रन, एक बिट का इंडिकेटर, कि प्रोसेसर चल रहा है या रुका हुआ है। और स्टार्ट, यानी शुरू करने का सिग्नल। मशीन को ब्लैक बॉक्स की तरह देखें, तो बाहर बस एक स्टार्ट बटन और एक रन की बत्ती नज़र आती है।"},
+       {"text": "R[0..7]<15..0>: 8 general purpose registers of 16 bits", "say": "और आठ जनरल पर्पस रजिस्टर्स, हर एक सोलह बिट्स का।"}
+     ]},
+
+    {"type": "code", "heading": "Effective Address and Its Range", "handout": "Lecture 9 › Effective address calculations in RTL / Range of memory addresses", "lang": "text", "compile": false,
+     "code": "disp<15..0> := R[rb] + (11α c1<4>) © c1<4..0>\nrel<15..0>  := PC + (8α c2<7>) © c2<7..0>\n\nα = replication     © = concatenation\n\nDirect (displacement, rb = 0):  -16 .. +15\nRelative (8-bit c2):  128 back .. 127 forward from PC",
+     "steps": [
+       {"lines": [1], "note": "c1 is sign-extended to 16 bits, then added to R[rb]", "say": "कभी ऐड्रेस इंस्ट्रक्शन में सीधा नहीं होता, रन टाइम पर निकालना पड़ता है। डिस्प्लेसमेंट ऐड्रेस, यानी आर बी की वैल्यू जमा सी वन। लेकिन सी वन पाँच बिट्स का है, तो पहले उसका साइन बिट ग्यारह बार दोहरा कर उसे सोलह बिट्स का बनाते हैं। इसे साइन एक्सटेंशन कहते हैं।"},
+       {"lines": [2], "note": "Relative: displacement added to the PC", "say": "रिलेटिव ऐड्रेस में, सी टू का साइन बिट आठ बार दोहरा कर पी सी में जमा करते हैं।"},
+       {"lines": [4], "note": "Two symbols you must know", "say": "यहाँ दो निशान याद कर लीजिए। अल्फ़ा, यानी रेप्लिकेशन, किसी बिट को कई बार दोहराना। और गोल दायरे वाला सी, यानी कॉनकैटिनेशन, बिट्स को जोड़ना।"},
+       {"lines": [[6, 7]], "note": "5 bits → -16..+15 • 8 bits → -128..+127", "say": "अब रेंज। डायरेक्ट मोड में, यानी आर बी ज़ीरो हो, पाँच बिट्स से माइनस सोलह से प्लस पंद्रह तक। और रिलेटिव मोड में आठ बिट्स, तो पी सी से एक सौ अट्ठाईस पीछे या एक सौ सत्ताईस आगे। ये रेंज एम सी क्यू में बहुत पूछी जाती है।"}
+     ]},
+
+    {"type": "anim", "preset": "rtl_fetch", "heading": "Fetch-Execute Cycle in RTL", "chapter": "Fetch & Execute in RTL", "handout": "Lecture 9 › Instruction Fetch Operation (using RTL) / Instruction Execution",
+     "steps": [
+       {"stage": 0, "say": "अब फ़ेच फ़ेज़। अगर रन ज़ीरो है और स्टार्ट दबाया गया, तो रन एक हो जाता है। फिर एक ही क्लॉक में दो काम होते हैं। आई आर में मेमोरी से इंस्ट्रक्शन आती है, और पी सी में दो जुड़ जाते हैं। लेकिन सवाल ये, मेमोरी से पढ़ते वक़्त पुराना पी सी इस्तेमाल हुआ या नया? रूल ये है कि पहले सारी दाईं साइड्स की वैल्यू निकलती है, फिर बाईं साइड अपडेट होती है। तो पुराना पी सी, यानी दस, इस्तेमाल हुआ। ये मास्टर स्लेव फ़्लिप फ़्लॉप जैसा है। और दो इसलिए, क्योंकि इंस्ट्रक्शन दो बाइट्स की है।"},
+       {"stage": 1, "say": "अब कॉमा और सेमीकोलन का फ़र्क़, जो सबसे ज़्यादा कन्फ़्यूज़ करता है। कॉमा से अलग स्टेटमेंट्स एक ही क्लॉक पल्स में होते हैं, उनकी तरतीब से कोई फ़र्क़ नहीं पड़ता। जैसे क्रिकेट में रन लेते वक़्त दोनों बैट्समैन एक साथ दौड़ते हैं। और सेमीकोलन से अलग स्टेटमेंट्स अगली अगली क्लॉक पल्स में, यानी बाएँ वाला पूरा हो, फिर दाएँ वाला शुरू। जैसे एक ओवर ख़त्म हो, तभी अगला शुरू होता है।"},
+       {"stage": 2, "say": "और एक्ज़ीक्यूट फ़ेज़। यहाँ एक लंबी लिस्ट है, हर ऑप कोड की एक शर्त। ये शर्तें आपस में डिसजॉइंट हैं, यानी एक वक़्त में सिर्फ़ एक ही पूरी होती है। यहाँ ऑप कोड दो है, तो सिर्फ़ सब वाली लाइन चलेगी। और लिस्ट के आख़िर में आई एफ़, यानी वापस फ़ेच। इस तरह फ़ेच एक्ज़ीक्यूट का चक्कर चलता रहता है, जब तक हॉल्ट न आए।"}
+     ]},
+
+    {"type": "code", "heading": "Instructions in the Execute Phase", "handout": "Lecture 9 › Arithmetic and Logical / Shift / Data transfer / Miscellaneous Instructions", "lang": "text", "compile": false,
+     "code": "(op=0)  : R[ra] ← R[rb] + R[rc]                  add\n(op=1)  : R[ra] ← R[rb] + (11α c1<4>)©c1<4..0>   addi\n(op=5)  : R[ra] ← R[0]©R[rb]/R[rc],\n          R[0]  ← R[0]©R[rb]%R[rc]               div\n(op=29) : R[ra] ← M[R[rb] + (11α c1<4>)©c1]      load\n(op=28) : M[R[rb] + (11α c1<4>)©c1] ← R[ra]      store\n(op=24) : R[ra] ← IO[c2]                         in\n(op=21) :                                        nop\n(op=31) : Run ← 0                                halt",
+     "steps": [
+       {"lines": [[1, 2]], "note": "add uses rc • addi uses the sign-extended c1", "say": "अब एक्ज़ीक्यूट लिस्ट की कुछ अहम इंस्ट्रक्शन्स। ऑप कोड ज़ीरो, ऐड, आर बी और आर सी जमा कर के आर ए में। और ऑप कोड वन, ऐड आई, जिसमें आर सी की जगह साइन एक्सटेंडेड सी वन आता है।"},
+       {"lines": [[3, 4]], "note": "Quotient → ra • remainder → R0", "say": "डिवाइड में एक ख़ास बात। भाग का जवाब आर ए में जाता है, और बाक़ी, यानी रिमेंडर, आर ज़ीरो में। ये फ़ीसद वाला निशान रिमेंडर के लिए है।"},
+       {"lines": [[5, 6]], "note": "Effective address = R[rb] + sign-extended c1", "say": "लोड, ऑप कोड उनतीस, मेमोरी से रजिस्टर में। और स्टोर, ऑप कोड अट्ठाईस, रजिस्टर से मेमोरी में। दोनों में ऐड्रेस वही डिस्प्लेसमेंट वाला।"},
+       {"lines": [[7, 9]], "note": "in: from an I/O device • nop: nothing • halt: Run ← 0", "say": "इन, ऑप कोड चौबीस, आई ओ डिवाइस से रजिस्टर में। नो ऑप, ऑप कोड इक्कीस, कुछ नहीं करती। और हॉल्ट, ऑप कोड इकतीस, रन बिट ज़ीरो कर के प्रोसेसर रोक देती है।"}
+     ]},
+
+    {"type": "code", "heading": "RTL Symbols at a Glance", "handout": "Lecture 9 › (ORIGINAL) ISA for the EAGLE (symbol table)", "lang": "text", "compile": false,
+     "code": "α   replication            %   remainder after integer division\n©   concatenation          &   logical AND\n:   conditional (IF-THEN)  ~   logical OR\n;   sequential             !   logical NOT (complement)\n,   concurrent             ←   load / assignment\n:=  naming (alias)",
+     "steps": [
+       {"lines": [[1, 2]], "note": "α repeats a bit • © joins bits", "say": "ये टेबल एग्ज़ाम से पहले एक बार ज़रूर देख लीजिए। अल्फ़ा रेप्लिकेशन, गोल सी कॉनकैटिनेशन, फ़ीसद रिमेंडर, और ऐंड का निशान लॉजिकल ऐंड।"},
+       {"lines": [[3, 4]], "note": "Careful: ~ is OR here, ! is NOT", "say": "और ध्यान दीजिए, यहाँ टिल्डा का मतलब लॉजिकल ऑर है, नॉट नहीं। नॉट के लिए एक्सक्लेमेशन मार्क है। बहुत से स्टूडेंट्स यहीं ग़लती करते हैं।"},
+       {"lines": [[5, 6]], "note": "Arrow = transfer • := = naming", "say": "कोलन यानी अगर, तो। तीर यानी ट्रांसफ़र। और कोलन इक्वल यानी नाम देना।"}
+     ]},
+
+    {"type": "points", "heading": "The EAGLE: an Accumulator-based Machine", "chapter": "The EAGLE", "handout": "Lecture 9 › The EAGLE (Original version) / EAGLE Features",
+     "points": [
+       {"text": "Eight 16-bit general purpose registers R0 … R7", "say": "अब दूसरा प्रोसेसर, ईगल। ये एक्युमुलेटर बेस्ड मशीन है। इसमें आठ जनरल पर्पस रजिस्टर्स हैं, आर ज़ीरो से आर सेवन, हर एक सोलह बिट का।"},
+       {"text": "PC and IR: 16-bit, transparent to the programmer", "say": "और पी सी और आई आर भी सोलह बिट के हैं, लेकिन प्रोग्रामर के लिए ट्रांसपेरेंट, यानी प्रोग्रामर इन्हें सीधा बदल नहीं सकता।"},
+       {"text": "Memory: 2¹⁶ bytes, accessed in 16-bit words, little-endian", "say": "मेमोरी दो की पावर सोलह बाइट्स, और ये सोलह बिट के वर्ड्स में पढ़ी जाती है। स्टोरेज लिटल एंडियन है, यानी ऐड्रेस आठ वाला वर्ड, सेल नौ और सेल आठ जोड़ कर बनता है।"},
+       {"text": "Variable length: 8-bit or 16-bit instructions, 1 or 2 operands", "say": "इंस्ट्रक्शन्स की लंबाई बदलती है, या आठ बिट्स, या सोलह बिट्स। और ऑपरेंड एक या दो।"},
+       {"text": "Memory only through load and store • limited addressing modes", "say": "और मेमोरी तक पहुँचने का रास्ता सिर्फ़ लोड और स्टोर है, ऐड्रेसिंग मोड्स भी कम हैं।"}
+     ]},
+
+    {"type": "anim", "preset": "eagle_formats", "heading": "EAGLE Instruction Formats", "handout": "Lecture 9 › EAGLE: Instruction Formats",
+     "steps": [
+       {"stage": 0, "say": "ईगल के पाँच फ़ॉर्मेट्स हैं। पहले तीन आधे वर्ड के, यानी आठ बिट्स। टाइप ज़ेड में सिर्फ़ आठ बिट का ऑप कोड, जैसे हॉल्ट और नो ऑप। टाइप वाई में पाँच बिट ऑप कोड और एक रजिस्टर, जैसे ऐड और सब। और टाइप एक्स में सिर्फ़ दो बिट का ऑप कोड और दो रजिस्टर्स। इसमें अकेली इंस्ट्रक्शन है, मूव।"},
+       {"stage": 1, "say": "और दो फ़ॉर्मेट्स पूरे एक वर्ड के, यानी सोलह बिट्स। टाइप डब्ल्यू में आठ बिट ऑप कोड और आठ बिट कॉन्स्टेंट, इसमें सिर्फ़ बी आर, यानी अनकंडीशनल ब्रांच। और टाइप वी में पाँच बिट ऑप कोड, एक रजिस्टर, और आठ बिट कॉन्स्टेंट। ईगल की ज़्यादातर इंस्ट्रक्शन्स इसी टाइप में हैं।"}
+     ]},
+
+    {"type": "code", "heading": "EAGLE Instructions with RTL", "handout": "Lecture 9 › Listing of EAGLE instructions with respect to instruction formats", "lang": "text", "compile": false,
+     "code": "add  r1        R[0] ← R[1] + R[0]        Type Y\ndiv  r6        R[0] ← R[0]/R[6],  R[6] ← R[0]%R[6]\nmov  r5, r1    R[5] ← R[1]               Type X\nbr   14        PC ← PC + 14              Type W (near jump)\nbrn  r4, 3     if R[4] < 0:  PC ← PC + 3     Type V\nloadi r5, 54   R[5] ← 54\nstore r4, 34   M[34] ← R[4]",
+     "steps": [
+       {"lines": [[1, 2]], "note": "R0 is both a source and the destination", "say": "अब एग्ज़ाम्पल्स। ऐड आर वन का मतलब, आर वन को आर ज़ीरो में जमा करो, और जवाब भी आर ज़ीरो में। डिवाइड में जवाब आर ज़ीरो में, और रिमेंडर उसी रजिस्टर में जिससे भाग दिया। यानी हर हिसाब आर ज़ीरो से गुज़रता है।"},
+       {"lines": [3], "note": "The only two-operand instruction", "say": "मूव आर फ़ाइव, आर वन, यानी आर वन की वैल्यू आर फ़ाइव में। ये अकेली इंस्ट्रक्शन है जिसमें दो ऑपरेंड्स हैं।"},
+       {"lines": [[4, 5]], "note": "PC-relative (near) branches", "say": "अब बी आर फ़ोर्टीन, यानी पी सी में चौदह जमा कर दो। ये नियर जम्प है। और बी आर एन, यानी अगर आर फ़ोर की वैल्यू नेगेटिव हो, तो पी सी में तीन जमा। ध्यान दीजिए, यहाँ ब्रांच की शर्त एक जनरल रजिस्टर में रखी जाती है।"},
+       {"lines": [[6, 7]], "note": "loadi: constant • store: register → memory", "say": "लोड आई आर फ़ाइव, फ़िफ़्टी फ़ोर, यानी आर फ़ाइव में चौवन। और स्टोर आर फ़ोर, थर्टी फ़ोर, यानी आर फ़ोर की वैल्यू मेमोरी लोकेशन चौंतीस में।"}
+     ]},
+
+    {"type": "points", "heading": "Limitations of the Original EAGLE ISA", "chapter": "Limitations of EAGLE", "handout": "Lecture 9 › Limitations of the ORIGINAL EAGLE ISA",
+     "points": [
+       {"text": "1. R0 is used as the accumulator", "detail": "Source and destination in most instructions", "say": "अब असल ईगल की चार कमज़ोरियाँ। पहली, आर ज़ीरो को एक्युमुलेटर बना दिया गया। ज़्यादातर इंस्ट्रक्शन्स में वही सोर्स भी है और डेस्टिनेशन भी। जैसे दुकान का गल्ला, हर पैसा उसी से हो कर गुज़रता है।"},
+       {"text": "2. Unequal, inefficient op-code assignment", "detail": "mov with 2-bit op-code 00 wastes 8 slots of the 5-bit op-codes", "say": "दूसरी, ऑप कोड्स बराबर और समझदारी से नहीं बाँटे गए। मूव का दो बिट का ऑप कोड ज़ीरो ज़ीरो, पाँच बिट वाले आठ ऑप कोड्स खा जाता है। जैसे बस में एक सवारी आठ सीटें घेर कर बैठ जाए।"},
+       {"text": "3. mov is the only two-operand instruction", "detail": "It needs a whole separate format", "say": "तीसरी, मूव अकेली दो ऑपरेंड वाली इंस्ट्रक्शन है, और उसके लिए एक पूरा अलग फ़ॉर्मेट रखना पड़ा। इसकी जगह दो इंस्ट्रक्शन्स हों, रजिस्टर से एक्युमुलेटर, और एक्युमुलेटर से रजिस्टर, तो फ़ॉर्मेट्स कम हो जाएँगे, और असेंबलर और कंपाइलर आसान।"},
+       {"text": "4. A GPR holds the branch condition", "detail": "Flags in the ALSU would remove this restriction", "say": "और चौथी, ब्रांच की शर्त के लिए एक जनरल रजिस्टर इस्तेमाल होता है। तो ब्रांच से पहले जवाब उस रजिस्टर में कॉपी करना पड़ता है। इसका इलाज, ए एल एस यू के साथ फ़्लैग्स।"}
+     ]},
+
+    {"type": "compare", "heading": "Original EAGLE vs Modified EAGLE", "chapter": "The Modified EAGLE", "handout": "Lecture 9 › The Modified EAGLE",
+     "left": {"title": "Original EAGLE", "items": ["R0 acts as the accumulator", "5 formats; mov has a 2-bit op-code", "Branch condition kept in a GPR"]},
+     "right": {"title": "Modified EAGLE", "items": ["Separate 16-bit accumulator ACC", "4 formats; every op-code is 5 bits", "Branches test flags: S (sign), Z (zero)"]},
+     "say": ["अब मॉडिफ़ाइड ईगल, जो इन कमज़ोरियों का इलाज है। ये भी एक्युमुलेटर बेस्ड है, लेकिन अब एक अलग सोलह बिट का स्पेशल रजिस्टर है, ए सी सी, यानी एक्युमुलेटर। आठ जनरल रजिस्टर्स, पी सी, आई आर, मेमोरी और लिटल एंडियन, ये सब वैसे ही हैं।",
+             "फ़ॉर्मेट्स अब चार हैं, और हर ऑप कोड पाँच बिट का। और ब्रांच अब रजिस्टर नहीं, फ़्लैग्स देखती है। एस यानी साइन फ़्लैग, और ज़ेड यानी ज़ीरो फ़्लैग।"]},
+
+    {"type": "anim", "preset": "eagle_formats", "heading": "Modified EAGLE: Four Formats", "handout": "Lecture 9 › Modified EAGLE: Instruction formats",
+     "steps": [
+       {"stage": 2, "say": "मॉडिफ़ाइड ईगल के चार फ़ॉर्मेट्स देखिए। ज़ेड और वाई आधे वर्ड के, और एक्स और डब्ल्यू पूरे वर्ड के, जिनमें आठ बिट का कॉन्स्टेंट सी वन है। अब हर फ़ॉर्मेट में ऑप कोड बराबर, यानी पाँच बिट्स। कोई सवारी आठ सीटें नहीं घेर रही।"}
+     ]},
+
+    {"type": "code", "heading": "Modified EAGLE Instructions", "handout": "Lecture 9 › ISA for the Modified EAGLE", "lang": "text", "compile": false,
+     "code": "add  ra     ACC ← ACC + R[ra]          Type Y\na2r  ra     R[ra] ← ACC\nr2a  ra     ACC ← R[ra]\ncla         ACC ← 0                    Type Z\nldacc ra,C1 ACC ← M[R[ra] + C1]        Type X\nstacc ra,C1 M[R[ra] + C1] ← ACC\nbrz  C1     (Z=1): PC ← PC + C1        Type W\nbrn  C1     (S=1): PC ← PC + C1",
+     "steps": [
+       {"lines": [1], "note": "ACC is now the accumulator", "say": "अब ऐड का मतलब, ए सी सी में आर ए जमा करो, और जवाब ए सी सी में।"},
+       {"lines": [[2, 4]], "note": "a2r / r2a replace mov • cla clears ACC", "say": "मूव की जगह अब दो इंस्ट्रक्शन्स हैं। ए टू आर, यानी एक्युमुलेटर से रजिस्टर में। और आर टू ए, यानी रजिस्टर से एक्युमुलेटर में। और सी एल ए, एक्युमुलेटर को ज़ीरो कर देती है।"},
+       {"lines": [[5, 6]], "note": "Memory ↔ ACC through load and store", "say": "मेमोरी के लिए एल डी ए सी सी, यानी मेमोरी से एक्युमुलेटर में। और एस टी ए सी सी, एक्युमुलेटर से मेमोरी में।"},
+       {"lines": [[7, 8]], "note": "Branches test the Z and S flags", "say": "और ब्रांचेज़ अब फ़्लैग्स देखती हैं। बी आर ज़ेड, अगर ज़ीरो फ़्लैग एक हो। बी आर एन, अगर साइन फ़्लैग एक हो, यानी जवाब नेगेटिव।"}
+     ]},
+
+    {"type": "mcq", "question": "In RTL, statements separated by a comma ( , ) are executed:",
+     "options": ["On successive clock pulses", "Only if a condition is true", "During the same clock pulse", "After the instruction is halted"], "answer": 2,
+     "say": "चलिए अब छह सवाल। पहला। आर टी एल में कॉमा से अलग किए गए स्टेटमेंट्स कब चलते हैं?",
+     "reveal_say": "सही जवाब सी, एक ही क्लॉक पल्स में। सेमीकोलन वाले अगली अगली पल्स में चलते हैं।"},
+    {"type": "mcq", "question": "In the fetch 'IR ← M[PC], PC ← PC + 2', which value of PC is used to read memory?",
+     "options": ["The old (un-incremented) value", "The new value PC + 2", "Zero", "The value in R0"], "answer": 0,
+     "say": "दूसरा सवाल। फ़ेच में आई आर में एम पी सी और पी सी में दो जमा, एक साथ। मेमोरी पढ़ने में पी सी की कौन सी वैल्यू इस्तेमाल होती है?",
+     "reveal_say": "जवाब ए, पुरानी वैल्यू। पहले दाईं साइड्स निकलती हैं, फिर बाईं साइड अपडेट होती है।"},
+    {"type": "mcq", "question": "In RTL, the symbol α (alpha) means:",
+     "options": ["Concatenation", "Logical OR", "Remainder", "Replication"], "answer": 3,
+     "say": "तीसरा। आर टी एल में अल्फ़ा का निशान किस चीज़ के लिए है?",
+     "reveal_say": "ये डी है, रेप्लिकेशन। कॉनकैटिनेशन गोल दायरे वाला सी है, और टिल्डा लॉजिकल ऑर।"},
+    {"type": "mcq", "question": "Using relative addressing with the 8-bit c2 field, the FALCON-A can reach:",
+     "options": ["16 locations back to 15 forward", "128 locations back to 127 forward from PC", "Any location in memory", "Only 8 locations"], "answer": 1,
+     "say": "चौथा सवाल। आठ बिट के सी टू से रिलेटिव ऐड्रेसिंग में फ़ाल्कन ए कहाँ तक पहुँच सकता है?",
+     "reveal_say": "जवाब बी, पी सी से एक सौ अट्ठाईस पीछे और एक सौ सत्ताईस आगे। माइनस सोलह से पंद्रह वाली रेंज पाँच बिट के सी वन की है।"},
+    {"type": "mcq", "question": "Which instruction is the only two-operand instruction of the original EAGLE?",
+     "options": ["mov", "add", "br", "loadi"], "answer": 0,
+     "say": "पाँचवाँ। असल ईगल की वो कौन सी अकेली इंस्ट्रक्शन है जिसमें दो ऑपरेंड्स हैं?",
+     "reveal_say": "जवाब है ए, मूव, टाइप एक्स में। मॉडिफ़ाइड ईगल में इसकी जगह ए टू आर और आर टू ए आ गईं।"},
+    {"type": "mcq", "question": "In the modified EAGLE, the branch instructions test:",
+     "options": ["A general purpose register", "The R0 register", "The S and Z flags", "The IR register"], "answer": 2,
+     "say": "और आख़िरी। मॉडिफ़ाइड ईगल में ब्रांच इंस्ट्रक्शन्स किस चीज़ को देखती हैं?",
+     "reveal_say": "सही जवाब सी, एस और ज़ेड फ़्लैग्स। असल ईगल में शर्त जनरल रजिस्टर में होती थी, और यही उसकी चौथी कमज़ोरी थी। अब बताइए, छह में से कितने सही हुए?"},
+
+    {"type": "summary", "heading": "Quick Revision", "chapter": "Quick Revision",
+     "points": ["Behavioral RTL = what the machine does • structural RTL = how it is built", "op := IR<15..11> names a field (no copy) • α replication • © concatenation",
+                "Fetch: IR ← M[PC], PC ← PC + 2 (same clock, old PC used)", "',' = same clock pulse • ';' = successive clock pulses",
+                "EAGLE: accumulator R0, 5 formats (Z, Y, X, W, V), 8/16-bit instructions", "Modified EAGLE: ACC, 4 formats, 5-bit op-codes, a2r/r2a, flags S & Z"],
+     "say": ["तो एक नज़र में। बिहेवियरल आर टी एल बताती है मशीन क्या करती है, और स्ट्रक्चरल बताती है कैसे बनी है।",
+             "कोलन इक्वल सिर्फ़ नाम देता है, अल्फ़ा दोहराता है, और गोल सी जोड़ता है।",
+             "फ़ेच में आई आर और पी सी एक ही क्लॉक में, पुराने पी सी के साथ।",
+             "कॉमा यानी एक ही पल्स, सेमीकोलन यानी अगली पल्स।",
+             "ईगल का एक्युमुलेटर आर ज़ीरो, और पाँच फ़ॉर्मेट्स।",
+             "और मॉडिफ़ाइड ईगल में ए सी सी, चार फ़ॉर्मेट्स, और फ़्लैग्स।"]},
+
+    {"type": "outro", "heading": "Lecture 9 Complete!", "next": "Lecture 10: The FALCON-E and ISA Comparison",
+     "say": "आज की सबसे अहम चीज़ कॉमा और सेमीकोलन का फ़र्क़ थी। एक बार क्रिकेट वाली मिसाल सोचिए, एक साथ दौड़ना, या ओवर के बाद ओवर, फिर ये कभी नहीं भूलेगा। अगले लेक्चर में फ़ाल्कन ई आएगा, और सारे प्रोसेसर्स के आई एस ए का मुक़ाबला। कोई बात उलझी हो तो कमेंट में पूछ लीजिए।"}
+  ],
+  "youtube": {
+    "titles": ["CS501 Lecture 9 in Urdu | FALCON-A in RTL, EAGLE & Modified EAGLE | VU",
+               "CS501 Lecture 9 | Behavioral RTL, Fetch-Execute Cycle & EAGLE Processor | Virtual University",
+               "CS501 Short Lecture 9: RTL Description of FALCON-A and the EAGLE Explained in Easy Urdu | VU"],
+    "description": "Easy Urdu explanation of CS501 Lecture 9: describing the FALCON-A with behavioral RTL and the EAGLE processor. Behavior vs structure, behavioral and structural RTL, specifying registers and naming fields (op, ra, rb, rc, c1, c2), the processor state (PC, IR, Run, Strt, R0-R7), displacement and relative effective addresses and their ranges, instruction fetch and execute in RTL (old PC rule, comma vs semicolon, disjoint conditions), execute-phase instructions, the RTL symbol table, the original EAGLE (accumulator R0, five formats Z, Y, X, W, V, instructions with RTL), its four limitations, and the modified EAGLE (ACC, four formats, a2r, r2a, cla, ldacc, stacc, flag-based branches).",
+    "tags": ["cs501 lecture 9", "register transfer language", "behavioral rtl", "falcon-a rtl", "eagle processor", "modified eagle", "fetch execute cycle", "cs501 handouts"],
+    "hashtags": ["#CS501", "#ComputerArchitecture"]
+  }
+}
