@@ -108,6 +108,11 @@ THEMES = {
                      line=(70, 124, 98), text=(236, 255, 244), muted=(196, 232, 214), dim=(126, 176, 150),
                      accent=(74, 222, 128), accent2=(56, 189, 248), glow1=(74, 222, 128), glow2=(56, 189, 248),
                      motif="blueprint", transition="wipe", bullet="square"),
+    # STA301 (2026-12-16): deep plum + gold/sky — statistics charts read well on it
+    "plum": dict(bg_top=(40, 20, 44), bg_bottom=(22, 10, 26), card=(62, 34, 68), card2=(80, 46, 88),
+                 line=(140, 98, 150), text=(255, 248, 255), muted=(232, 210, 236), dim=(176, 140, 184),
+                 accent=(250, 204, 21), accent2=(125, 211, 252), glow1=(250, 204, 21), glow2=(125, 211, 252),
+                 motif="dots", transition="zoom", bullet="circle"),
 }
 THEME_ORDER = list(THEMES)
 GOOD = (74, 222, 128)
