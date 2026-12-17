@@ -1,0 +1,149 @@
+{
+  "subject": "CS501",
+  "lecture": 12,
+  "title": "CPU Design: the 1-bus SRC",
+  "thumb_title": "CPU Design: Unibus SRC",
+  "slides": [
+    {"type": "title", "heading": "CPU Design: the 1-bus SRC",
+     "sub": "The Design Process • Unibus Data Path • Timing Step Generator • Structural RTL: fetch, sub, add, not, addi, ld, st",
+     "say": "पुराने शहर की तंग गली सोचिए, जिसमें एक वक़्त में सिर्फ़ एक रिक्शा गुज़र सकता है। बाक़ी सब को अपनी बारी का इंतज़ार करना पड़ता है। आज हम एक ऐसा ही सी पी यू बनाएँगे, जिसके अंदर सारा डेटा एक ही बस से गुज़रता है। यहाँ से कोर्स का असल डिज़ाइन वाला हिस्सा शुरू होता है।"},
+
+    {"type": "points", "heading": "Your Handout: Lecture 12 Topics", "chapter": "Lecture 12 Topics", "handout": "Lecture 12 › Summary",
+     "points": [
+       {"text": "The design process", "detail": "From behavioral RTL to structural RTL", "say": "हैंडआउट में तीन हिस्से हैं। पहला, डिज़ाइन का प्रोसेस, यानी बिहेवियरल आर टी एल से स्ट्रक्चरल आर टी एल तक।"},
+       {"text": "A uni-bus implementation for the SRC", "detail": "Data path + timing step generator", "say": "दूसरा, एस आर सी का एक बस वाला डेटा पाथ।"},
+       {"text": "Structural RTL for the SRC instructions", "detail": "fetch, sub, add, not, addi, ld, st", "say": "और तीसरा, एस आर सी की इंस्ट्रक्शन्स का स्ट्रक्चरल आर टी एल, स्टेप बाय स्टेप। यही हिस्सा एग्ज़ाम में सबसे ज़्यादा आता है।"}
+     ]},
+
+    {"type": "points", "heading": "The Design Process", "chapter": "The Design Process", "handout": "Lecture 12 › The design process",
+     "points": [
+       {"text": "Behavioral RTL of the instruction set → structural RTL", "say": "प्रोसेसर का डिज़ाइन, इंस्ट्रक्शन सेट के बिहेवियरल आर टी एल से शुरू होता है। फिर उसे स्ट्रक्चरल आर टी एल में बदलते हैं, जो असल इम्प्लीमेंटेशन दिखाता है।"},
+       {"text": "Two sub-systems → two phases: data path design + control unit design", "say": "प्रोसेसर के दो बड़े हिस्से हैं, डेटा पाथ और कंट्रोल यूनिट। इसलिए डिज़ाइन भी दो फ़ेज़ में होता है।"},
+       {"text": "Execution time: ET = IC × CPI × T", "detail": "Design choices change CPI and the clock period T", "say": "और याद है, एक्ज़ीक्यूशन टाइम बराबर इंस्ट्रक्शन काउंट, गुणा सी पी आई, गुणा क्लॉक पीरियड। डिज़ाइन के फ़ैसले सी पी आई और क्लॉक टाइम दोनों पर असर डालते हैं।"},
+       {"text": "Keep in mind: overall performance, control hardware, development time", "say": "इसलिए डिज़ाइन करते वक़्त तीन चीज़ें ज़हन में रखिए। कुल परफ़ॉर्मेंस पर असर, कंट्रोल हार्डवेयर कितना लगेगा, और बनाने में कितना वक़्त।"}
+     ]},
+
+    {"type": "points", "heading": "Five Steps of Processor Design", "handout": "Lecture 12 › Processor Design",
+     "points": [
+       {"text": "1. ISA design", "detail": "Instructions, formats, addressing modes, memory, programmer's view", "say": "अब प्रोसेसर डिज़ाइन के पाँच स्टेप्स। पहला, आई एस ए डिज़ाइन। यानी इंस्ट्रक्शन्स की तादाद और साइज़, फ़ॉर्मेट्स, ऐड्रेसिंग मोड्स, मेमोरी, और कितने रजिस्टर्स।"},
+       {"text": "2. Behavioral RTL description", "detail": "Unit of activity = one instruction, not a clock cycle", "say": "दूसरा, बिहेवियरल आर टी एल। ये किसी ख़ास इम्प्लीमेंटेशन से बँधा नहीं होता, और इसकी इकाई एक पूरी इंस्ट्रक्शन है, क्लॉक साइकल नहीं।"},
+       {"text": "3. Implementation of the data path", "detail": "Registers, buses, ALU, memory interface + control signals", "say": "तीसरा, डेटा पाथ बनाना। रजिस्टर्स कहाँ हों, कितनी बसें हों, ए एल यू कैसा हो, और कंट्रोल सिग्नल्स कहाँ लगें।"},
+       {"text": "4. Structural RTL description", "detail": "Uses hidden temporary registers; fits the clock and the buses", "say": "चौथा, स्ट्रक्चरल आर टी एल। इसमें छुपे हुए टेम्परेरी रजिस्टर्स भी आते हैं, और ये क्लॉक और बसों की हद के अंदर होना चाहिए।"},
+       {"text": "5. Control unit design: hard-wired or micro-programmed", "detail": "a. list control signals • b. design their logic • c. tie it together", "say": "और पाँचवाँ, कंट्रोल यूनिट का डिज़ाइन, जो हार्डवायर्ड भी हो सकता है और माइक्रो प्रोग्राम्ड भी। ये तीन छोटे स्टेप्स में होता है। पहले हर आर टी एल स्टेटमेंट के कंट्रोल सिग्नल्स की लिस्ट, फिर उनके लॉजिक सर्किट्स, और फिर सबको जोड़ना।"}
+     ]},
+
+    {"type": "definition", "heading": "What is a Data Path?", "chapter": "Unibus SRC Data Path", "handout": "Lecture 12 › The Data Path",
+     "term": "Data path",
+     "meaning": "The arithmetic portion of the Von Neumann architecture. It consists of registers, internal buses, arithmetic units and shifters.",
+     "example": "1-bus (unibus) SRC: a single bus carries all data inside the CPU",
+     "say": ["तो डेटा पाथ क्या है? वॉन न्यूमैन आर्किटेक्चर का अरिथमैटिक वाला हिस्सा। इसमें रजिस्टर्स, अंदरूनी बसें, अरिथमैटिक यूनिट्स और शिफ़्टर्स होते हैं।",
+             "और हमारा पहला डिज़ाइन यूनि बस है, यानी सी पी यू के अंदर सारा डेटा एक ही बस से गुज़रेगा।"]},
+
+    {"type": "anim", "preset": "unibus_src", "heading": "The 1-bus SRC Data Path", "handout": "Lecture 12 › Overview of the Unibus SRC Data Path",
+     "steps": [
+       {"stage": 0, "say": "ये रहा एक बस वाला एस आर सी डेटा पाथ। ऊपर रजिस्टर फ़ाइल, पी सी, आई आर, एम ए आर और एम बी आर, और साथ में मेमोरी। बीच में एक ही बस। और नीचे ए रजिस्टर, ए एल एस यू, और सी रजिस्टर। कंट्रोल सिग्नल्स यहाँ आसानी के लिए नहीं दिखाए गए।"}
+     ]},
+
+    {"type": "points", "heading": "Units of the Unibus SRC Data Path", "handout": "Lecture 12 › Overview of the Unibus SRC Data Path",
+     "points": [
+       {"text": "Register file: R0 to R31, each 32 bits", "say": "अब हर हिस्सा एक लाइन में। रजिस्टर फ़ाइल में बत्तीस रजिस्टर्स, आर ज़ीरो से आर थर्टी वन, हर एक बत्तीस बिट का।"},
+       {"text": "MAR: address of the memory location to access", "detail": "Takes its input from the ALSU side", "say": "फिर एम ए आर, यानी मेमोरी ऐड्रेस रजिस्टर, जिस मेमोरी लोकेशन तक जाना है उसका ऐड्रेस रखता है।"},
+       {"text": "MBR: holds data going to and from memory (bi-directional)", "say": "और एम बी आर, यानी मेमोरी बफ़र रजिस्टर, मेमोरी में जाने या आने वाला डेटा रखता है। इसका कनेक्शन दोनों तरफ़ है।"},
+       {"text": "PC: next instruction address, bi-directional (branches)", "say": "अब पी सी, जो अगली इंस्ट्रक्शन का ऐड्रेस रखता है। ब्रांच में इसकी वैल्यू बदल भी सकती है, इसलिए ये भी बस से दोनों तरफ़ जुड़ा है।"},
+       {"text": "IR: the instruction being executed", "say": "और आई आर में मौजूदा इंस्ट्रक्शन होती है, और उसके फ़ील्ड्स यहीं से निकाले जाते हैं।"},
+       {"text": "A and C: hold a value while the bus is busy (programmer invisible)", "detail": "ALSU: 32-bit, result goes to C", "say": "और ए और सी रजिस्टर्स। जब बस पर कोई और वैल्यू जा रही हो, ये एक ऑपरेंड या जवाब को थामे रखते हैं। जैसे वेटर की ट्रे, सड़क ख़ाली होने तक कप उसी पर रहता है। ये प्रोग्रामर को नज़र नहीं आते। और बत्तीस बिट का ए एल एस यू अपना जवाब सी में रखता है।"}
+     ]},
+
+    {"type": "points", "heading": "Timing Step Generator", "handout": "Lecture 12 › Timing Step Generator",
+     "points": [
+       {"text": "Provides mutually exclusive, sequential timing intervals", "detail": "So the operations of different instructions never mix in time", "say": "अब टाइमिंग स्टेप जनरेटर। ये ऐसे टाइम इंटरवल्स देता है जो एक के बाद एक आते हैं, और कभी आपस में मिलते नहीं। ये बात ध्यान से सुनिए, एम सी क्यू में म्युचुअली एक्सक्लूसिव का लफ़्ज़ ही पूछा जाता है। इससे अलग अलग इंस्ट्रक्शन्स के काम आपस में गडमड नहीं होते।"},
+       {"text": "Steps named T0, T1 … T7 (like clock cycles)", "say": "इन स्टेप्स के नाम हैं टी ज़ीरो से टी सेवन। जैसे स्कूल में घंटी के हिसाब से पीरियड्स, एक पीरियड ख़त्म, तो अगला शुरू।"},
+       {"text": "Each step = one timing interval", "say": "हर स्टेप में एक काम, एक टाइमिंग इंटरवल में।"},
+       {"text": "More steps? a 4-bit counter + 4-to-16 decoder → 16 steps", "say": "और अगर ज़्यादा स्टेप्स चाहिएँ, तो चार बिट का काउंटर और फ़ोर टू सिक्सटीन डिकोडर लगा दीजिए, सोलह स्टेप्स मिल जाएँगे।"}
+     ]},
+
+    {"type": "anim", "preset": "unibus_src", "heading": "Structural RTL: Instruction Fetch", "chapter": "Structural RTL: Fetch", "handout": "Lecture 12 › Structural RTL for Instruction Fetch",
+     "steps": [
+       {"stage": 1, "say": "अब स्ट्रक्चरल आर टी एल में फ़ेच। इसमें तीन टाइम स्टेप्स लगते हैं। टी ज़ीरो में पी सी का ऐड्रेस एम ए आर में जाता है, और साथ ही ए एल एस यू पी सी में चार जमा कर के सी में रखता है। टी वन में मेमोरी से इंस्ट्रक्शन एम बी आर में आती है, और बढ़ा हुआ पी सी, सी से वापस पी सी में। और टी टू में इंस्ट्रक्शन एम बी आर से आई आर में। ये तीन स्टेप्स हर इंस्ट्रक्शन के लिए एक जैसे हैं। इन्हें ज़बानी याद कर लीजिए, पेपर में सीधा लिखने को कहा जाता है।"}
+     ]},
+
+    {"type": "anim", "preset": "unibus_src", "heading": "Structural RTL: sub ra, rb, rc", "chapter": "Arithmetic/Logic Instructions", "handout": "Lecture 12 › Structural RTL for Arithmetic/Logic Instructions",
+     "steps": [
+       {"stage": 2, "say": "अब सब आर ए, आर बी, आर सी। फ़ेच के तीन स्टेप्स के बाद, टी थ्री में आर बी की वैल्यू ए में। टी फ़ोर में ए में से आर सी घटा कर जवाब सी में। और टी फ़ाइव में सी से आर ए में। यानी फ़ेच समेत कुल छह टाइम स्टेप्स। फिर टाइमिंग स्टेप जनरेटर वापस टी ज़ीरो पर। ऐड, ऐंड और ऑर बिल्कुल ऐसे ही हैं, बस टी फ़ोर में निशान बदल जाता है।"}
+     ]},
+
+    {"type": "code", "heading": "ALSU Control Signals", "handout": "Lecture 12 › Structural RTL for Arithmetic/Logic Instructions (control signals table)", "lang": "text", "compile": false,
+     "code": "ADD   SUB   AND   OR          arithmetic and logic\nNOT   NEG                     complement and negate\nSHL   SHR   SHC   SHRA        shifts (barrel shifter assumed)\nC=B                           pass the bus value to C\nINC4                          C ← B + 4 (used in fetch)",
+     "steps": [
+       {"lines": [[1, 2]], "note": "Uppercase = ALSU function, not the op-code mnemonic", "say": "अब सवाल ये कि ए एल एस यू को बताने के लिए कि क्या करना है, ऑप कोड डिकोड कर के कंट्रोल सिग्नल्स भेजे जाते हैं। ये बड़े हर्फ़ों में लिखे जाते हैं, ताकि इंस्ट्रक्शन के नामों से अलग पहचाने जाएँ।"},
+       {"lines": [3], "note": "One clock for any shift: barrel shifter", "say": "शिफ़्ट वाले सिग्नल्स इस मान पर हैं कि प्रोसेसर में बैरल शिफ़्टर है, जो किसी भी तरह की शिफ़्ट एक ही बार में कर देता है।"},
+       {"lines": [[4, 5]], "note": "INC4 adds 4 to the PC during fetch", "say": "और फ़ेच में पी सी में चार जमा करने वाला काम, इसी तरह के एक इंक्रीमेंट फ़ोर सिग्नल से होता है।"}
+     ]},
+
+    {"type": "code", "heading": "Structural RTL: not and addi", "handout": "Lecture 12 › Structural RTL for the not instruction / Structural RTL for the addi instruction", "lang": "text", "compile": false,
+     "code": "not ra, rb   T3: C ← NOT(R[rb])\n             T4: R[ra] ← C\n\naddi ra, rb, c2\n             T3: A ← R[rb]\n             T4: C ← A + (15α IR<16> © IR<16..0>)\n             T5: R[ra] ← C\n\n22-bit c1 sign extension: 10α IR<21> © IR<21..0>",
+     "steps": [
+       {"lines": [[1, 2]], "note": "Only one operand → no register A needed", "say": "नॉट इंस्ट्रक्शन में सिर्फ़ एक ऑपरेंड है। तो टी थ्री में वैल्यू सीधा ए एल एस यू में जाती है, नॉट हो कर सी में, और टी फ़ोर में सी से आर ए में।"},
+       {"lines": [[4, 7]], "note": "c2 comes from the IR, sign-extended to 32 bits", "say": "ऐड आई में टी थ्री में आर बी, ए में। टी फ़ोर में दूसरा ऑपरेंड आई आर से निकलता है। सी टू सत्रह बिट का है, तो उसका साइन बिट पंद्रह बार दोहरा कर बत्तीस बिट का बनाया जाता है। ये काम भी ए एल एस यू करता है। सब आई, ऐंड आई और ऑर आई भी ऐसे ही हैं।"},
+       {"lines": [9], "note": "c1 is 22 bits → replicate bit 21 ten times", "say": "और बाईस बिट के सी वन के लिए, बिट इक्कीस दस बार दोहराया जाता है।"}
+     ]},
+
+    {"type": "anim", "preset": "unibus_src", "heading": "Structural RTL: ld ra, c2(rb)", "chapter": "Load and Store", "handout": "Lecture 12 › RTL for the load (ld) and store (st) instructions",
+     "steps": [
+       {"stage": 3, "say": "अब लोड। टी थ्री में आर बी, ए में, अगर आर बी ज़ीरो नहीं। टी फ़ोर में साइन एक्सटेंडेड सी टू, ए में जमा हो कर सी में। टी फ़ाइव में सी से एम ए आर में, यानी ऐड्रेस तैयार। टी सिक्स में मेमोरी से डेटा एम बी आर में। और टी सेवन में एम बी आर से आर ए में। यानी कुल आठ टाइम स्टेप्स। ज़रा रुक कर सोचिए, स्टोर में आख़िरी दो स्टेप्स क्या होंगे? अगली स्लाइड पर मिलाइए।"}
+     ]},
+
+    {"type": "compare", "heading": "Load vs Store: the Last Two Steps", "handout": "Lecture 12 › RTL for the load (ld) and store (st) instructions",
+     "left": {"title": "ld ra, c2(rb)", "items": ["T0-T5: same as store", "T6: MBR ← M[MAR]", "T7: R[ra] ← MBR"]},
+     "right": {"title": "st ra, c2(rb)", "items": ["T0-T5: same as load", "T6: MBR ← R[ra]", "T7: M[MAR] ← MBR"]},
+     "say": ["लोड और स्टोर के पहले छह स्टेप्स, टी ज़ीरो से टी फ़ाइव, बिल्कुल एक जैसे हैं, यानी फ़ेच और ऐड्रेस का हिसाब।",
+             "फ़र्क़ आख़िरी दो में है। लोड में मेमोरी से एम बी आर, और फिर एम बी आर से रजिस्टर। स्टोर में उल्टा, रजिस्टर से एम बी आर, और फिर एम बी आर से मेमोरी।"]},
+
+    {"type": "mcq", "question": "In the 1-bus SRC, how many timing steps does instruction fetch take?",
+     "options": ["One", "Two", "Three", "Six"], "answer": 2,
+     "say": "चलिए छह सवाल। पहला। एक बस वाले एस आर सी में फ़ेच के कितने टाइमिंग स्टेप्स हैं?",
+     "reveal_say": "सही जवाब सी, तीन, टी ज़ीरो, टी वन और टी टू।"},
+    {"type": "mcq", "question": "Registers A and C in the unibus SRC data path are:",
+     "options": ["Programmer invisible", "General purpose registers", "Part of the memory", "Used only by branch instructions"], "answer": 0,
+     "say": "दूसरा। यूनि बस एस आर सी में ए और सी रजिस्टर्स कैसे हैं?",
+     "reveal_say": "जवाब ए, प्रोग्रामर को नज़र नहीं आते। ये बस मसरूफ़ होने पर वैल्यू थामते हैं।"},
+    {"type": "mcq", "question": "Including fetch, the instruction 'add ra, rb, rc' takes how many time steps?",
+     "options": ["Three", "Four", "Eight", "Six"], "answer": 3,
+     "say": "तीसरा। फ़ेच समेत ऐड आर ए, आर बी, आर सी कितने टाइम स्टेप्स लेती है?",
+     "reveal_say": "ये डी है, छह। तीन फ़ेच के, और तीन एक्ज़ीक्यूशन के।"},
+    {"type": "mcq", "question": "In the load instruction, during which step is the memory location read into the MBR?",
+     "options": ["T4", "T6", "T5", "T2"], "answer": 1,
+     "say": "चौथा। लोड इंस्ट्रक्शन में किस स्टेप में मेमोरी से डेटा एम बी आर में आता है?",
+     "reveal_say": "जवाब बी, टी सिक्स। टी फ़ाइव में ऐड्रेस एम ए आर में जाता है, और टी सेवन में डेटा रजिस्टर में।"},
+    {"type": "mcq", "question": "Which register holds the data during its transmission to and from memory?",
+     "options": ["MAR", "PC", "MBR", "IR"], "answer": 2,
+     "say": "पाँचवाँ। मेमोरी में आते जाते डेटा को कौन सा रजिस्टर थामता है?",
+     "reveal_say": "सही जवाब सी, एम बी आर। एम ए आर में ऐड्रेस होता है, डेटा नहीं।"},
+    {"type": "mcq", "question": "To produce up to 16 timing steps, the timing step generator can use:",
+     "options": ["A 2-bit counter and a 2-to-4 decoder", "A 3-bit counter and a 3-to-8 decoder", "A 4-bit counter and a 4-to-16 decoder", "A 16-bit register"], "answer": 2,
+     "say": "और आख़िरी। सोलह टाइमिंग स्टेप्स बनाने के लिए क्या इस्तेमाल हो सकता है?",
+     "reveal_say": "जवाब सी, चार बिट काउंटर और फ़ोर टू सिक्सटीन डिकोडर। अब बताइए, छह में से कितने सही हुए?"},
+
+    {"type": "summary", "heading": "Quick Revision", "chapter": "Quick Revision",
+     "points": ["Design: ISA → behavioral RTL → data path → structural RTL → control unit", "Data path: registers, internal buses, ALU, shifters • ET = IC × CPI × T",
+                "Unibus SRC: R0-R31, PC, IR, MAR, MBR, A, C (A, C invisible), 32-bit ALSU", "Fetch T0-T2: MAR ← PC, C ← PC + 4 • MBR ← M[MAR], PC ← C • IR ← MBR",
+                "sub / add / and / or: T3 A ← R[rb] • T4 C ← A op R[rc] • T5 R[ra] ← C", "ld / st: T3-T5 address → MAR • T6, T7 differ"],
+     "say": ["तो एक नज़र में। डिज़ाइन के पाँच स्टेप्स, आई एस ए से कंट्रोल यूनिट तक।",
+             "डेटा पाथ यानी रजिस्टर्स, बसें, ए एल यू और शिफ़्टर्स।",
+             "यूनि बस एस आर सी के हिस्से, और छुपे हुए ए और सी।",
+             "फ़ेच के तीन स्टेप्स, जो हर इंस्ट्रक्शन में एक जैसे हैं।",
+             "अरिथमैटिक इंस्ट्रक्शन्स के तीन स्टेप्स।",
+             "और लोड स्टोर, जिनके आख़िरी दो स्टेप्स अलग हैं।"]},
+
+    {"type": "outro", "heading": "Lecture 12 Complete!", "next": "Lecture 13: Structural RTL Description of the FALCON-A",
+     "say": "आज वाला लेक्चर कॉपी पर बना कर याद होता है। एक बार ख़ुद डेटा पाथ का ख़ाका बनाइए, और उस पर उँगली रख कर लोड के आठ स्टेप्स चलाइए। अगले लेक्चर में यही काम फ़ाल्कन ए के लिए करेंगे। कोई स्टेप उलझा हो तो कमेंट में पूछिए।"}
+  ],
+  "youtube": {
+    "titles": ["CS501 Lecture 12 in Urdu | CPU Design: 1-Bus SRC Data Path & Structural RTL | VU",
+               "CS501 Lecture 12 | Unibus SRC, Timing Steps, Fetch, Load & Store Explained | Virtual University",
+               "CS501 Short Lecture 12: CPU Design Process and the Unibus SRC in Easy Urdu | VU"],
+    "description": "Easy Urdu explanation of CS501 Lecture 12: CPU design. The design process (behavioral to structural RTL, data path and control unit, ET = IC × CPI × T), the five steps of processor design, what a data path is, the 1-bus (unibus) SRC data path (register file, MAR, MBR, PC, IR, registers A and C, 32-bit ALSU), the timing step generator (T0-T7), and structural RTL step by step: instruction fetch, sub/add/and/or, ALSU control signals, not, addi with sign extension, and the load and store instructions.",
+    "tags": ["cs501 lecture 12", "cpu design", "unibus src", "src data path", "structural rtl", "timing step generator", "cs501 handouts"],
+    "hashtags": ["#CS501", "#ComputerArchitecture"]
+  }
+}

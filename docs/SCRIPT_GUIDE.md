@@ -109,6 +109,7 @@ title slide. Start the title `say` with what we learn today.
 | `hdfs_nodes` | HDFS: 0 64 MB blocks on datanodes + block reports to the namenode, 1 namenode failure → backup + secondary namenode |
 | `rtl_fetch` | CS501 RTL: 0 fetch (Strt → Run, IR ← M[PC], PC ← PC + 2 in one clock, old PC used), 1 ',' same clock vs ';' successive clocks, 2 execute: op picks one disjoint statement, back to iF |
 | `eagle_formats` | EAGLE formats: 0 original half-word Z, Y, X, 1 + one-word W, V, 2 modified EAGLE's 4 formats (5-bit op-codes) |
+| `unibus_src` | CS501 1-bus SRC data path: 0 parts, 1 fetch T0-T2, 2 sub ra, rb, rc T3-T5, 3 ld ra, c2(rb) T3-T7 (data dots move on the bus, timing step lit) |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

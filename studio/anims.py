@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -3652,6 +3652,127 @@ def falcon_e(d, area, s, stage, t):
 
 
 FUNCS["falcon_e"] = falcon_e
+
+
+# ---------- CS501 Lecture 12: 1-bus SRC data path ----------
+_SRC_STEPS = {
+    1: [("T0", "MAR ← PC,  C ← PC + 4", [("PC", "MAR"), ("PC", "ALSU>C")], ["PC", "MAR", "ALSU", "C"]),
+        ("T1", "MBR ← M[MAR],  PC ← C", [("MEM", "MBR"), ("C", "PC")], ["MBR", "MEM", "C", "PC"]),
+        ("T2", "IR ← MBR", [("MBR", "IR")], ["MBR", "IR"])],
+    2: [("T3", "A ← R[rb]", [("REG", "A")], ["REG", "A"]),
+        ("T4", "C ← A − R[rc]", [("A", "ALSU>C"), ("REG", "ALSU>C")], ["A", "REG", "ALSU", "C"]),
+        ("T5", "R[ra] ← C", [("C", "REG")], ["C", "REG"])],
+    3: [("T3", "A ← R[rb]", [("REG", "A")], ["REG", "A"]),
+        ("T4", "C ← A + c2 (sign-extended)", [("A", "ALSU>C"), ("IR", "ALSU>C")], ["A", "IR", "ALSU", "C"]),
+        ("T5", "MAR ← C", [("C", "MAR")], ["C", "MAR"]),
+        ("T6", "MBR ← M[MAR]", [("MEM", "MBR")], ["MEM", "MBR"]),
+        ("T7", "R[ra] ← MBR", [("MBR", "REG")], ["MBR", "REG"])],
+}
+
+
+def unibus_src(d, area, s, stage, t):
+    """1-bus SRC data path: 0 the parts (register file, PC, IR, MAR, MBR, memory, A, ALSU, C, one bus),
+    1 instruction fetch T0-T2, 2 sub ra, rb, rc in T3-T5, 3 ld ra, c2(rb) in T3-T7 (timing steps lit)."""
+    x0, y0, x1, y1 = area
+    W = x1 - x0
+    by = y0 + 250
+    B = {"REG": (x0 + 10, y0 + 40, x0 + 300, y0 + 170, "Register file", "R0 … R31 (32-bit)"),
+         "PC": (x0 + 330, y0 + 40, x0 + 500, y0 + 170, "PC", ""),
+         "IR": (x0 + 530, y0 + 40, x0 + 700, y0 + 170, "IR", ""),
+         "MAR": (x0 + 730, y0 + 40, x0 + 900, y0 + 170, "MAR", ""),
+         "MBR": (x0 + 930, y0 + 40, x0 + 1100, y0 + 170, "MBR", ""),
+         "MEM": (x0 + 1180, y0 + 30, x0 + 1420, y0 + 180, "Memory", ""),
+         "A": (x0 + 380, y0 + 320, x0 + 540, y0 + 390, "A", ""),
+         "ALSU": (x0 + 360, y0 + 430, x0 + 760, y0 + 510, "ALSU (32-bit)", ""),
+         "C": (x0 + 480, y0 + 560, x0 + 640, y0 + 630, "C", "")}
+    cur_steps = _SRC_STEPS.get(stage, [])
+    n = max(1, len(cur_steps))
+    idx = min(int(t * n), n - 1) if cur_steps else -1
+    tau = t * n - idx if cur_steps else 0
+    hot = set(cur_steps[idx][3]) if cur_steps else set()
+    appear = (lambda i: seg(t, i * 0.07, i * 0.07 + 0.25)) if stage == 0 else (lambda i: 1.0)
+    # bus
+    bk = appear(0)
+    if bk > 0:
+        d.line((x0 + 10, by, x0 + 10 + (1110 - 10) * bk, by), fill=_AMB, width=12)
+        d.text((x0 + 10, by + 14), "single 32-bit internal bus", font=S.font("bold", 24), fill=_AMB)
+    # connections
+    for nm in ("REG", "PC", "IR", "MAR", "MBR"):
+        b = B[nm]
+        d.line(((b[0] + b[2]) / 2, b[3], (b[0] + b[2]) / 2, by), fill=S.LINE, width=4)
+    d.line(((B["A"][0] + B["A"][2]) / 2, by, (B["A"][0] + B["A"][2]) / 2, B["A"][1]), fill=S.LINE, width=4)
+    d.line(((B["A"][0] + B["A"][2]) / 2, B["A"][3], (B["A"][0] + B["A"][2]) / 2, B["ALSU"][1]), fill=S.LINE, width=4)
+    d.line((x0 + 680, by, x0 + 680, B["ALSU"][1]), fill=S.LINE, width=4)
+    d.line(((B["C"][0] + B["C"][2]) / 2, B["ALSU"][3], (B["C"][0] + B["C"][2]) / 2, B["C"][1]), fill=S.LINE, width=4)
+    d.line((B["C"][2], (B["C"][1] + B["C"][3]) / 2, x0 + 915, (B["C"][1] + B["C"][3]) / 2), fill=S.LINE, width=4)
+    d.line((x0 + 915, (B["C"][1] + B["C"][3]) / 2, x0 + 915, by), fill=S.LINE, width=4)
+    d.line((B["MBR"][2], y0 + 130, B["MEM"][0], y0 + 130), fill=S.LINE, width=4)
+    d.line((B["MAR"][2] - 40, B["MAR"][1], B["MAR"][2] - 40, y0 + 12), fill=S.LINE, width=4)
+    d.line((B["MAR"][2] - 40, y0 + 12, B["MEM"][0] + 40, y0 + 12), fill=S.LINE, width=4)
+    d.line((B["MEM"][0] + 40, y0 + 12, B["MEM"][0] + 40, B["MEM"][1]), fill=S.LINE, width=4)
+    for i, (nm, b) in enumerate(B.items()):
+        k = appear(1 + i * 0.6)
+        if k <= 0:
+            continue
+        h = nm in hot
+        box(d, (b[0], b[1], b[2], b[3]), b[4], sub=b[5] or None, fill=mix(S.CARD_2, S.GOOD, 0.25) if h else S.CARD_2,
+            outline=S.GOOD if h else (S.ACCENT if nm in ("A", "C") else S.LINE), size=30 if len(b[4]) > 4 else 34)
+    # moving dots
+    port = {nm: ((b[0] + b[2]) / 2, b[3] if nm in ("REG", "PC", "IR", "MAR", "MBR") else b[1]) for nm, b in B.items()}
+
+    def path(src, dst):
+        if src == "MEM" and dst == "MBR":
+            return [(B["MEM"][0], y0 + 130), (B["MBR"][2], y0 + 130)]
+        if src == "A":
+            return [port["A"], (port["A"][0], B["A"][3]), (port["A"][0], B["ALSU"][1]), (port["C"][0], B["C"][1])]
+        if src == "C":
+            cy = (B["C"][1] + B["C"][3]) / 2
+            return [(B["C"][2], cy), (x0 + 915, cy), (x0 + 915, by), (port[dst][0], by), port[dst]]
+        p0 = port[src]
+        if dst == "ALSU>C":
+            return [p0, (p0[0], by), (x0 + 680, by), (x0 + 680, B["ALSU"][1]), (port["C"][0], B["C"][1])]
+        return [p0, (p0[0], by), (port[dst][0], by), port[dst]]
+
+    def along(pts, f):
+        segs = [(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+        L = [abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in segs]
+        tot = sum(L) or 1
+        dist = f * tot
+        for (a, b), l in zip(segs, L):
+            if dist <= l:
+                g = dist / (l or 1)
+                return a[0] + (b[0] - a[0]) * g, a[1] + (b[1] - a[1]) * g
+            dist -= l
+        return pts[-1]
+
+    if cur_steps:
+        f = seg(tau, 0.1, 0.8)
+        if 0 < f < 1:
+            for src, dst in cur_steps[idx][2]:
+                x, y = along(path(src, dst), f)
+                d.ellipse((x - 16, y - 16, x + 16, y + 16), fill=S.ACCENT_2, outline=S.TEXT, width=2)
+        # timing steps + RTL list
+        tx0 = x0 + 1000
+        d.text((tx0, y0 + 300), "timing step generator", font=S.font("bold", 26), fill=S.MUTED)
+        cw = (x1 - tx0) / 8
+        for i in range(8):
+            lit = cur_steps[idx][0] == f"T{i}"
+            d.rounded_rectangle((tx0 + i * cw + 3, y0 + 340, tx0 + (i + 1) * cw - 3, y0 + 390), 8,
+                                fill=S.GOOD if lit else S.CARD_2, outline=S.LINE, width=2)
+            ctext(d, tx0 + (i + 0.5) * cw, y0 + 350, f"T{i}", S.font("bold", 24), S.BG_BOTTOM if lit else S.MUTED)
+        for j, (tn, rtl, _, _) in enumerate(cur_steps):
+            yy = y0 + 410 + j * 46
+            on = j == idx
+            d.text((tx0, yy), f"{tn}:  {rtl}", font=S.font("bold" if on else "medium", 28),
+                   fill=S.GOOD if on else (S.TEXT if j < idx else S.DIM))
+    title = {0: "Unibus SRC data path: registers, internal bus, ALSU and shifter",
+             1: "Instruction fetch: 3 timing steps (T0, T1, T2) — common to every instruction",
+             2: "sub ra, rb, rc: execution in T3, T4, T5 → 6 time steps in total",
+             3: "ld ra, c2(rb): address in T3-T5, memory read T6, result to ra in T7"}[min(stage, 3)]
+    _cap(d, area, title)
+
+
+FUNCS["unibus_src"] = unibus_src
 
 
 def _safe_draw(d):

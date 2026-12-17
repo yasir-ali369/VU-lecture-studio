@@ -1,0 +1,73 @@
+{
+  "subject": "CS501",
+  "lecture": 11,
+  "title": "CISC and RISC: MC68000 and SPARC",
+  "thumb_title": "CISC vs RISC: MC68000 & SPARC",
+  "slides": [
+    {"type": "title", "heading": "CISC and RISC",
+     "sub": "A CISC microprocessor: the Motorola MC68000 • A RISC architecture: the SPARC",
+     "say": "एक तरफ़ बड़ा सा सुपर स्टोर, जहाँ हर चीज़ एक ही काउंटर पर मिल जाए, लेकिन लाइन लंबी। दूसरी तरफ़ छोटी छोटी दुकानें, हर एक का काम सादा और तेज़। प्रोसेसर्स की दुनिया में भी यही दो सोचें हैं, सिस्क और रिस्क। ये एक छोटा लेक्चर है, क्योंकि हैंडआउट में इसका मवाद टेक्स्ट बुक के चैप्टर थ्री में बताया गया है। हम उसका ख़ुलासा जल्दी से देख लेते हैं।"},
+
+    {"type": "points", "heading": "Your Handout: Lecture 11 Topics", "chapter": "Lecture 11 Topics", "handout": "Lecture 11 › Summary",
+     "points": [
+       {"text": "A CISC microprocessor: the Motorola MC68000", "detail": "Textbook: Heuring & Jordan, Chapter 3, section 3.3", "say": "हैंडआउट में सिर्फ़ दो टॉपिक्स के नाम हैं। पहला, एक सिस्क माइक्रोप्रोसेसर, मोटोरोला एम सी सिक्सटी एट थाउज़ेंड।"},
+       {"text": "A RISC architecture: the SPARC", "detail": "Textbook: Heuring & Jordan, Chapter 3, section 3.4", "say": "और दूसरा, एक रिस्क आर्किटेक्चर, स्पार्क। ये टेक्स्ट बुक के चैप्टर थ्री के सेक्शन थ्री पॉइंट थ्री और थ्री पॉइंट फ़ोर में है। एग्ज़ाम के लिए बुनियादी फ़र्क़ और दोनों प्रोसेसर्स की ख़ास बातें काफ़ी हैं।"}
+     ]},
+
+    {"type": "compare", "heading": "CISC vs RISC", "chapter": "CISC vs RISC", "handout": "Lecture 11 › CISC and RISC",
+     "left": {"title": "CISC (Complex Instruction Set)", "items": ["Many, powerful instructions", "Variable-length instructions, many addressing modes", "ALU instructions can use memory operands", "Fewer instructions per program"]},
+     "right": {"title": "RISC (Reduced Instruction Set)", "items": ["Few, simple instructions", "Fixed-length instructions, few addressing modes", "Load/store: only load and store touch memory", "Many registers • easy to pipeline"]},
+     "say": ["पहले बुनियादी फ़र्क़। सिस्क यानी कॉम्प्लेक्स इंस्ट्रक्शन सेट कंप्यूटर। इसमें बहुत सी और ताक़तवर इंस्ट्रक्शन्स होती हैं, उनकी लंबाई बदलती रहती है, ऐड्रेसिंग मोड्स बहुत होते हैं, और अरिथमैटिक इंस्ट्रक्शन भी सीधा मेमोरी से ऑपरेंड ले सकती है। यानी एक इंस्ट्रक्शन बहुत सा काम कर लेती है।",
+             "रिस्क यानी रिड्यूस्ड इंस्ट्रक्शन सेट कंप्यूटर। यहाँ थोड़ी और सादा इंस्ट्रक्शन्स, सबकी लंबाई बराबर, और मेमोरी को सिर्फ़ लोड और स्टोर छूते हैं। रजिस्टर्स ज़्यादा होते हैं, और पाइपलाइनिंग आसान। आपने पिछले लेक्चर्स में जो फ़ाल्कन देखे, वो इसी लोड स्टोर सोच के क़रीब हैं।"]},
+
+    {"type": "points", "heading": "A CISC Microprocessor: the Motorola MC68000", "chapter": "Motorola MC68000 (CISC)", "handout": "Lecture 11 › A CISC microprocessor: The Motorola MC68000",
+     "points": [
+       {"text": "32-bit registers: 8 data (D0-D7) + 8 address (A0-A7)", "detail": "A7 is the stack pointer", "say": "अब मोटोरोला सिक्सटी एट के। इसके रजिस्टर्स बत्तीस बिट के हैं। आठ डेटा रजिस्टर्स, डी ज़ीरो से डी सेवन, और आठ ऐड्रेस रजिस्टर्स, ए ज़ीरो से ए सेवन। ए सेवन स्टैक पॉइंटर का काम करता है।"},
+       {"text": "16-bit external data bus • 24-bit address bus (16 MB)", "say": "बाहर से डेटा बस सोलह बिट की है, और ऐड्रेस बस चौबीस बिट की, यानी सोलह मेगाबाइट मेमोरी।"},
+       {"text": "Operands: byte, word (16-bit), long word (32-bit)", "say": "ये बाइट, वर्ड और लॉन्ग वर्ड, तीनों साइज़ के डेटा पर काम करता है। इंस्ट्रक्शन के साथ डॉट बी, डॉट डब्ल्यू या डॉट एल लगा कर साइज़ बताया जाता है।"},
+       {"text": "Variable-length instructions: 1 to 5 words (2 to 10 bytes)", "say": "इंस्ट्रक्शन्स की लंबाई एक से पाँच वर्ड्स तक, यानी दो से दस बाइट्स। ये सिस्क की पक्की निशानी है।"},
+       {"text": "Many addressing modes • even memory-to-memory move", "detail": "Status register flags: X, N, Z, V, C", "say": "ऐड्रेसिंग मोड्स बहुत ज़्यादा हैं, और मूव इंस्ट्रक्शन मेमोरी से सीधा मेमोरी में डेटा ले जा सकती है। और स्टेटस रजिस्टर में फ़्लैग्स हैं, एक्स, एन, ज़ेड, वी और सी।"}
+     ]},
+
+    {"type": "points", "heading": "A RISC Architecture: the SPARC", "chapter": "SPARC (RISC)", "handout": "Lecture 11 › A RISC Architecture: The SPARC",
+     "points": [
+       {"text": "SPARC = Scalable Processor ARChitecture (Sun Microsystems)", "detail": "Based on the Berkeley RISC design", "say": "अब स्पार्क, यानी स्केलेबल प्रोसेसर आर्किटेक्चर। इसे सन माइक्रोसिस्टम्स ने बनाया, और ये बर्कली के रिस्क डिज़ाइन पर बना है।"},
+       {"text": "All instructions 32 bits long • load/store architecture", "say": "इसकी हर इंस्ट्रक्शन बत्तीस बिट की है, और ये लोड स्टोर आर्किटेक्चर है। अरिथमैटिक सिर्फ़ रजिस्टर्स पर होता है।"},
+       {"text": "Three-operand instructions: add %r1, %r2, %r3", "say": "इंस्ट्रक्शन्स में तीन ऑपरेंड्स होते हैं, दो सोर्स और एक डेस्टिनेशन, बिल्कुल फ़ाल्कन ए की ऐड की तरह।"},
+       {"text": "Register windows: 8 global + 8 in + 8 local + 8 out = 32 visible", "detail": "Caller's OUT registers = callee's IN registers", "say": "और इसकी सबसे मशहूर चीज़, रजिस्टर विंडोज़। किसी भी वक़्त बत्तीस रजिस्टर्स नज़र आते हैं, आठ ग्लोबल, आठ इन, आठ लोकल और आठ आउट। जब एक फ़ंक्शन दूसरे को कॉल करे, तो कॉल करने वाले के आउट रजिस्टर्स, नए फ़ंक्शन के इन रजिस्टर्स बन जाते हैं। यानी पैरामीटर्स भेजने के लिए मेमोरी में कुछ सेव नहीं करना पड़ता। जैसे रिले रेस में बैटन सीधा अगले रनर के हाथ में।"},
+       {"text": "g0 always reads zero • delayed branches", "say": "और ग्लोबल ज़ीरो रजिस्टर हमेशा ज़ीरो देता है। ब्रांच भी डिलेड होती है, यानी ब्रांच के बाद वाली इंस्ट्रक्शन भी चल जाती है।"}
+     ]},
+
+    {"type": "mcq", "question": "Which of the following is a typical feature of a RISC processor?",
+     "options": ["Variable-length instructions", "Many complex addressing modes", "Only load and store instructions access memory", "ALU instructions with memory operands"], "answer": 2,
+     "say": "चलिए तीन छोटे सवाल। पहला। इनमें से रिस्क प्रोसेसर की आम ख़ूबी कौन सी है?",
+     "reveal_say": "सही जवाब सी। रिस्क में मेमोरी तक सिर्फ़ लोड और स्टोर जाते हैं। बाक़ी तीनों सिस्क की निशानियाँ हैं।"},
+    {"type": "mcq", "question": "The Motorola MC68000 has how many data registers?",
+     "options": ["Four", "Eight", "Sixteen", "Thirty-two"], "answer": 1,
+     "say": "दूसरा। मोटोरोला सिक्सटी एट के में कितने डेटा रजिस्टर्स हैं?",
+     "reveal_say": "जवाब बी, आठ, डी ज़ीरो से डी सेवन। और इतने ही ऐड्रेस रजिस्टर्स भी।"},
+    {"type": "mcq", "question": "In SPARC register windows, the OUT registers of the calling procedure become the ___ registers of the called procedure.",
+     "options": ["Global", "Local", "OUT", "IN"], "answer": 3,
+     "say": "और तीसरा। स्पार्क की रजिस्टर विंडोज़ में कॉल करने वाले के आउट रजिस्टर्स, नए फ़ंक्शन के कौन से रजिस्टर्स बनते हैं?",
+     "reveal_say": "ये डी है, इन रजिस्टर्स। रिले रेस वाला बैटन याद रखिए।"},
+
+    {"type": "summary", "heading": "Quick Revision", "chapter": "Quick Revision",
+     "points": ["CISC: many complex, variable-length instructions, memory operands", "RISC: few simple, fixed-length instructions, load/store, many registers",
+                "MC68000: D0-D7 + A0-A7 (32-bit), 24-bit address, 2-10 byte instructions", "SPARC: 32-bit instructions, 3 operands, register windows (out → in)"],
+     "say": ["तो ख़ुलासा। सिस्क में बहुत सी और पेचीदा इंस्ट्रक्शन्स, लंबाई बदलती हुई।",
+             "रिस्क में थोड़ी और सादा इंस्ट्रक्शन्स, बराबर लंबाई, और लोड स्टोर।",
+             "सिक्सटी एट के में आठ डेटा और आठ ऐड्रेस रजिस्टर्स।",
+             "और स्पार्क में रजिस्टर विंडोज़।"]},
+
+    {"type": "outro", "heading": "Lecture 11 Complete!", "next": "Lecture 12: CPU Design and the 1-bus SRC",
+     "say": "ये लेक्चर छोटा था, लेकिन सिस्क और रिस्क का फ़र्क़ पेपर में बार बार आता है, तो इसे ज़रूर याद कर लीजिए। अगले लेक्चर में असल मज़ा है, हम सी पी यू का डिज़ाइन बनाना शुरू करेंगे। मिलते हैं वहाँ।"}
+  ],
+  "youtube": {
+    "titles": ["CS501 Lecture 11 in Urdu | CISC vs RISC: Motorola MC68000 and SPARC | VU",
+               "CS501 Lecture 11 | CISC and RISC Processors Explained Simply | Virtual University",
+               "CS501 Short Lecture 11: MC68000 (CISC) and SPARC (RISC) in Easy Urdu | VU"],
+    "description": "Short Urdu overview of CS501 Lecture 11 (CISC and RISC). The handout points to the textbook (Heuring & Jordan, Chapter 3, sections 3.3 and 3.4) for this lecture, so this video covers the key exam points: CISC vs RISC, the Motorola MC68000 as a CISC microprocessor (data and address registers, buses, operand sizes, variable-length instructions, addressing modes) and the SPARC as a RISC architecture (32-bit instructions, load/store, three operands, register windows, g0, delayed branches).",
+    "tags": ["cs501 lecture 11", "cisc vs risc", "motorola 68000", "sparc architecture", "register windows", "cs501 handouts"],
+    "hashtags": ["#CS501", "#ComputerArchitecture"]
+  }
+}

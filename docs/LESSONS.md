@@ -173,3 +173,7 @@
    boxes) — write floor(n/2), ceil(n/2), '=' instead.
 58. (2026-12-15) CS401 handout also has only chapters (16) → text/C01..C16.txt; owner chose MID = Chapters 1-7. Handout slips avoided in MCQs: '80 rows and 25 columns' (really 80 columns × 25 rows), '0100 (decimal 255)' (really 256). preqa glyph check caught '≡'.
 59. (2026-12-15) Owner: MID videos said "aaj ka topic exam ke liye kaafi important hai" — it came from the shared GREET list (3rd line) in intro_text. Now prep videos use GREET_PREP + PREP_LINE (no "topic"), lectures GREET_LECTURE; both varied per video. Already-published MIDs with the old line: CS301, CS304, CS401, CS504, CS601, ENG201, MGT501, MGT503, MGT610 — owner said leave them as they are (already uploaded on YouTube); do not re-render.
+60. (2026-12-17) CS501 L11 handout (CISC and RISC) has NO content — only "material is in Heuring & Jordan 3.3, 3.4"
+   (MC68000, SPARC). Owner chose: a short overview video (~4 min, textbook key points, narration says it is from the
+   textbook) + continue with L12. Check text/index.json 'chars' before planning: a tiny file = no handout content → ask.
+   L12 structural-RTL tables are images (not in the text) → standard SRC steps (T0-T7) written from the design itself.
