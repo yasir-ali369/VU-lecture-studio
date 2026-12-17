@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -3773,6 +3773,123 @@ def unibus_src(d, area, s, stage, t):
 
 
 FUNCS["unibus_src"] = unibus_src
+
+
+# ---------- CS501 Lecture 13: FALCON-A unibus with AH / CH ----------
+_FAL_STEPS = {
+    1: [("T3", "A ← R[rb]", ["REG>A"], ["REG", "A"]),
+        ("T4", "CH©C ← A × R[rc]", ["A>ALU", "REG>ALU"], ["A", "REG", "ALSU", "C", "CH"]),
+        ("T5", "R[0] ← CH   (upper 16 bits)", ["CH>REG"], ["CH", "REG"]),
+        ("T6", "R[ra] ← C   (lower 16 bits)", ["C>REG"], ["C", "REG"])],
+    2: [("T3", "A ← R[rb]", ["REG>A"], ["REG", "A"]),
+        ("T4", "AH ← R[0]", ["REG>AH"], ["REG", "AH"]),
+        ("T5", "C ← AH©A / R[rc],  CH ← AH©A % R[rc]", ["A>ALU", "AH>ALU", "REG>ALU"], ["A", "AH", "REG", "ALSU", "C", "CH"]),
+        ("T6", "R[ra] ← C   (quotient)", ["C>REG"], ["C", "REG"]),
+        ("T7", "R[0] ← CH   (remainder)", ["CH>REG"], ["CH", "REG"])],
+}
+
+
+def falcon_unibus(d, area, s, stage, t):
+    """FALCON-A 1-bus data path (16-bit, R0-R7, A+AH in, C+CH out): 0 the parts, 1 mul ra, rb, rc (T3-T6),
+    2 div ra, rb, rc (T3-T7); dots move along the bus, the timing step is lit."""
+    x0, y0, x1, y1 = area
+    by = y0 + 250
+    B = {"REG": (x0 + 10, y0 + 40, x0 + 300, y0 + 170, "Register file", "R0 … R7 (16-bit)"),
+         "PC": (x0 + 330, y0 + 40, x0 + 500, y0 + 170, "PC", "16-bit"),
+         "IR": (x0 + 530, y0 + 40, x0 + 700, y0 + 170, "IR", "16-bit"),
+         "MAR": (x0 + 730, y0 + 40, x0 + 900, y0 + 170, "MAR", "16-bit"),
+         "MBR": (x0 + 930, y0 + 40, x0 + 1100, y0 + 170, "MBR", "16-bit"),
+         "MEM": (x0 + 1180, y0 + 30, x0 + 1420, y0 + 180, "Memory", ""),
+         "AH": (x0 + 300, y0 + 320, x0 + 440, y0 + 390, "AH", ""),
+         "A": (x0 + 470, y0 + 320, x0 + 610, y0 + 390, "A", ""),
+         "ALSU": (x0 + 290, y0 + 430, x0 + 760, y0 + 510, "ALSU", ""),
+         "CH": (x0 + 330, y0 + 560, x0 + 470, y0 + 630, "CH", ""),
+         "C": (x0 + 500, y0 + 560, x0 + 640, y0 + 630, "C", "")}
+    cx = {k: (v[0] + v[2]) / 2 for k, v in B.items()}
+    steps = _FAL_STEPS.get(stage, [])
+    n = max(1, len(steps))
+    idx = min(int(t * n), n - 1) if steps else -1
+    tau = t * n - idx if steps else 0
+    hot = set(steps[idx][3]) if steps else set()
+    appear = (lambda i: seg(t, i * 0.07, i * 0.07 + 0.25)) if stage == 0 else (lambda i: 1.0)
+    bk = appear(0)
+    if bk > 0:
+        d.line((x0 + 10, by, x0 + 10 + 1090 * bk, by), fill=_AMB, width=12)
+        d.text((x0 + 10, by + 14), "single 16-bit bus", font=S.font("bold", 24), fill=_AMB)
+    L = S.LINE
+    for nm in ("REG", "PC", "IR", "MAR", "MBR"):
+        d.line((cx[nm], B[nm][3], cx[nm], by), fill=L, width=4)
+    for nm in ("AH", "A"):
+        d.line((cx[nm], by, cx[nm], B[nm][1]), fill=L, width=4)
+        d.line((cx[nm], B[nm][3], cx[nm], B["ALSU"][1]), fill=L, width=4)
+    d.line((x0 + 700, by, x0 + 700, B["ALSU"][1]), fill=L, width=4)
+    for nm in ("CH", "C"):
+        d.line((cx[nm], B["ALSU"][3], cx[nm], B[nm][1]), fill=L, width=4)
+    cy = (B["C"][1] + B["C"][3]) / 2
+    d.line((B["C"][2], cy, x0 + 915, cy), fill=L, width=4)
+    d.line((x0 + 915, cy, x0 + 915, by), fill=L, width=4)
+    d.line((B["CH"][0], cy, x0 + 250, cy), fill=L, width=4)
+    d.line((x0 + 250, cy, x0 + 250, by), fill=L, width=4)
+    d.line((B["MBR"][2], y0 + 130, B["MEM"][0], y0 + 130), fill=L, width=4)
+    d.line((B["MAR"][2] - 40, B["MAR"][1], B["MAR"][2] - 40, y0 + 12), fill=L, width=4)
+    d.line((B["MAR"][2] - 40, y0 + 12, B["MEM"][0] + 40, y0 + 12), fill=L, width=4)
+    d.line((B["MEM"][0] + 40, y0 + 12, B["MEM"][0] + 40, B["MEM"][1]), fill=L, width=4)
+    for i, (nm, b) in enumerate(B.items()):
+        k = appear(1 + i * 0.6)
+        if k <= 0:
+            continue
+        h = nm in hot
+        new = nm in ("AH", "CH")
+        box(d, b[:4], b[4], sub=b[5] or None, fill=mix(S.CARD_2, S.GOOD, 0.25) if h else S.CARD_2,
+            outline=S.GOOD if h else (S.ACCENT_2 if new else (S.ACCENT if nm in ("A", "C") else S.LINE)),
+            size=30 if len(b[4]) > 4 else 34)
+    if stage == 0 and t > 0.8:
+        d.text((x0 + 960, y0 + 340), "AH, CH: extra 16-bit registers", font=S.font("bold", 30), fill=S.ACCENT_2)
+        d.text((x0 + 960, y0 + 384), "for 32-bit mul result / div dividend", font=S.font("medium", 28), fill=S.TEXT)
+    P = {"REG>A": [(cx["REG"], B["REG"][3]), (cx["REG"], by), (cx["A"], by), (cx["A"], B["A"][1])],
+         "REG>AH": [(cx["REG"], B["REG"][3]), (cx["REG"], by), (cx["AH"], by), (cx["AH"], B["AH"][1])],
+         "A>ALU": [(cx["A"], B["A"][3]), (cx["A"], B["ALSU"][1]), (cx["C"], B["C"][1])],
+         "AH>ALU": [(cx["AH"], B["AH"][3]), (cx["AH"], B["ALSU"][1]), (cx["CH"], B["CH"][1])],
+         "REG>ALU": [(cx["REG"], B["REG"][3]), (cx["REG"], by), (x0 + 700, by), (x0 + 700, B["ALSU"][1]), (cx["CH"], B["CH"][1])],
+         "C>REG": [(B["C"][2], cy), (x0 + 915, cy), (x0 + 915, by), (cx["REG"], by), (cx["REG"], B["REG"][3])],
+         "CH>REG": [(B["CH"][0], cy), (x0 + 250, cy), (x0 + 250, by), (cx["REG"], by), (cx["REG"], B["REG"][3])]}
+
+    def along(pts, f):
+        segs = list(zip(pts, pts[1:]))
+        Ls = [abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in segs]
+        dist = f * (sum(Ls) or 1)
+        for (a, b), l in zip(segs, Ls):
+            if dist <= l:
+                g = dist / (l or 1)
+                return a[0] + (b[0] - a[0]) * g, a[1] + (b[1] - a[1]) * g
+            dist -= l
+        return pts[-1]
+
+    if steps:
+        f = seg(tau, 0.1, 0.8)
+        if 0 < f < 1:
+            for key in steps[idx][2]:
+                x, y = along(P[key], f)
+                d.ellipse((x - 16, y - 16, x + 16, y + 16), fill=S.ACCENT_2, outline=S.TEXT, width=2)
+        tx0 = x0 + 1000
+        d.text((tx0, y0 + 300), "timing steps (T0-T2 = fetch)", font=S.font("bold", 26), fill=S.MUTED)
+        cw = (x1 - tx0) / 8
+        for i in range(8):
+            lit = steps[idx][0] == f"T{i}"
+            d.rounded_rectangle((tx0 + i * cw + 3, y0 + 340, tx0 + (i + 1) * cw - 3, y0 + 390), 8,
+                                fill=S.GOOD if lit else S.CARD_2, outline=S.LINE, width=2)
+            ctext(d, tx0 + (i + 0.5) * cw, y0 + 350, f"T{i}", S.font("bold", 24), S.BG_BOTTOM if lit else S.MUTED)
+        for j, (tn, rtl, _, _) in enumerate(steps):
+            on = j == idx
+            d.text((tx0, y0 + 410 + j * 44), f"{tn}:  {rtl}", font=S.font("bold" if on else "medium", 26),
+                   fill=S.GOOD if on else (S.TEXT if j < idx else S.DIM))
+    msg = {0: "FALCON-A unibus: 16-bit bus and registers, 8 GPRs • AH and CH added for mul and div",
+           1: "mul ra, rb, rc: 32-bit product in CH©C → R0 gets the upper half, ra the lower • 7 steps in all",
+           2: "div ra, rb, rc: dividend = R0©rb • quotient → ra, remainder → R0 • 8 steps in all"}[min(stage, 2)]
+    _cap(d, area, msg)
+
+
+FUNCS["falcon_unibus"] = falcon_unibus
 
 
 def _safe_draw(d):

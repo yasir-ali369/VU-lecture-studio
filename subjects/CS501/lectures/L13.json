@@ -1,0 +1,133 @@
+{
+  "subject": "CS501",
+  "lecture": 13,
+  "title": "Structural RTL Description of the FALCON-A",
+  "thumb_title": "Structural RTL: SRC & FALCON-A",
+  "slides": [
+    {"type": "title", "heading": "Structural RTL of the SRC and the FALCON-A",
+     "sub": "SRC branches & shifts • FALCON-A unibus (AH, CH) • mul • div • not • addi • conditional jumps",
+     "say": "रिक्शे वाले से कहें, अगर सिग्नल हरा हो तो सीधा चलो, वरना रुको। प्रोसेसर भी ब्रांच से पहले यही देखता है, शर्त पूरी हुई या नहीं। पिछले लेक्चर में हमने एस आर सी के स्टेप्स देखे थे। आज उसकी ब्रांच और शिफ़्ट इंस्ट्रक्शन्स, और फिर फ़ाल्कन ए का अपना डेटा पाथ, जिसमें मल्टिप्लाई और डिवाइड के लिए दो नए रजिस्टर्स हैं।"},
+
+    {"type": "points", "heading": "Your Handout: Lecture 13 Topics", "chapter": "Lecture 13 Topics", "handout": "Lecture 13 › Summary",
+     "points": [
+       {"text": "Structural RTL description of the SRC (continued)", "detail": "brzr, brlzr, shift instructions", "say": "हैंडआउट में दो हिस्से हैं। पहला, एस आर सी का स्ट्रक्चरल आर टी एल, यानी ब्रांच और शिफ़्ट।"},
+       {"text": "Structural RTL description of the FALCON-A", "detail": "Unibus data path, ALSU, mul, div, not, addi, load/store, jumps", "say": "और दूसरा, फ़ाल्कन ए का स्ट्रक्चरल आर टी एल। इसमें मल और डिव सबसे अहम हैं, क्योंकि ये एस आर सी में नहीं थीं। इनके स्टेप्स ध्यान से देखिएगा।"}
+     ]},
+
+    {"type": "code", "heading": "SRC Branches: brzr and brlzr", "chapter": "SRC Branch Instructions", "handout": "Lecture 13 › Structural RTL for branch instructions", "lang": "text", "compile": false,
+     "code": "brzr rb, rc          branch to R[rb] if R[rc] = 0\n  T0-T2  instruction fetch\n  T3: CON ← cond(R[rc])\n  T4: CON: PC ← R[rb]\n\nbrlzr ra, rb, rc     same + save the return address\n  T3: CON ← cond(R[rc])\n  T4: CON: R[ra] ← PC        (link)\n  T5: CON: PC ← R[rb]",
+     "steps": [
+       {"lines": [1], "note": "Target address in rb, condition tested on rc", "say": "पहले बी आर ज़ेड आर, यानी ब्रांच इफ़ ज़ीरो। अगर आर सी की वैल्यू ज़ीरो हो, तो आर बी में रखे ऐड्रेस पर चले जाओ।"},
+       {"lines": [[2, 4]], "note": "CON = one-bit condition flag", "say": "फ़ेच के तीन स्टेप्स के बाद, टी थ्री में आर सी को जाँच कर एक बिट का फ़्लैग, कॉन, सेट होता है। और टी फ़ोर में, अगर कॉन एक है, तो पी सी में आर बी की वैल्यू।"},
+       {"lines": [[6, 9]], "note": "One extra step: R[ra] ← PC saves the return address", "say": "और बी आर एल ज़ेड आर, ब्रांच ऐंड लिंक। यहाँ एक स्टेप ज़्यादा है। जाने से पहले पी सी की मौजूदा वैल्यू आर ए में रख ली जाती है, ताकि बाद में वापस आ सकें। जैसे बाज़ार जाते हुए गली का नाम याद रख लेना।"}
+     ]},
+
+    {"type": "code", "heading": "SRC Shift Instructions", "handout": "Lecture 13 › Structural RTL for shift instructions", "lang": "text", "compile": false,
+     "code": "shr ra, rb, rc    or    shr ra, rb, c3\n  T3: n ← IR<4..0>              5-bit count register\n  T4: (n = 0): n ← R[rc]<4..0>   count from rc\n  T5: C ← (N α 0) © R[rb]<31..N>  the actual shift\n  T6: R[ra] ← C\n\nshra:  T5: C ← (N α R[rb]<31>) © R[rb]<31..N>",
+     "steps": [
+       {"lines": [1], "note": "Shifts need extra hardware to hold the count", "say": "अब शिफ़्ट इंस्ट्रक्शन्स, जो थोड़ी पेचीदा हैं। इन्हें गिनती रखने और घटाने के लिए एक्स्ट्रा हार्डवेयर चाहिए। अगर ए एल एस यू एक वक़्त में सिर्फ़ एक बिट शिफ़्ट करे, तो डेटा को बार बार घुमाना पड़ेगा। इसका हल, बैरल शिफ़्टर, जो एक ही बार में कई बिट्स शिफ़्ट कर देता है।"},
+       {"lines": [[2, 3]], "note": "n: 5-bit register • N: its decimal value", "say": "एन एक पाँच बिट का रजिस्टर है, जिसमें आई आर के बिट्स ज़ीरो से चार कॉपी होते हैं। अगर वो ज़ीरो निकले, तो गिनती आर सी से ली जाती है। और बड़ा एन उसकी डेसिमल वैल्यू है।"},
+       {"lines": [4], "note": "Shift happens in T5", "say": "असल शिफ़्टिंग टी फ़ाइव में होती है। बाईं तरफ़ एन ज़ीरोज़ जोड़ दिए जाते हैं। घबराइए नहीं, ये टेबल देखने में मुश्किल है, लेकिन एक बार लिख लें तो आसान लगेगी।"},
+       {"lines": [7], "note": "shra copies the sign bit instead of 0s", "say": "और शिफ़्ट राइट अरिथमैटिक में ज़ीरोज़ की जगह साइन बिट दोहराया जाता है, ताकि नेगेटिव नंबर नेगेटिव ही रहे। एस एच एल और एस एच सी की टेबल्स भी ऐसी ही हैं।"}
+     ]},
+
+    {"type": "compare", "heading": "Unibus Data Path: SRC vs FALCON-A", "chapter": "FALCON-A Unibus Data Path", "handout": "Lecture 13 › Structural RTL Description of FALCON-A Instructions: Uni-bus data path implementation",
+     "left": {"title": "SRC", "items": ["32-bit bus", "32 registers, each 32 bits", "PC, IR, MAR, MBR: 32 bits"]},
+     "right": {"title": "FALCON-A", "items": ["16-bit bus (16 lines)", "8 registers, each 16 bits", "PC, IR, MAR, MBR: 16 bits"]},
+     "say": ["अब फ़ाल्कन ए का एक बस वाला डेटा पाथ, एस आर सी से मुक़ाबला। एस आर सी की बस बत्तीस बिट की, बत्तीस रजिस्टर्स, सब बत्तीस बिट के।",
+             "फ़ाल्कन ए की बस सोलह बिट की, सिर्फ़ आठ रजिस्टर्स, और पी सी, आई आर, एम ए आर, एम बी आर सब सोलह बिट के। और एम ए आर और एम बी आर डुअल पोर्ट हैं, एक तरफ़ अंदरूनी बस से, और दूसरी तरफ़ मेमोरी से जुड़े हुए।"]},
+
+    {"type": "anim", "preset": "falcon_unibus", "heading": "FALCON-A Unibus with AH and CH", "handout": "Lecture 13 › ALSU functions needed",
+     "steps": [
+       {"stage": 0, "say": "ये रहा फ़ाल्कन ए का डेटा पाथ। लेकिन एक नई बात देखिए। ए के साथ ए एच, और सी के साथ सी एच। क्यों? क्योंकि फ़ाल्कन ए में मल और डिव हैं। दो सोलह बिट नंबर्स का गुणा बत्तीस बिट बनता है, जो एक रजिस्टर में नहीं आता। तो ऊपर वाले सोलह बिट्स सी एच में, और नीचे वाले सी में। इसी तरह डिवाइड में भाग होने वाला नंबर बत्तीस बिट का हो सकता है, जो ए एच और ए मिल कर रखते हैं।"}
+     ]},
+
+    {"type": "code", "heading": "sub / add: Same as the SRC", "handout": "Lecture 13 › Structural RTL for subtract instruction / addition instruction", "lang": "text", "compile": false,
+     "code": "sub ra, rb, rc\n  T0-T2  instruction fetch\n  T3: A ← R[rb]\n  T4: C ← A − R[rc]\n  T5: R[ra] ← C\n\nadd, and, or: same table, only the sign in T4 changes",
+     "steps": [
+       {"lines": [[1, 5]], "note": "Three steps to execute after the fetch", "say": "सब और ऐड बिल्कुल एस आर सी जैसे हैं। टी थ्री में आर बी, ए में। टी फ़ोर में घटाना या जोड़ना। और टी फ़ाइव में जवाब आर ए में।"},
+       {"lines": [7], "note": "Only T4 differs", "say": "ऐंड और ऑर में भी बस टी फ़ोर का निशान बदलता है।"}
+     ]},
+
+    {"type": "anim", "preset": "falcon_unibus", "heading": "Structural RTL: mul ra, rb, rc", "chapter": "mul and div", "handout": "Lecture 13 › Structural RTL for multiplication instruction",
+     "steps": [
+       {"stage": 1, "say": "अब मल, जो सिर्फ़ फ़ाल्कन ए में है। टी थ्री में आर बी, ए में। टी फ़ोर में ए गुणा आर सी, और बत्तीस बिट का जवाब सी एच और सी में। अब बस तो सोलह बिट की है, तो ये जवाब एक साथ नहीं जा सकता। इसलिए दो स्टेप्स। टी फ़ाइव में ऊपर वाला आधा, सी एच से आर ज़ीरो में। और टी सिक्स में नीचे वाला आधा, सी से आर ए में। यानी फ़ेच के तीन, और एक्ज़ीक्यूशन के चार, कुल सात स्टेप्स। ज़रा सोचिए, डिव में कितने होंगे? अगली स्लाइड पर अपना अंदाज़ा मिलाइए।"}
+     ]},
+
+    {"type": "anim", "preset": "falcon_unibus", "heading": "Structural RTL: div ra, rb, rc", "handout": "Lecture 13 › Structural RTL for division instruction",
+     "steps": [
+       {"stage": 2, "say": "और डिव। टी थ्री में आर बी, ए में। टी फ़ोर में आर ज़ीरो, ए एच में। यानी डिवाइड से पहले भाग होने वाले नंबर का ऊपर वाला आधा आर ज़ीरो में रखना आपकी ज़िम्मेदारी है। टी फ़ाइव में असल भाग होता है, दो काम एक साथ। जवाब सी में, और बाक़ी, यानी रिमेंडर, सी एच में। टी सिक्स में जवाब आर ए में, और टी सेवन में रिमेंडर आर ज़ीरो में। यानी फ़ेच के तीन और एक्ज़ीक्यूशन के पाँच, कुल आठ।"}
+     ]},
+
+    {"type": "points", "heading": "Careful with R0 in mul and div", "handout": "Lecture 13 › Note (mul and div)",
+     "points": [
+       {"text": "mul: upper 16 bits of the product go to R0", "say": "तो याद रखने की बात। मल में गुणा का ऊपर वाला आधा आर ज़ीरो में जाता है।"},
+       {"text": "div: R0 must hold the upper 16 bits of the dividend before div", "say": "और डिव से पहले आर ज़ीरो में भाग होने वाले नंबर का ऊपर वाला आधा होना ज़रूरी है।"},
+       {"text": "If R0 is not loaded properly, the result of div is wrong", "say": "अगर आर ज़ीरो में सही डेटा नहीं, तो डिवाइड का जवाब ग़लत आएगा। जैसे परचे पर ग़लत रोल नंबर लिख दें, तो सारी मेहनत किसी और के खाते में। ये बात एग्ज़ाम में अक्सर पूछी जाती है।"},
+       {"text": "div: remainder → R0 • quotient → ra", "say": "और डिव के बाद, जवाब आर ए में, और रिमेंडर आर ज़ीरो में।"}
+     ]},
+
+    {"type": "code", "heading": "not, addi and Sign Extension", "chapter": "not, addi, load/store", "handout": "Lecture 13 › Structural RTL for not instruction / add immediate instruction / Sign extension", "lang": "text", "compile": false,
+     "code": "not ra, rb\n  T3: C ← !R[rb]          one's complement\n  T4: R[ra] ← C\n\naddi ra, rb, c1\n  T3: A ← R[rb]\n  T4: C ← A + (11α IR<4> © IR<4..0>)\n  T5: R[ra] ← C\n\n5-bit c1 → 16 bits:  11α IR<4> © IR<4..0>\n8-bit c2 → 16 bits:   8α IR<7> © IR<7..0>",
+     "steps": [
+       {"lines": [[1, 3]], "note": "0s become 1s and 1s become 0s", "say": "अब नॉट। टी थ्री में आर बी का वन्स कॉम्प्लिमेंट, यानी ज़ीरो एक बन जाए और एक ज़ीरो, और वो सी में। टी फ़ोर में सी से आर ए में।"},
+       {"lines": [[5, 8]], "note": "c1 is sign-extended before the add", "say": "और ऐड आई। टी थ्री में आर बी, ए में। टी फ़ोर में ए में साइन एक्सटेंडेड सी वन जमा कर के सी में। और टी फ़ाइव में आर ए में।"},
+       {"lines": [[10, 11]], "note": "Copy the sign bit to the left: 11 times for c1, 8 times for c2", "say": "साइन एक्सटेंशन का हिसाब याद कर लीजिए। सी वन पाँच बिट का है, तो उसका साइन बिट, यानी बिट फ़ोर, ग्यारह बार दोहराया जाता है। सी टू आठ बिट का है, तो बिट सेवन आठ बार। दोनों सूरतों में सोलह बिट बन जाते हैं। लोड और स्टोर की टेबल्स बिल्कुल एस आर सी जैसी हैं, बस लिखने का अंदाज़ थोड़ा अलग।"}
+     ]},
+
+    {"type": "code", "heading": "Conditional Jumps: jz ra, [c2]", "chapter": "Conditional Jumps", "handout": "Lecture 13 › Structural RTL for conditional jump instructions", "lang": "text", "compile": false,
+     "code": "jz ra, [c2]\n  T3: CON ← cond(R[ra])          is R[ra] = 0 ?\n  T4: A ← PC\n  T5: C ← A + (8α IR<7> © IR<7..0>)\n  T6: CON: PC ← C\n\njz   (op-code 19)   jump if R[ra] = 0\njnz  (op-code 18)   jump if R[ra] ≠ 0\njpl  (op-code 16)   jump if R[ra] ≥ 0\njmi  (op-code 17)   jump if R[ra] < 0",
+     "steps": [
+       {"lines": [2], "note": "The condition is tested on the register ra", "say": "आख़िर में कंडीशनल जम्प। जे ज़ेड, आर ए, सी टू। टी थ्री में आर ए की वैल्यू जाँची जाती है। अगर ज़ीरो हो, तो कॉन एक।"},
+       {"lines": [[3, 5]], "note": "Target = PC + sign-extended c2", "say": "टी फ़ोर में पी सी, ए में। टी फ़ाइव में उसमें साइन एक्सटेंडेड सी टू जमा, यानी जम्प का ऐड्रेस तैयार। और टी सिक्स में ये ऐड्रेस पी सी में जाता है, अगर कॉन एक हो।"},
+       {"lines": [[7, 10]], "note": "FALCON-A has more conditional jumps than the SRC", "say": "फ़ाल्कन ए में एस आर सी से ज़्यादा कंडीशनल जम्प्स हैं। जे ज़ेड, ऑप कोड उन्नीस, ज़ीरो पर। जे एन ज़ेड, ऑप कोड अठारह, ज़ीरो न हो तो। जे पी एल, ऑप कोड सोलह, पॉज़िटिव पर। और जे एम आई, ऑप कोड सत्रह, नेगेटिव पर। अनकंडीशनल जम्प अगले लेक्चर में आएगा।"}
+     ]},
+
+    {"type": "mcq", "question": "In the SRC instruction 'brlzr ra, rb, rc', what is saved in register ra?",
+     "options": ["The value of rc", "The return address (PC)", "The branch target", "The condition flag CON"], "answer": 1,
+     "say": "चलिए छह सवाल। पहला। बी आर एल ज़ेड आर में आर ए में क्या रखा जाता है?",
+     "reveal_say": "सही जवाब बी, वापसी का ऐड्रेस, यानी पी सी। इसी को लिंक करना कहते हैं।"},
+    {"type": "mcq", "question": "Why does the FALCON-A data path have the registers AH and CH?",
+     "options": ["To speed up branches", "To hold the PC", "For 32-bit operands and results of mul and div", "To store I/O addresses"], "answer": 2,
+     "say": "दूसरा। फ़ाल्कन ए के डेटा पाथ में ए एच और सी एच क्यों रखे गए हैं?",
+     "reveal_say": "जवाब सी, मल और डिव के बत्तीस बिट वाले ऑपरेंड्स और जवाबों के लिए।"},
+    {"type": "mcq", "question": "Including the fetch, how many timing steps does 'mul ra, rb, rc' take in the FALCON-A?",
+     "options": ["Six", "Eight", "Five", "Seven"], "answer": 3,
+     "say": "तीसरा। फ़ेच समेत, फ़ाल्कन ए में मल कितने टाइमिंग स्टेप्स लेती है?",
+     "reveal_say": "ये डी है, सात। तीन फ़ेच के, और चार एक्ज़ीक्यूशन के। डिव के आठ होते हैं।"},
+    {"type": "mcq", "question": "After 'div ra, rb, rc' in the FALCON-A, the remainder is placed in:",
+     "options": ["R0", "ra", "rb", "rc"], "answer": 0,
+     "say": "चौथा। फ़ाल्कन ए में डिव के बाद रिमेंडर कहाँ जाता है?",
+     "reveal_say": "जवाब ए, आर ज़ीरो। और भाग का जवाब आर ए में।"},
+    {"type": "mcq", "question": "Sign extension of the 5-bit constant c1 to 16 bits is written as:",
+     "options": ["8α IR<7> © IR<7..0>", "11α IR<4> © IR<4..0>", "15α IR<16> © IR<16..0>", "5α IR<4> © IR<10..0>"], "answer": 1,
+     "say": "पाँचवाँ। पाँच बिट के सी वन को सोलह बिट बनाने का साइन एक्सटेंशन कैसे लिखा जाता है?",
+     "reveal_say": "सही जवाब बी। बिट फ़ोर ग्यारह बार दोहराया जाता है। आठ बार वाला सी टू का है, और पंद्रह बार वाला एस आर सी का।"},
+    {"type": "mcq", "question": "Which FALCON-A instruction jumps if the value in register ra is negative?",
+     "options": ["jz", "jnz", "jmi", "jpl"], "answer": 2,
+     "say": "और आख़िरी। फ़ाल्कन ए की कौन सी इंस्ट्रक्शन आर ए की वैल्यू नेगेटिव होने पर जम्प करती है?",
+     "reveal_say": "जवाब सी, जे एम आई, यानी जम्प इफ़ माइनस। अब बताइए, छह में से कितने सही हुए?"},
+
+    {"type": "summary", "heading": "Quick Revision", "chapter": "Quick Revision",
+     "points": ["brzr: T3 CON ← cond(R[rc]) • T4 CON: PC ← R[rb] • brlzr also saves PC in ra", "Shifts: 5-bit count n from IR (or rc) • shift in T5 • barrel shifter",
+                "FALCON-A unibus: 16-bit bus, 8 registers, AH and CH for 32-bit values", "mul: CH©C ← A × R[rc] • R0 ← CH, ra ← C • 7 steps",
+                "div: AH ← R0 • C quotient, CH remainder • ra ← C, R0 ← CH • 8 steps", "jz / jnz / jpl / jmi: op-codes 19 / 18 / 16 / 17"],
+     "say": ["तो एक नज़र में। ब्रांच में पहले शर्त जाँच कर कॉन, फिर पी सी, और लिंक वाले में वापसी का ऐड्रेस भी।",
+             "शिफ़्ट में पाँच बिट की गिनती, और असल शिफ़्ट टी फ़ाइव में।",
+             "फ़ाल्कन ए की बस सोलह बिट, और मल डिव के लिए ए एच और सी एच।",
+             "मल के सात स्टेप्स, ऊपर का आधा आर ज़ीरो में।",
+             "डिव के आठ स्टेप्स, रिमेंडर आर ज़ीरो में।",
+             "और चार कंडीशनल जम्प्स, अपने ऑप कोड्स के साथ।"]},
+
+    {"type": "outro", "heading": "Lecture 13 Complete!", "next": "Lecture 14: Structural RTL (continued) and the External FALCON-A CPU",
+     "say": "आज की सबसे काम की चीज़ मल और डिव की टेबल्स थीं। इन्हें एक बार अपने हाथ से कॉपी पर लिखिए, और हर स्टेप के साथ बोलिए कि डेटा कहाँ से कहाँ गया। अगले लेक्चर में बाक़ी फ़ाल्कन ए, और प्रोसेसर बाहर से कैसा दिखता है। कोई सवाल हो तो कमेंट में ज़रूर लिखिए।"}
+  ],
+  "youtube": {
+    "titles": ["CS501 Lecture 13 in Urdu | Structural RTL of FALCON-A: mul, div, Jumps & SRC Branches | VU",
+               "CS501 Lecture 13 | FALCON-A Unibus Data Path, AH & CH Registers Explained | Virtual University",
+               "CS501 Short Lecture 13: Structural RTL Description of the FALCON-A in Easy Urdu | VU"],
+    "description": "Easy Urdu explanation of CS501 Lecture 13: structural RTL. SRC branch instructions (brzr, brlzr and the CON flag), SRC shift instructions (5-bit count, barrel shifter, shr and shra), the FALCON-A unibus data path compared with the SRC (16-bit bus, 8 registers, dual-port MAR and MBR), the extra registers AH and CH, structural RTL for sub/add, mul (7 steps) and div (8 steps) with the special use of R0, not, addi and sign extension of c1 and c2, and the conditional jumps jz, jnz, jpl, jmi.",
+    "tags": ["cs501 lecture 13", "structural rtl", "falcon-a data path", "falcon-a mul div", "src branch instructions", "sign extension", "cs501 handouts"],
+    "hashtags": ["#CS501", "#ComputerArchitecture"]
+  }
+}
