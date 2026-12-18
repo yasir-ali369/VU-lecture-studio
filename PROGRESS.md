@@ -12,7 +12,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | CS401 | Computer Architecture and Assembly Language Programming | lecture | terminal | 0/45 | https://genrica.com/vustuff/CS401/CS401_handouts.pdf |
 | CS402 | Theory of Automata | lecture | indigo | 0/45 | https://genrica.com/vustuff/CS402/CS402_handouts_1_45.pdf |
 | CS403 | Database Management Systems | lecture | aurora (mint green + magenta on deep indigo) | 0/45 | https://genrica.com/vustuff/CS403/CS403_handouts_1_45.pdf |
-| CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 18/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
+| CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 19/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
 | CS502 | Fundamentals of Algorithms | lecture | neon | 0/45 | https://genrica.com/vustuff/CS502/CS502_handouts.pdf |
 | CS504 | Software Engineering - I | lecture | sky (teal + rose on light sky blue (light theme)) | 0/45 | https://genrica.com/vustuff/CS504/CS504_handouts_1_45.pdf |
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 4/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
@@ -29,7 +29,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | MGT602 | Entrepreneurship | lecture | olive | 0/45 | https://genrica.com/vustuff/MGT602/MGT602_handouts_1_45.pdf |
 | MGT610 | Business Ethics | lecture | copper | 0/45 | https://genrica.com/vustuff/MGT610/MGT610_handouts_1_45.pdf |
 | PHY101 | Physics | lecture | royal (blue + yellow on navy) | 0/45 | https://nvaeducation.com/books/vu/phy101/physics/handouts |
-| STA301 | Statistics and Probability | lecture | plum | 0/45 | https://genrica.com/vustuff/STA301/STA301_handouts_1_45.pdf |
+| STA301 | Statistics and Probability | lecture | orchid | 0/45 | https://genrica.com/vustuff/STA301/STA301_handouts_1_45.pdf |
 
 ## CS301 — Data Structures
 
@@ -90,7 +90,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Handout: https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf
 - Theme: midnight — colours: yellow + teal
 - Made lecture by lecture
-- Lectures made: **18 / 45** — next: Lecture 19
+- Lectures made: **19 / 45** — next: Lecture 20
 - Midterm prep: done 2026-12-09 (20:09) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS501
 
@@ -114,6 +114,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | L16 | done 2026-12-18 (9:38) |
 | L17 | done 2026-12-18 (9:15) |
 | L18 | done 2026-12-18 (9:11) |
+| L19 | done 2026-12-18 (7:24) |
 
 Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS501-L01.mp4 (2026-12-10), CS501-L02.mp4 (2026-12-10), CS501-MID.mp4 (2026-12-10), CS501-L03.mp4 (2026-12-11), CS501-L04.mp4 (2026-12-11)
 
@@ -303,7 +304,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 ## STA301 — Statistics and Probability
 
 - Handout: https://genrica.com/vustuff/STA301/STA301_handouts_1_45.pdf
-- Theme: plum
+- Theme: orchid
 - Made lecture by lecture
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-16 (22:42) | Final prep: not started
@@ -311,4 +312,4 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 
 ## Storage
 
-- Repo size: 1.29 GB (GitHub limit ~5 GB)
+- Repo size: 1.33 GB (GitHub limit ~5 GB)
