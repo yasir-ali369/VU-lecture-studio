@@ -12,7 +12,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | CS401 | Computer Architecture and Assembly Language Programming | lecture | terminal | 0/45 | https://genrica.com/vustuff/CS401/CS401_handouts.pdf |
 | CS402 | Theory of Automata | lecture | indigo | 0/45 | https://genrica.com/vustuff/CS402/CS402_handouts_1_45.pdf |
 | CS403 | Database Management Systems | lecture | aurora (mint green + magenta on deep indigo) | 0/45 | https://genrica.com/vustuff/CS403/CS403_handouts_1_45.pdf |
-| CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 15/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
+| CS501 | Advanced Computer Architecture | lecture | midnight (yellow + teal) | 16/45 | https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf |
 | CS502 | Fundamentals of Algorithms | lecture | neon | 0/45 | https://genrica.com/vustuff/CS502/CS502_handouts.pdf |
 | CS504 | Software Engineering - I | lecture | sky (teal + rose on light sky blue (light theme)) | 0/45 | https://genrica.com/vustuff/CS504/CS504_handouts_1_45.pdf |
 | CS506 | Web Design and Development | lecture | ocean (blue + lime) | 4/45 | https://genrica.com/vustuff/CS506/CS506_handouts_1_45.pdf |
@@ -90,7 +90,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Handout: https://genrica.com/vustuff/CS501/CS501_handouts_1_45.pdf
 - Theme: midnight — colours: yellow + teal
 - Made lecture by lecture
-- Lectures made: **15 / 45** — next: Lecture 16
+- Lectures made: **16 / 45** — next: Lecture 17
 - Midterm prep: done 2026-12-09 (20:09) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS501
 
@@ -111,6 +111,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | L13 | done 2026-12-17 (7:43) |
 | L14 | done 2026-12-18 (7:48) |
 | L15 | done 2026-12-18 (7:35) |
+| L16 | done 2026-12-18 (9:38) |
 
 Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS501-L01.mp4 (2026-12-10), CS501-L02.mp4 (2026-12-10), CS501-MID.mp4 (2026-12-10), CS501-L03.mp4 (2026-12-11), CS501-L04.mp4 (2026-12-11)
 
@@ -307,4 +308,4 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 
 ## Storage
 
-- Repo size: 1.23 GB (GitHub limit ~5 GB)
+- Repo size: 1.26 GB (GitHub limit ~5 GB)
