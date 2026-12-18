@@ -177,3 +177,6 @@
    (MC68000, SPARC). Owner chose: a short overview video (~4 min, textbook key points, narration says it is from the
    textbook) + continue with L12. Check text/index.json 'chars' before planning: a tiny file = no handout content → ask.
    L12 structural-RTL tables are images (not in the text) → standard SRC steps (T0-T7) written from the design itself.
+60. (2026-12-18) A new theme was added to studio/slides.py under an EXISTING name ("plum", STA301), so the later dict key
+    silently replaced MGT502's orange+pink plum → MGT502 L05 came out yellow/sky. Fix: STA301's theme renamed "orchid".
+    Rule: before adding a theme, `grep '"<name>"' studio/slides.py` — every theme name must be NEW and unique.
