@@ -1,0 +1,462 @@
+{
+ "subject": "CS501",
+ "lecture": 18,
+ "title": "Pipelining",
+ "thumb_title": "Pipelining",
+ "youtube": {
+  "titles": [
+   "CS501 Lecture 18 in Urdu | Pipelining: Stages, Data Dependence, Stalls & Forwarding | VU",
+   "CS501 Lecture 18 | SRC Exception Processing and Introduction to Pipelining | Virtual University",
+   "CS501 Short Lecture 18: Pipelining Explained Step by Step in Easy Urdu | VU"
+  ],
+  "description": "Easy Urdu explanation of CS501 Lecture 18: the SRC exception processing mechanism (ireq, IE, IPC, II, Ivect, iack, the new instructions svi, ri, een, edi, rfi and the combined RTL for normal fetch, soft reset, hard reset and interrupt), an introduction to pipelining with the five stages (instruction fetch, decode/operand fetch, ALU, memory access, register write), latency vs throughput, complications (data dependence, pipeline stalls, data forwarding, branch delay, load delay), pipeline design requirements and the three steps of designing a pipelined implementation.",
+  "tags": [
+   "cs501 lecture 18",
+   "pipelining",
+   "data dependence",
+   "pipeline stalls",
+   "data forwarding",
+   "src exception processing",
+   "cs501 handouts"
+  ],
+  "hashtags": [
+   "#CS501",
+   "#ComputerArchitecture"
+  ]
+ },
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Pipelining",
+   "sub": "SRC exception processing • Pipeline stages • Latency vs throughput • Stalls, forwarding, branch and load delay • Design requirements",
+   "say": "यूनिवर्सिटी की कैंटीन में शवारमा वाले को देखा है? एक बंदा रोटी गर्म करता है, दूसरा भरता है, तीसरा पैक करता है। जब तक तीसरा आपका पैक कर रहा है, पहला अगले की रोटी गर्म कर चुका होता है। इसीलिए लाइन जल्दी चलती है। सी पी यू में इसी तरकीब का नाम है पाइपलाइनिंग।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Lecture 18 Topics",
+   "chapter": "Lecture 18 Topics",
+   "handout": "Lecture 18 › Summary",
+   "points": [
+    {
+     "text": "SRC exception processing mechanism",
+     "say": "हैंडआउट में चार हिस्से हैं। पहले एस आर सी में एक्सेप्शन कैसे संभाला जाता है, जो पिछले लेक्चर का अगला क़दम है।"
+    },
+    {
+     "text": "Introduction to pipelining",
+     "say": "फिर पाइपलाइनिंग का तआरुफ़, उसके पाँच स्टेजेज़ के साथ।"
+    },
+    {
+     "text": "Complications related to pipelining",
+     "detail": "data dependence • stalls • forwarding • branch and load delay",
+     "say": "उसके बाद वो मुश्किलें जो पाइपलाइन में आती हैं, और उनका हल।"
+    },
+    {
+     "text": "Pipeline design requirements",
+     "say": "और आख़िर में पाइपलाइन डिज़ाइन की शर्तें। हैंडआउट एक तसहीह भी देता है, जहाँ स्पीकर ने इंस्ट्रक्शन इंटरप्रिटेशन कहा, वहाँ इंस्ट्रक्शन फ़ेच समझिए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "src_interrupt",
+   "heading": "SRC Exception Processing in the Fetch",
+   "chapter": "SRC Exception Processing",
+   "handout": "Lecture 18 › SRC exception processing mechanism",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "तो एस आर सी में एक्सेप्शन। कोई डिवाइस, मसलन कीबोर्ड, आई रिक्वेस्ट सिग्नल उठाता है। हर फ़ेच के टी ज़ीरो में सी पी यू देखता है, क्या आई रिक्वेस्ट भी एक है और आई ई, यानी इंटरप्ट इनेबल, भी एक? नहीं, तो आम फ़ेच। हाँ, तो पाँच काम। पी सी की वैल्यू आई पी सी में, ताकि वापसी का पता न खोए। डिवाइस की जानकारी आई आई रजिस्टर में। आई ई ज़ीरो, ताकि बदलाव के दौरान कोई और न घुसे। पी सी में हैंडलर का ऐड्रेस, यानी आई वेक्ट। और आई ऐक का एक छोटा सा पल्स, डिवाइस को बताने के लिए कि सुन लिया।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Additional Instructions to Support Interrupts",
+   "chapter": "Interrupt Instructions",
+   "handout": "Lecture 18 › Additional instructions to support interrupts",
+   "lang": "text",
+   "compile": false,
+   "code": "svi (op = 16)  R[ra]<15..0> ← II<15..0>,  R[rb] ← IPC     save II and IPC\nri  (op = 17)  II<15..0> ← R[ra]<15..0>,  IPC ← R[rb]     restore II and IPC\neen (op = 10)  IE ← 1                                    exception enable\nedi (op = 11)  IE ← 0                                    exception disable\nrfi (op = 30)  PC ← IPC,  IE ← 1                         return from interrupt",
+   "steps": [
+    {
+     "lines": [
+      [
+       1,
+       2
+      ]
+     ],
+     "note": "Needed when one exception interrupts another",
+     "say": "इंटरप्ट्स के लिए पाँच नई इंस्ट्रक्शन्स। एस वी आई, आई आई और आई पी सी को रजिस्टर्स में सेव करती है। और आर आई उन्हें वापस लाती है। ये तब काम आती हैं जब एक हैंडलर के अंदर दूसरा इंटरप्ट आ जाए, वरना पुराना वापसी का पता मिट जाएगा।"
+    },
+    {
+     "lines": [
+      [
+       3,
+       4
+      ]
+     ],
+     "note": "Turn exceptions on and off",
+     "say": "फिर ई ई एन और ई डी आई, जो आई ई को एक या ज़ीरो करती हैं, यानी इंटरप्ट्स चालू या बंद।"
+    },
+    {
+     "lines": [
+      5
+     ],
+     "note": "Back to the program, interrupts on again",
+     "say": "और आर एफ़ आई, रिटर्न फ़्रॉम इंटरप्ट। पी सी में आई पी सी वापस, और आई ई फिर से एक। यानी प्रोग्राम वहीं से चल पड़ा जहाँ रुका था।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Combining the RTL for Reset and Exception",
+   "handout": "Lecture 18 › Combining the RTL for reset and exception",
+   "lang": "text",
+   "compile": false,
+   "code": "Run & !Rst & !(ireq & IE):  IR ← M[PC], PC ← PC + 4; execute     normal fetch\nRun & Rst:                  Rst ← 0, IE ← 0, PC ← 0               soft reset\n!Run & Strt:                Run ← 1, PC ← 0, R[0..31] ← 0         hard reset\nRun & !Rst & (ireq & IE):   IPC ← PC, II ← Isrc_info, IE ← 0,     interrupt\n                            PC ← Ivect, iack ← 1; iack ← 0",
+   "steps": [
+    {
+     "lines": [
+      1
+     ],
+     "note": "Normal fetch",
+     "say": "अब सब कुछ एक जगह। हर फ़ेच पर चार में से एक हालत। पहली, न रीसेट, न इंटरप्ट, तो आम फ़ेच और एग्ज़ीक्यूशन।"
+    },
+    {
+     "lines": [
+      [
+       2,
+       3
+      ]
+     ],
+     "note": "Soft reset and hard reset",
+     "say": "दूसरी, रीसेट आया, तो सॉफ़्ट रीसेट, यानी पी सी ज़ीरो और इंटरप्ट्स बंद। तीसरी, मशीन बंद थी और स्टार्ट आया, तो हार्ड रीसेट, सारे रजिस्टर्स भी ज़ीरो।"
+    },
+    {
+     "lines": [
+      [
+       4,
+       5
+      ]
+     ],
+     "note": "Interrupt",
+     "say": "और चौथी, रीसेट नहीं लेकिन इंटरप्ट है, तो वही पाँच काम जो अभी देखे। ये टेबल पेपर के लिए बहुत अहम है, ख़ास कर ये कि किस हालत में क्या होता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Introduction to Pipelining",
+   "chapter": "Introduction to Pipelining",
+   "handout": "Lecture 18 › Introduction to pipelining",
+   "points": [
+    {
+     "text": "Overlapping multiple instructions in time",
+     "say": "अब पाइपलाइनिंग। सादा मतलब, कई इंस्ट्रक्शन्स को वक़्त में एक दूसरे के ऊपर चढ़ा देना।"
+    },
+    {
+     "text": "A new instruction is issued before the previous one completes",
+     "say": "यानी पिछली इंस्ट्रक्शन ख़त्म होने से पहले ही अगली शुरू हो जाती है।"
+    },
+    {
+     "text": "More operations per unit time • better use of functional units",
+     "say": "नतीजा, एक वक़्त में ज़्यादा काम, और सी पी यू के सारे हिस्से मसरूफ़ रहते हैं, कोई बेकार नहीं बैठता।"
+    },
+    {
+     "text": "e.g. integer instructions run beside a long FP multiply",
+     "say": "जैसे एक लंबी फ़्लोटिंग पॉइंट ज़र्ब चल रही हो, तो उसी दौरान कई छोटी इंटीजर इंस्ट्रक्शन्स भी चल सकती हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "pipe_gantt",
+   "heading": "With and Without Pipelining",
+   "chapter": "With and Without Pipelining",
+   "handout": "Lecture 18 › Executing machine instructions with and without pipelining",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "चलिए इसे चार्ट में देखते हैं। ऊपर क्लॉक साइकल्स हैं। बग़ैर पाइपलाइन के, पहली इंस्ट्रक्शन पाँचों स्टेजेज़ से गुज़रती है, और दूसरी तब शुरू होती है जब पहली पूरी ख़त्म हो। दस साइकल्स में सिर्फ़ दो इंस्ट्रक्शन्स।"
+    },
+    {
+     "stage": 1,
+     "say": "और अब पाइपलाइन के साथ। हर साइकल में एक नई इंस्ट्रक्शन दाख़िल होती है। साइकल पाँच पर पाँचों स्टेजेज़ में पाँच अलग इंस्ट्रक्शन्स हैं। उसके बाद हर साइकल में एक इंस्ट्रक्शन मुकम्मल। इसके लिए हर स्टेज के बाद एक आरज़ी रजिस्टर चाहिए, जो नतीजा अगले स्टेज तक रोक कर रखे। गिन कर बताइए, नौ साइकल्स में कितनी इंस्ट्रक्शन्स पूरी हुईं?"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "The Five Pipeline Stages",
+   "chapter": "Pipeline Stages",
+   "handout": "Lecture 18 › Description of the pipeline stages",
+   "points": [
+    {
+     "text": "1. Instruction fetch",
+     "detail": "from instruction memory into a pipeline register",
+     "say": "पाँच स्टेजेज़ एक एक कर के। पहला, इंस्ट्रक्शन फ़ेच, इंस्ट्रक्शन मेमोरी से इंस्ट्रक्शन ला कर पाइपलाइन रजिस्टर में।"
+    },
+    {
+     "text": "2. Instruction decode / operand fetch",
+     "detail": "add r1, r2, r3 → read r2 and r3",
+     "say": "दूसरा, डीकोड और ऑपरेंड फ़ेच। ऐड आर वन, आर टू, आर थ्री में आर टू और आर थ्री रजिस्टर फ़ाइल से पढ़े जाते हैं।"
+    },
+    {
+     "text": "3. ALU operation",
+     "detail": "add, sub … or the effective address for load/store",
+     "say": "तीसरा, ए एल यू का काम, जमा या तफ़रीक़। लोड और स्टोर में यहीं इफ़ेक्टिव ऐड्रेस बनता है।"
+    },
+    {
+     "text": "4. Memory access",
+     "detail": "load reads, store writes, others skip it",
+     "say": "चौथा, मेमोरी ऐक्सेस। लोड पढ़ता है, स्टोर लिखता है, और बाक़ी इंस्ट्रक्शन्स ये स्टेज बस पार कर जाती हैं।"
+    },
+    {
+     "text": "5. Register write",
+     "detail": "result into the destination register",
+     "say": "और पाँचवाँ, रजिस्टर राइट, जवाब मंज़िल वाले रजिस्टर में।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Latency vs Throughput",
+   "chapter": "Latency & Throughput",
+   "handout": "Lecture 18 › Latency & throughput",
+   "left": {
+    "title": "Latency",
+    "items": [
+     "Time to process ONE instruction",
+     "Pipelining can NOT lower it",
+     "Still about 5 cycles per instruction"
+    ]
+   },
+   "right": {
+    "title": "Throughput",
+    "items": [
+     "Instructions processed per second",
+     "Pipelining raises it",
+     "1 instruction per cycle in the steady state"
+    ]
+   },
+   "say": [
+    "दो लफ़्ज़ जिन्हें अक्सर गडमड किया जाता है। लेटेंसी, यानी एक इंस्ट्रक्शन को पूरा होने में कितना वक़्त। पाइपलाइन इसे कम नहीं करती, हर इंस्ट्रक्शन को अब भी पाँच साइकल्स लगते हैं।",
+    "और थ्रूपुट, यानी हर सेकंड में कितनी इंस्ट्रक्शन्स। पाइपलाइन इसे बढ़ाती है, स्टेडी स्टेट में हर साइकल एक। और एक बात याद रखिए, फ़ायदे की हद सबसे धीमा स्टेज तय करता है। शवारमा लाइन में पैक करने वाला सुस्त हो, तो पूरी लाइन उसी की रफ़्तार से चलेगी।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "pipe_gantt",
+   "heading": "Data Dependence and How to Resolve It",
+   "chapter": "Data Dependence",
+   "handout": "Lecture 18 › Complications related to pipelining / Data dependence / Resolving the dependency",
+   "steps": [
+    {
+     "stage": 2,
+     "say": "अब पहली मुश्किल, डेटा डिपेंडेंस। एस वन आर थ्री में लिखता है, और एस टू आर थ्री पढ़ता है। लेकिन एस वन साइकल पाँच में लिखेगा, और एस टू साइकल तीन में ही पढ़ लेगा। यानी पुरानी, ग़लत वैल्यू।"
+    },
+    {
+     "stage": 3,
+     "say": "पहला हल, स्टॉल्स। बीच में तीन नॉप डाल दीजिए, ताकि एस टू तब तक रुके जब तक आर थ्री लिखा न जाए। जवाब सही, लेकिन तीन साइकल्स ज़ाया।"
+    },
+    {
+     "stage": 4,
+     "say": "दूसरा हल, डेटा फ़ॉरवर्डिंग। एक खास हार्डवेयर, जो एस वन का जवाब सीधा एस टू तक पहुँचा देता है। एक कंपेरेटर देखता है कि एस वन का मंज़िल रजिस्टर और एस टू का सोर्स रजिस्टर एक ही है, और फिर जवाब रास्ते में ही दे देता है। कोई इंतज़ार नहीं। जैसे क्लास में नोट्स फ़ोटोकॉपी होने का इंतज़ार करने के बजाए दोस्त सीधा अपनी कॉपी आपको पकड़ा दे।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Branch Delay",
+   "chapter": "Branch Delay",
+   "handout": "Lecture 18 › Branch delay",
+   "points": [
+    {
+     "text": "Taken or not? Unknown until the condition is tested",
+     "say": "दूसरी मुश्किल, ब्रांच डिले। जब तक शर्त जाँची न जाए, पता नहीं होता कि ब्रांच लगेगी या नहीं।"
+    },
+    {
+     "text": "Meanwhile the next instructions have entered the pipeline",
+     "say": "इस दौरान अगली इंस्ट्रक्शन्स पाइपलाइन में दाख़िल हो चुकी होती हैं।"
+    },
+    {
+     "text": "If taken: remove them and undo their effects",
+     "say": "अगर ब्रांच लग गई, तो उन्हें निकालना पड़ेगा, और उनका कोई असर हुआ हो तो उसे भी मिटाना।"
+    },
+    {
+     "text": "Alternative: stalls (nop) after the branch",
+     "say": "दूसरा रास्ता, ब्रांच के बाद नॉप स्टॉल्स डाल देना, ताकि ग़लत इंस्ट्रक्शन अंदर ही न आए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "pipe_gantt",
+   "heading": "Load Delay",
+   "chapter": "Load Delay",
+   "handout": "Lecture 18 › Load delay",
+   "steps": [
+    {
+     "stage": 5,
+     "say": "और तीसरी, लोड डिले। एस वन मेमोरी से आर टू में लोड करता है, और एस टू फ़ौरन आर टू इस्तेमाल करता है। आर टू की सही वैल्यू मेमोरी ऐक्सेस के बाद ही मिलती है, यानी साइकल चार के आख़िर में। इसलिए फ़ॉरवर्डिंग के साथ भी एक स्टॉल लाज़मी है। यहाँ तक समझ आ गया हो, तो वीडियो लाइक कर दीजिए, और अपने वी यू ग्रुप में भेज दीजिए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Pipeline Design Requirements",
+   "chapter": "Design Requirements",
+   "handout": "Lecture 18 › Pipeline design requirements",
+   "points": [
+    {
+     "text": "The program's meaning must not change",
+     "say": "अब पाइपलाइन डिज़ाइन की शर्तें। सबसे पहली, प्रोग्राम का नतीजा वही रहे जो बग़ैर पाइपलाइन के होता।"
+    },
+    {
+     "text": "Separate instruction and data memories",
+     "say": "इंस्ट्रक्शन और डेटा की मेमोरी अलग हों, ताकि एक इंस्ट्रक्शन फ़ेच हो रही हो और दूसरी उसी वक़्त डेटा पढ़ या लिख सके।"
+    },
+    {
+     "text": "A single data path • a 3-port register file",
+     "detail": "2 reads + 1 write in the same cycle",
+     "say": "एक ही डेटा पाथ, ताकि तरतीब न बिगड़े। और तीन पोर्ट वाली रजिस्टर फ़ाइल, ताकि दो रजिस्टर पढ़े जाएँ और एक उसी वक़्त लिखा जाए।"
+    },
+    {
+     "text": "Pipeline registers latch data between stages",
+     "say": "हर स्टेज के बीच आरज़ी पाइपलाइन रजिस्टर्स, जो डेटा थाम कर रखें।"
+    },
+    {
+     "text": "ALU must be fast: the slowest stage sets the clock",
+     "say": "और ए एल यू तेज़ हो, क्योंकि क्लॉक साइकल सबसे धीमे स्टेज के हिसाब से बनता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Designing a Pipelined Implementation",
+   "chapter": "Designing a Pipeline",
+   "handout": "Lecture 18 › Designing a pipelined implementation",
+   "points": [
+    {
+     "text": "1. Adapt the instructions to pipelined execution",
+     "detail": "clear phases • register-register: no add r1, r2, a",
+     "say": "पाइपलाइन बनाने के तीन क़दम हैं। पहला, इंस्ट्रक्शन्स को पाइपलाइन के क़ाबिल बनाना। हर इंस्ट्रक्शन के साफ़ मरहले हों, इसलिए रजिस्टर टू रजिस्टर आर्किटेक्चर। ऐड आर वन, आर टू, ए जैसी इंस्ट्रक्शन, जिसमें एक ऑपरेंड मेमोरी में है, यहाँ नहीं चलती।"
+    },
+    {
+     "text": "2. Design the pipelined data path",
+     "detail": "IF – RR – EX – RW  vs  IF – RR – MEM – EX – RW",
+     "say": "दूसरा, डेटा पाथ बनाना। यानी स्टेजेज़ के बीच रजिस्टर्स, और डेटा उनमें से कैसे बहेगा। ऐड आर वन, आर टू, आर थ्री को चार मरहले चाहिए, लेकिन मेमोरी वाले ऐड को पाँच, और वो भी अलग तरतीब में। फ़ॉरवर्डिंग डालें, तो डेटा पाथ और पेचीदा हो जाता है।"
+    },
+    {
+     "text": "3. Generate the control signals",
+     "say": "और तीसरा, कंट्रोल सिग्नल्स बनाना, जो डेटा और इंस्ट्रक्शन बिट्स को सही रास्ते पर चलाएँ। ये अगले लेक्चर में पाइपलाइन्ड एस आर सी पर देखेंगे।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "In the SRC, the fetch is replaced by exception processing when:",
+   "options": [
+    "ireq = 1 only",
+    "ireq & IE = 1",
+    "IE = 0",
+    "iack = 1"
+   ],
+   "answer": 1,
+   "say": "चलिए अब सवालों की बारी, कुल छह। पहला। एस आर सी में आम फ़ेच की जगह एक्सेप्शन कब संभाला जाता है?",
+   "reveal_say": "जवाब बी, जब आई रिक्वेस्ट और आई ई दोनों एक हों। आई ई ज़ीरो हो, तो रिक्वेस्ट इंतज़ार करती है।"
+  },
+  {
+   "type": "mcq",
+   "question": "Which SRC instruction does PC ← IPC, IE ← 1?",
+   "options": [
+    "svi",
+    "een",
+    "rfi",
+    "ri"
+   ],
+   "answer": 2,
+   "say": "दूसरा। कौन सी इंस्ट्रक्शन पी सी में आई पी सी डालती है, और आई ई को एक करती है?",
+   "reveal_say": "जवाब सी, आर एफ़ आई, यानी रिटर्न फ़्रॉम इंटरप्ट।"
+  },
+  {
+   "type": "mcq",
+   "question": "Pipelining mainly improves:",
+   "options": [
+    "The latency of one instruction",
+    "Throughput",
+    "The size of memory",
+    "The number of registers"
+   ],
+   "answer": 1,
+   "say": "तीसरा। पाइपलाइनिंग असल में किस चीज़ को बेहतर करती है?",
+   "reveal_say": "जवाब बी, थ्रूपुट। एक इंस्ट्रक्शन की लेटेंसी कम नहीं होती।"
+  },
+  {
+   "type": "mcq",
+   "question": "The performance gain of a pipeline is limited by:",
+   "options": [
+    "The fastest stage",
+    "The slowest stage",
+    "The register file size",
+    "The number of instructions"
+   ],
+   "answer": 1,
+   "say": "चौथा। पाइपलाइन के फ़ायदे की हद कौन तय करता है?",
+   "reveal_say": "ये बी है, सबसे धीमा स्टेज, क्योंकि क्लॉक उसी के हिसाब से चलती है।"
+  },
+  {
+   "type": "mcq",
+   "question": "Special hardware that sends a result directly from one pipeline stage to another stage that needs it is:",
+   "options": [
+    "Pipeline stall",
+    "Data forwarding",
+    "Branch delay",
+    "Load delay"
+   ],
+   "answer": 1,
+   "say": "पाँचवाँ। वो ख़ास हार्डवेयर जो एक स्टेज का जवाब सीधा दूसरे स्टेज तक पहुँचा दे, क्या कहलाता है?",
+   "reveal_say": "जवाब बी, डेटा फ़ॉरवर्डिंग। स्टॉल्स तो इंतज़ार करवाते हैं, फ़ॉरवर्डिंग इंतज़ार ख़त्म करती है।"
+  },
+  {
+   "type": "mcq",
+   "question": "In 'load r2, 34(r1)' followed by 'add r5, r2, r3', even with forwarding we need:",
+   "options": [
+    "No stall",
+    "One stall",
+    "Three stalls",
+    "A reset"
+   ],
+   "answer": 1,
+   "say": "और आख़िरी। लोड के फ़ौरन बाद वही रजिस्टर इस्तेमाल हो, तो फ़ॉरवर्डिंग के साथ भी क्या चाहिए?",
+   "reveal_say": "जवाब बी, एक स्टॉल, क्योंकि वैल्यू मेमोरी ऐक्सेस के बाद ही मिलती है। कितने सही रहे? कमेंट में स्कोर ज़रूर लिखिए।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision",
+   "chapter": "Quick Revision",
+   "points": [
+    "SRC exception: ireq & IE → IPC ← PC, II ← info, IE ← 0, PC ← Ivect, iack",
+    "svi / ri save-restore • een / edi IE on-off • rfi: PC ← IPC, IE ← 1",
+    "Pipelining: overlap instructions • 5 stages: IF, ID, ALU, MEM, WB",
+    "Latency same • throughput up • slowest stage limits",
+    "Data dependence → stalls or forwarding • branch delay • load delay = 1 stall",
+    "Requirements: same meaning, separate memories, 3-port registers, pipeline registers"
+   ],
+   "say": [
+    "जल्दी से दोहरा लेते हैं। इंटरप्ट पर पाँच काम, आई पी सी, आई आई, आई ई, पी सी और आई ऐक।",
+    "और इंटरप्ट्स के लिए पाँच नई इंस्ट्रक्शन्स, सेव, रीस्टोर, चालू, बंद और वापसी।",
+    "फिर पाइपलाइन, फ़ेच से राइट तक पाँच स्टेजेज़।",
+    "लेटेंसी वही रहती है, लेकिन थ्रूपुट ज़्यादा।",
+    "डेटा डिपेंडेंस, ब्रांच डिले और लोड डिले, तीन मुश्किलें, और उनके हल।",
+    "और डिज़ाइन की शर्तें, जिनमें सबसे अहम है कि प्रोग्राम का मतलब न बदले।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Lecture 18 Complete!",
+   "next": "Lecture 19: Pipelined SRC",
+   "say": "शवारमा वाली लाइन याद रखिए, पाइपलाइन का पूरा फ़लसफ़ा उसी में है। अगले लेक्चर में यही तरकीब एस आर सी पर लगाएँगे, और देखेंगे कि पाइपलाइन्ड एस आर सी अंदर से कैसा दिखता है।"
+  }
+ ]
+}

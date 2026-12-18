@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -4513,6 +4513,122 @@ def exc_flow(d, area, s, stage, t):
 FUNCS["threebus_src"] = threebus_src
 FUNCS["reset_sub"] = reset_sub
 FUNCS["exc_flow"] = exc_flow
+
+
+def src_interrupt(d, area, s, stage, t):
+    """SRC exception entry in T0: if !(ireq & IE) normal fetch; if (ireq & IE): IPC ← PC, II ← Isrc_info,
+    IE ← 0, PC ← Ivect, iack ← 1; iack ← 0. Stage 0 shows the interrupt path with the registers changing."""
+    x0, y0, x1, y1 = area
+    k = [seg(t, a, a + 0.12) for a in (0.0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.84)]
+    dev = (x0 + 10, y0 + 30, x0 + 380, y0 + 190)
+    box(d, dev, "Keyboard (device)", sub="raises ireq", fill=S.CARD_2, outline=_AMB if k[0] > 0 else S.LINE, size=30)
+    cpu = (x0 + 560, y0 + 10, x1 - 10, y0 + 560)
+    d.rounded_rectangle(cpu, 18, fill=S.CARD, outline=S.LINE, width=3)
+    d.text((cpu[0] + 20, cpu[1] + 12), "CPU at T0", font=S.font("bold", 28), fill=S.MUTED)
+    if k[0] > 0:
+        arrow(d, dev[2], y0 + 80, cpu[0], y0 + 80, _AMB, width=6)
+        d.text((dev[2] + 30, y0 + 40), "ireq = 1", font=S.font("bold", 26), fill=_AMB)
+        d.text((x0 + 10, dev[3] + 12), "sends Isrc_info and Isrc_vect", font=S.font("medium", 24), fill=S.MUTED)
+    test = (cpu[0] + 30, y0 + 70, cpu[0] + 520, y0 + 150)
+    box(d, test, "ireq & IE = 1 ?", fill=S.CARD_2, outline=S.GOOD if k[1] > 0 else S.LINE, size=32)
+    if k[1] > 0:
+        d.text((test[2] + 20, y0 + 90), "yes → no normal fetch, enter the exception", font=S.font("bold", 26), fill=S.GOOD)
+    regs = [("IPC ← PC", "PC = 1000  →  IPC = 1000", 2), ("II ← Isrc_info", "who interrupted, and why", 3),
+            ("IE ← 0", "exceptions disabled during the switch", 4), ("PC ← Ivect", "PC = address of the handler", 5),
+            ("iack ← 1;  iack ← 0", "acknowledge pulse back to the device", 6)]
+    for i, (a, b, ki) in enumerate(regs):
+        if k[ki] <= 0:
+            continue
+        yy = y0 + 180 + i * 72
+        on = ki == min(int(t / 0.14), 6)
+        box(d, (cpu[0] + 30, yy, cpu[0] + 420, yy + 60), a, fill=mix(S.CARD_2, S.GOOD, 0.3) if on else S.CARD_2,
+            outline=S.GOOD if on else S.LINE, size=28)
+        d.text((cpu[0] + 450, yy + 16), b, font=S.font("medium", 26), fill=S.TEXT if on else S.MUTED)
+    if k[6] > 0:
+        arrow(d, cpu[0], y0 + 500, dev[2], y0 + 160, S.ACCENT_2, width=5)
+        d.text((x0 + 330, y0 + 360), "iack", font=S.font("bold", 28), fill=S.ACCENT_2)
+    _cap(d, area, "Normal case !(ireq & IE): MA ← PC, C ← PC + 4 • the exception is checked at the start of every fetch")
+
+
+_STAGE_COL = {"IF": (96, 165, 250), "ID": (167, 139, 250), "ALU": (251, 191, 36), "MEM": (52, 211, 153), "WB": (244, 114, 182)}
+
+
+def _gantt(d, area, t, rows, ncyc, arrows=(), note=None):
+    x0, y0, x1, y1 = area
+    lw = 400
+    cw = min(140, (x1 - x0 - lw - 20) / ncyc)
+    rh = 74 if len(rows) > 2 else 150
+    ch = 66
+    gx, gy = x0 + lw, y0 + 60
+    for c in range(ncyc):
+        ctext(d, gx + (c + 0.5) * cw, y0 + 14, str(c + 1), S.font("bold", 26), S.MUTED)
+    d.text((x0 + 10, y0 + 14), "clock cycle →", font=S.font("bold", 24), fill=S.MUTED)
+    shown = t * (ncyc + 0.5)
+    for r, (lab, cells) in enumerate(rows):
+        yy = gy + r * rh
+        d.text((x0 + 10, yy + 20), lab, font=S.font("bold", 26), fill=S.TEXT)
+        for c in range(ncyc):
+            d.rectangle((gx + c * cw, yy, gx + (c + 1) * cw, yy + ch), outline=mix(S.BG_BOTTOM, S.LINE, 0.5), width=1)
+        for (c, st) in cells:
+            if c - 1 > shown:
+                continue
+            k = min(1.0, shown - (c - 1)) if c - 1 <= shown else 0
+            rx = (gx + (c - 1) * cw + 4, yy + 4, gx + c * cw - 4, yy + ch - 4)
+            if st == "stall":
+                d.rounded_rectangle(rx, 10, fill=S.CARD_2, outline=S.DIM, width=2)
+                ctext(d, (rx[0] + rx[2]) / 2, yy + 18, "stall", S.font("bold", 22), S.DIM)
+            else:
+                col = _STAGE_COL[st]
+                d.rounded_rectangle(rx, 10, fill=mix(S.CARD_2, col, 0.45 * k + 0.1), outline=col, width=3)
+                ctext(d, (rx[0] + rx[2]) / 2, yy + 16, st, S.font("bold", 26), S.TEXT)
+    for (r1, c1, r2, c2, col, lab) in arrows:
+        if shown < c2 - 0.5:
+            continue
+        xa, ya = gx + (c1 - 0.5) * cw, gy + r1 * rh + ch - 4
+        xb, yb = gx + (c2 - 0.5) * cw, gy + r2 * rh + 4
+        arrow(d, xa, ya, xb, yb, col, width=5)
+        d.text((max(xa, xb) + 18, (ya + yb) / 2 - 14), lab, font=S.font("bold", 24), fill=col)
+    if note and t > 0.85:
+        d.text((x0 + 10, gy + (len(rows) - 1) * rh + ch + 24), note, font=S.font("bold", 28), fill=_AMB)
+
+
+def pipe_gantt(d, area, s, stage, t):
+    """Pipeline timing charts (IF, ID, ALU, MEM, WB): 0 non-pipelined, 1 pipelined (5 at once), 2 data dependence
+    add r3 → sub reads r3, 3 three stalls, 4 data forwarding, 5 load delay (1 stall even with forwarding)."""
+    S5 = ["IF", "ID", "ALU", "MEM", "WB"]
+    run = lambda start: [(start + i, st) for i, st in enumerate(S5)]
+    if stage == 0:
+        rows = [(f"instruction {i + 1}", run(1 + 5 * i)) for i in range(2)]
+        _gantt(d, area, t, rows, 10, note="One at a time: 2 instructions in 10 cycles (5 cycles each)")
+        _cap(d, area, "Without pipelining: the next instruction waits until the previous one is finished")
+    elif stage == 1:
+        rows = [(f"instruction {i + 1}", run(1 + i)) for i in range(5)]
+        _gantt(d, area, t, rows, 9, note="Cycle 5: all 5 stages busy • after that, 1 instruction finishes every cycle")
+        _cap(d, area, "With pipelining: a new instruction enters every cycle • latency stays 5, throughput goes up")
+    elif stage == 2:
+        rows = [("S1: add r3, r2, r1", run(1)), ("S2: sub r4, r5, r3", run(2))]
+        _gantt(d, area, t, rows, 7, arrows=[(0, 5, 1, 3, _AMB, "written in 5, needed in 3!")],
+               note="Data dependence: S2 would read the OLD value of r3")
+        _cap(d, area, "S1 writes r3, S2 reads r3 → S2 must not run ahead of S1")
+    elif stage == 3:
+        rows = [("S1: add r3, r2, r1", run(1)), ("stall", [(2, "stall")]), ("stall", [(3, "stall")]), ("stall", [(4, "stall")]),
+                ("S2: sub r4, r5, r3", run(5))]
+        _gantt(d, area, t, rows, 9, arrows=[(0, 5, 4, 6, S.GOOD, "r3 ready")], note="Fix 1: three stalls (nop) — correct, but 3 cycles lost")
+        _cap(d, area, "Pipeline stalls block new instructions until the earlier result is written")
+    elif stage == 4:
+        rows = [("S1: add r3, r2, r1", run(1)), ("S2: sub r4, r5, r3", run(2))]
+        _gantt(d, area, t, rows, 7, arrows=[(0, 3, 1, 4, S.GOOD, "forward r3")],
+               note="Fix 2: forwarding — a comparator sees S1's destination = S2's source")
+        _cap(d, area, "Data forwarding: S1's ALU result goes straight to S2, no waiting for WB")
+    else:
+        rows = [("S1: load r2, 34(r1)", run(1)), ("S2: add r5, r2, r3", [(2, "IF"), (3, "ID"), (4, "stall"), (5, "ALU"), (6, "MEM"), (7, "WB")])]
+        _gantt(d, area, t, rows, 8, arrows=[(0, 4, 1, 5, S.GOOD, "r2 after MEM")],
+               note="Load delay: r2 comes from memory in cycle 4 → one stall even with forwarding")
+        _cap(d, area, "A loaded value is ready only after the memory access stage")
+
+
+FUNCS["src_interrupt"] = src_interrupt
+FUNCS["pipe_gantt"] = pipe_gantt
 
 
 def _safe_draw(d):

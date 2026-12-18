@@ -119,6 +119,8 @@ title slide. Start the title `say` with what we learn today.
 | `threebus_src` | CS501 3-bus SRC (buses A, B read, C write; 2 read + 1 write port): 0 parts + steps 6/5/3, 1 fetch T0-T1, 2 sub in T2 |
 | `reset_sub` | CS501 sub with reset processing (table T0-T5 + Rst/PC/T panel): 0 normal run, 1 Rst in T3 → ClrPC, Goto0 → T0 with PC = 0 |
 | `exc_flow` | CS501 exception processing flow: program → exception → priority → identify → save state → disable → handler → return |
+| `src_interrupt` | CS501 SRC exception entry at T0: device ireq → test ireq & IE → IPC ← PC, II ← Isrc_info, IE ← 0, PC ← Ivect, iack pulse |
+| `pipe_gantt` | CS501 5-stage pipeline chart (IF ID ALU MEM WB): 0 non-pipelined, 1 pipelined, 2 data dependence, 3 three stalls, 4 forwarding, 5 load delay |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.
