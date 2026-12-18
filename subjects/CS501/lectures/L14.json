@@ -1,0 +1,128 @@
+{
+  "subject": "CS501",
+  "lecture": 14,
+  "title": "External FALCON-A CPU",
+  "thumb_title": "FALCON-A: jump, call & Control Signals",
+  "slides": [
+    {"type": "title", "heading": "FALCON-A: Remaining RTL and the External CPU",
+     "sub": "jump • shiftr • mov, movi • in, out • call, ret • Fetch control signals • External interface • Example problem",
+     "say": "किसी दोस्त के घर जाना हो, तो पहले अपने घर का पता याद रखते हैं, ताकि वापस आ सकें। प्रोसेसर भी कॉल करते वक़्त यही करता है। इस लेक्चर में फ़ाल्कन ए की बाक़ी इंस्ट्रक्शन्स के स्टेप्स पूरे करेंगे, फिर देखेंगे कि हर स्टेप में कौन से कंट्रोल सिग्नल्स जलते हैं, और चिप बाहर से कैसी दिखती है।"},
+
+    {"type": "points", "heading": "Your Handout: Lecture 14 Topics", "chapter": "Lecture 14 Topics", "handout": "Lecture 14 › Summary",
+     "points": [
+       {"text": "Structural RTL description of the FALCON-A (continued)", "detail": "jump, shiftr, mov, movi, in, out, call, ret, control signals", "say": "हैंडआउट में दो हिस्से हैं। पहला, फ़ाल्कन ए का स्ट्रक्चरल आर टी एल, जो पिछले लेक्चर से जारी है, और फ़ेच के कंट्रोल सिग्नल्स।"},
+       {"text": "External FALCON-A CPU interface", "detail": "Address bus, data bus, control bus + a solved example", "say": "और दूसरा, फ़ाल्कन ए का बाहरी इंटरफ़ेस, यानी बसें, और एक हल किया हुआ एग्ज़ाम्पल। ये एग्ज़ाम्पल पेपर के सवालों जैसा है, तो आख़िर तक साथ रहिए।"}
+     ]},
+
+    {"type": "code", "heading": "Unconditional jump [ra + c2]", "chapter": "jump", "handout": "Lecture 14 › Un-conditional jump instruction", "lang": "text", "compile": false,
+     "code": "jump [ra + constant | variable | address | label]     op-code 20\n  (ra = 0): PC ← PC + (8α c2<7>) © c2<7..0>      near, PC-relative\n  (ra ≠ 0): PC ← R[ra] + (8α c2<7>) © c2<7..0>   far, register-relative\n  range of c2: -128 .. +127 • target address must be even\n\nStructural RTL:\n  T3: (ra = 0): A ← PC,  (ra ≠ 0): A ← R[ra]\n  T4: C ← A + (8α IR<7> © IR<7..0>)\n  T5: PC ← C",
+     "steps": [
+       {"lines": [1], "note": "Op-code 20, then ra (3 bits), then the 8-bit c2", "say": "शुरू करते हैं अनकंडीशनल जम्प से, ऑप कोड बीस। इसके बाद तीन बिट का आर ए, और आठ बिट का सी टू। असेंबलर इसे चार तरह लिखने देता है, कॉन्स्टेंट, वेरिएबल, ऐड्रेस या लेबल के साथ।"},
+       {"lines": [[2, 4]], "note": "ra = 0 → near • ra ≠ 0 → far", "say": "अगर आर ए ज़ीरो है, तो पी सी में सी टू जमा होता है, ये नियर, पी सी रिलेटिव जम्प है। और अगर आर ए ज़ीरो नहीं, तो आर ए में सी टू जमा, ये फ़ार, रजिस्टर रिलेटिव जम्प है। सी टू आठ बिट का है, तो रेंज माइनस एक सौ अट्ठाईस से एक सौ सत्ताईस तक। और टारगेट ऐड्रेस हमेशा ईवन हो, क्योंकि हर इंस्ट्रक्शन दो बाइट की है।"},
+       {"lines": [[7, 9]], "note": "Only one of the two T3 transfers happens", "say": "अब स्टेप्स। टी थ्री में दो में से एक ही काम होता है, आर ए ज़ीरो हो तो पी सी, वरना आर ए, ए में जाता है। टी फ़ोर में साइन एक्सटेंडेड सी टू जमा हो कर सी में। और टी फ़ाइव में सी से पी सी में।"}
+     ]},
+
+    {"type": "code", "heading": "shiftr, mov and movi", "chapter": "shift, mov, movi", "handout": "Lecture 14 › Structural RTL for the shift instruction / mov / mov immediate", "lang": "text", "compile": false,
+     "code": "shiftr ra, rb, c1\n  T3: n ← IR<4..0>                5-bit count\n  T4: C ← (N α 0) © R[rb]<15..N>\n  T5: R[ra] ← C                   (shiftl, asr: similar)\n\nmov ra, rb          T3: C ← R[rb]          T4: R[ra] ← C\nmovi ra, c2         T3: C ← (8α IR<7>) © IR<7..0>\n                    T4: R[ra] ← C",
+     "steps": [
+       {"lines": [[1, 4]], "note": "n = register • N = its decimal value", "say": "शिफ़्ट राइट में टी थ्री में पाँच बिट का रजिस्टर एन, आई आर के निचले पाँच बिट्स से भरता है। टी फ़ोर में आर बी को एन बिट्स दाईं तरफ़ खिसका कर, बाईं तरफ़ एन ज़ीरोज़ जोड़ दिए जाते हैं। और ए एस आर में ज़ीरोज़ की जगह साइन बिट। टी फ़ाइव में जवाब आर ए में।"},
+       {"lines": [6], "note": "Two steps through C", "say": "मूव और कॉल जैसी इंस्ट्रक्शन्स एस आर सी में नहीं थीं। मूव में टी थ्री में आर बी, ए एल एस यू से हो कर सी में, और टी फ़ोर में सी से आर ए में।"},
+       {"lines": [[7, 8]], "note": "c2 is sign-extended to 16 bits", "say": "और मूव आई में आठ बिट का सी टू, साइन बिट आठ बार दोहरा कर सोलह बिट बनता है, और सी के रास्ते आर ए में। अगर नंबर नेगेटिव हो तो साइन बिट एक, पॉज़िटिव हो तो ज़ीरो।"}
+     ]},
+
+    {"type": "compare", "heading": "in and out (not in the SRC)", "handout": "Lecture 14 › Structural RTL for the in instruction / out instruction",
+     "left": {"title": "in ra, c2", "items": ["T3: C ← IO[c2]", "T4: R[ra] ← C", "Data from input port c2 into ra"]},
+     "right": {"title": "out ra, c2", "items": ["T3: C ← R[ra]", "T4: IO[c2] ← C", "Data from ra to output port c2"]},
+     "say": ["फ़ाल्कन ए में इन और आउट भी हैं, जो एस आर सी में नहीं थीं। आई ओ ऐड्रेस ज़ीरो से दो सौ पचपन तक माने गए हैं। इन में टी थ्री में सी टू वाले पोर्ट से डेटा सी में, और टी फ़ोर में आर ए में।",
+             "और आउट बिल्कुल उल्टा। टी थ्री में आर ए, सी में, और टी फ़ोर में सी से आउटपुट पोर्ट पर। एक दरवाज़े से अंदर, दूसरे से बाहर।"]},
+
+    {"type": "anim", "preset": "falcon_unibus", "heading": "Structural RTL: call ra, rb", "chapter": "call and ret", "handout": "Lecture 14 › Structural RTL for the call instruction",
+     "steps": [
+       {"stage": 3, "say": "अब कॉल आर ए, आर बी, यानी किसी प्रोसीजर को बुलाना। टी थ्री में पी सी की मौजूदा वैल्यू सी में, और टी फ़ोर में सी से आर ए में। यही वापसी का पता है, जैसे घर का पता याद रखना। टी फ़ाइव में आर बी, यानी जहाँ जाना है, सी में। और टी सिक्स में सी से पी सी में। अब प्रोसेसर प्रोसीजर चलाना शुरू कर देता है। फ़ेच समेत कुल सात स्टेप्स।"}
+     ]},
+
+    {"type": "points", "heading": "Return: ret ra", "handout": "Lecture 14 › Structural RTL for return instruction",
+     "points": [
+       {"text": "T0-T2: instruction fetch", "say": "और वापसी, यानी रेट आर ए। पहले वही फ़ेच के तीन स्टेप्स।"},
+       {"text": "T3: C ← R[ra]   (the saved return address)", "say": "टी थ्री में आर ए की वैल्यू, यानी जो पता कॉल ने याद रखा था, सी में।"},
+       {"text": "T4: PC ← C   → execution continues after the call", "say": "और टी फ़ोर में सी से पी सी में। प्रोसेसर वहीं लौट आता है जहाँ से गया था। तो कॉल और रेट की जोड़ी याद रखिए, कॉल पता रखता है, और रेट उसी पते पर लौटाता है।"}
+     ]},
+
+    {"type": "anim", "preset": "falcon_unibus", "heading": "Control Signals for the Fetch", "chapter": "Control Signals", "handout": "Lecture 14 › Control signals required at different timing steps of FALCON-A instructions",
+     "steps": [
+       {"stage": 4, "say": "अब कंट्रोल सिग्नल्स, जो पेपर में बहुत पूछे जाते हैं। उसूल ये है, आउट वाला सिग्नल किसी रजिस्टर को बस पर डेटा डालने देता है, और एल वाला सिग्नल बस से डेटा अंदर लेने देता है। टी ज़ीरो में पी सी आउट, एल एम ए आर, इंक्रीमेंट टू, और एल सी। टी वन में एम ए आर आउट, एम रीड, एल एम बी आर, सी आउट और एल पी सी, यानी पाँच सिग्नल्स। और टी टू में एम बी आर आउट और एल आई आर। ये सब एक स्टेप में एक साथ जलते हैं, इसलिए इनकी तरतीब से कोई फ़र्क़ नहीं पड़ता।"}
+     ]},
+
+    {"type": "points", "heading": "Fetch Control Signals: Key Points", "handout": "Lecture 14 › Control signals required at different timing steps of FALCON-A instructions",
+     "points": [
+       {"text": "…out signals open tri-state buffers onto the bus", "detail": "PCout, MARout, Cout, MBRout", "say": "तो ख़ुलासा। आउट वाले सिग्नल्स ट्राई स्टेट बफ़र खोलते हैं, ताकि रजिस्टर बस पर बोल सके।"},
+       {"text": "L… signals load a register from the bus", "detail": "LMAR, LC, LPC, LMBR, LIR", "say": "एल वाले सिग्नल्स किसी रजिस्टर को बस से सुनने देते हैं। जैसे क्लास में एक वक़्त में एक ही बोलता है, और जिसे बात लिखनी हो वही लिखता है।"},
+       {"text": "FALCON-A uses INC2 • SRC uses INC4", "detail": "2-byte vs 4-byte instructions", "say": "और फ़ाल्कन ए में इंक्रीमेंट टू, क्योंकि इंस्ट्रक्शन दो बाइट की है। एस आर सी में इंक्रीमेंट फ़ोर, क्योंकि वहाँ चार बाइट की।"},
+       {"text": "Memory is assumed fast: data in MBR within the fixed time", "detail": "Slow devices need handshaking (idle states)", "say": "और यहाँ माना गया है कि मेमोरी तेज़ है, डेटा तय वक़्त में एम बी आर में आ जाता है। धीमे डिवाइसेज़ के लिए हैंडशेकिंग करनी पड़ती है, यानी कुछ ख़ाली स्टेट्स में इंतज़ार।"}
+     ]},
+
+    {"type": "points", "heading": "External FALCON-A CPU Interface", "chapter": "External CPU Interface", "handout": "Lecture 14 › External FALCON-A CPU Interface",
+     "points": [
+       {"text": "16-bit address bus", "say": "अब फ़ाल्कन ए को बाहर से देखिए, एक चिप की शक्ल में। इसमें सोलह बिट की ऐड्रेस बस है।"},
+       {"text": "16-bit data bus", "say": "उसके साथ सोलह बिट की डेटा बस, जिस पर डेटा आता जाता है।"},
+       {"text": "Control bus: MRead, MWrite, IORead, IOWrite", "say": "और कंट्रोल बस, जिस पर चार सिग्नल्स हैं। एम रीड, एम राइट, आई ओ रीड और आई ओ राइट। मेमोरी से पढ़ना हो तो एम रीड एक, लिखना हो तो एम राइट एक।"},
+       {"text": "Register-only instructions leave the external buses idle", "say": "और जो इंस्ट्रक्शन सिर्फ़ रजिस्टर्स में काम करे, उसमें बाहर की बसें ख़ाली रहती हैं। ये बात अगले एग्ज़ाम्पल में काम आएगी।"}
+     ]},
+
+    {"type": "code", "heading": "Example Problem: Logic Levels on the Buses", "chapter": "Example Problem", "handout": "Lecture 14 › Example Problem / Assumptions / Addressing Modes", "lang": "text", "compile": false,
+     "code": "Assumptions: PC = C348h • R[5] = 1234h • big-endian • aligned memory\n\nInstruction        Address bus   Data bus   MRead  MWrite\nload  rX, [r5+12]  1240h         0785h      1      0\nregister-only op   ?             ?          0      0\njump  (offset 52)  ?             ?          0      0\nstore rY, [r3+17]  C300h         R[rY]      0      1",
+     "steps": [
+       {"lines": [1], "note": "Values from the handout's register and memory maps", "say": "अब हैंडआउट का एग्ज़ाम्पल। सवाल ये है कि हर इंस्ट्रक्शन चलते वक़्त बाहर की बसों पर क्या होगा। पी सी सी थ्री फ़ोर एट हेक्स है, और आर फ़ाइव में वन टू थ्री फ़ोर हेक्स।"},
+       {"lines": [4], "note": "1234h + 12 = 1234h + Ch = 1240h", "say": "लोड में ऐड्रेस है आर फ़ाइव जमा बारह। बारह यानी हेक्स में सी, तो वन टू थ्री फ़ोर जमा सी, वन टू फ़ोर ज़ीरो हेक्स। ये ऐड्रेस बस पर। मेमोरी मैप में इस लोकेशन पर सेवन एट फ़ाइव हेक्स है, वो डेटा बस पर। और मेमोरी पढ़ रहे हैं, तो एम रीड एक, एम राइट ज़ीरो।"},
+       {"lines": [[5, 6]], "note": "No external access → buses unknown, controls 0", "say": "रजिस्टर वाली इंस्ट्रक्शन और जम्प में बाहर कुछ नहीं जाता। जम्प में बस पी सी में बावन जमा होता है। तो दोनों बसें नामालूम, और कंट्रोल सिग्नल्स ज़ीरो।"},
+       {"lines": [7], "note": "Write → MWrite = 1", "say": "और स्टोर में ऐड्रेस आर थ्री जमा सत्रह, जो हैंडआउट में सी थ्री ज़ीरो ज़ीरो हेक्स बनता है। यहाँ मेमोरी में लिख रहे हैं, तो एम राइट एक, और एम रीड ज़ीरो। पेपर में ऐसा सवाल आए, तो पहले ऐड्रेस हेक्स में निकालिए, फिर फ़ैसला कीजिए कि पढ़ना है या लिखना। और सवाल का दूसरा हिस्सा ऐड्रेसिंग मोड्स का है। लोड और स्टोर में रजिस्टर जमा डिस्प्लेसमेंट, यानी डिस्प्लेसमेंट मोड, और आर ए ज़ीरो वाले जम्प में पी सी रिलेटिव मोड।"}
+     ]},
+
+    {"type": "mcq", "question": "In 'jump [ra + c2]', when the ra field is zero the jump is:",
+     "options": ["Register-relative (far)", "Indirect", "PC-relative (near)", "Not allowed"], "answer": 2,
+     "say": "चलिए छह सवाल। पहला। जम्प आर ए जमा सी टू में, अगर आर ए ज़ीरो हो, तो ये कैसा जम्प है?",
+     "reveal_say": "सही जवाब सी, पी सी रिलेटिव, यानी नियर जम्प। आर ए ज़ीरो न हो तो फ़ार।"},
+    {"type": "mcq", "question": "In 'call ra, rb', which register receives the return address?",
+     "options": ["ra", "rb", "R0", "IR"], "answer": 0,
+     "say": "दूसरा। कॉल आर ए, आर बी में वापसी का पता किस रजिस्टर में जाता है?",
+     "reveal_say": "जवाब ए, आर ए। और आर बी में वो पता है जहाँ जाना है।"},
+    {"type": "mcq", "question": "Which ALSU function increments the PC during the FALCON-A fetch?",
+     "options": ["INC4", "INC1", "ADD", "INC2"], "answer": 3,
+     "say": "तीसरा। फ़ाल्कन ए के फ़ेच में पी सी बढ़ाने के लिए ए एल एस यू का कौन सा फ़ंक्शन है?",
+     "reveal_say": "ये डी है, इंक्रीमेंट टू, क्योंकि इंस्ट्रक्शन दो बाइट की है। इंक्रीमेंट फ़ोर एस आर सी का है।"},
+    {"type": "mcq", "question": "In step T2 of the fetch, which control signals are activated?",
+     "options": ["PCout, LMAR", "MBRout, LIR", "Cout, LPC", "MRead, LMBR"], "answer": 1,
+     "say": "चौथा। फ़ेच के टी टू में कौन से कंट्रोल सिग्नल्स जलते हैं?",
+     "reveal_say": "जवाब बी, एम बी आर आउट और एल आई आर, यानी इंस्ट्रक्शन एम बी आर से आई आर में।"},
+    {"type": "mcq", "question": "The external FALCON-A address bus is:",
+     "options": ["8 bits wide", "32 bits wide", "16 bits wide", "24 bits wide"], "answer": 2,
+     "say": "पाँचवाँ। फ़ाल्कन ए की बाहरी ऐड्रेस बस कितने बिट की है?",
+     "reveal_say": "सही जवाब सी, सोलह बिट। डेटा बस भी सोलह बिट की है।"},
+    {"type": "mcq", "question": "With R[5] = 1234h, the address placed on the bus for 'load rX, [r5 + 12]' is:",
+     "options": ["1240h", "1246h", "1234h", "124Ch"], "answer": 0,
+     "say": "और आख़िरी। आर फ़ाइव में वन टू थ्री फ़ोर हेक्स हो, तो लोड आर एक्स, आर फ़ाइव जमा बारह में ऐड्रेस बस पर क्या जाएगा?",
+     "reveal_say": "जवाब ए, वन टू फ़ोर ज़ीरो हेक्स, क्योंकि बारह हेक्स में सी है। जिसने वन टू फ़ोर सिक्स चुना, उसने बारह को हेक्स नहीं बनाया। अब बताइए, छह में से कितने सही हुए?"},
+
+    {"type": "summary", "heading": "Quick Revision", "chapter": "Quick Revision",
+     "points": ["jump [ra + c2]: ra = 0 → PC-relative (near) • ra ≠ 0 → register-relative (far)", "mov / movi / in / out: 2 execute steps through C",
+                "call: C ← PC, R[ra] ← C, C ← R[rb], PC ← C • ret: C ← R[ra], PC ← C", "Fetch signals: T0 PCout, LMAR, INC2, LC • T1 MARout, MRead, LMBR, Cout, LPC • T2 MBRout, LIR",
+                "External bus: 16-bit address + 16-bit data + MRead, MWrite, IORead, IOWrite", "Example: [r5 + 12] with r5 = 1234h → 1240h, MRead = 1"],
+     "say": ["तो एक नज़र में। जम्प में आर ए ज़ीरो तो नियर, वरना फ़ार।",
+             "मूव, मूव आई, इन और आउट, सब सी के रास्ते दो स्टेप्स में।",
+             "कॉल पता याद रखता है, और रेट उसी पते पर लौटाता है।",
+             "फ़ेच के तीन स्टेप्स और उनके कंट्रोल सिग्नल्स।",
+             "बाहर सोलह बिट की दो बसें, और चार कंट्रोल सिग्नल्स।",
+             "और एग्ज़ाम्पल, ऐड्रेस हेक्स में निकाल कर।"]},
+
+    {"type": "outro", "heading": "Lecture 14 Complete!", "next": "Lecture 15: Logic Design and Control Signals Generation in SRC",
+     "say": "फ़ेच के कंट्रोल सिग्नल्स आज ही याद कर लीजिए, आउट यानी बस पर बोलना, और एल यानी बस से सुनना। अगले लेक्चर में देखेंगे कि ये सिग्नल्स असल में लॉजिक सर्किट्स से कैसे बनते हैं। कोई बात उलझी हो तो कमेंट में लिखिए, जवाब ज़रूर देंगे।"}
+  ],
+  "youtube": {
+    "titles": ["CS501 Lecture 14 in Urdu | FALCON-A jump, call, ret, Control Signals & External CPU | VU",
+               "CS501 Lecture 14 | Structural RTL of FALCON-A Continued + External Interface | Virtual University",
+               "CS501 Short Lecture 14: External FALCON-A CPU and Fetch Control Signals in Easy Urdu | VU"],
+    "description": "Easy Urdu explanation of CS501 Lecture 14: the rest of the FALCON-A structural RTL and the external CPU. The unconditional jump [ra + c2] (near PC-relative vs far register-relative, range, structural RTL), shiftr, mov, movi, in and out, call and ret, the control signals of the fetch steps (PCout, LMAR, INC2, LC, MARout, MRead, LMBR, Cout, LPC, MBRout, LIR), fast memory vs handshaking, the external FALCON-A interface (16-bit address bus, 16-bit data bus, MRead, MWrite, IORead, IOWrite) and the handout's example problem on bus logic levels.",
+    "tags": ["cs501 lecture 14", "external falcon-a cpu", "control signals", "falcon-a call ret", "structural rtl", "cs501 handouts"],
+    "hashtags": ["#CS501", "#ComputerArchitecture"]
+  }
+}

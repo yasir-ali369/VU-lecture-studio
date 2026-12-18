@@ -3786,12 +3786,20 @@ _FAL_STEPS = {
         ("T5", "C ← AH©A / R[rc],  CH ← AH©A % R[rc]", ["A>ALU", "AH>ALU", "REG>ALU"], ["A", "AH", "REG", "ALSU", "C", "CH"]),
         ("T6", "R[ra] ← C   (quotient)", ["C>REG"], ["C", "REG"]),
         ("T7", "R[0] ← CH   (remainder)", ["CH>REG"], ["CH", "REG"])],
+    3: [("T3", "C ← PC", ["PC>ALU"], ["PC", "ALSU", "C"]),
+        ("T4", "R[ra] ← C   (return address)", ["C>REG"], ["C", "REG"]),
+        ("T5", "C ← R[rb]", ["REG>ALU"], ["REG", "ALSU", "C"]),
+        ("T6", "PC ← C   (go to the procedure)", ["C>PC"], ["C", "PC"])],
+    4: [("T0", "MAR ← PC,  C ← PC + 2", ["PC>MAR", "PC>ALU"], ["PC", "MAR", "ALSU", "C"], "PCout, LMAR, INC2, LC"),
+        ("T1", "MBR ← M[MAR],  PC ← C", ["MEM>MBR", "C>PC"], ["MAR", "MEM", "MBR", "C", "PC"], "MARout, MRead, LMBR, Cout, LPC"),
+        ("T2", "IR ← MBR", ["MBR>IR"], ["MBR", "IR"], "MBRout, LIR")],
 }
 
 
 def falcon_unibus(d, area, s, stage, t):
     """FALCON-A 1-bus data path (16-bit, R0-R7, A+AH in, C+CH out): 0 the parts, 1 mul ra, rb, rc (T3-T6),
-    2 div ra, rb, rc (T3-T7); dots move along the bus, the timing step is lit."""
+    2 div ra, rb, rc (T3-T7), 3 call ra, rb (T3-T6), 4 fetch T0-T2 with its control signals (PCout, LMAR, INC2 ...);
+    dots move along the bus, the timing step is lit."""
     x0, y0, x1, y1 = area
     by = y0 + 250
     B = {"REG": (x0 + 10, y0 + 40, x0 + 300, y0 + 170, "Register file", "R0 … R7 (16-bit)"),
@@ -3852,7 +3860,12 @@ def falcon_unibus(d, area, s, stage, t):
          "AH>ALU": [(cx["AH"], B["AH"][3]), (cx["AH"], B["ALSU"][1]), (cx["CH"], B["CH"][1])],
          "REG>ALU": [(cx["REG"], B["REG"][3]), (cx["REG"], by), (x0 + 700, by), (x0 + 700, B["ALSU"][1]), (cx["CH"], B["CH"][1])],
          "C>REG": [(B["C"][2], cy), (x0 + 915, cy), (x0 + 915, by), (cx["REG"], by), (cx["REG"], B["REG"][3])],
-         "CH>REG": [(B["CH"][0], cy), (x0 + 250, cy), (x0 + 250, by), (cx["REG"], by), (cx["REG"], B["REG"][3])]}
+         "CH>REG": [(B["CH"][0], cy), (x0 + 250, cy), (x0 + 250, by), (cx["REG"], by), (cx["REG"], B["REG"][3])],
+         "PC>ALU": [(cx["PC"], B["PC"][3]), (cx["PC"], by), (x0 + 700, by), (x0 + 700, B["ALSU"][1]), (cx["C"], B["C"][1])],
+         "PC>MAR": [(cx["PC"], B["PC"][3]), (cx["PC"], by), (cx["MAR"], by), (cx["MAR"], B["MAR"][3])],
+         "C>PC": [(B["C"][2], cy), (x0 + 915, cy), (x0 + 915, by), (cx["PC"], by), (cx["PC"], B["PC"][3])],
+         "MEM>MBR": [(B["MEM"][0], y0 + 130), (B["MBR"][2], y0 + 130)],
+         "MBR>IR": [(cx["MBR"], B["MBR"][3]), (cx["MBR"], by), (cx["IR"], by), (cx["IR"], B["IR"][3])]}
 
     def along(pts, f):
         segs = list(zip(pts, pts[1:]))
@@ -3879,13 +3892,20 @@ def falcon_unibus(d, area, s, stage, t):
             d.rounded_rectangle((tx0 + i * cw + 3, y0 + 340, tx0 + (i + 1) * cw - 3, y0 + 390), 8,
                                 fill=S.GOOD if lit else S.CARD_2, outline=S.LINE, width=2)
             ctext(d, tx0 + (i + 0.5) * cw, y0 + 350, f"T{i}", S.font("bold", 24), S.BG_BOTTOM if lit else S.MUTED)
-        for j, (tn, rtl, _, _) in enumerate(steps):
+        gap = 78 if len(steps[0]) > 4 else 44
+        for j, st in enumerate(steps):
+            tn, rtl = st[0], st[1]
             on = j == idx
-            d.text((tx0, y0 + 410 + j * 44), f"{tn}:  {rtl}", font=S.font("bold" if on else "medium", 26),
+            d.text((tx0, y0 + 410 + j * gap), f"{tn}:  {rtl}", font=S.font("bold" if on else "medium", 26),
                    fill=S.GOOD if on else (S.TEXT if j < idx else S.DIM))
+            if len(st) > 4:
+                d.text((tx0 + 60, y0 + 442 + j * gap), st[4], font=S.font("bold", 24),
+                       fill=_AMB if on else (S.MUTED if j < idx else S.DIM))
     msg = {0: "FALCON-A unibus: 16-bit bus and registers, 8 GPRs • AH and CH added for mul and div",
            1: "mul ra, rb, rc: 32-bit product in CH©C → R0 gets the upper half, ra the lower • 7 steps in all",
-           2: "div ra, rb, rc: dividend = R0©rb • quotient → ra, remainder → R0 • 8 steps in all"}[min(stage, 2)]
+           2: "div ra, rb, rc: dividend = R0©rb • quotient → ra, remainder → R0 • 8 steps in all",
+           3: "call ra, rb: save the return address (PC) in ra, then jump to the address in rb",
+           4: "Fetch with control signals: ...out = put on the bus • L... = load from the bus • INC2 = ALSU +2"}[min(stage, 4)]
     _cap(d, area, msg)
 
 
