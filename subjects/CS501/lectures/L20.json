@@ -1,0 +1,403 @@
+{
+ "subject": "CS501",
+ "lecture": 20,
+ "title": "Hazards in Pipelining",
+ "thumb_title": "Pipeline Hazards",
+ "youtube": {
+  "titles": [
+   "CS501 Lecture 20 in Urdu | Hazards in Pipelining: Branch, Structural & Data Hazards | VU",
+   "CS501 Lecture 20 | Pipeline Hazards, Data Forwarding and SRC Hazard Detection | Virtual University",
+   "CS501 Short Lecture 20: Pipeline Hazards Explained Step by Step in Easy Urdu | VU"
+  ],
+  "description": "Easy Urdu explanation of CS501 Lecture 20: structural RTL for the five SRC pipeline stages, instruction propagation through the pipeline (add, ld, br, str and the branch delay slot), pipeline hazards and their three classes (branch, structural, data), RAW data hazards, data hazard detection and correction, data dependence distance, the compiler solution to hazards, SRC hazard detection with pipeline stalls (pause1, pause2, op3 ← 0 bubbles), data forwarding from Z4 and Z5 to X3 and Y3, and the RTL for hazard detection between stages 2-3, 2-4 and 2-5.",
+  "tags": [
+   "cs501 lecture 20",
+   "pipeline hazards",
+   "data hazard",
+   "structural hazard",
+   "branch delay slot",
+   "data forwarding",
+   "cs501 handouts"
+  ],
+  "hashtags": [
+   "#CS501",
+   "#ComputerArchitecture"
+  ]
+ },
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Hazards in Pipelining",
+   "sub": "Stage RTL • Instructions moving through • Branch, structural and data hazards • Dependence distance • Stalls and forwarding in the SRC",
+   "say": "हॉस्टल के मेस में रोटी वाला तैयार खड़ा है, लेकिन सालन अभी पक रहा है। अब रोटी कितनी भी जल्दी बने, खाना तब ही मिलेगा जब सालन तैयार हो। पाइपलाइन में यही मसला हैज़र्ड कहलाता है। एक इंस्ट्रक्शन तैयार है, लेकिन उसे जिस चीज़ की ज़रूरत है वो अभी बनी ही नहीं।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Lecture 20 Topics",
+   "chapter": "Lecture 20 Topics",
+   "handout": "Lecture 20 › Summary",
+   "points": [
+    {
+     "text": "Structural RTL for the pipeline stages",
+     "detail": "+ instruction propagation through the pipeline",
+     "say": "आज का हैंडआउट लंबा है, लेकिन चार हिस्सों में समझ आ जाएगा। पहले हर स्टेज का आर टी एल, और इंस्ट्रक्शन्स का पाइपलाइन में सफ़र।"
+    },
+    {
+     "text": "Pipeline hazards",
+     "detail": "branch • structural • data",
+     "say": "फिर हैज़र्ड्स और उनकी तीन क़िस्में।"
+    },
+    {
+     "text": "Data dependence distance • compiler solution",
+     "say": "उसके बाद डिपेंडेंस डिस्टेंस, और कम्पाइलर का हल।"
+    },
+    {
+     "text": "SRC hazard detection and correction",
+     "detail": "stalls • data forwarding • RTL",
+     "say": "और आख़िर में एस आर सी हैज़र्ड कैसे पकड़ता है और ठीक करता है।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Structural RTL for the Pipeline Stages",
+   "chapter": "Stage RTL",
+   "handout": "Lecture 20 › Structural RTL for pipeline stages",
+   "lang": "text",
+   "compile": false,
+   "code": "1 Fetch:    IR2 ← M[PC];  PC2 ← PC + 4\n2 Decode:   X3 ← l-s2: (rel2: PC2, disp2: R[rb] or 0), brl2: PC2, alu2: R[rb]\n            Y3 ← l-s2: (rel2: c1, disp2: c2), alu2: (imm2: c2, !imm2: R[rc])\n            MD3 ← store2: R[ra];  IR3 ← IR2;  PC ← branch2 & cond: R[rb], else PC + 4\n3 ALU:      Z4 ← (l-s3: X3 + Y3, brl3: X3, alu3: X3 op Y3);  MD4 ← MD3;  IR4 ← IR3\n4 Memory:   Z5 ← (load4: M[Z4], ladr4 + branch4 + alu4: Z4);  store4: M[Z4] ← MD4\n5 Write:    regwrite5: R[ra] ← Z5",
+   "steps": [
+    {
+     "lines": [
+      1
+     ],
+     "note": "Fetch the instruction, save PC + 4",
+     "say": "तो पिछली बार वाला पाइपलाइन्ड एस आर सी, अब आर टी एल में। फ़ेच में इंस्ट्रक्शन आई आर टू में, और पी सी जमा चार, पी सी टू में।"
+    },
+    {
+     "lines": [
+      [
+       2,
+       4
+      ]
+     ],
+     "note": "Operands into X3, Y3, MD3 • branch decided here",
+     "say": "डीकोड में तीन रजिस्टर्स भरते हैं। एक्स थ्री में लोड स्टोर के लिए पी सी टू या आर बी, और ए एल यू के लिए आर बी। डिस्प्लेसमेंट में आर बी ज़ीरो हो, तो एक्स थ्री में ज़ीरो। वाई थ्री में सी वन, सी टू या आर सी। स्टोर हो तो एम डी थ्री में आर ए। और ब्रांच का फ़ैसला भी यहीं, शर्त सही तो पी सी में आर बी।"
+    },
+    {
+     "lines": [
+      [
+       5,
+       7
+      ]
+     ],
+     "note": "ALU → Z4, memory → Z5, write back",
+     "say": "फिर ए एल यू में ज़ेड फ़ोर बनता है। मेमोरी स्टेज में लोड हो तो मेमोरी से, वरना ज़ेड फ़ोर ही आगे ज़ेड फ़ाइव में। स्टोर यहाँ मेमोरी में लिखता है। और आख़िर में रेग राइट वाली इंस्ट्रक्शन्स ज़ेड फ़ाइव को आर ए में लिखती हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "pipe_gantt",
+   "heading": "Instruction Propagation through the Pipeline",
+   "chapter": "Instruction Propagation",
+   "handout": "Lecture 20 › Instruction propagation through the pipeline",
+   "steps": [
+    {
+     "stage": 6,
+     "say": "अब ये चार इंस्ट्रक्शन्स पाइपलाइन में चलती देखिए। पहले साइकल में ऐड अंदर आता है, पी सी दो सौ से दो सौ चार। दूसरे में ऐड डीकोड में, और लोड फ़ेच में। तीसरे में ऐड ए एल यू में, लोड डीकोड में, और ब्रांच अंदर आया। चौथे साइकल में ब्रांच डीकोड में है। ये हमेशा लगने वाली ब्रांच है, तो पी सी बदल कर चार सौ। लेकिन इसी साइकल में दो सौ बारह वाला स्टोर पहले ही अंदर आ चुका है। पाँचवें साइकल में ऐड का जवाब आर वन में, और चार सौ वाली इंस्ट्रक्शन अंदर। आपने नोट किया? स्टोर चलेगा, चाहे ब्रांच लगी हो। अगली स्लाइड में इसका नाम आएगा।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Pipeline Hazards",
+   "chapter": "Pipeline Hazards",
+   "handout": "Lecture 20 › Pipeline hazards / Classification of hazards",
+   "points": [
+    {
+     "text": "Instructions in the pipeline run in parallel → dependence",
+     "say": "पाइपलाइन में इंस्ट्रक्शन्स एक साथ चल रही होती हैं, और यहीं से एक दूसरे पर इनहिसार का मसला आता है।"
+    },
+    {
+     "text": "Hazard: an instruction needs the result of an unfinished one",
+     "say": "हैज़र्ड तब होता है जब एक इंस्ट्रक्शन को पिछली ऐसी इंस्ट्रक्शन का नतीजा चाहिए जो अभी पूरी नहीं हुई।"
+    },
+    {
+     "text": "Three classes: branch • structural • data",
+     "say": "इसकी तीन क़िस्में हैं, ब्रांच हैज़र्ड, स्ट्रक्चरल हैज़र्ड और डेटा हैज़र्ड। पेपर में ये तीन नाम अक्सर पूछे जाते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Branch and Structural Hazards",
+   "chapter": "Branch & Structural Hazards",
+   "handout": "Lecture 20 › Branch hazards / Structural hazards",
+   "points": [
+    {
+     "text": "Branch delay slot: the next instruction always runs",
+     "detail": "taken or not • compiler may put a nop there",
+     "say": "पहले ब्रांच हैज़र्ड। ब्रांच के फ़ौरन बाद वाली इंस्ट्रक्शन हर हाल में चलती है, ब्रांच लगे या न लगे। इस जगह को ब्रांच डिले स्लॉट कहते हैं, जैसे अभी स्टोर के साथ हुआ। कम्पाइलर चाहे तो वहाँ नॉप रख देता है।"
+    },
+    {
+     "text": "Branch delays can NOT be removed by forwarding",
+     "say": "और याद रखिए, ब्रांच की ये देर फ़ॉरवर्डिंग से ख़त्म नहीं होती।"
+    },
+    {
+     "text": "Structural hazard: same resource, different uses, same time",
+     "detail": "e.g. no separate instruction and data memories",
+     "say": "दूसरा, स्ट्रक्चरल हैज़र्ड। जब दो इंस्ट्रक्शन्स एक ही वक़्त एक ही चीज़ अलग अलग तरह से इस्तेमाल करना चाहें। जैसे इंस्ट्रक्शन और डेटा की मेमोरी अलग न हो, तो फ़ेच और लोड आपस में टकराएँगे। यानी हार्डवेयर कम पड़ गया। जैसे घर में एक ही वाशरूम हो और सब को एक साथ यूनिवर्सिटी जाना हो।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "pipe_gantt",
+   "heading": "Data Hazards: Read After Write (RAW)",
+   "chapter": "Data Hazards",
+   "handout": "Lecture 20 › Data hazards",
+   "steps": [
+    {
+     "stage": 7,
+     "say": "और तीसरा, डेटा हैज़र्ड। जब इंस्ट्रक्शन ऐसी वैल्यू पढ़े जो पिछली इंस्ट्रक्शन ने अभी अपडेट नहीं की। ये मिसाल रॉ हैज़र्ड की है, यानी रीड आफ़्टर राइट। ऐड आर टू में लिखता है साइकल पाँच में, और सब आर टू पढ़ना चाहता है। तो फ़ॉरवर्डिंग के बग़ैर, सब स्टेज दो से आगे नहीं बढ़ सकता जब तक ऐड पाइपलाइन से निकल न जाए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Data Hazard Detection and Correction",
+   "chapter": "Detection & Correction",
+   "handout": "Lecture 20 › Data hazard detection & correction",
+   "points": [
+    {
+     "text": "Detect: destination of one = source of a nearby next one",
+     "say": "डेटा हैज़र्ड पकड़ना आसान है। जब एक इंस्ट्रक्शन का मंज़िल रजिस्टर, क़रीब वाली अगली इंस्ट्रक्शन का सोर्स रजिस्टर हो।"
+    },
+    {
+     "text": "Correct 1: delay (stall) the dependent instruction",
+     "say": "ठीक करने का पहला तरीक़ा, डिपेंडेंट इंस्ट्रक्शन को रोक लेना, जब तक आगे वाली ख़त्म न हो।"
+    },
+    {
+     "text": "Correct 2: forward the data before the instruction completes",
+     "detail": "needs forwarding hardware and logic",
+     "say": "दूसरा, फ़ॉरवर्डिंग। डेटा जहाँ तैयार हो वहीं से अगली इंस्ट्रक्शन को दे देना, बग़ैर इंतज़ार के। लेकिन इसके लिए अलग हार्डवेयर और लॉजिक चाहिए।"
+    },
+    {
+     "text": "Needed at stage 2 • ready at stage 3 or stage 4 output",
+     "detail": "forward 3 → 2 and 4 → 2",
+     "say": "डेटा चाहिए स्टेज दो में, जहाँ ऑपरेंड्स पढ़े जाते हैं। और जल्दी से जल्दी मिलता है स्टेज तीन के बाद, यानी ए एल यू का जवाब, या स्टेज चार के बाद, यानी मेमोरी का डेटा। इसलिए फ़ॉरवर्डिंग तीन से दो, और चार से दो होनी चाहिए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "pipe_gantt",
+   "heading": "Data Dependence Distance",
+   "chapter": "Dependence Distance",
+   "handout": "Lecture 20 › Data dependence distance",
+   "steps": [
+    {
+     "stage": 8,
+     "say": "फ़ॉरवर्डिंग यूनिट बनाने से पहले डिपेंडेंस डिस्टेंस समझना ज़रूरी है। फ़ॉरवर्डिंग के बग़ैर, दो डिपेंडेंट इंस्ट्रक्शन्स के बीच कम से कम चार का फ़ासला चाहिए, जैसे यहाँ ऐड और सब के बीच। फ़ॉरवर्डिंग हो, तो लोड को ब्रांच के सिवा बाक़ी सब से दो का फ़ासला चाहिए। और ब्रांच की देर फ़ॉरवर्डिंग से भी नहीं जाती। पूरी टेबल किताब में टेबल पाँच प्वाइंट एक है।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Compiler Solution vs Hardware Solution",
+   "chapter": "Compiler Solution",
+   "handout": "Lecture 20 › Compiler solution to hazards",
+   "left": {
+    "title": "Compiler solution",
+    "items": [
+     "Analyses the instruction sequence",
+     "Inserts bubbles (nop) between them",
+     "Or reorders instructions to add distance"
+    ]
+   },
+   "right": {
+    "title": "Hardware solution",
+    "items": [
+     "Hazard detection unit in the CPU",
+     "Stalls or data forwarding",
+     "Compiler way: complex, expensive, less efficient"
+    ]
+   },
+   "say": [
+    "हैज़र्ड कम्पाइलर भी पकड़ सकता है। वो इंस्ट्रक्शन्स का सिलसिला देखता है, और या तो बीच में नॉप बबल्स डाल देता है, या इंस्ट्रक्शन्स की तरतीब बदल देता है ताकि डिपेंडेंट इंस्ट्रक्शन्स दूर हो जाएँ।",
+    "लेकिन हैंडआउट के मुताबिक़ ये तरीक़ा पेचीदा, महँगा और हार्डवेयर के मुक़ाबले कम कारगर है। इसीलिए एस आर सी अपने अंदर एक हैज़र्ड डिटेक्शन यूनिट रखता है, जो स्टॉल्स या फ़ॉरवर्डिंग से मसला हल करता है।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "hazard_detect",
+   "heading": "SRC Hazard Detection with Pipeline Stalls",
+   "chapter": "SRC Pipeline Stalls",
+   "handout": "Lecture 20 › SRC hazard detection and correction / Pipeline stalls",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "देखिए ये पाँच इंस्ट्रक्शन्स, एक लम्हे की तस्वीर। सब आर टू में लिखता है, और अगला ऐड आर टू पढ़ता है। इस वक़्त सब स्टेज तीन में है, और ऐड स्टेज दो में। हैज़र्ड यूनिट देखती है, दोनों ए एल यू वाली हैं, और स्टेज तीन का आर ए, स्टेज दो के आर बी के बराबर है। हैज़र्ड पकड़ा गया। तो तीन सिग्नल्स, पॉज़ टू, पॉज़ वन, और ऑप थ्री में ज़ीरो।"
+    },
+    {
+     "stage": 1,
+     "say": "अगले साइकल में असर देखिए। पॉज़ वन और पॉज़ टू की वजह से लोड और ऐड अपनी जगह रुके रहे। और ऑप थ्री ज़ीरो का मतलब, स्टेज तीन में एक नॉप, यानी बबल, चला गया। सब आगे स्टेज चार में पहुँच गया। अब स्टेज दो और चार वाला उसूल लगेगा, फिर दो और पाँच वाला, और बबल्स तब तक आते रहेंगे जब तक सब आर टू लिख न दे।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "fwd_paths",
+   "heading": "Data Forwarding in the SRC",
+   "chapter": "SRC Data Forwarding",
+   "handout": "Lecture 20 › Data forwarding",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब बेहतर तरीक़ा, फ़ॉरवर्डिंग। इससे ए एल यू इंस्ट्रक्शन्स के स्टॉल्स पूरी तरह ख़त्म हो सकते हैं। ज़ेड फ़ोर में स्टेज तीन का जवाब है, और ज़ेड फ़ाइव में स्टेज चार का। ये दोनों रास्ते पीछे एक्स थ्री और वाई थ्री तक आते हैं, ताकि अगली इंस्ट्रक्शन इंतज़ार न करे।"
+    },
+    {
+     "stage": 1,
+     "say": "अब देखिए, एस आर सी में जाँच स्टेज तीन और चार, और स्टेज तीन और पाँच के बीच होती है। इसके लिए आई आर्ज़ चौड़े रखे जाते हैं, ताकि बाद के स्टेजेज़ तक आर ए याद रहे। क़ायदा ये है, स्टेज तीन और पाँच दोनों ए एल यू वाली हों, और पाँच का आर ए तीन के आर बी के बराबर हो, तो ज़ेड फ़ाइव सीधा एक्स थ्री में। और अगर तीन वाली इंस्ट्रक्शन में कांस्टेंट नहीं, और आर सी मिलता है, तो ज़ेड फ़ाइव वाई थ्री में। ज़ेड फ़ोर के लिए भी यही उसूल। सोचिए, जहाँ फ़ॉरवर्डिंग न हो सके वहाँ क्या करेंगे? जवाब, स्टॉल, जैसे लोड के बाद।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "RTL for Hazard Detection and Pipeline Stall",
+   "chapter": "Hazard RTL",
+   "handout": "Lecture 20 › RTL for hazard detection and pipeline stall",
+   "lang": "text",
+   "compile": false,
+   "code": "Stage 2 and 3:  alu3 & alu2 & ((ra3 = rb2) + ((ra3 = rc2) & !imm2)):\n                    (pause2, pause1, op3 ← 0)\nStage 2 and 4:  alu4 & alu2 & ((ra4 = rb2) + ((ra4 = rc2) & !imm2)):\n                    (pause2, pause1, op3 ← 0)\nStage 2 and 5:  alu5 & alu2 & ((ra5 = rb2) + ((ra5 = rc2) & !imm2)):\n                    (pause2, pause1, op3 ← 0)",
+   "steps": [
+    {
+     "lines": [
+      [
+       1,
+       2
+      ]
+     ],
+     "note": "Both ALU, and ra3 matches rb2 or rc2",
+     "say": "अब यही बात आर टी एल में। पहली लाइन पढ़िए। स्टेज तीन और दो, दोनों ए एल यू वाली हों। और स्टेज तीन का आर ए, स्टेज दो के आर बी के बराबर हो, या आर सी के बराबर हो बशर्ते दूसरा ऑपरेंड कांस्टेंट न हो। तो पॉज़ टू, पॉज़ वन, और स्टेज तीन में बबल।"
+    },
+    {
+     "lines": [
+      [
+       3,
+       6
+      ]
+     ],
+     "note": "Same rule for stages 4 and 5",
+     "say": "बाक़ी दो लाइनें बिल्कुल वैसी, बस तीन की जगह चार और पाँच। यही तीन लाइनें मिल कर बताती हैं कि बबल कब डालना है। ये टेबल पेपर में लिखने को आ सकती है, इसलिए इसका पैटर्न पक्का कर लीजिए।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "The instruction right after a branch that always executes, taken or not, is in the:",
+   "options": [
+    "Load delay slot",
+    "Branch delay slot",
+    "Bubble",
+    "Write-back stage"
+   ],
+   "answer": 1,
+   "say": "अब छह सवाल, देखते हैं कितना याद रहा। पहला। ब्रांच के फ़ौरन बाद वाली इंस्ट्रक्शन, जो हर हाल में चलती है, किस जगह कहलाती है?",
+   "reveal_say": "जवाब बी, ब्रांच डिले स्लॉट।"
+  },
+  {
+   "type": "mcq",
+   "question": "A machine without separate instruction and data memories mainly suffers from:",
+   "options": [
+    "Branch hazards",
+    "Structural hazards",
+    "Data hazards",
+    "No hazards"
+   ],
+   "answer": 1,
+   "say": "दूसरा। जिस मशीन में इंस्ट्रक्शन और डेटा की मेमोरी अलग न हो, उसमें कौन सा हैज़र्ड आता है?",
+   "reveal_say": "सही जवाब बी, स्ट्रक्चरल हैज़र्ड, यानी हार्डवेयर कम पड़ गया।"
+  },
+  {
+   "type": "mcq",
+   "question": "add r2, r3, r4 followed by sub r7, r2, r6 is an example of:",
+   "options": [
+    "WAW hazard",
+    "RAW hazard",
+    "Structural hazard",
+    "Branch hazard"
+   ],
+   "answer": 1,
+   "say": "तीसरा। ऐड आर टू के बाद सब का आर टू पढ़ना, किस हैज़र्ड की मिसाल है?",
+   "reveal_say": "जवाब बी, रॉ, यानी रीड आफ़्टर राइट।"
+  },
+  {
+   "type": "mcq",
+   "question": "Without forwarding, the minimum distance between two data dependent instructions is:",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answer": 3,
+   "say": "चौथा। फ़ॉरवर्डिंग के बग़ैर दो डिपेंडेंट इंस्ट्रक्शन्स के बीच कम से कम फ़ासला कितना चाहिए?",
+   "reveal_say": "जवाब डी, चार। फ़ॉरवर्डिंग के साथ लोड के लिए दो।"
+  },
+  {
+   "type": "mcq",
+   "question": "In the SRC stall RTL, op3 ← 0 means:",
+   "options": [
+    "Stage 3 is reset",
+    "A nop (bubble) is put in stage 3",
+    "The ALU adds zero",
+    "Stage 3 is skipped forever"
+   ],
+   "answer": 1,
+   "say": "पाँचवाँ। स्टॉल वाले आर टी एल में ऑप थ्री में ज़ीरो का मतलब क्या है?",
+   "reveal_say": "जवाब बी, स्टेज तीन में एक नॉप, यानी बबल।"
+  },
+  {
+   "type": "mcq",
+   "question": "In SRC data forwarding, if alu5 & alu3 and ra5 = rb3, then:",
+   "options": [
+    "Z4 ← Z5",
+    "X3 ← Z5",
+    "Y3 ← Z4",
+    "PC ← Z5"
+   ],
+   "answer": 1,
+   "say": "और आख़िरी। फ़ॉरवर्डिंग में, अगर पाँच और तीन दोनों ए एल यू हों और पाँच का आर ए तीन के आर बी के बराबर हो, तो क्या होता है?",
+   "reveal_say": "जवाब बी, ज़ेड फ़ाइव सीधा एक्स थ्री में। कितने सवाल ठीक हुए? कमेंट में अपना स्कोर लिखिए।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision",
+   "chapter": "Quick Revision",
+   "points": [
+    "Stage RTL: IR2, PC2 → X3, Y3, MD3 → Z4 → Z5 → R[ra]",
+    "Hazard: needs a result that is not ready • branch, structural, data",
+    "Branch delay slot always runs • forwarding can't fix branch delays",
+    "RAW: detect dest = source • fix by stall or forwarding (3 → 2, 4 → 2)",
+    "Distance: 4 without forwarding • load 2 with forwarding",
+    "SRC stall: pause2, pause1, op3 ← 0 • forward: Z4 / Z5 → X3 / Y3"
+   ],
+   "say": [
+    "जल्दी से निचोड़ देख लेते हैं। हर स्टेज का आर टी एल, और रजिस्टर्स का सिलसिला।",
+    "हैज़र्ड, यानी ऐसा नतीजा चाहिए जो तैयार नहीं, और इसकी तीन क़िस्में।",
+    "ब्रांच डिले स्लॉट, जो हर हाल में चलता है।",
+    "रॉ हैज़र्ड, जो स्टॉल या फ़ॉरवर्डिंग से ठीक होता है।",
+    "फ़ासला चार, और फ़ॉरवर्डिंग के साथ लोड के लिए दो।",
+    "और एस आर सी में पॉज़ सिग्नल्स और बबल, या ज़ेड फ़ोर और ज़ेड फ़ाइव से फ़ॉरवर्डिंग।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Lecture 20 Complete!",
+   "next": "Lecture 21: Instruction Level Parallelism",
+   "say": "तो मेस वाली बात याद रखिए, या सालन का इंतज़ार कीजिए, यानी स्टॉल, या पकते हुए सालन से ही थोड़ा निकाल लीजिए, यानी फ़ॉरवर्डिंग। अगले लेक्चर में इससे भी आगे जाएँगे, इंस्ट्रक्शन लेवल पैरेललिज़्म, जहाँ एक साथ कई इंस्ट्रक्शन्स जारी होती हैं।"
+  }
+ ]
+}

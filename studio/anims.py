@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "fwd_paths", "hazard_detect", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -4574,9 +4574,10 @@ def _gantt(d, area, t, rows, ncyc, arrows=(), note=None):
                 continue
             k = min(1.0, shown - (c - 1)) if c - 1 <= shown else 0
             rx = (gx + (c - 1) * cw + 4, yy + 4, gx + c * cw - 4, yy + ch - 4)
-            if st == "stall":
-                d.rounded_rectangle(rx, 10, fill=S.CARD_2, outline=S.DIM, width=2)
-                ctext(d, (rx[0] + rx[2]) / 2, yy + 18, "stall", S.font("bold", 22), S.DIM)
+            if st in ("stall", "wait", "nop"):
+                d.rounded_rectangle(rx, 10, fill=S.CARD_2, outline=_AMB if st == "wait" else S.DIM, width=2)
+                ctext(d, (rx[0] + rx[2]) / 2, yy + 18, {"stall": "stall", "wait": "ID wait", "nop": "bubble"}[st],
+                      S.font("bold", 22), _AMB if st == "wait" else S.DIM)
             else:
                 col = _STAGE_COL[st]
                 d.rounded_rectangle(rx, 10, fill=mix(S.CARD_2, col, 0.45 * k + 0.1), outline=col, width=3)
@@ -4593,7 +4594,7 @@ def _gantt(d, area, t, rows, ncyc, arrows=(), note=None):
 
 
 def pipe_gantt(d, area, s, stage, t):
-    """Pipeline timing charts (IF, ID, ALU, MEM, WB): 0 non-pipelined, 1 pipelined (5 at once), 2 data dependence
+    """Pipeline timing charts (IF, ID, ALU, MEM, WB) — also 6 propagation 200..400, 7 RAW wait, 8 distance 4: 0 non-pipelined, 1 pipelined (5 at once), 2 data dependence
     add r3 → sub reads r3, 3 three stalls, 4 data forwarding, 5 load delay (1 stall even with forwarding)."""
     S5 = ["IF", "ID", "ALU", "MEM", "WB"]
     run = lambda start: [(start + i, st) for i, st in enumerate(S5)]
@@ -4620,6 +4621,22 @@ def pipe_gantt(d, area, s, stage, t):
         _gantt(d, area, t, rows, 7, arrows=[(0, 3, 1, 4, S.GOOD, "forward r3")],
                note="Fix 2: forwarding — a comparator sees S1's destination = S2's source")
         _cap(d, area, "Data forwarding: S1's ALU result goes straight to S2, no waiting for WB")
+    elif stage == 6:
+        rows = [("200: add r1, r2, r3", run(1)), ("204: ld r5, 4(r7)", run(2)), ("208: br r6", run(3)),
+                ("212: str r4, 56", run(4)), ("400: …", run(5))]
+        _gantt(d, area, t, rows, 9, note="PC: 200 → 204 → 208 → 212 → 216, then br sets PC = 400 → 404")
+        _cap(d, area, "br decides in stage 2 (cycle 4) • str at 212 is already inside: the branch delay slot")
+    elif stage == 7:
+        rows = [("200: add r2, r3, r4", run(1)),
+                ("204: sub r7, r2, r6", [(2, "IF"), (3, "wait"), (4, "wait"), (5, "wait"), (6, "ALU"), (7, "MEM"), (8, "WB")])]
+        _gantt(d, area, t, rows, 8, arrows=[(0, 5, 1, 6, S.GOOD, "r2 written")],
+               note="RAW hazard: without forwarding, sub cannot pass stage 2 until add has written r2")
+        _cap(d, area, "Read After Write: sub reads r2, which add writes only in cycle 5")
+    elif stage == 8:
+        rows = [("add r1, r2, r3", run(1)), ("other 1", run(2)), ("other 2", run(3)), ("other 3", run(4)),
+                ("sub r4, r1, r5", run(5))]
+        _gantt(d, area, t, rows, 9, note="Without forwarding: dependent instructions need a distance of 4")
+        _cap(d, area, "With forwarding: ALU results need no gap • a load needs distance 2 • branch delay stays")
     else:
         rows = [("S1: load r2, 34(r1)", run(1)), ("S2: add r5, r2, r3", [(2, "IF"), (3, "ID"), (4, "stall"), (5, "ALU"), (6, "MEM"), (7, "WB")])]
         _gantt(d, area, t, rows, 8, arrows=[(0, 4, 1, 5, S.GOOD, "r2 after MEM")],
@@ -4720,6 +4737,97 @@ def pipe_src(d, area, s, stage, t):
 
 
 FUNCS["pipe_src"] = pipe_src
+
+
+def fwd_paths(d, area, s, stage, t):
+    """Data forwarding in the SRC pipeline: 0 data is needed at stage 2/3 inputs (X3, Y3) but is ready at the output
+    of stage 3 (Z4) or stage 4 (Z5) → forward instead of waiting; 1 SRC rules: alu5 & alu3 & ra5 = rb3 → X3 ← Z5,
+    ra5 = rc3 & !imm3 → Y3 ← Z5 (same for Z4)."""
+    x0, y0, x1, y1 = area
+    names = [("stage 1", "IF"), ("stage 2", "ID"), ("stage 3", "ALU"), ("stage 4", "MEM"), ("stage 5", "WB")]
+    regs = ["PC2 IR2", "X3 Y3", "Z4", "Z5"]
+    bw, gap = 230, 120
+    by0, by1 = y0 + 40, y0 + 190
+    xs = [x0 + 10 + i * (bw + gap) for i in range(5)]
+    for i, (lab, key) in enumerate(names):
+        hot = (stage == 0 and key in ("ALU", "MEM", "ID")) or (stage == 1 and key in ("ALU", "WB", "MEM"))
+        box(d, (xs[i], by0, xs[i] + bw, by1), key, sub=lab, fill=mix(S.CARD_2, S.GOOD, 0.2) if hot else S.CARD_2,
+            outline=_STAGE_COL[key], size=34)
+        if i < 4:
+            rx = xs[i] + bw + 15
+            d.rounded_rectangle((rx, by0 + 20, rx + gap - 30, by1 - 20), 10, fill=S.CARD, outline=S.ACCENT, width=3)
+            for q, r in enumerate(regs[i].split()):
+                ctext(d, rx + (gap - 30) / 2, by0 + 40 + q * 44, r, S.font("bold", 26), S.TEXT)
+    k1, k2 = seg(t, 0.15, 0.45), seg(t, 0.5, 0.8)
+    z4x = xs[2] + bw + 15 + (gap - 30) / 2
+    z5x = xs[3] + bw + 15 + (gap - 30) / 2
+    tx = xs[2] - 60
+    if k1 > 0:
+        yb = by1 + 60
+        d.line((z4x, by1 - 20, z4x, yb), fill=_AMB, width=6)
+        d.line((z4x, yb, tx, yb), fill=_AMB, width=6)
+        arrow(d, tx, yb, tx, by1 - 20, _AMB, width=6)
+        d.text((tx + 30, yb + 10), "Z4 → X3 / Y3  (stage 3 output)", font=S.font("bold", 26), fill=_AMB)
+    if k2 > 0:
+        yb = by1 + 150
+        d.line((z5x, by1 - 20, z5x, yb), fill=S.GOOD, width=6)
+        d.line((z5x, yb, tx - 30, yb), fill=S.GOOD, width=6)
+        arrow(d, tx - 30, yb, tx - 30, by1 - 20, S.GOOD, width=6)
+        d.text((tx, yb + 10), "Z5 → X3 / Y3  (stage 4 output)", font=S.font("bold", 26), fill=S.GOOD)
+    if seg(t, 0.82, 0.95) > 0:
+        if stage == 0:
+            d.text((x0 + 10, by1 + 260), "Needed: at stage 2 (operands)   •   Ready earliest: after stage 3 (ALU) or stage 4 (memory)",
+                   font=S.font("bold", 28), fill=S.TEXT)
+        else:
+            d.text((x0 + 10, by1 + 240), "alu5 & alu3 & (ra5 = rb3):  X3 ← Z5", font=S.font("bold", 30), fill=S.TEXT)
+            d.text((x0 + 10, by1 + 290), "alu5 & alu3 & (ra5 = rc3) & !imm3:  Y3 ← Z5", font=S.font("bold", 30), fill=S.TEXT)
+    _cap(d, area, "Forwarding needs extra hardware + comparators, but removes the stalls for ALU instructions"
+         if stage == 0 else "SRC checks stages 3–4 and 3–5 • wider IRs keep ra for the comparison")
+
+
+def hazard_detect(d, area, s, stage, t):
+    """SRC hazard detection with stalls: snapshot of the pipeline for 200 shl, 204 str, 208 sub r2, r4, r5, 212 add r1, r2, r3,
+    216 ld r7, 48. Stage 0: sub in stage 3, add in stage 2 → alu3 & alu2 & ra3 = rb2 → pause2, pause1, op3 ← 0.
+    Stage 1: next cycle: bubble (nop) in stage 3, add and ld held in place."""
+    x0, y0, x1, y1 = area
+    snap = (["216: ld r7, 48", "212: add r1, r2, r3", "208: sub r2, r4, r5", "204: str r3, 32", "200: shl r6, r3, 2"] if stage == 0 else
+            ["216: ld r7, 48", "212: add r1, r2, r3", "nop (bubble)", "208: sub r2, r4, r5", "204: str r3, 32"])
+    keys = ["IF", "ID", "ALU", "MEM", "WB"]
+    bw = 320
+    xs = [x0 + 10 + i * 345 for i in range(5)]
+    by0, by1 = y0 + 60, y0 + 200
+    for i in range(5):
+        ctext(d, xs[i] + bw / 2, y0 + 10, f"stage {i + 1}: {keys[i]}", S.font("bold", 24), S.MUTED)
+        hot = (stage == 0 and i in (1, 2)) or (stage == 1 and i in (0, 1, 2))
+        col = _AMB if (stage == 1 and i == 2) else (S.GOOD if hot else S.LINE)
+        box(d, (xs[i], by0, xs[i] + bw, by1), snap[i], fill=mix(S.CARD_2, col, 0.2) if hot else S.CARD_2, outline=col, size=26)
+    k1, k2 = seg(t, 0.2, 0.45), seg(t, 0.5, 0.8)
+    if stage == 0:
+        if k1 > 0:
+            cmp_ = (x0 + 360, y0 + 280, x0 + 1020, y0 + 380)
+            arrow(d, xs[1] + bw / 2, by1, x0 + 520, cmp_[1], S.GOOD, width=5)
+            arrow(d, xs[2] + bw / 2, by1, x0 + 860, cmp_[1], S.GOOD, width=5)
+            box(d, cmp_, "ra3 = r2  =  rb2 = r2  ✓", sub="alu3 & alu2 & ((ra3 = rb2) + (ra3 = rc2) & !imm2)",
+                fill=S.CARD_2, outline=_AMB, size=30)
+        if k2 > 0:
+            d.text((x0 + 1080, y0 + 290), "hazard!  issue:", font=S.font("bold", 30), fill=_AMB)
+            d.text((x0 + 1080, y0 + 340), "pause2, pause1, op3 ← 0", font=S.font("bold", 30), fill=S.TEXT)
+    else:
+        if k1 > 0:
+            d.text((x0 + 10, y0 + 260), "pause1, pause2: stages 1 and 2 keep their instructions (ld and add wait)",
+                   font=S.font("bold", 28), fill=S.TEXT)
+            d.text((x0 + 10, y0 + 310), "op3 ← 0: a nop (bubble) goes into stage 3", font=S.font("bold", 28), fill=_AMB)
+        if k2 > 0:
+            d.text((x0 + 10, y0 + 380), "Now sub is in stage 4 and add still in stage 2 → the stage 2–4 rule fires,",
+                   font=S.font("medium", 28), fill=S.TEXT)
+            d.text((x0 + 10, y0 + 425), "then the stage 2–5 rule — bubbles until sub has written r2",
+                   font=S.font("medium", 28), fill=S.TEXT)
+    _cap(d, area, "The hazard detection unit compares ra of a later stage with rb / rc of stage 2"
+         if stage == 0 else "A bubble is a nop: the pipeline keeps moving, but the dependent instruction waits")
+
+
+FUNCS["fwd_paths"] = fwd_paths
+FUNCS["hazard_detect"] = hazard_detect
 
 
 def _safe_draw(d):
