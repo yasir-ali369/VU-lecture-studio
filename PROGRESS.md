@@ -24,7 +24,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | MGT211 | Introduction to Business | lecture | sunrise (orange + blue on cream (light theme)) | 0/45 | https://genrica.com/vustuff/MGT211/MGT211_handouts_1_45.pdf |
 | MGT301 | Principles of Marketing | lecture | lemon (blue + magenta on light lemon (light theme)) | 0/45 | https://genrica.com/vustuff/MGT301/MGT301_handouts_1_45.pdf |
 | MGT501 | Human Resource Management | lecture | rose (teal + violet on light rose (light theme)) | 0/45 | https://genrica.com/vustuff/MGT501/MGT501_handouts_1_45.pdf |
-| MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 4/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
+| MGT502 | Organizational Behaviour | lecture | plum (orange + pink on purple) | 5/45 | https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf |
 | MGT503 | Principles of Management | lecture | lavender (pink + sky blue on light lavender (light theme)) | 0/45 | https://genrica.com/vustuff/MGT503/MGT503_handouts_1_45.pdf |
 | MGT602 | Entrepreneurship | lecture | olive | 0/45 | https://genrica.com/vustuff/MGT602/MGT602_handouts_1_45.pdf |
 | MGT610 | Business Ethics | lecture | copper | 0/45 | https://genrica.com/vustuff/MGT610/MGT610_handouts_1_45.pdf |
@@ -249,7 +249,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Handout: https://genrica.com/vustuff/MGT502/MGT502_handouts_1_45.pdf
 - Theme: plum — colours: orange + pink on purple
 - Made lecture by lecture
-- Lectures made: **4 / 45** — next: Lecture 5
+- Lectures made: **5 / 45** — next: Lecture 6
 - Midterm prep: done 2026-12-09 (26:03) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/MGT502
 
@@ -259,6 +259,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 | L02 | done 2026-12-09 (10:56) |
 | L03 | done 2026-12-10 (10:14) |
 | L04 | done 2026-12-10 (8:17) |
+| L05 | done 2026-12-18 (8:23) |
 
 Videos deleted from the videos branch (owner approved; record + YouTube text kept): MGT502-L01.mp4 (2026-12-10), MGT502-L02.mp4 (2026-12-10), MGT502-MID.mp4 (2026-12-10), MGT502-L03.mp4 (2026-12-11), MGT502-L04.mp4 (2026-12-11)
 
@@ -309,4 +310,4 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 
 ## Storage
 
-- Repo size: 1.26 GB (GitHub limit ~5 GB)
+- Repo size: 1.29 GB (GitHub limit ~5 GB)
