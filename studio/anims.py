@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -3678,6 +3678,16 @@ _SRC_STEPS = {
         ("T5", "MAR ← C", [("C", "MAR")], ["C", "MAR"], "Cout, LMAR"),
         ("T6", "MBR ← M[MAR]", [("MEM", "MBR")], ["MEM", "MBR"], "MARout, MRead, LMBR"),
         ("T7", "R[ra] ← MBR", [("MBR", "REG")], ["MBR", "REG"], "MBRout, RAE, BUS2R")],
+    7: [("T3", "A ← (rb = 0: 0, rb ≠ 0: R[rb])", [("REG", "A")], ["REG", "A"], "RBE, R2BUS, LA"),
+        ("T4", "C ← A + c2 (sign-extended)", [("A", "ALSU>C"), ("IR", "ALSU>C")], ["A", "IR", "ALSU", "C"], "c2out, ADD, LC"),
+        ("T5", "MAR ← C", [("C", "MAR")], ["C", "MAR"], "Cout, LMAR"),
+        ("T6", "MBR ← R[ra]", [("REG", "MBR")], ["REG", "MBR"], "RAE, R2BUS, INT2MBR, LMBR"),
+        ("T7", "M[MAR] ← MBR", [("MBR", "MEM")], ["MBR", "MEM", "MAR"], "MARout, MWrite")],
+    8: [("T3", "CON ← cond(R[rc])", [("REG", "CON")], ["REG", "CON"], "LCON, RCE, R2BUS"),
+        ("T4", "CON: PC ← R[rb]", [("REG", "PC")], ["REG", "PC", "CON"], "RBE, R2BUS, LPC (only if CON = 1)")],
+    9: [("T3", "CON ← cond(R[rc])", [("REG", "CON")], ["REG", "CON"], "LCON, RCE, R2BUS"),
+        ("T4", "R[ra] ← PC  (the link)", [("PC", "REG")], ["PC", "REG"], "PCout, RAE, BUS2R"),
+        ("T5", "CON: PC ← R[rb]", [("REG", "PC")], ["REG", "PC", "CON"], "RBE, R2BUS, LPC (only if CON = 1)")],
 }
 
 
@@ -3696,6 +3706,8 @@ def unibus_src(d, area, s, stage, t):
          "A": (x0 + 380, y0 + 320, x0 + 540, y0 + 390, "A", ""),
          "ALSU": (x0 + 360, y0 + 430, x0 + 760, y0 + 510, "ALSU (32-bit)", ""),
          "C": (x0 + 480, y0 + 560, x0 + 640, y0 + 630, "C", "")}
+    if stage >= 8:
+        B["CON"] = (x0 + 720, y0 + 320, x0 + 860, y0 + 390, "CON", "")
     cur_steps = _SRC_STEPS.get(stage, [])
     n = max(1, len(cur_steps))
     idx = min(int(t * n), n - 1) if cur_steps else -1
@@ -3718,6 +3730,8 @@ def unibus_src(d, area, s, stage, t):
     d.line((B["C"][2], (B["C"][1] + B["C"][3]) / 2, x0 + 915, (B["C"][1] + B["C"][3]) / 2), fill=S.LINE, width=4)
     d.line((x0 + 915, (B["C"][1] + B["C"][3]) / 2, x0 + 915, by), fill=S.LINE, width=4)
     d.line((B["MBR"][2], y0 + 130, B["MEM"][0], y0 + 130), fill=S.LINE, width=4)
+    if "CON" in B:
+        d.line((x0 + 790, by, x0 + 790, B["CON"][1]), fill=S.LINE, width=4)
     d.line((B["MAR"][2] - 40, B["MAR"][1], B["MAR"][2] - 40, y0 + 12), fill=S.LINE, width=4)
     d.line((B["MAR"][2] - 40, y0 + 12, B["MEM"][0] + 40, y0 + 12), fill=S.LINE, width=4)
     d.line((B["MEM"][0] + 40, y0 + 12, B["MEM"][0] + 40, B["MEM"][1]), fill=S.LINE, width=4)
@@ -3734,6 +3748,11 @@ def unibus_src(d, area, s, stage, t):
     def path(src, dst):
         if src == "MEM" and dst == "MBR":
             return [(B["MEM"][0], y0 + 130), (B["MBR"][2], y0 + 130)]
+        if src == "MBR" and dst == "MEM":
+            return [(B["MBR"][2], y0 + 130), (B["MEM"][0], y0 + 130)]
+        if dst == "CON":
+            p0 = port[src]
+            return [p0, (p0[0], by), (x0 + 790, by), (x0 + 790, B["CON"][1])]
         if src == "A":
             return [port["A"], (port["A"][0], B["A"][3]), (port["A"][0], B["ALSU"][1]), (port["C"][0], B["C"][1])]
         if src == "C":
@@ -3788,7 +3807,10 @@ def unibus_src(d, area, s, stage, t):
              3: "ld ra, c2(rb): address in T3-T5, memory read T6, result to ra in T7",
              4: "Fetch control signals: ...out = write onto the bus • L... = load from the bus • INC4 = ALSU +4",
              5: "add ra, rb, rc: RBE/RCE/RAE pick the register field • R2BUS = register → bus • BUS2R = bus → register",
-             6: "ld ra, c2(rb) with its control signals: c2out puts the sign-extended constant on the bus"}[min(stage, 6)]
+             6: "ld ra, c2(rb) with its control signals: c2out puts the sign-extended constant on the bus",
+             7: "st ra, c2(rb): same as ld up to T5 • T6 R[ra] goes to MBR • T7 memory write",
+             8: "brzr rb, rc: LCON lets the CON circuit test R[rc] • LPC fires only if CON = 1",
+             9: "brlzr ra, rb, rc: one extra step T4 saves the return address (PC) in ra"}[min(stage, 9)]
     _cap(d, area, title)
 
 
@@ -3991,6 +4013,314 @@ def reg_select(d, area, s, stage, t):
 
 
 FUNCS["reg_select"] = reg_select
+
+
+def con_logic(d, area, s, stage, t):
+    """SRC CON circuit: R[rc] → 32-input NOR (= 0) and bit 31 (< 0); IR<2..0> (c3) → decoder → condition lines;
+    AND gates → OR → CON flip-flop (loaded by LCON). Stage 0: brzr with R[rc] = 0 → CON = 1, stage 1: R[rc] = 7 → CON = 0."""
+    x0, y0, x1, y1 = area
+    zero = stage == 0
+    k1, k2, k3, k4 = seg(t, 0.05, 0.3), seg(t, 0.3, 0.5), seg(t, 0.5, 0.7), seg(t, 0.7, 0.9)
+    fb, fm = S.font("bold", 26), S.font("medium", 24)
+    # R[rc]
+    rc = (x0 + 10, y0 + 30, x0 + 330, y0 + 130)
+    box(d, rc, "R[rc] from the bus", sub=("value = 0" if zero else "value = 7") if k1 > 0 else None,
+        fill=S.CARD_2, outline=S.GOOD if k1 > 0 else S.LINE, size=28)
+    nor = (x0 + 430, y0 + 20, x0 + 680, y0 + 90)
+    sg = (x0 + 430, y0 + 110, x0 + 680, y0 + 180)
+    d.line((rc[2], y0 + 55, nor[0], y0 + 55), fill=S.LINE, width=4)
+    d.line((rc[2], y0 + 145, sg[0], y0 + 145), fill=S.LINE, width=4)
+    d.text((rc[2] + 8, y0 + 22), "32 bits", font=S.font("medium", 20), fill=S.MUTED)
+    d.text((rc[2] + 8, y0 + 150), "bit 31", font=S.font("medium", 20), fill=S.MUTED)
+    eq0, neg = (1 if zero else 0), 0
+    box(d, nor, "32-input NOR", fill=S.CARD_2, outline=S.ACCENT if k2 > 0 else S.LINE, size=24)
+    box(d, sg, "sign bit", fill=S.CARD_2, outline=S.ACCENT if k2 > 0 else S.LINE, size=24)
+    if k2 > 0:
+        d.text((nor[2] + 12, nor[1] + 16), f"= 0 → {eq0}", font=fb, fill=S.GOOD if eq0 else _AMB)
+        d.text((sg[2] + 12, sg[1] + 16), f"< 0 → {neg}", font=fb, fill=_AMB)
+    # IR c3 + decoder
+    ir = (x0 + 10, y0 + 260, x0 + 330, y0 + 350)
+    box(d, ir, "IR<2..0> (c3)", sub="c3 = 2 (brzr)" if k1 > 0 else None, fill=S.CARD_2, outline=S.GOOD if k1 > 0 else S.LINE, size=26)
+    dec = (x0 + 380, y0 + 220, x0 + 540, y0 + 560)
+    box(d, dec, "3-to-8 decoder", fill=S.CARD_2, outline=S.ACCENT if k2 > 0 else S.LINE, size=24)
+    d.line((ir[2], y0 + 305, dec[0], y0 + 305), fill=S.LINE, width=4)
+    conds = [("0  never", "0"), ("1  always", "1"), ("2  if zero", "Z"), ("3  if nonzero", "NZ"), ("4  if ≥ 0", "P"), ("5  if < 0", "N")]
+    gx = x0 + 900
+    val = {"0": 0, "1": 1, "Z": eq0, "NZ": 1 - eq0, "P": 1 - neg, "N": neg}
+    outs = []
+    for i, (lab, key) in enumerate(conds):
+        yy = y0 + 232 + i * 54
+        on = i == 2 and k2 > 0
+        d.line((dec[2], yy + 22, gx, yy + 22), fill=S.GOOD if on else S.LINE, width=5 if on else 3)
+        d.text((dec[2] + 14, yy - 8), lab, font=fm, fill=S.GOOD if on else S.MUTED)
+        g = (gx, yy, gx + 110, yy + 48)
+        res = val[key] if i == 2 else 0
+        hot = i == 2 and k3 > 0
+        d.rounded_rectangle(g, 10, fill=S.CARD_2, outline=(S.GOOD if res else _AMB) if hot else S.LINE, width=3)
+        ctext(d, gx + 55, yy + 10, "AND", S.font("bold", 22), S.TEXT if hot else S.DIM)
+        outs.append((g[2], yy + 24, hot, res))
+    org = (x0 + 1150, y0 + 330, x0 + 1290, y0 + 430)
+    for (xa, ya, hot, res) in outs:
+        d.line((xa, ya, org[0], (org[1] + org[3]) / 2), fill=(S.GOOD if res else _AMB) if hot else S.LINE, width=4 if hot else 2)
+    box(d, org, "OR", fill=S.CARD_2, outline=S.ACCENT if k3 > 0 else S.LINE, size=30)
+    ff = (x0 + 1400, y0 + 310, x0 + 1640, y0 + 450)
+    d.line((org[2], y0 + 380, ff[0], y0 + 380), fill=S.LINE, width=4)
+    con = 1 if zero else 0
+    box(d, ff, "CON flip-flop", sub=f"CON = {con}" if k4 > 0 else "D  ◂ LCON", fill=mix(S.CARD_2, S.GOOD, 0.3) if (k4 > 0 and con) else S.CARD_2,
+        outline=(S.GOOD if con else _AMB) if k4 > 0 else S.LINE, size=28)
+    d.text((ff[0], ff[3] + 14), "loaded when LCON = 1 (T3)", font=S.font("medium", 22), fill=_AMB)
+    if k4 > 0:
+        msg = "CON = 1 → in T4 LPC fires, PC ← R[rb] (branch taken)" if con else "CON = 0 → LPC does not fire, the next instruction runs"
+        d.text((x0 + 900, y0 + 30), msg, font=S.font("bold", 28), fill=S.GOOD if con else _AMB)
+    _cap(d, area, "brzr: c3 = 2 means \"branch if zero\" • the CON circuit checks R[rc] in T3"
+         if zero else "Same brzr, but R[rc] = 7 is not zero → the condition fails")
+
+
+def cu_blackbox(d, area, s, stage, t):
+    """Control unit as a black box: 0 four inputs (timing steps, decoded op-code, data path signals like CON,
+    external signals like interrupt) → control signals out; 1 op-code decoding: IR<15..11> (FALCON-A) or
+    IR<31..27> (SRC) → 5-to-32 decoder → op0 … op31, only one active."""
+    x0, y0, x1, y1 = area
+    if stage == 0:
+        cu = (x0 + 700, y0 + 100, x0 + 1040, y0 + 490)
+        box(d, cu, "Control Unit", sub="1 state per clock", fill=mix(S.CARD_2, S.ACCENT, 0.12),
+            outline=S.ACCENT, size=40)
+        ins = [("Timing step generator", "T0 … T7 (8 disjoint steps)"), ("Op-code decoder", "op0 … op31"),
+               ("Data path signals", "e.g. CON"), ("External events", "e.g. Interrupt")]
+        for i, (a, b) in enumerate(ins):
+            k = seg(t, 0.05 + i * 0.14, 0.2 + i * 0.14)
+            if k <= 0:
+                continue
+            yy = y0 + 10 + i * 128
+            bx = (x0 + 10, yy, x0 + 520, yy + 104)
+            box(d, bx, f"{i + 1}. {a}", sub=b, fill=S.CARD_2, outline=S.GOOD, size=30)
+            arrow(d, bx[2], yy + 52, cu[0], cu[1] + 60 + i * 90, S.GOOD, width=5)
+        k = seg(t, 0.65, 0.85)
+        if k > 0:
+            outs = ["PCout, LMAR, LPC …", "RAE, RBE, R2BUS …", "ADD, SUB, INC4 …", "MRead, MWrite"]
+            for i, o in enumerate(outs):
+                yy = y0 + 50 + i * 115
+                arrow(d, cu[2], cu[1] + 60 + i * 90, x0 + 1180, yy + 40, _AMB, width=5)
+                box(d, (x0 + 1180, yy, x0 + 1700, yy + 80), o, fill=S.CARD_2, outline=_AMB, size=28)
+            d.text((x0 + 1180, y0 + 10), "control signals out", font=S.font("bold", 26), fill=_AMB)
+        if seg(t, 0.85, 0.97) > 0:
+            d.text((x0 + 10, y0 + 530), "Complexity grows with: number of states • inputs • outputs",
+                   font=S.font("bold", 30), fill=S.TEXT)
+        _cap(d, area, "The CU makes control + timing signals and keeps internal and external events in step")
+    else:
+        k1, k2, k3 = seg(t, 0.05, 0.3), seg(t, 0.3, 0.6), seg(t, 0.6, 0.9)
+        f = S.font("bold", 28)
+        ir = (x0 + 10, y0 + 40, x0 + 760, y0 + 130)
+        d.rounded_rectangle(ir, 12, fill=S.CARD_2, outline=S.LINE, width=3)
+        op = (ir[0] + 70, ir[1] + 12, ir[0] + 290, ir[3] - 12)
+        d.text((ir[0] + 14, ir[1] + 28), "IR", font=f, fill=S.MUTED)
+        box(d, op, "op-code = 10110", fill=mix(S.CARD_2, S.GOOD, 0.3) if k1 > 0 else S.CARD, outline=S.GOOD if k1 > 0 else S.LINE, size=26)
+        ctext(d, (op[2] + ir[2]) / 2, ir[1] + 28, "other fields", S.font("medium", 26), S.DIM)
+        d.text((ir[0] + 240, ir[3] + 12), "FALCON-A: IR<15..11>  •  SRC: IR<31..27>  — both 5 bits", font=S.font("bold", 24), fill=_AMB)
+        dec = (x0 + 60, y0 + 260, x0 + 420, y0 + 380)
+        cx = (op[0] + op[2]) / 2
+        d.line((cx, ir[3], cx, dec[1]), fill=S.GOOD if k1 > 0 else S.LINE, width=5)
+        _dot(d, cx, ir[3], cx, dec[1], seg(t, 0.12, 0.3), S.ACCENT_2)
+        box(d, dec, "5-to-32 decoder", sub="input 22 → output op22" if k2 > 0 else None, fill=S.CARD_2,
+            outline=S.GOOD if k2 > 0 else S.LINE, size=32)
+        names = ["op0", "op1", "…", "op16", "op20", "op22", "…", "op31"]
+        for i, nm in enumerate(names):
+            yy = y0 + 170 + i * 52
+            on = nm == "op22" and k2 > 0
+            d.line((dec[2], (dec[1] + dec[3]) / 2, x0 + 620, yy + 24), fill=S.GOOD if on else S.LINE, width=4 if on else 2)
+            box(d, (x0 + 620, yy, x0 + 800, yy + 44), nm, fill=mix(S.CARD_2, S.GOOD, 0.35) if on else S.CARD_2,
+                outline=S.GOOD if on else S.LINE, size=24)
+            if nm != "…":
+                ctext(d, x0 + 860, yy + 6, "1" if on else "0", S.font("bold", 26), S.GOOD if on else S.DIM)
+        if k3 > 0:
+            box(d, (x0 + 980, y0 + 300, x0 + 1720, y0 + 520), "Only ONE op line is 1 at a time",
+                sub="it tells the CU which instruction is running",
+                fill=S.CARD_2, outline=S.ACCENT, size=34)
+        _cap(d, area, "Step 1 of a hardwired CU: decode the op-code • step 2: write a Boolean equation for each signal")
+
+
+def _cu_eq(d, area, t, out, terms, ex):
+    """Draw a control-signal equation as gates: each term = AND(T step, [CON], OR(op lines)); all terms → OR → out."""
+    x0, y0, x1, y1 = area
+    fb = S.font("bold", 26)
+    eq = out + " = " + " + ".join(tt[0] + ("·CON" if tt[2] else "") + (("·(" + "+".join(tt[1]) + ")") if len(tt[1]) > 1
+                                       else ("·" + tt[1][0] if tt[1] else "")) for tt in terms)
+    k0 = seg(t, 0.0, 0.15)
+    d.text((x0 + 10, y0 + 10), eq, font=S.font("bold", 34), fill=mix(S.BG_BOTTOM, S.TEXT, k0))
+    fy = x0 + 1350
+    orb = (fy, y0 + 300, fy + 140, y0 + 420)
+    for i, (ts, ops, con) in enumerate(terms):
+        k = seg(t, 0.15 + i * 0.18, 0.33 + i * 0.18)
+        yy = y0 + 110 + i * 190
+        hot = ex is not None and ex[0] == i and t > 0.75
+        col = S.GOOD if hot else S.LINE
+        andx = x0 + 950
+        if ops and len(ops) > 1:
+            og = (x0 + 560, yy + 70, x0 + 700, yy + 150)
+            for j, o in enumerate(ops):
+                oy = yy + 70 + j * 24 + (12 if len(ops) == 2 else 0)
+                lit = hot and o == ex[1]
+                d.text((x0 + 350, oy - 14), o, font=S.font("bold" if lit else "medium", 22), fill=S.GOOD if lit else S.MUTED)
+                d.line((x0 + 440, oy, og[0], oy), fill=S.GOOD if lit else S.LINE, width=3)
+            if k > 0:
+                box(d, og, "OR", fill=S.CARD_2, outline=col, size=26)
+            d.line((og[2], (og[1] + og[3]) / 2, andx, yy + 95), fill=col, width=4)
+        elif ops:
+            lit = hot
+            d.text((x0 + 350, yy + 80), ops[0], font=S.font("bold", 24), fill=S.GOOD if lit else S.MUTED)
+            d.line((x0 + 440, yy + 95, andx, yy + 95), fill=col, width=4)
+        d.text((x0 + 10, yy + 20), ts, font=S.font("bold", 30), fill=S.GOOD if hot else S.TEXT)
+        d.line((x0 + 80, yy + 40, andx, yy + 40), fill=col, width=4)
+        if con:
+            d.text((x0 + 700, yy - 6), "CON", font=S.font("bold", 24), fill=S.GOOD if hot else _AMB)
+            d.line((x0 + 770, yy + 8, andx, yy + 60), fill=col, width=3)
+        if ops or con:
+            g = (andx, yy + 10, andx + 150, yy + 120)
+            if k > 0:
+                box(d, g, "AND", fill=mix(S.CARD_2, S.GOOD, 0.3) if hot else S.CARD_2, outline=col, size=28)
+            d.line((g[2], yy + 65, orb[0], (orb[1] + orb[3]) / 2), fill=col, width=4)
+        else:
+            d.line((andx, yy + 40, orb[0], (orb[1] + orb[3]) / 2), fill=col, width=4)
+    k = seg(t, 0.6, 0.75)
+    if k > 0:
+        box(d, orb, "OR", fill=S.CARD_2, outline=S.ACCENT, size=32)
+        on = ex is not None and t > 0.75
+        arrow(d, orb[2], (orb[1] + orb[3]) / 2, x1 - 140, (orb[1] + orb[3]) / 2, S.GOOD if on else S.LINE, width=6)
+        d.text((x1 - 130, (orb[1] + orb[3]) / 2 - 20), out + (" = 1" if on else ""), font=S.font("bold", 30),
+               fill=S.GOOD if on else S.TEXT)
+
+
+def cu_gates(d, area, s, stage, t):
+    """Hardwired CU gates (FALCON-A): 0 PCout = T0 + T3·(op20+op22) + T4·(op16+op17+op18+op19),
+    example op22 (call) in T3; 1 LPC = T1 + T5·op20 + T6·CON·(op16+…+op19), example op17 in T6 with CON = 1."""
+    if stage == 0:
+        _cu_eq(d, area, t, "PCout", [("T0", [], False), ("T3", ["op20", "op22"], False),
+                                     ("T4", ["op16", "op17", "op18", "op19"], False)], (1, "op22"))
+        _cap(d, area, "T0: every instruction • T3: jump (20) or call (22) • T4: the conditional jumps (16-19)")
+    else:
+        _cu_eq(d, area, t, "LPC", [("T1", [], False), ("T5", ["op20"], False),
+                                   ("T6", ["op16", "op17", "op18", "op19"], True)], (2, "op17"))
+        _cap(d, area, "LPC: T1 of every fetch • T5 for jump • T6 for a conditional jump only if CON = 1")
+
+
+_TWO_STEPS = {
+    1: [("T0", "MAR ← PC", [("PC", "MAR")], ["PC", "MAR", "ALSU"], "PCout, C=B, LMAR"),
+        ("T1", "MBR ← M[MAR],  PC ← PC + 4", [("PC", "PC"), ("MEM", "MBR")], ["PC", "ALSU", "MEM", "MBR", "MAR"],
+         "PCout, INC4, LPC, MRead, MARout, LMBR"),
+        ("T2", "IR ← MBR", [("MBR", "IR")], ["MBR", "IR", "ALSU"], "MBRout, C=B, LIR")],
+    2: [("T3", "A ← R[rb]", [("REG", "A")], ["REG", "A"], "RBE, R2BUS, LA"),
+        ("T4", "R[ra] ← A − R[rc]", [("A", "ALSU"), ("REG", "REG")], ["A", "REG", "ALSU"], "RCE, R2BUS, SUB, RAE, BUS2R, End")],
+}
+
+
+def twobus_src(d, area, s, stage, t):
+    """2-bus SRC data path: 'out' bus (parts write onto it, feeds A and ALSU input B) and 'in' bus (ALSU result C,
+    parts load from it). 0 the parts, 1 fetch T0-T2 (C=B copies out → in), 2 sub ra, rb, rc in T3-T4 (no C register)."""
+    x0, y0, x1, y1 = area
+    OY, IY = y0 + 40, y0 + 330
+    ct, cb = y0 + 130, y0 + 240
+    B = {"REG": (x0 + 10, "Register file"), "PC": (x0 + 330, "PC"), "IR": (x0 + 510, "IR"),
+         "MAR": (x0 + 690, "MAR"), "MBR": (x0 + 870, "MBR")}
+    W = {"REG": 290}
+    rect = {n: (bx, ct, bx + W.get(n, 150), cb) for n, (bx, _) in B.items()}
+    mem = (x0 + 1070, ct, x0 + 1230, cb)
+    A = (x0 + 1300, y0 + 140, x0 + 1440, y0 + 220)
+    AL = (x0 + 1290, y0 + 400, x0 + 1620, y0 + 470)
+    BX, CX = x0 + 1560, x0 + 1680
+    steps = _TWO_STEPS.get(stage, [])
+    n = max(1, len(steps))
+    idx = min(int(t * n), n - 1) if steps else -1
+    tau = t * n - idx if steps else 0
+    hot = set(steps[idx][3]) if steps else set()
+    ap = (lambda i: seg(t, i * 0.1, i * 0.1 + 0.3)) if stage == 0 else (lambda i: 1.0)
+    ko, ki = ap(0), ap(1)
+    if ko > 0:
+        d.line((x0 + 10, OY, x0 + 10 + (BX + 10 - x0 - 10) * ko, OY), fill=_AMB, width=12)
+        d.text((x0 + 10, OY - 36), "'out' bus — parts write onto it", font=S.font("bold", 24), fill=_AMB)
+    if ki > 0:
+        d.line((x0 + 10, IY, x0 + 10 + (CX - x0 - 10) * ki, IY), fill=S.ACCENT_2, width=12)
+        d.text((x0 + 10, IY + 12), "'in' bus — parts load from it", font=S.font("bold", 24), fill=S.ACCENT_2)
+    port = {}
+    for nm, r in rect.items():
+        cx = (r[0] + r[2]) / 2
+        port[nm] = (cx - 30, cx + 30)
+        d.line((cx - 30, r[1], cx - 30, OY), fill=S.LINE, width=4)
+        d.line((cx + 30, r[3], cx + 30, IY), fill=S.LINE, width=4)
+    d.line((mem[0], y0 + 185, rect["MBR"][2], y0 + 185), fill=S.LINE, width=4)
+    d.line((rect["MAR"][2] - 20, cb, rect["MAR"][2] - 20, y0 + 280), fill=S.LINE, width=3)
+    d.line((rect["MAR"][2] - 20, y0 + 280, mem[0] + 40, y0 + 280), fill=S.LINE, width=3)
+    d.line((mem[0] + 40, y0 + 280, mem[0] + 40, cb), fill=S.LINE, width=3)
+    ax = (A[0] + A[2]) / 2
+    d.line((ax, OY, ax, A[1]), fill=S.LINE, width=4)
+    d.line((ax, A[3], ax, AL[1]), fill=S.LINE, width=4)
+    d.line((BX, OY, BX, AL[1]), fill=S.LINE, width=4)
+    d.line((AL[2], (AL[1] + AL[3]) / 2, CX, (AL[1] + AL[3]) / 2), fill=S.LINE, width=4)
+    d.line((CX, (AL[1] + AL[3]) / 2, CX, IY), fill=S.LINE, width=4)
+    d.text((BX + 8, AL[1] - 36), "B", font=S.font("bold", 24), fill=S.MUTED)
+    d.text((CX + 8, IY + 30), "C", font=S.font("bold", 24), fill=S.MUTED)
+    items = list(rect.items()) + [("MEM", mem), ("A", A), ("ALSU", AL)]
+    for i, (nm, r) in enumerate(items):
+        k = ap(1.5 + i * 0.4)
+        if k <= 0:
+            continue
+        h = nm in hot
+        lab = {"MEM": "Memory", "ALSU": "ALSU", "REG": "Register file"}.get(nm, nm)
+        box(d, r, lab, sub="R0 … R31" if nm == "REG" else None, fill=mix(S.CARD_2, S.GOOD, 0.25) if h else S.CARD_2,
+            outline=S.GOOD if h else (S.ACCENT if nm in ("A", "ALSU") else S.LINE), size=30 if len(lab) > 4 else 32)
+    if stage == 0 and seg(t, 0.75, 0.9) > 0:
+        d.text((x0 + 10, y0 + 420), "No C register: the ALSU result goes straight onto the 'in' bus",
+               font=S.font("bold", 28), fill=S.TEXT)
+        d.text((x0 + 10, y0 + 470), "C=B copies the 'out' bus to the 'in' bus through the ALSU",
+               font=S.font("bold", 28), fill=_AMB)
+    my = (AL[1] + AL[3]) / 2
+
+    def path(src, dst):
+        if src == "MEM":
+            return [(mem[0], y0 + 185), (rect["MBR"][2], y0 + 185)]
+        if src == "A":
+            return [(ax, A[3]), (ax, AL[1])]
+        if dst == "A":
+            px = port[src][0]
+            return [(px, ct), (px, OY), (ax, OY), (ax, A[1])]
+        px = port[src][0]
+        qx = port[dst][1]
+        return [(px, ct), (px, OY), (BX, OY), (BX, AL[1]), (BX, my), (CX, my), (CX, IY), (qx, IY), (qx, cb)]
+
+    def along(pts, f):
+        segs = [(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+        L = [abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in segs]
+        dist = f * (sum(L) or 1)
+        for (a, b), l in zip(segs, L):
+            if dist <= l:
+                g = dist / (l or 1)
+                return a[0] + (b[0] - a[0]) * g, a[1] + (b[1] - a[1]) * g
+            dist -= l
+        return pts[-1]
+
+    if steps:
+        f = seg(tau, 0.1, 0.8)
+        if 0 < f < 1:
+            for src, dst in steps[idx][2]:
+                x, y = along(path(src, dst), f)
+                d.ellipse((x - 16, y - 16, x + 16, y + 16), fill=S.ACCENT_2, outline=S.TEXT, width=2)
+        ly = y0 + 470
+        if stage == 2:
+            d.text((x0 + 10, ly), "T0–T2:  fetch, as before", font=S.font("medium", 26), fill=S.DIM)
+            ly += 50
+        for j, st in enumerate(steps):
+            on = j == idx
+            yy = ly + j * 56
+            d.text((x0 + 10, yy), f"{st[0]}:  {st[1]}", font=S.font("bold" if on else "medium", 28),
+                   fill=S.GOOD if on else (S.TEXT if j < idx else S.DIM))
+            d.text((x0 + 620, yy + 2), st[4], font=S.font("bold", 24), fill=_AMB if on else (S.MUTED if j < idx else S.DIM))
+    _cap(d, area, {0: "2-bus SRC: an 'out' bus for reading parts, an 'in' bus for writing them",
+                   1: "Fetch on 2 buses: T0 PCout + C=B + LMAR • T1 INC4 + LPC + memory read • T2 MBRout + C=B + LIR",
+                   2: "sub in only 2 steps: R[ra] ← A − R[rc] in T4, no C register → 5 steps in total"}[min(stage, 2)])
+
+FUNCS["con_logic"] = con_logic
+FUNCS["cu_blackbox"] = cu_blackbox
+FUNCS["cu_gates"] = cu_gates
+FUNCS["twobus_src"] = twobus_src
 
 
 def _safe_draw(d):

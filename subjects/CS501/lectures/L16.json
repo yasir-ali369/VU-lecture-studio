@@ -1,0 +1,372 @@
+{
+ "subject": "CS501",
+ "lecture": 16,
+ "title": "Control Unit Design",
+ "thumb_title": "Control Unit Design",
+ "youtube": {
+  "titles": [
+   "CS501 Lecture 16 in Urdu | Control Unit Design: Hardwired CU, Boolean Equations & 2-Bus SRC | VU",
+   "CS501 Lecture 16 | Control Unit Design and Control Signals for st, Branch, shr | Virtual University",
+   "CS501 Short Lecture 16: Control Unit Design Explained Step by Step in Easy Urdu | VU"
+  ],
+  "description": "Easy Urdu explanation of CS501 Lecture 16: control signals for the SRC store (st), conditional branch (brzr), branch and link (brlzr) and shift right (shr) instructions, the CON circuit that tests the branch condition, the control unit as a finite-state machine with its four inputs, hardwired vs microprogrammed control, op-code decoding with a 5-to-32 decoder, Boolean equations and gate circuits for PCout and LPC, the effect of real gate delays on the clock (tmin = tg + tbp + tcomb + tl), and the 2-bus implementation of the SRC data path with its fetch and sub control signals.",
+  "tags": [
+   "cs501 lecture 16",
+   "control unit design",
+   "hardwired control unit",
+   "microprogramming",
+   "2 bus src",
+   "control signals",
+   "cs501 handouts"
+  ],
+  "hashtags": [
+   "#CS501",
+   "#ComputerArchitecture"
+  ]
+ },
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Control Unit Design",
+   "sub": "st & branch signals • CON circuit • Control unit as an FSM • Hardwired equations • Gate delays • 2-bus SRC",
+   "say": "कलमा चौक पर ट्रैफ़िक वार्डन को देखा है? वो ख़ुद गाड़ी नहीं चलाता, बस हर पल बताता है कि कौन रुके और कौन चले। सी पी यू में ये वार्डन कंट्रोल यूनिट है। पिछली बार हमने उसके इशारे देखे थे, यानी कंट्रोल सिग्नल्स। आज देखेंगे कि ये वार्डन ख़ुद कैसे बनाया जाता है।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Lecture 16 Topics",
+   "chapter": "Lecture 16 Topics",
+   "handout": "Lecture 16 › Summary",
+   "points": [
+    {
+     "text": "Control signals generation in SRC (continued)",
+     "detail": "st • brzr • brlzr • shr",
+     "say": "हैंडआउट तीन टुकड़ों में है। पहले पिछले लेक्चर का बचा हुआ काम, यानी स्टोर, ब्रांच और शिफ़्ट के सिग्नल्स।"
+    },
+    {
+     "text": "The control unit",
+     "detail": "FSM • hardwired vs microprogrammed • Boolean equations • gate delays",
+     "say": "फिर असल हीरो, कंट्रोल यूनिट। ये क्या करती है, इसके इनपुट्स क्या हैं, और इसके सिग्नल्स की इक्वेशन्स कैसे लिखते हैं।"
+    },
+    {
+     "text": "2-bus implementation of the SRC data path",
+     "detail": "'out' bus + 'in' bus • fetch and sub",
+     "say": "और आख़िर में दो बसों वाला एस आर सी, जिसमें काम कम स्टेप्स में हो जाता है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "unibus_src",
+   "heading": "Control Signals for st ra, c2(rb)",
+   "chapter": "Store Instruction",
+   "handout": "Lecture 16 › Control signals for the store instruction",
+   "steps": [
+    {
+     "stage": 7,
+     "say": "तो पहले स्टोर। टी थ्री से टी फ़ाइव तक सब कुछ लोड जैसा है, ऐड्रेस बनता है और एम ए आर में जाता है। फ़र्क़ टी सिक्स से शुरू होता है। टी सिक्स में आर ए ई और आर टू बस से आर ए की वैल्यू बस पर आती है, और एल एम बी आर से एम बी आर में चली जाती है। साथ में इंट टू एम बी आर सिग्नल, जो बताता है कि एम बी आर अंदर की बस से भरे, बाहर की डेटा बस से नहीं। फिर टी सेवन में एम ए आर आउट और एम राइट, और डेटा मेमोरी में लिखा गया। एक बात नोट कीजिए, हैंडआउट की टेबल में टी फ़ोर के आगे ग़लती से एल एम ए आर छप गया है। सही है सी टू आउट, ऐड और एल सी, बिल्कुल लोड की तरह।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "unibus_src",
+   "heading": "Control Signals for brzr rb, rc",
+   "chapter": "Branch Instructions",
+   "handout": "Lecture 16 › Control signals for the branch and branch link instructions",
+   "steps": [
+    {
+     "stage": 8,
+     "say": "अब ब्रांच, जैसे ब्रांच इफ़ ज़ीरो। फ़ेच के बाद सिर्फ़ दो स्टेप्स। टी थ्री में एल सी ओ एन, आर सी ई और आर टू बस। यानी आर सी की वैल्यू बस पर आती है, और कॉन सर्किट चेक करता है कि शर्त पूरी हुई या नहीं। टी फ़ोर में आर बी ई और आर टू बस से ब्रांच का ऐड्रेस बस पर आता है। लेकिन एल पी सी तभी चलेगा जब कॉन एक हो। यही इस टेबल की सबसे ख़ास लाइन है, एक सिग्नल जो शर्त पर चलता है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "con_logic",
+   "heading": "The CON Circuit: Testing the Branch Condition",
+   "handout": "Lecture 16 › Generating the test condition N=0",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "देखिए कॉन सर्किट अंदर से। आर सी के बत्तीस बिट्स एक बड़े नॉर गेट में जाते हैं। सब ज़ीरो हों, तो जवाब एक, यानी वैल्यू ज़ीरो है। और बिट इकत्तीस साइन बताता है। दूसरी तरफ़ आई आर के आख़िरी तीन बिट्स, यानी सी थ्री, डिकोडर में जाते हैं, और बताते हैं कि कौन सी शर्त चेक करनी है। ब्रांच इफ़ ज़ीरो में सी थ्री दो है। यहाँ आर सी ज़ीरो है, तो शर्त पूरी, और कॉन फ़्लिप फ़्लॉप में एक आ गया।"
+    },
+    {
+     "stage": 1,
+     "say": "और अगर आर सी में सात हो? नॉर का जवाब ज़ीरो, शर्त फ़ेल, और कॉन भी ज़ीरो। तो टी फ़ोर में पी सी नहीं बदलेगा, और प्रोग्राम सीधा अगली इंस्ट्रक्शन पर चलेगा। आप बताइए, अगर सी थ्री एक हो, यानी ऑलवेज़, तो आर सी की वैल्यू से कोई फ़र्क़ पड़ेगा? कमेंट में जवाब दीजिए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "unibus_src",
+   "heading": "Branch and Link: brlzr ra, rb, rc",
+   "handout": "Lecture 16 › Branch and link instructions",
+   "steps": [
+    {
+     "stage": 9,
+     "say": "अब ब्रांच ऐंड लिंक। ये सादे ब्रांच जैसा है, बस बीच में एक स्टेप बढ़ गया। टी फ़ोर में पी सी आउट, आर ए ई और बस टू आर, यानी पी सी की वैल्यू आर ए में सेव हो जाती है। ये वापसी का पता है, जैसे किसी दोस्त के घर जाने से पहले आप अम्मी को बता कर जाते हैं कि कहाँ हैं। और जो काम सादे ब्रांच में टी फ़ोर में था, वो अब टी फ़ाइव में होता है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Control Signals for Shift Right (shr)",
+   "chapter": "Shift Right",
+   "handout": "Lecture 16 › Control signals for the shift right instruction",
+   "points": [
+    {
+     "text": "shr ra, rb, count: shift R[rb] right, result in R[ra]",
+     "say": "अब शिफ़्ट राइट। ये आर बी की वैल्यू को दाएँ सरकाती है, और जवाब आर ए में रखती है।"
+    },
+    {
+     "text": "The 5 bits of n (nb4 … nb0) drive the barrel shifter's select inputs",
+     "say": "कितना सरकाना है? ये गिनती एन के पाँच बिट्स में है, एन बी फ़ोर से एन बी ज़ीरो तक। ये पाँच बिट्स बैरल शिफ़्टर के सेलेक्ट इनपुट्स पर लगते हैं।"
+    },
+    {
+     "text": "The SHR control signal tells the shifter to shift right",
+     "say": "और एस एच आर सिग्नल शिफ़्टर को बताता है कि दाएँ सरकाओ। बैरल शिफ़्टर हम एक पिछले लेक्चर में देख चुके हैं, इसलिए यहाँ नया कुछ नहीं, सिर्फ़ सही सिग्नल सही वक़्त पर।"
+    },
+    {
+     "text": "Count field = 0 → the count comes from R[rc]<4..0>",
+     "say": "और एस आर सी का एक क़ायदा याद रखिए। अगर इंस्ट्रक्शन में गिनती ज़ीरो लिखी हो, तो गिनती आर सी के निचले पाँच बिट्स से ली जाती है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "The Control Unit",
+   "chapter": "The Control Unit",
+   "handout": "Lecture 16 › The control unit",
+   "points": [
+    {
+     "text": "Generates the control signals AND the timing signals",
+     "say": "अब कंट्रोल यूनिट। इसके दो काम हैं, कंट्रोल सिग्नल्स बनाना, और टाइमिंग सिग्नल्स बनाना।"
+    },
+    {
+     "text": "Keeps internal and external events in step",
+     "say": "इसी वजह से अंदर और बाहर के सारे काम एक ताल पर चलते हैं।"
+    },
+    {
+     "text": "Tells the data path what to do in every clock cycle",
+     "say": "हर क्लॉक साइकल में यही डेटा पाथ को बताती है कि अब क्या करना है।"
+    },
+    {
+     "text": "Most errors in processor design are in the CU design",
+     "say": "और इसका डिज़ाइन बहुत एहतियात माँगता है। प्रोसेसर डिज़ाइन की ज़्यादातर ग़लतियाँ कंट्रोल यूनिट में ही निकलती हैं।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Two Ways to Design a Control Unit",
+   "chapter": "Hardwired vs Microprogrammed",
+   "handout": "Lecture 16 › Control unit design",
+   "left": {
+    "title": "Hardwired",
+    "items": [
+     "Built directly from logic gates",
+     "Relatively faster",
+     "The final circuit is quite complex"
+    ]
+   },
+   "right": {
+    "title": "Microprogrammed",
+    "items": [
+     "Signals stored as a small program",
+     "Usually slower",
+     "Much more flexible"
+    ]
+   },
+   "say": [
+    "तो कंट्रोल यूनिट बनाने के दो रास्ते हैं। पहला हार्डवायर्ड, यानी सीधे गेट्स जोड़ कर। ये तेज़ है, लेकिन सर्किट काफ़ी उलझा हुआ बन जाता है।",
+    "दूसरा माइक्रोप्रोग्रामिंग। इसमें सिग्नल्स एक छोटे प्रोग्राम की तरह रखे जाते हैं। ये आम तौर पर धीमा है, लेकिन बदलना बहुत आसान। पेपर में अक्सर पूछते हैं कि कौन तेज़ और कौन लचकदार, तो ये जोड़ी याद कर लीजिए।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "cu_blackbox",
+   "heading": "The Control Unit as a Black Box",
+   "chapter": "CU as a Finite-State Machine",
+   "handout": "Lecture 16 › Control unit design",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "कंट्रोल यूनिट को फ़ाइनाइट स्टेट मशीन की तरह समझते हैं। हर क्लॉक में एक स्टेट, यानी हर टाइमिंग स्टेप एक स्टेट है। इसे एक बंद डिब्बा मानें, तो चार क़िस्म के इनपुट्स आते हैं। पहला टाइमिंग स्टेप जनरेटर, टी ज़ीरो से टी सेवन। दूसरा ऑप कोड, डिकोडर से हो कर। तीसरा डेटा पाथ के सिग्नल्स, जैसे कॉन। और चौथा बाहर के वाक़ियात, जैसे इंटरप्ट। बाहर निकलते हैं सारे कंट्रोल सिग्नल्स। और इसकी पेचीदगी तीन चीज़ों पर है, स्टेट्स कितनी, इनपुट्स कितने, और आउटपुट्स कितने।"
+    },
+    {
+     "stage": 1,
+     "say": "अब हार्डवायर्ड डिज़ाइन का पहला क़दम। आई आर के ऑप कोड के पाँच बिट्स एक फ़ाइव टू थर्टी टू डिकोडर में जाते हैं। फ़ाल्कन ए में ये बिट्स पंद्रह से ग्यारह हैं, और एस आर सी में इकत्तीस से सत्ताईस। डिकोडर के बत्तीस आउटपुट्स, ऑप ज़ीरो से ऑप इकत्तीस। एक वक़्त में सिर्फ़ एक लाइन एक होती है, और वही बताती है कि कौन सी इंस्ट्रक्शन चल रही है। यहाँ ऑप बाईस, यानी फ़ाल्कन ए का कॉल।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "cu_gates",
+   "heading": "Boolean Equations for Control Signals",
+   "chapter": "Boolean Equations",
+   "handout": "Lecture 16 › Example control unit for the FALCON-A",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "दूसरा क़दम, हर सिग्नल की बूलियन इक्वेशन। तरीक़ा ये, सारी टेबल्स में देखिए कि ये सिग्नल किस स्टेप में, किस इंस्ट्रक्शन के लिए आता है। पी सी आउट हर टी ज़ीरो में चाहिए, क्योंकि फ़ेच सब का है। टी थ्री में जंप या कॉल के लिए, यानी ऑप बीस या ऑप बाईस। और टी फ़ोर में चारों कंडीशनल जंप्स के लिए, ऑप सोलह से ऑप उन्नीस। तो हर हिस्सा एक ऐंड गेट, और सब मिला कर एक ऑर गेट। देखिए, कॉल चल रहा हो और टी थ्री आए, तो पी सी आउट एक हो गया।"
+    },
+    {
+     "stage": 1,
+     "say": "इसी तरह एल पी सी। टी वन में हमेशा, क्योंकि फ़ेच में पी सी बढ़ता है। टी फ़ाइव में जंप के लिए। और टी सिक्स में कंडीशनल जंप्स के लिए, लेकिन तभी जब कॉन एक हो। इसीलिए यहाँ ऐंड गेट में तीन इनपुट्स हैं। यही तरीक़ा हर सिग्नल पर लगता है। अब एक काम कीजिए, ये वीडियो रोकिए और एम आर ई ए डी की इक्वेशन ख़ुद लिखने की कोशिश कीजिए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Effect of Using Real Gates",
+   "chapter": "Real Gate Delays",
+   "handout": "Lecture 16 › Effect of using real gates",
+   "points": [
+    {
+     "text": "Real gates have propagation delay; cascaded gates add it up",
+     "say": "अब तक हमने गेट्स को बिल्कुल फ़ौरी माना था। असल में हर गेट थोड़ा वक़्त लेता है, और गेट्स एक के बाद एक लगे हों, तो ये देर जमा होती जाती है।"
+    },
+    {
+     "text": "This puts an upper limit on the clock frequency",
+     "say": "इसी से क्लॉक की रफ़्तार की हद बनती है। आप क्लॉक को जितना चाहें तेज़ नहीं कर सकते।"
+    },
+    {
+     "text": "R1 → R2 transfer: tmin = tg + tbp + tcomb + tl",
+     "detail": "gate delay • bus propagation • combinational logic • latch time",
+     "say": "मिसाल के तौर पर एक रजिस्टर से दूसरे रजिस्टर में वैल्यू भेजना। कम से कम वक़्त है गेट की देर, जमा बस पर सफ़र की देर, जमा कॉम्बिनेशनल लॉजिक की देर, जमा लैच होने का वक़्त।"
+    },
+    {
+     "text": "Maximum clock frequency = 1 / tmin",
+     "detail": "e.g. tmin = 10 ns → fmax = 100 MHz",
+     "say": "और ज़्यादा से ज़्यादा फ़्रीक्वेंसी है एक बटा ये वक़्त। जैसे वक़्त दस नैनो सेकंड हो, तो फ़्रीक्वेंसी सौ मेगा हर्ट्ज़। वैसे ही जैसे वैन का ड्राइवर हर स्टॉप पर रुके, तो पूरा रूट उतना ही लंबा होता है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "twobus_src",
+   "heading": "2-Bus Implementation of the SRC Data Path",
+   "chapter": "2-Bus SRC",
+   "handout": "Lecture 16 › 2-Bus implementation of the SRC data path",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब दो बसों वाला एस आर सी। एक आउट बस, जिस पर हिस्से अपनी वैल्यू पढ़ कर डालते हैं। और एक इन बस, जिससे हिस्से वैल्यू लेते हैं। आउट बस ए एल एस यू का बी इनपुट है, और ए एल एस यू का जवाब सीधा इन बस पर जाता है। इसलिए सी रजिस्टर की ज़रूरत ही नहीं।"
+    },
+    {
+     "stage": 1,
+     "say": "और फ़ेच देखिए। टी ज़ीरो में पी सी आउट, सी ईक्वल बी, और एल एम ए आर। सी ईक्वल बी का मतलब, आउट बस की वैल्यू ए एल एस यू से हो कर वैसी ही इन बस पर। टी वन में पी सी आउट, इंक्रीमेंट फ़ोर, एल पी सी, और साथ में मेमोरी रीड के तीन सिग्नल्स। और टी टू में एम बी आर आउट, सी ईक्वल बी और एल आई आर।"
+    },
+    {
+     "stage": 2,
+     "say": "फिर सब्ट्रैक्ट। टी थ्री में आर बी की वैल्यू ए में। और टी फ़ोर में ही आर सी बस पर, ए एल एस यू घटाता है, और जवाब सीधा आर ए में। बीच में सी रजिस्टर नहीं, इसलिए एक स्टेप बच गया। एक बस पर छह स्टेप्स थे, यहाँ पाँच। आख़िर में एंड सिग्नल टाइमिंग को फिर टी ज़ीरो पर ले आता है।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "In st ra, c2(rb), which step writes the data into memory?",
+   "options": [
+    "T4",
+    "T5",
+    "T6",
+    "T7"
+   ],
+   "answer": 3,
+   "say": "अब अपनी तैयारी परखिए, छह सवाल। पहला। स्टोर में मेमोरी में लिखना किस स्टेप में होता है?",
+   "reveal_say": "जवाब डी, टी सेवन, एम ए आर आउट और एम राइट के साथ। टी सिक्स में तो सिर्फ़ डेटा एम बी आर तक पहुँचता है।"
+  },
+  {
+   "type": "mcq",
+   "question": "In brzr rb, rc, the control signal LPC is issued in T4:",
+   "options": [
+    "Always",
+    "Only if CON = 1",
+    "Only if CON = 0",
+    "Never"
+   ],
+   "answer": 1,
+   "say": "दूसरा। ब्रांच इफ़ ज़ीरो में टी फ़ोर का एल पी सी कब चलता है?",
+   "reveal_say": "सही है बी, सिर्फ़ तब जब कॉन एक हो, यानी शर्त पूरी हुई हो।"
+  },
+  {
+   "type": "mcq",
+   "question": "Which approach to control unit design is relatively faster but gives a complex circuit?",
+   "options": [
+    "Microprogrammed",
+    "Hardwired",
+    "Pipelined",
+    "Interrupt driven"
+   ],
+   "answer": 1,
+   "say": "तीसरा। कंट्रोल यूनिट का कौन सा डिज़ाइन तेज़ है, लेकिन सर्किट उलझा हुआ देता है?",
+   "reveal_say": "जवाब बी, हार्डवायर्ड। माइक्रोप्रोग्राम्ड धीमा है, लेकिन लचकदार।"
+  },
+  {
+   "type": "mcq",
+   "question": "Which of these is NOT one of the four inputs to the control unit?",
+   "options": [
+    "Timing step generator output",
+    "Decoded op-code",
+    "Data path signals like CON",
+    "The ALSU result C"
+   ],
+   "answer": 3,
+   "say": "चौथा। इनमें से कौन सी चीज़ कंट्रोल यूनिट के चार इनपुट्स में नहीं है?",
+   "reveal_say": "ये डी है, ए एल एस यू का जवाब। बाक़ी तीन, और इंटरप्ट जैसे बाहर के सिग्नल्स, ये चार इनपुट्स हैं।"
+  },
+  {
+   "type": "mcq",
+   "question": "In PCout = T0 + T3·(op20 + op22) + T4·(op16 + … + op19), op16 to op19 are the:",
+   "options": [
+    "Conditional jumps",
+    "Load instructions",
+    "Shift instructions",
+    "Arithmetic instructions"
+   ],
+   "answer": 0,
+   "say": "पाँचवाँ। पी सी आउट की इक्वेशन में ऑप सोलह से उन्नीस कौन सी इंस्ट्रक्शन्स हैं?",
+   "reveal_say": "जवाब ए, कंडीशनल जंप्स। ऑप बीस जंप है, और ऑप बाईस कॉल।"
+  },
+  {
+   "type": "mcq",
+   "question": "In the 2-bus SRC, the signal C=B is used to:",
+   "options": [
+    "Compare two registers",
+    "Copy the 'out' bus value to the 'in' bus",
+    "Clear register B",
+    "Load the C register"
+   ],
+   "answer": 1,
+   "say": "और आख़िरी। दो बसों वाले एस आर सी में सी ईक्वल बी सिग्नल क्या करता है?",
+   "reveal_say": "जवाब बी, आउट बस की वैल्यू ए एल एस यू से गुज़ार कर इन बस पर। कितने सही हुए? नीचे अपना नंबर लिख जाइए, मैं पढ़ता हूँ।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision",
+   "chapter": "Quick Revision",
+   "points": [
+    "st: like ld up to T5 • T6 RAE, R2BUS, INT2MBR, LMBR • T7 MARout, MWrite",
+    "brzr: T3 LCON, RCE, R2BUS • T4 RBE, R2BUS, LPC if CON = 1 • brlzr adds T4 R[ra] ← PC",
+    "CU: control + timing signals • FSM, 1 state per clock • 4 inputs",
+    "Hardwired = faster, complex • Microprogrammed = slower, flexible",
+    "PCout = T0 + T3·(op20+op22) + T4·(op16+…+op19)",
+    "tmin = tg + tbp + tcomb + tl • 2-bus SRC: no C register, sub in 5 steps"
+   ],
+   "say": [
+    "ये रहा आज का निचोड़। स्टोर, लोड जैसा, बस आख़िर में मेमोरी में लिखना।",
+    "फिर ब्रांच, जिसमें एल पी सी शर्त पर चलता है, और लिंक वाले में एक स्टेप ज़्यादा।",
+    "उसके बाद कंट्रोल यूनिट, एक स्टेट मशीन, चार इनपुट्स के साथ।",
+    "हार्डवायर्ड तेज़, माइक्रोप्रोग्राम्ड लचकदार।",
+    "हर सिग्नल की इक्वेशन, ऐंड और ऑर से।",
+    "और गेट्स की देर से क्लॉक की हद, और दो बसों में एक स्टेप की बचत।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Lecture 16 Complete!",
+   "next": "Lecture 17: Machine Reset and Machine Exceptions",
+   "say": "आज हमने वार्डन के अंदर झाँक लिया। बाहर से जो जादू लगता था, वो अंदर से बस ऐंड और ऑर गेट्स निकले। अगले लेक्चर में देखेंगे कि मशीन रीसेट कैसे होती है, और कोई गड़बड़ हो जाए, यानी एक्सेप्शन आए, तो सी पी यू क्या करता है।"
+  }
+ ]
+}
