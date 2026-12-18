@@ -121,6 +121,7 @@ title slide. Start the title `say` with what we learn today.
 | `exc_flow` | CS501 exception processing flow: program → exception → priority → identify → save state → disable → handler → return |
 | `src_interrupt` | CS501 SRC exception entry at T0: device ireq → test ireq & IE → IPC ← PC, II ← Isrc_info, IE ← 0, PC ← Ivect, iack pulse |
 | `pipe_gantt` | CS501 5-stage pipeline chart (IF ID ALU MEM WB): 0 non-pipelined, 1 pipelined, 2 data dependence, 3 three stalls, 4 forwarding, 5 load delay |
+| `pipe_src` | CS501 pipelined SRC data path (5 stages + pipeline registers PC2 IR2 / X3 Y3 MD3 IR3 / Z4 MD4 IR4 / Z5 IR5): 0 overview, 1 ALU instr, 2 load/store, 3 branch |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

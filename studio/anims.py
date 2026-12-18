@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -4629,6 +4629,97 @@ def pipe_gantt(d, area, s, stage, t):
 
 FUNCS["src_interrupt"] = src_interrupt
 FUNCS["pipe_gantt"] = pipe_gantt
+
+
+_PSRC_FLOW = {
+    1: ("add r1, r2, r3", ["IF", "PC2", "IR2", "RF", "X3", "Y3", "IR3", "ALU", "Z4", "IR4", "Z5", "IR5", "WB"],
+        ["fetch, PC + 4", "X3 ← R[r2], Y3 ← R[r3] or c2", "Z4 ← X3 + Y3", "no activity", "R[r1] ← Z5"]),
+    2: ("ld r1, 8(r2)", ["IF", "PC2", "IR2", "RF", "X3", "Y3", "IR3", "ALU", "Z4", "IR4", "DM", "Z5", "IR5", "WB"],
+        ["fetch, PC + 4", "X3 ← R[r2] (ldr: PC2) • Y3 ← c2 (ldr: c1)", "Z4 ← address", "Z5 ← M[Z4] (st: write MD4)", "R[r1] ← Z5"]),
+    3: ("brzr r4, r5", ["IF", "PC2", "IR2", "RF", "COND", "IR3"],
+        ["fetch, PC + 4", "cond(R[rc], c2<2..0>) → PC ← R[rb]", "—", "—", "brl: R[ra] ← PC2"]),
+}
+
+
+def pipe_src(d, area, s, stage, t):
+    """Pipelined SRC data path: 5 stages with pipeline registers between them (number = stage where used):
+    PC2, IR2 | X3, Y3, MD3, IR3 | Z4, MD4, IR4 | Z5, IR5. 0 overview, 1 ALU instruction, 2 load/store, 3 branch."""
+    x0, y0, x1, y1 = area
+    stg = [("1 Instruction fetch", 10, 220), ("2 Decode / operands", 380, 640), ("3 ALU", 800, 980),
+           ("4 Memory access", 1140, 1360), ("5 Register write", 1520, 1730)]
+    regx = [(240, 360, ["PC2", "IR2"]), (660, 780, ["X3", "Y3", "MD3", "IR3"]), (1000, 1120, ["Z4", "MD4", "IR4"]),
+            (1380, 1500, ["Z5", "IR5"])]
+    flow = _PSRC_FLOW.get(stage)
+    hot = set(flow[1]) if flow else set()
+    n_on = 5 if stage == 0 else min(5, int(t * 5.5) + 1)
+    on_names = set()
+    if flow:
+        order = [["IF", "PC2", "IR2"], ["RF", "X3", "Y3", "MD3", "IR3", "COND"], ["ALU", "Z4", "MD4", "IR4"],
+                 ["DM", "Z5", "IR5"], ["WB", "WB0"]]
+        for i in range(n_on):
+            on_names |= set(order[i]) & hot
+    top, bot = y0 + 70, y0 + 440
+    units = {"IF": ("PC\ninstr. memory", 0), "RF": ("Register\nfile\n(3 ports)", 1), "ALU": ("ALU", 2),
+             "DM": ("Data\nmemory", 3), "WB": ("Write to\nregister file", 4)}
+    for i, (lab, a, b) in enumerate(stg):
+        k = seg(t, i * 0.08, i * 0.08 + 0.2) if stage == 0 else 1
+        if k <= 0:
+            continue
+        ctext(d, x0 + (a + b) / 2, y0 + 10, lab, S.font("bold", 24), S.MUTED)
+        nm = [u for u, (_, j) in units.items() if j == i][0]
+        h = nm in on_names or (nm == "WB" and "WB0" in on_names)
+        box(d, (x0 + a, top + 60, x0 + b, bot - 60), units[nm][0].replace("\n", " ") if False else units[nm][0].split("\n")[0],
+            sub=" ".join(units[nm][0].split("\n")[1:]) or None,
+            fill=mix(S.CARD_2, S.GOOD, 0.3) if h else S.CARD_2, outline=S.GOOD if h else S.LINE, size=28)
+    for j, (a, b, names) in enumerate(regx):
+        k = seg(t, 0.4 + j * 0.1, 0.55 + j * 0.1) if stage == 0 else 1
+        if k <= 0:
+            continue
+        d.rounded_rectangle((x0 + a, top, x0 + b, bot), 12, fill=S.CARD, outline=S.ACCENT, width=3)
+        hgt = (bot - top - 20) / len(names)
+        for q, nm in enumerate(names):
+            yy = top + 10 + q * hgt
+            h = nm in on_names
+            box(d, (x0 + a + 10, yy + 4, x0 + b - 10, yy + hgt - 4), nm,
+                fill=mix(S.CARD_2, S.GOOD, 0.35) if h else S.CARD_2, outline=S.GOOD if h else S.LINE, size=26)
+    for i in range(4):
+        a = stg[i][2]
+        b = regx[i][0]
+        d.line((x0 + a, (top + bot) / 2, x0 + b, (top + bot) / 2), fill=S.LINE, width=4)
+        d.line((x0 + regx[i][1], (top + bot) / 2, x0 + stg[i + 1][1], (top + bot) / 2), fill=S.LINE, width=4)
+    if "COND" in on_names:
+        d.text((x0 + 380, bot - 50), "cond ✓ → PC ← R[rb]", font=S.font("bold", 24), fill=S.GOOD)
+        arrow(d, x0 + 500, top - 14, x0 + 120, top - 14, S.GOOD, width=5)
+    if flow:
+        d.text((x0 + 10, bot + 20), "Instruction:  " + flow[0], font=S.font("bold", 30), fill=_AMB)
+        for i, txt in enumerate(flow[2]):
+            if i >= n_on:
+                break
+            a, b = stg[i][1], stg[i][2]
+            cx = x0 + (a + b) / 2
+            lines = []
+            for part in txt.split(" • "):
+                lines.append(part)
+            for q, ln in enumerate(lines):
+                ctext(d, cx, bot + 74 + q * 32, ln, S.font("bold", 22), S.TEXT if txt != "—" else S.DIM)
+        frac = t * 5.5
+        if frac < 5:
+            i = int(frac)
+            g = frac - i
+            cx = x0 + stg[i][1] + (stg[min(i + 1, 4)][1] - stg[i][1]) * g
+            d.ellipse((cx - 16, top + 24, cx + 16, top + 56), fill=S.ACCENT_2, outline=S.TEXT, width=2)
+    elif seg(t, 0.85, 0.95) > 0:
+        d.text((x0 + 10, bot + 30), "The number in a register's name = the stage where its value is USED",
+               font=S.font("bold", 30), fill=_AMB)
+        d.text((x0 + 10, bot + 80), "IR3, IR4, IR5 carry the op-code and ra forward • two separate memories",
+               font=S.font("medium", 28), fill=S.TEXT)
+    _cap(d, area, {0: "Pipelined SRC: 5 stages, pipeline registers in between",
+                   1: "ALU instructions: nothing happens in the memory access stage",
+                   2: "Load/store: the ALU makes the address • ld writes back, st ends after the memory write",
+                   3: "Branch: condition from R[rc] and c2<2..0> • taken → PC ← R[rb], else PC + 4"}[min(stage, 3)])
+
+
+FUNCS["pipe_src"] = pipe_src
 
 
 def _safe_draw(d):

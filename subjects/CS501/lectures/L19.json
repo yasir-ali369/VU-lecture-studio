@@ -1,0 +1,358 @@
+{
+ "subject": "CS501",
+ "lecture": 19,
+ "title": "Pipelined SRC",
+ "thumb_title": "Pipelined SRC",
+ "youtube": {
+  "titles": [
+   "CS501 Lecture 19 in Urdu | Pipelined SRC: Pipeline Registers, ALU, Load/Store & Branch | VU",
+   "CS501 Lecture 19 | Pipelined SRC and Its Control Signals | Virtual University",
+   "CS501 Short Lecture 19: Pipelined SRC Explained Step by Step in Easy Urdu | VU"
+  ],
+  "description": "Easy Urdu explanation of CS501 Lecture 19: the pipelined version of the SRC with its five stages (instruction fetch, decode/operand fetch, ALU operation, memory access, register write) and its pipeline registers (PC2, IR2, X3, Y3, MD3, IR3, Z4, MD4, IR4, Z5, IR5), adapting the three SRC instruction categories (ALU, load/store, branch) for pipelined execution, the complete pipelined data path, and the control signals for the pipelined SRC: op-code groups (branch, cond, alu, imm, load, ladr, store, dsp, rl, regwrite) and the multiplexer select equations Mp1 to Mp5.",
+  "tags": [
+   "cs501 lecture 19",
+   "pipelined src",
+   "pipeline registers",
+   "src pipeline",
+   "multiplexer control signals",
+   "cs501 handouts"
+  ],
+  "hashtags": [
+   "#CS501",
+   "#ComputerArchitecture"
+  ]
+ },
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Pipelined SRC",
+   "sub": "5 stages • Pipeline registers • ALU, load/store and branch in the pipeline • Op-code groups • Mux select signals",
+   "say": "फ़ैसलाबाद की किसी टेक्सटाइल मिल में चादर बनती देखी हो, तो हर मशीन के बीच एक ट्रॉली होती है। एक मशीन कपड़ा ट्रॉली पर रखती है, और अगली वहीं से उठाती है। पिछली बार पाइपलाइन का आइडिया समझा था। आज वही आइडिया एस आर सी पर लगाएँगे, और वो ट्रॉलियाँ देखेंगे, यानी पाइपलाइन रजिस्टर्स।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Lecture 19 Topics",
+   "chapter": "Lecture 19 Topics",
+   "handout": "Lecture 19 › Summary",
+   "points": [
+    {
+     "text": "Pipelined version of the SRC",
+     "say": "हैंडआउट तीन हिस्सों में है। पहले पाइपलाइन्ड एस आर सी का ढाँचा।"
+    },
+    {
+     "text": "Adapting SRC instructions for pipelined execution",
+     "detail": "ALU • load/store • branch",
+     "say": "फिर एस आर सी की तीन क़िस्म की इंस्ट्रक्शन्स, और हर एक पाइपलाइन में कैसे चलती है।"
+    },
+    {
+     "text": "Control signals for the pipelined SRC",
+     "detail": "op-code groups • multiplexer selects",
+     "say": "और आख़िर में कंट्रोल सिग्नल्स, जो इस पाइपलाइन को चलाते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Pipelined Version of the SRC",
+   "chapter": "Pipelined SRC",
+   "handout": "Lecture 19 › Pipelined version of the SRC",
+   "points": [
+    {
+     "text": "5 stages: fetch • decode/operands • ALU • memory • register write",
+     "say": "तो एस आर सी की पाइपलाइन के पाँच स्टेजेज़ वही हैं जो पिछली बार देखे। फ़ेच, डीकोड, ए एल यू, मेमोरी और रजिस्टर राइट।"
+    },
+    {
+     "text": "Pipeline registers between every two stages",
+     "say": "हर दो स्टेजेज़ के बीच रजिस्टर्स, जो एक स्टेज का नतीजा अगले तक पहुँचाते हैं।"
+    },
+    {
+     "text": "Two separate memories and several multiplexers",
+     "detail": "instruction memory + data memory",
+     "say": "दो अलग मेमोरीज़ हैं, एक इंस्ट्रक्शन्स की और एक डेटा की। और कई मल्टीप्लेक्सर्स, जिनकी बात आख़िर में करेंगे।"
+    },
+    {
+     "text": "Number in the name = stage where the value is used",
+     "detail": "Y3 is used in stage 3, Z5 in stage 5",
+     "say": "और नाम रखने का एक आसान क़ायदा। रजिस्टर के नाम में जो नंबर है, वो उस स्टेज का है जहाँ उसकी वैल्यू इस्तेमाल होती है। जैसे वाई थ्री स्टेज तीन में, ज़ेड फ़ाइव स्टेज पाँच में।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "pipe_src",
+   "heading": "The Pipeline Registers of the SRC",
+   "chapter": "Pipeline Registers",
+   "handout": "Lecture 19 › Pipelined version of the SRC",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब तस्वीर देखिए। फ़ेच के बाद इंस्ट्रक्शन आई आर टू में, और बढ़ा हुआ पी सी, पी सी टू में। रजिस्टर्स पढ़ने के बाद पहली वैल्यू एक्स थ्री में, दूसरी वाई थ्री में। स्टोर हो, तो जो वैल्यू मेमोरी में लिखनी है वो एम डी थ्री में। ए एल यू का जवाब ज़ेड फ़ोर में, और राइट बैक से पहले ज़ेड फ़ाइव में। और आई आर थ्री, फ़ोर, फ़ाइव ऑप कोड और आर ए को आगे बढ़ाते रहते हैं, ताकि आख़िरी स्टेज को याद रहे कि जवाब किस रजिस्टर में लिखना है। आप इन नामों से डरिए नहीं, बस नंबर वाला क़ायदा याद रखिए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Adapting SRC Instructions for the Pipeline",
+   "chapter": "Three Instruction Categories",
+   "handout": "Lecture 19 › Adapting SRC instructions for pipelined execution",
+   "points": [
+    {
+     "text": "1. ALU instructions",
+     "detail": "op ra, rb, rc  or  op ra, rb, constant",
+     "say": "अब देखिए, एस आर सी की इंस्ट्रक्शन्स तीन क़िस्म की हैं। पहली, ए एल यू इंस्ट्रक्शन्स, जिनमें या तीन रजिस्टर्स होते हैं, या दो रजिस्टर्स और एक कांस्टेंट।"
+    },
+    {
+     "text": "2. Load/store instructions",
+     "detail": "op ra, constant(rb)",
+     "say": "दूसरी, लोड और स्टोर, जिनमें एक कांस्टेंट और एक रजिस्टर मिल कर ऐड्रेस बनाते हैं।"
+    },
+    {
+     "text": "3. Branch instructions",
+     "detail": "target address + condition",
+     "say": "और तीसरी, ब्रांच, जिनमें ऐड्रेस भी चाहिए और शर्त की जाँच भी। मक़सद ये है कि तीनों के लिए एक ही पाइपलाइन बने। घबराइए नहीं, हर एक को तस्वीर में अलग से देखेंगे। आप बताइए, इन तीनों में से किसे सबसे कम स्टेजेज़ चाहिए? सोचते रहिए, अभी जवाब मिलेगा।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "pipe_src",
+   "heading": "The Three Categories in the Pipeline",
+   "chapter": "ALU, Load/Store, Branch",
+   "handout": "Lecture 19 › ALU instructions / Load/Store instructions / Branch instructions",
+   "steps": [
+    {
+     "stage": 1,
+     "say": "पहले ए एल यू वाली, जैसे ऐड आर वन, आर टू, आर थ्री। एक्स थ्री में आर टू की वैल्यू। वाई थ्री में या आर थ्री, या इंस्ट्रक्शन का कांस्टेंट। ऑप कोड डीकोड हो कर ए एल यू को बताता है कि क्या करना है, और जवाब ज़ेड फ़ोर में। मेमोरी स्टेज में कोई काम नहीं, और आख़िर में जवाब आर वन में।"
+    },
+    {
+     "stage": 2,
+     "say": "अब लोड। डिस्प्लेसमेंट मोड में एक्स थ्री में आर बी की वैल्यू, और वाई थ्री में सी टू। लेकिन रिलेटिव मोड में एक्स थ्री में पी सी टू, और वाई थ्री में सी वन। ए एल यू ऐड्रेस बनाता है, मेमोरी स्टेज में डेटा पढ़ा जाता है, और राइट बैक में रजिस्टर में। स्टोर मेमोरी में लिखते ही ख़त्म हो जाता है, उसे राइट बैक की ज़रूरत नहीं।"
+    },
+    {
+     "stage": 3,
+     "say": "और ब्रांच। शर्त आर सी की वैल्यू और सी टू के आख़िरी तीन बिट्स से जाँची जाती है। शर्त सही, तो पी सी में आर बी की वैल्यू, वरना आम तौर पर पी सी में चार जमा। ये फ़ैसला डीकोड वाले स्टेज में ही हो जाता है, ताकि ग़लत इंस्ट्रक्शन्स कम से कम अंदर आएँ। तो पहले सवाल का जवाब, सबसे कम काम ब्रांच का है, जो दूसरे स्टेज में ही अपना फ़ैसला कर लेती है। ब्रांच ऐंड लिंक हो, तो पी सी टू की वैल्यू आर ए में लिखी जाती है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "The Complete Pipelined Data Path",
+   "chapter": "Complete Data Path",
+   "handout": "Lecture 19 › The complete pipelined data path",
+   "points": [
+    {
+     "text": "The three diagrams are combined into one data path",
+     "say": "ये तीनों तस्वीरें आख़िर में मिला कर एक डेटा पाथ बनाया जाता है।"
+    },
+    {
+     "text": "The details get complicated very quickly",
+     "detail": "full diagram: Figure 5.7 of the textbook",
+     "say": "और ये बहुत जल्दी पेचीदा हो जाता है। पूरा डायग्राम टेक्स्ट बुक के फ़िगर पाँच प्वाइंट सात में है।"
+    },
+    {
+     "text": "Multiplexers choose which value enters each pipeline register",
+     "say": "हर जगह जहाँ एक रजिस्टर में एक से ज़्यादा रास्तों से वैल्यू आ सकती है, वहाँ एक मल्टीप्लेक्सर लगता है। और उन्हें चलाने के लिए सिग्नल्स चाहिए।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Op-code Groups for the Pipelined SRC",
+   "chapter": "Control Signals",
+   "handout": "Lecture 19 › Control signals for the pipelined SRC",
+   "lang": "text",
+   "compile": false,
+   "code": "branch   := br + brl\ncond     := branch condition from IR<2..0> and R[rc] is true\nalu      := add + addi + sub + neg + and + andi + or + ori + not + shifts\nimm      := addi + andi + ori + (shift with count ≠ 0)\nload     := ld + ldr        ladr  := la + lar\nstore    := st + str\ndsp      := ld + st + la    rl    := ldr + str + lar\nregwrite := load + ladr + brl + alu",
+   "steps": [
+    {
+     "lines": [
+      [
+       1,
+       2
+      ]
+     ],
+     "note": "Similar op-codes are grouped into one signal",
+     "say": "कंट्रोल सिग्नल्स बनाने से पहले मिलते जुलते ऑप कोड्स के गुरूप बनाए जाते हैं। ब्रांच, यानी बी आर या बी आर एल। और कंड, जो बताता है कि ब्रांच की शर्त पूरी हुई या नहीं।"
+    },
+    {
+     "lines": [
+      [
+       3,
+       4
+      ]
+     ],
+     "note": "imm: the second operand is a constant",
+     "say": "फिर ए एल यू, यानी तमाम हिसाब और लॉजिक वाली इंस्ट्रक्शन्स, शिफ़्ट समेत। और इम, जिनका दूसरा ऑपरेंड कांस्टेंट है।"
+    },
+    {
+     "lines": [
+      [
+       5,
+       7
+      ]
+     ],
+     "note": "dsp = displacement mode • rl = relative mode",
+     "say": "फिर लोड, स्टोर और लोड ऐड्रेस। और दो अहम गुरूप, डी एस पी, यानी डिस्प्लेसमेंट मोड वाली, और आर एल, यानी रिलेटिव मोड वाली।"
+    },
+    {
+     "lines": [
+      8
+     ],
+     "note": "Who writes a register at the end?",
+     "say": "और रेग राइट, वो सब इंस्ट्रक्शन्स जो आख़िर में किसी रजिस्टर में लिखती हैं। याद रखिए, स्टोर और सादा ब्रांच इसमें नहीं, पेपर में ये सवाल आता है। अगर सिग्नल किसी और स्टेज में बना हो, तो उसके नाम के साथ स्टेज का नंबर लिखा जाता है, जैसे ब्रांच टू।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Multiplexer Select Signals",
+   "chapter": "Multiplexer Selects",
+   "handout": "Lecture 19 › Control signals for different pipeline stages",
+   "lang": "text",
+   "compile": false,
+   "code": "Mp1 (PC):      ¬(branch2 · cond): PC ← PC + 4\n               branch2 · cond:    PC ← R1 (value of R[rb])\nMp2 (read 2):  ¬store: rc        store: ra\nMp3 (X3):      rl + branch: PC2  dsp + alu: R[rb]\nMp4 (Y3):      rl: c1            dsp + imm: c2      alu · ¬imm: R[rc]\nMp5 (Z5):      ¬load: Z4         load: data from memory",
+   "steps": [
+    {
+     "lines": [
+      [
+       1,
+       2
+      ]
+     ],
+     "note": "Mp1 decides the next PC",
+     "say": "अब मल्टीप्लेक्सर्स। एम पी वन पी सी की इनपुट चुनता है। ब्रांच और कंड दोनों न हों, तो पी सी में चार जमा। दोनों हों, तो पी सी में आर बी से पढ़ी गई वैल्यू।"
+    },
+    {
+     "lines": [
+      3
+     ],
+     "note": "store needs R[ra] for the data",
+     "say": "इसके बाद एम पी टू। ये बताता है कि रजिस्टर फ़ाइल का दूसरा पोर्ट कौन सा रजिस्टर पढ़े। आम तौर पर आर सी। लेकिन स्टोर में आर ए, क्योंकि स्टोर में आर ए ही वो वैल्यू है जो मेमोरी में जानी है। हैंडआउट की इस लाइन में आर ए और आर बी आपस में बदल गए हैं, सही यही है।"
+    },
+    {
+     "lines": [
+      [
+       4,
+       5
+      ]
+     ],
+     "note": "Mp3 fills X3, Mp4 fills Y3",
+     "say": "अब एम पी थ्री, जो एक्स थ्री भरता है। रिलेटिव या ब्रांच में पी सी टू, और डिस्प्लेसमेंट या ए एल यू में आर बी। एम पी फ़ोर वाई थ्री भरता है। रिलेटिव में सी वन, डिस्प्लेसमेंट या कांस्टेंट वाली में सी टू, और बाक़ी ए एल यू वालों में आर सी।"
+    },
+    {
+     "lines": [
+      6
+     ],
+     "note": "Mp5: memory data or ALU result",
+     "say": "और एम पी फ़ाइव ज़ेड फ़ाइव भरता है। लोड हो, तो मेमोरी से आया डेटा। वरना ज़ेड फ़ोर, यानी ए एल यू का जवाब। एक काम कीजिए, ये टेबल अपनी कॉपी में उतार लीजिए। पेपर में ये बार बार आती है।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "In the pipelined SRC, the incremented PC after fetch is held in:",
+   "options": [
+    "PC2",
+    "IR2",
+    "X3",
+    "Z4"
+   ],
+   "answer": 0,
+   "say": "अब देखते हैं याद कितना रहा, छह सवाल। पहला। फ़ेच के बाद बढ़ा हुआ पी सी किस रजिस्टर में रखा जाता है?",
+   "reveal_say": "जवाब ए, पी सी टू। इंस्ट्रक्शन ख़ुद आई आर टू में जाती है।"
+  },
+  {
+   "type": "mcq",
+   "question": "The number in a pipeline register's name (for example Y3) shows:",
+   "options": [
+    "Its size in bytes",
+    "The stage where its value is used",
+    "How many ports it has",
+    "The op-code"
+   ],
+   "answer": 1,
+   "say": "दूसरा। पाइपलाइन रजिस्टर के नाम में नंबर, जैसे वाई थ्री में तीन, क्या बताता है?",
+   "reveal_say": "सही है बी, वो स्टेज जहाँ उसकी वैल्यू इस्तेमाल होती है।"
+  },
+  {
+   "type": "mcq",
+   "question": "For an ALU instruction in the pipelined SRC, which stage has no activity?",
+   "options": [
+    "Instruction fetch",
+    "ALU operation",
+    "Memory access",
+    "Register write"
+   ],
+   "answer": 2,
+   "say": "तीसरा। ए एल यू इंस्ट्रक्शन के लिए कौन सा स्टेज ख़ाली रहता है?",
+   "reveal_say": "जवाब सी, मेमोरी ऐक्सेस। ए एल यू वाली इंस्ट्रक्शन मेमोरी को छूती ही नहीं।"
+  },
+  {
+   "type": "mcq",
+   "question": "For a relative-mode load (ldr), X3 and Y3 receive:",
+   "options": [
+    "R[rb] and c2",
+    "PC2 and c1",
+    "R[ra] and R[rc]",
+    "PC2 and c2"
+   ],
+   "answer": 1,
+   "say": "चौथा। रिलेटिव मोड वाले लोड में एक्स थ्री और वाई थ्री में क्या आता है?",
+   "reveal_say": "जवाब बी, पी सी टू और सी वन। डिस्प्लेसमेंट मोड में होते आर बी और सी टू।"
+  },
+  {
+   "type": "mcq",
+   "question": "Multiplexer Mp5 selects data from memory for Z5 when:",
+   "options": [
+    "store is active",
+    "load is active",
+    "branch is active",
+    "alu is active"
+   ],
+   "answer": 1,
+   "say": "पाँचवाँ। एम पी फ़ाइव ज़ेड फ़ाइव में मेमोरी का डेटा कब डालता है?",
+   "reveal_say": "जवाब बी, जब लोड एक्टिव हो। वरना ए एल यू का जवाब, ज़ेड फ़ोर।"
+  },
+  {
+   "type": "mcq",
+   "question": "Which group does NOT write a register at the end (not in regwrite)?",
+   "options": [
+    "load",
+    "alu",
+    "brl",
+    "store"
+   ],
+   "answer": 3,
+   "say": "और आख़िरी। इनमें से कौन सा गुरूप आख़िर में किसी रजिस्टर में नहीं लिखता?",
+   "reveal_say": "जवाब डी, स्टोर। वो मेमोरी में लिख कर ख़त्म हो जाता है। तो छह में से कितने? कमेंट में स्कोर छोड़ जाइए।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision",
+   "chapter": "Quick Revision",
+   "points": [
+    "5 stages with pipeline registers: PC2, IR2 | X3, Y3, MD3, IR3 | Z4, MD4, IR4 | Z5, IR5",
+    "Number in the name = stage where the value is used",
+    "ALU: no memory activity • load/store: ALU makes the address",
+    "dsp: R[rb] + c2 • rl: PC2 + c1 • branch: PC ← R[rb] if cond",
+    "Groups: branch, cond, alu, imm, load, ladr, store, dsp, rl, regwrite",
+    "Mp1 PC • Mp2 rc/ra • Mp3 X3 • Mp4 Y3 • Mp5 Z5"
+   ],
+   "say": [
+    "एक मिनट में सब दोबारा। पाँच स्टेजेज़, और उनके बीच के रजिस्टर्स।",
+    "और नाम का नंबर, जहाँ वैल्यू इस्तेमाल होती है वो स्टेज।",
+    "फिर, ए एल यू वाली इंस्ट्रक्शन मेमोरी नहीं छूती, लोड स्टोर में ऐड्रेस ए एल यू बनाता है।",
+    "डिस्प्लेसमेंट में आर बी और सी टू, रिलेटिव में पी सी टू और सी वन, और ब्रांच में शर्त पर पी सी बदलता है।",
+    "फिर ऑप कोड्स के गुरूप्स, जिनसे सिग्नल्स बनते हैं।",
+    "और पाँच मल्टीप्लेक्सर्स, जो हर रजिस्टर की इनपुट चुनते हैं।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Lecture 19 Complete!",
+   "next": "Lecture 20: Hazards in Pipelining",
+   "say": "तो मिल की ट्रॉलियों की तरह, ये पाइपलाइन रजिस्टर्स ही काम को रवाँ रखते हैं। लेकिन अगर अगली मशीन को वो चीज़ चाहिए जो पिछली ने अभी बनाई ही नहीं, तो? यही है अगले लेक्चर का टॉपिक, पाइपलाइन के हैज़र्ड्स।"
+  }
+ ]
+}
