@@ -116,6 +116,9 @@ title slide. Start the title `say` with what we learn today.
 | `cu_blackbox` | CS501 control unit as a black box: 0 four inputs (timing steps, op-code decoder, data path signals, external events) → control signals + complexity line, 1 op-code IR<15..11>/IR<31..27> → 5-to-32 decoder → op0..op31 (op22 lit) |
 | `cu_gates` | CS501 hardwired CU gate circuits: 0 PCout = T0 + T3·(op20+op22) + T4·(op16..op19), 1 LPC = T1 + T5·op20 + T6·CON·(op16..op19) |
 | `twobus_src` | CS501 2-bus SRC ('out' bus + 'in' bus, no C register): 0 parts, 1 fetch T0-T2 with signals (C=B), 2 sub in T3-T4 |
+| `threebus_src` | CS501 3-bus SRC (buses A, B read, C write; 2 read + 1 write port): 0 parts + steps 6/5/3, 1 fetch T0-T1, 2 sub in T2 |
+| `reset_sub` | CS501 sub with reset processing (table T0-T5 + Rst/PC/T panel): 0 normal run, 1 Rst in T3 → ClrPC, Goto0 → T0 with PC = 0 |
+| `exc_flow` | CS501 exception processing flow: program → exception → priority → identify → save state → disable → handler → return |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

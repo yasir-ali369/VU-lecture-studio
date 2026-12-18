@@ -1,0 +1,436 @@
+{
+ "subject": "CS501",
+ "lecture": 17,
+ "title": "Machine Reset and Machine Exceptions",
+ "thumb_title": "Reset & Exceptions",
+ "youtube": {
+  "titles": [
+   "CS501 Lecture 17 in Urdu | 3-Bus SRC, Machine Reset & Machine Exceptions | VU",
+   "CS501 Lecture 17 | Machine Reset and Machine Exceptions | Virtual University",
+   "CS501 Short Lecture 17: Reset and Exceptions Explained Step by Step in Easy Urdu | VU"
+  ],
+  "description": "Easy Urdu explanation of CS501 Lecture 17: the 3-bus implementation of the SRC data path (buses A and B for reading, bus C for writing) with its 2-step fetch and 1-step sub, the machine reset (why reset is needed, soft vs hard reset, Strt and Rst in SRC, direct vs indirect PC initialization with the 8086 FFFF0H example, behavioral RTL with reset, and the sub instruction with reset processing using ClrPC and Goto0), and machine exceptions (internal vs external, synchronous vs asynchronous, the four parts of exception processing, exception vectors vs information register, examples and types of exceptions including nonmaskable interrupts).",
+  "tags": [
+   "cs501 lecture 17",
+   "machine reset",
+   "machine exceptions",
+   "3 bus src",
+   "soft reset hard reset",
+   "exception handling",
+   "cs501 handouts"
+  ],
+  "hashtags": [
+   "#CS501",
+   "#ComputerArchitecture"
+  ]
+ },
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Machine Reset and Machine Exceptions",
+   "sub": "3-bus SRC • Soft and hard reset • PC initialization • Reset in every step • Exceptions and how they are handled",
+   "say": "मोबाइल हैंग हो जाए, तो आप क्या करते हैं? पावर बटन दबा कर रीस्टार्ट, और फ़ोन फिर से एक जानी पहचानी हालत में आ जाता है। सी पी यू में यही काम रीसेट का है। और बीच में अचानक कॉल आ जाए, तो जो चल रहा था वो रुक जाता है। सी पी यू की ज़बान में इसे एक्सेप्शन कहते हैं। आज यही दोनों।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Lecture 17 Topics",
+   "chapter": "Lecture 17 Topics",
+   "handout": "Lecture 17 › Summary",
+   "points": [
+    {
+     "text": "3-bus implementation for the SRC",
+     "detail": "buses A and B read • bus C writes",
+     "say": "इस लेक्चर के तीन हिस्से हैं। पहले तीन बसों वाला एस आर सी, जो बसों की कहानी का आख़िरी हिस्सा है।"
+    },
+    {
+     "text": "The machine reset",
+     "detail": "soft vs hard • PC initialization • reset RTL",
+     "say": "फिर मशीन रीसेट, यानी सी पी यू को दोबारा शुरू की हालत में कैसे लाते हैं।"
+    },
+    {
+     "text": "Machine exceptions",
+     "detail": "handling steps • vectors • types",
+     "say": "और आख़िर में एक्सेप्शन्स, जो प्रोग्राम का आम बहाव तोड़ देते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "threebus_src",
+   "heading": "A 3-Bus Implementation for the SRC",
+   "chapter": "3-Bus SRC",
+   "handout": "Lecture 17 › A 3-bus implementation for the SRC",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "तो तीन बसों वाला एस आर सी। ए और बी दो बसें पढ़ने के लिए, और सी बस लिखने के लिए। इसलिए हर रजिस्टर के दो रीड पोर्ट्स और एक राइट पोर्ट हैं। दोनों ऑपरेंड्स एक साथ ए एल एस यू तक पहुँचते हैं, और जवाब सीधा सी बस पर। न ए रजिस्टर चाहिए, न सी रजिस्टर। पिछली बार एक बस पर सब्ट्रैक्ट के छह स्टेप्स थे, दो बसों पर पाँच, और यहाँ सिर्फ़ तीन।"
+    },
+    {
+     "stage": 1,
+     "say": "फ़ेच अब सिर्फ़ दो स्टेप्स में। टी ज़ीरो में तीन काम एक साथ, एम ए आर में पी सी, मेमोरी से वर्ड एम बी आर में, और पी सी में चार जमा। सिग्नल्स हैं पी सी आउट, इंक्रीमेंट फ़ोर, एल पी सी, एल एम ए आर और एम रीड। और टी वन में एम बी आर आउट, सी ईक्वल बी और एल आई आर। हैंडआउट की इस टेबल में स्टेप्स के नाम टी वन, टी थ्री, टी फ़ोर छप गए हैं, सही हैं टी ज़ीरो, टी वन, टी टू।"
+    },
+    {
+     "stage": 2,
+     "say": "और एग्ज़ीक्यूशन सिर्फ़ एक स्टेप, टी टू। आर बी बस ए पर, आर सी बस बी पर, ए एल एस यू घटाता है, और जवाब बस सी से सीधा आर ए में। बस, इंस्ट्रक्शन ख़त्म, और टाइमिंग फिर टी ज़ीरो पर। अब आप बताइए, बसें बढ़ाने की क़ीमत क्या है? सोचिए, फिर आगे सुनिए। जवाब है ज़्यादा तारें और ज़्यादा पोर्ट्स, यानी महँगा हार्डवेयर।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "The Reset Operation",
+   "chapter": "Machine Reset",
+   "handout": "Lecture 17 › The reset operation",
+   "points": [
+    {
+     "text": "Brings the processor to a known, defined state",
+     "say": "अब रीसेट। इसका मक़सद है प्रोसेसर को एक जानी पहचानी हालत में लाना।"
+    },
+    {
+     "text": "Two essentials: clear the step counter, reload the PC",
+     "detail": "step counter = 0 → restart from fetch • PC → a predefined address",
+     "say": "इसकी दो ज़रूरी बातें हैं। स्टेप काउंटर ज़ीरो, ताकि काम फ़ेच से दोबारा शुरू हो। और पी सी में एक पहले से तय ऐड्रेस, जहाँ शुरू करने वाला प्रोग्राम रखा है।"
+    },
+    {
+     "text": "Often also clears interrupt flags and condition codes",
+     "say": "अक्सर रीसेट इंटरप्ट्स को भी बंद कर देता है, ताकि शुरुआत के दौरान कोई ख़लल न पड़े। कंडीशन कोड्स और बाहर के फ़्लैग्स भी साफ़ हो जाते हैं, ताकि पिछली इंस्ट्रक्शन्स का कोई असर न बचे।"
+    },
+    {
+     "text": "Mainly used for debugging: the halted state can be examined",
+     "say": "और रीसेट ज़्यादातर डीबगिंग में काम आता है। प्रोसेसर रुक जाता है, और उसकी हालत आराम से जाँची जा सकती है।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Soft Reset vs Hard Reset",
+   "chapter": "Soft vs Hard Reset",
+   "handout": "Lecture 17 › Reset operation in SRC",
+   "left": {
+    "title": "Soft reset",
+    "items": [
+     "Initializes the PC and interrupt flags",
+     "SRC: on the reset (Rst) signal",
+     "SRC: PC only"
+    ]
+   },
+   "right": {
+    "title": "Hard reset",
+    "items": [
+     "Also initializes the other state registers",
+     "SRC: on the start (Strt) signal",
+     "SRC: PC and the general registers"
+    ]
+   },
+   "say": [
+    "कुछ प्रोसेसर्स में दो क़िस्म के रीसेट होते हैं। सॉफ़्ट रीसेट सिर्फ़ पी सी और इंटरप्ट फ़्लैग्स ठीक करता है। एस आर सी में ये रीसेट सिग्नल पर होता है, और सिर्फ़ पी सी को शुरू की वैल्यू देता है।",
+    "हार्ड रीसेट बाक़ी स्टेट रजिस्टर्स भी साफ़ करता है। एस आर सी में ये स्टार्ट सिग्नल पर होता है, और पी सी के साथ जनरल रजिस्टर्स भी। और याद रखिए, एस आर सी का रीसेट सिग्नल बाहर से आता है, और एसिंक्रोनस है, यानी क्लॉक का इंतज़ार नहीं करता।"
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Two Ways to Initialize the PC",
+   "chapter": "PC Initialization",
+   "handout": "Lecture 17 › PC initialization",
+   "left": {
+    "title": "Direct approach",
+    "items": [
+     "PC ← address of the startup routine",
+     "One step: go straight there"
+    ]
+   },
+   "right": {
+    "title": "Indirect approach",
+    "items": [
+     "PC ← address of a jump instruction",
+     "The jump leads to the routine",
+     "8086: PC ← FFFF0H → jump to the bootstrap loader"
+    ]
+   },
+   "say": [
+    "अब पी सी को शुरू करने के दो तरीक़े हैं। डायरेक्ट में पी सी में सीधा स्टार्ट अप रूटीन का ऐड्रेस। जैसे किसी को सीधा घर का पता दे दें।",
+    "इनडायरेक्ट में पी सी में उस जगह का ऐड्रेस, जहाँ एक जंप इंस्ट्रक्शन रखी है, और वो जंप असल रूटीन तक ले जाती है। जैसे कहें, पहले चौक वाली दुकान पर जाओ, वहाँ से आगे का रास्ता पूछ लेना। मिसाल है एट ज़ीरो एट सिक्स, जो रीसेट पर पी सी में एफ़ एफ़ एफ़ एफ़ ज़ीरो हेक्स डालता है, और वहाँ बूटस्ट्रैप लोडर तक जंप है।"
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Behavioral RTL for SRC Reset",
+   "chapter": "Reset RTL",
+   "handout": "Lecture 17 › Behavioral RTL for SRC reset",
+   "lang": "text",
+   "compile": false,
+   "code": "Without reset:\ninstruction_Fetch := ( !Run & Strt: (Run ← 1; instruction_Fetch),\n  Run: (IR ← M[PC]: PC ← PC + 4; instruction_execution) )\n\nWith reset:\ninstruction_Fetch := ( !Run & Strt: (Run ← 1: PC, R[0..31] ← 0),\n  Run & !Rst: (IR ← M[PC]: PC ← PC + 4; instruction_execution),\n  Run & Rst: (Rst ← 0: PC ← 0); instruction_Fetch )",
+   "steps": [
+    {
+     "lines": [
+      [
+       1,
+       3
+      ]
+     ],
+     "note": "Fetch, execute, repeat — forever",
+     "say": "अब बिहेवियरल आर टी एल। रीसेट के बग़ैर ये एक बार बार चलने वाली डेफ़िनिशन है। स्टार्ट आए तो रन एक, फिर पी सी वाली इंस्ट्रक्शन लाओ, पी सी में चार जमा करो, चलाओ, और फिर से फ़ेच।"
+    },
+    {
+     "lines": [
+      6
+     ],
+     "note": "Strt = hard reset: PC and all registers ← 0",
+     "say": "रीसेट के साथ पहली लाइन बदल गई। स्टार्ट आने पर रन एक, और पी सी के साथ सारे बत्तीस रजिस्टर्स ज़ीरो। यही हार्ड रीसेट है।"
+    },
+    {
+     "lines": [
+      [
+       7,
+       8
+      ]
+     ],
+     "note": "Rst checked after each instruction",
+     "say": "फिर दो हालतें। रीसेट न हो, तो आम फ़ेच और एग्ज़ीक्यूशन। रीसेट हो, तो रीसेट ज़ीरो और पी सी ज़ीरो, यानी सॉफ़्ट रीसेट। लेकिन यहाँ रीसेट हर इंस्ट्रक्शन के बाद ही देखा जाता है। इंस्ट्रक्शन के बीच में रोकना हो, तो स्ट्रक्चरल आर टी एल में तीन चीज़ें चाहिए। हर क्लॉक पर रीसेट की जाँच, पी सी साफ़ करने का सिग्नल, और स्टेप काउंटर को ज़ीरो करने का सिग्नल।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "reset_sub",
+   "heading": "The sub Instruction with Reset Processing",
+   "chapter": "sub with Reset",
+   "handout": "Lecture 17 › Example: the sub instruction with RESET processing",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "देखिए सब्ट्रैक्ट की टेबल, रीसेट के साथ। हर स्टेप के दो हिस्से हैं। रीसेट न हो तो आम काम, जो आप पहले से जानते हैं। यहाँ रीसेट ज़ीरो है, तो पूरी इंस्ट्रक्शन टी ज़ीरो से टी फ़ाइव तक आराम से चलती है। हैंडआउट में दो ग़लतियाँ हैं। टी थ्री का काम ए में आर बी है, और टी फ़ाइव में एल सी नहीं, सी आउट होना चाहिए।"
+    },
+    {
+     "stage": 1,
+     "say": "और अब टी थ्री के बीच में रीसेट आ गया। उसी स्टेप में दूसरा हिस्सा चलता है। क्लियर पी सी से पी सी ज़ीरो, गो टू ज़ीरो से स्टेप काउंटर ज़ीरो, और रीसेट ख़ुद भी ज़ीरो। अगले क्लॉक में टी ज़ीरो, और फ़ेच ऐड्रेस ज़ीरो से। चूँकि ये जाँच हर स्टेप में है, सी पी यू इंस्ट्रक्शन के बीच में भी रुक सकता है। यहाँ तक आ गए हैं तो चैनल को सब्सक्राइब कर लीजिए, आगे पाइपलाइनिंग आ रही है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Machine Exceptions",
+   "chapter": "Machine Exceptions",
+   "handout": "Lecture 17 › Machine exceptions",
+   "points": [
+    {
+     "text": "Anything that interrupts the normal flow of instructions",
+     "say": "अब एक्सेप्शन। जो भी चीज़ इंस्ट्रक्शन्स के आम बहाव को तोड़ दे, वो एक्सेप्शन है।"
+    },
+    {
+     "text": "Caused by an external or internal event",
+     "detail": "mouse click • divide by zero",
+     "say": "ये बाहर से भी आ सकता है, जैसे माउस क्लिक, और अंदर से भी, जैसे ज़ीरो से तक़सीम।"
+    },
+    {
+     "text": "External (interrupts) = asynchronous • internal = synchronous",
+     "say": "बाहर वाले, यानी इंटरप्ट्स, एसिंक्रोनस होते हैं, क्लॉक से बँधे नहीं। और अंदर वाले सिंक्रोनस, अंदर की क्लॉक के साथ चलते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "exc_flow",
+   "heading": "Exception Processing",
+   "chapter": "Exception Processing",
+   "handout": "Lecture 17 › Exception processing",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब देखिए एक्सेप्शन आने पर क्या होता है। प्रोग्राम चल रहा है, और अचानक एक्सेप्शन। पहला, अगर कई एक जैसे वक़्त पर आएँ, तो प्रायोरिटी तय होती है, जैसे टाइमर कीबोर्ड से पहले। दूसरा, पहचान कि किसने रोका, ताकि सही हैंडलर चले। तीसरा, प्रोसेसर की हालत सेव, यानी पी सी, रजिस्टर्स, कंडीशन कोड्स और फ़्लैग्स। चौथा, बदलाव के दौरान एक्सेप्शन्स बंद, ताकि कोई दूसरा बीच में न घुसे। फिर हैंडलर चलता है, और हालत वापस ला कर प्रोग्राम वहीं से आगे। बिल्कुल वैसे जैसे पढ़ते हुए अम्मी आवाज़ दें, तो आप किताब में निशान लगा कर जाते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Identifying the Interrupting Device",
+   "chapter": "Vectors vs Information Register",
+   "handout": "Lecture 17 › Exception processing / Identification of interrupting device",
+   "left": {
+    "title": "Exception vectors",
+    "items": [
+     "The vector holds the handler's address",
+     "Filled when the interrupt is acknowledged",
+     "Drawback: vectors and handlers take a lot of space"
+    ]
+   },
+   "right": {
+    "title": "Information register",
+    "items": [
+     "Only ONE general-purpose handler",
+     "PC saved, handler address loaded into PC",
+     "The source fills the register with the cause and type"
+    ]
+   },
+   "say": [
+    "पहचान के दो तरीक़े हैं। एक्सेप्शन वेक्टर्स में हर एक्सेप्शन का वेक्टर उसके हैंडलर का ऐड्रेस रखता है। तेज़ है, लेकिन वेक्टर्स और हैंडलर्स बहुत जगह घेरते हैं।",
+    "इन्फ़ॉर्मेशन रजिस्टर में सिर्फ़ एक आम हैंडलर है। पी सी सेव होता है, हैंडलर का ऐड्रेस पी सी में आता है, और रोकने वाला एक रजिस्टर में बता देता है कि वजह क्या है। कम जगह, लेकिन हैंडलर को पहले वजह पढ़नी पड़ती है।"
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Examples of Exceptions",
+   "chapter": "Examples of Exceptions",
+   "handout": "Lecture 17 › Examples of exceptions",
+   "points": [
+    {
+     "text": "Reset exception",
+     "detail": "reset treated as an exception, e.g. SPARC, MC68000",
+     "say": "अब कुछ मिसालें। कुछ मशीनें, जैसे स्पार्क और एम सी अड़सठ हज़ार, रीसेट को भी एक्सेप्शन मानती हैं।"
+    },
+    {
+     "text": "Machine check",
+     "detail": "external: memory failure",
+     "say": "मशीन चेक, जो मेमोरी ख़राब होने पर बाहर से आता है।"
+    },
+    {
+     "text": "Data access / instruction access exception",
+     "detail": "from the MMU, against illegal accesses",
+     "say": "डेटा ऐक्सेस और इंस्ट्रक्शन ऐक्सेस एक्सेप्शन, जो मेमोरी मैनेजमेंट यूनिट ग़लत जगह पहुँचने से रोकने के लिए उठाती है।"
+    },
+    {
+     "text": "Alignment exception",
+     "detail": "blocks misaligned data access",
+     "say": "और अलाइनमेंट एक्सेप्शन, जो ग़लत जगह से शुरू होने वाले डेटा को रोकता है। पिछले लेक्चर्स में अलाइंड मेमोरी आई थी, ये उसी का पहरेदार है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Types of Exceptions",
+   "chapter": "Types of Exceptions",
+   "handout": "Lecture 17 › Types of exception",
+   "points": [
+    {
+     "text": "Program exceptions",
+     "detail": "illegal instruction • privileged instruction",
+     "say": "क़िस्मों की बात करें, तो पहले प्रोग्राम एक्सेप्शन्स, जो इंस्ट्रक्शन डीकोड या चलाते वक़्त उठते हैं। जैसे ऐसी इंस्ट्रक्शन जो इंस्ट्रक्शन सेट में है ही नहीं।"
+    },
+    {
+     "text": "Hardware exceptions",
+     "detail": "e.g. a timer that counts down to zero",
+     "say": "फिर हार्डवेयर एक्सेप्शन्स, जैसे टाइमर जो गिनती ख़त्म होने पर रोकता है।"
+    },
+    {
+     "text": "Trace and debugging exceptions",
+     "detail": "a trap after each instruction to examine variables",
+     "say": "ट्रेस और डीबगिंग एक्सेप्शन्स, जिनमें हर इंस्ट्रक्शन के बाद एक ट्रैप, ताकि वेरिएबल्स देखे जा सकें।"
+    },
+    {
+     "text": "Nonmaskable exceptions",
+     "detail": "highest priority, can't be suppressed: e.g. power loss",
+     "say": "नॉन मास्केबल एक्सेप्शन्स, जिन्हें प्रोसेसर किसी हाल में नहीं रोक सकता, जैसे बिजली जाना। जैसे लोड शेडिंग होते ही यू पी एस बीप करता है, सी पी यू भी उस लम्हे में हालत सेव करने की कोशिश करता है।"
+    },
+    {
+     "text": "Interrupts (external exceptions)",
+     "detail": "keyboard and mouse events",
+     "say": "और इंटरप्ट्स, यानी बाहर के एक्सेप्शन्स, जैसे कीबोर्ड और माउस। कौन सी क़िस्म आपको सबसे दिलचस्प लगी? कमेंट में बताइए।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "In the 3-bus SRC, how many time steps does the sub instruction take in total?",
+   "options": [
+    "6",
+    "5",
+    "4",
+    "3"
+   ],
+   "answer": 3,
+   "say": "अब छह सवाल, क़लम उठा लीजिए। पहला। तीन बसों वाले एस आर सी में सब्ट्रैक्ट कुल कितने स्टेप्स लेता है?",
+   "reveal_say": "जवाब डी, तीन। दो फ़ेच के, और एक एग्ज़ीक्यूशन का।"
+  },
+  {
+   "type": "mcq",
+   "question": "In the SRC, a soft reset (Rst) initializes:",
+   "options": [
+    "The PC only",
+    "The PC and the general registers",
+    "Only the general registers",
+    "The memory"
+   ],
+   "answer": 0,
+   "say": "दूसरा। एस आर सी में सॉफ़्ट रीसेट किसे शुरू की हालत में लाता है?",
+   "reveal_say": "सही जवाब ए, सिर्फ़ पी सी। जनरल रजिस्टर्स स्टार्ट वाला हार्ड रीसेट साफ़ करता है।"
+  },
+  {
+   "type": "mcq",
+   "question": "Loading the PC with the address of a jump instruction that leads to the startup routine is the:",
+   "options": [
+    "Direct approach",
+    "Indirect approach",
+    "Vectored approach",
+    "Polling approach"
+   ],
+   "answer": 1,
+   "say": "तीसरा। पी सी में ऐसी जंप इंस्ट्रक्शन का ऐड्रेस डालना, जो स्टार्ट अप रूटीन तक ले जाए, कौन सा तरीक़ा है?",
+   "reveal_say": "ये बी है, इनडायरेक्ट, जैसे एट ज़ीरो एट सिक्स में।"
+  },
+  {
+   "type": "mcq",
+   "question": "To reset the SRC in the middle of an instruction, the Rst signal must be tested:",
+   "options": [
+    "Only after each instruction",
+    "After each clock cycle",
+    "Only during fetch",
+    "Never"
+   ],
+   "answer": 1,
+   "say": "चौथा। इंस्ट्रक्शन के बीच में रीसेट करना हो, तो रीसेट सिग्नल कब जाँचना पड़ेगा?",
+   "reveal_say": "जवाब बी, हर क्लॉक साइकल के बाद। इसी लिए टेबल के हर स्टेप में क्लियर पी सी और गो टू ज़ीरो है।"
+  },
+  {
+   "type": "mcq",
+   "question": "External exceptions (interrupts) are generally:",
+   "options": [
+    "Synchronous",
+    "Asynchronous",
+    "Always nonmaskable",
+    "Caused by divide by zero"
+   ],
+   "answer": 1,
+   "say": "पाँचवाँ। बाहर के एक्सेप्शन्स, यानी इंटरप्ट्स, आम तौर पर कैसे होते हैं?",
+   "reveal_say": "जवाब बी, एसिंक्रोनस, क्योंकि ये सिस्टम क्लॉक पर नहीं चलते।"
+  },
+  {
+   "type": "mcq",
+   "question": "A power-loss exception that the processor can never suppress is a:",
+   "options": [
+    "Program exception",
+    "Trace exception",
+    "Nonmaskable exception",
+    "Alignment exception"
+   ],
+   "answer": 2,
+   "say": "और आख़िरी। बिजली जाने वाला एक्सेप्शन, जिसे प्रोसेसर कभी नहीं रोक सकता, किस क़िस्म का है?",
+   "reveal_say": "जवाब सी, नॉन मास्केबल। तो छह में से कितने आए? अपना स्कोर नीचे कमेंट कर दीजिए।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision",
+   "chapter": "Quick Revision",
+   "points": [
+    "3-bus SRC: A, B read • C write • fetch T0-T1 • sub in T2 → 3 steps",
+    "Reset: clear the step counter + reload the PC (+ flags, condition codes)",
+    "SRC: Strt → hard reset (PC + registers) • Rst → soft reset (PC only)",
+    "PC init: direct or indirect (8086: FFFF0H → jump to bootstrap)",
+    "Rst tested every step → ClrPC, Goto0",
+    "Exception handling: priority • identify (vector / info register) • save state • disable"
+   ],
+   "say": [
+    "आख़िर में एक झलक। तीन बसें, तीन स्टेप्स।",
+    "रीसेट, यानी स्टेप काउंटर ज़ीरो और पी सी दोबारा।",
+    "स्टार्ट से हार्ड, रीसेट सिग्नल से सॉफ़्ट।",
+    "फिर पी सी सीधा या जंप के ज़रिए।",
+    "हर स्टेप में रीसेट की जाँच।",
+    "और एक्सेप्शन के चार क़दम, प्रायोरिटी, पहचान, हालत सेव, और बाक़ी बंद।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Lecture 17 Complete!",
+   "next": "Lecture 18: Pipelining",
+   "say": "तो रीसेट और एक्सेप्शन दोनों असल में एक ही सवाल का जवाब हैं, अचानक कुछ हो जाए तो सी पी यू होश कैसे बनाए रखे। अगले लेक्चर में एक बड़ा और मज़ेदार टॉपिक है, पाइपलाइनिंग, यानी एक वक़्त में कई इंस्ट्रक्शन्स पर काम।"
+  }
+ ]
+}

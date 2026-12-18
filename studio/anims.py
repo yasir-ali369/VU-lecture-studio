@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -4321,6 +4321,198 @@ FUNCS["con_logic"] = con_logic
 FUNCS["cu_blackbox"] = cu_blackbox
 FUNCS["cu_gates"] = cu_gates
 FUNCS["twobus_src"] = twobus_src
+
+
+_THREE_STEPS = {
+    1: [("T0", "MAR ← PC,  MBR ← M[MAR],  PC ← PC + 4", [("PC", "MAR", "A"), ("PC", "PC", "A"), ("MEM", "MBR", "")],
+         ["PC", "MAR", "MEM", "MBR", "ALSU"], "PCout, INC4, LPC, LMAR, MRead"),
+        ("T1", "IR ← MBR", [("MBR", "IR", "B")], ["MBR", "IR", "ALSU"], "MBRout, C=B, LIR")],
+    2: [("T2", "R[ra] ← R[rb] − R[rc]", [("REG", "REG", "A"), ("REG", "REG", "B")], ["REG", "ALSU"],
+         "R[rb] on bus A • R[rc] on bus B • SUB • write ra • End")],
+}
+
+
+def threebus_src(d, area, s, stage, t):
+    """3-bus SRC: buses A and B for reading, bus C for writing; every register has 2 read ports + 1 write port.
+    0 the parts, 1 fetch in T0-T1, 2 sub executes in T2 alone (3 steps in total)."""
+    x0, y0, x1, y1 = area
+    AY, BY, CY = y0 + 40, y0 + 85, y0 + 330
+    ct, cb = y0 + 150, y0 + 250
+    names = [("REG", 10, 300, "Register file"), ("PC", 330, 480, "PC"), ("IR", 510, 660, "IR"),
+             ("MAR", 690, 840, "MAR"), ("MBR", 870, 1020, "MBR")]
+    rect = {n: (x0 + a, ct, x0 + b, cb) for n, a, b, _ in names}
+    lab = {n: l for n, _, _, l in names}
+    mem = (x0 + 1070, ct, x0 + 1230, cb)
+    AL = (x0 + 1300, y0 + 170, x0 + 1640, y0 + 250)
+    ALA, ALB, ALO = x0 + 1380, x0 + 1560, x0 + 1470
+    steps = _THREE_STEPS.get(stage, [])
+    n = max(1, len(steps))
+    idx = min(int(t * n), n - 1) if steps else -1
+    tau = t * n - idx if steps else 0
+    hot = set(steps[idx][3]) if steps else set()
+    ap = (lambda i: seg(t, i * 0.1, i * 0.1 + 0.3)) if stage == 0 else (lambda i: 1.0)
+    fb = S.font("bold", 24)
+    for i, (yy, xe, col, txt) in enumerate([(AY, ALA, _AMB, "bus A (read)"), (BY, ALB, S.ACCENT_2, "bus B (read)"),
+                                             (CY, ALO, S.GOOD, "bus C (write)")]):
+        k = ap(i * 0.6)
+        if k <= 0:
+            continue
+        d.line((x0 + 10, yy, x0 + 10 + (xe - x0 - 10) * k, yy), fill=col, width=10)
+        d.text((x0 + 10 + (xe - x0 - 10) * k + 14 if i < 2 else x0 + 10, yy - 16 if i < 2 else yy + 12), txt, font=fb, fill=col)
+    px = {}
+    for nm, r in rect.items():
+        cx = (r[0] + r[2]) / 2
+        px[nm] = (cx - 35, cx, cx + 35)
+        d.line((cx - 35, r[1], cx - 35, AY), fill=S.LINE, width=3)
+        d.line((cx, r[1], cx, BY), fill=S.LINE, width=3)
+        d.line((cx + 35, r[3], cx + 35, CY), fill=S.LINE, width=3)
+    d.line((mem[0], y0 + 200, rect["MBR"][2], y0 + 200), fill=S.LINE, width=4)
+    d.line((ALA, AY, ALA, AL[1]), fill=S.LINE, width=4)
+    d.line((ALB, BY, ALB, AL[1]), fill=S.LINE, width=4)
+    d.line((ALO, AL[3], ALO, CY), fill=S.LINE, width=4)
+    items = list(rect.items()) + [("MEM", mem), ("ALSU", AL)]
+    for i, (nm, r) in enumerate(items):
+        k = ap(1.8 + i * 0.4)
+        if k <= 0:
+            continue
+        h = nm in hot
+        box(d, r, {"MEM": "Memory", "ALSU": "ALSU"}.get(nm, lab.get(nm, nm)), sub="2 read + 1 write port" if nm == "REG" else None,
+            fill=mix(S.CARD_2, S.GOOD, 0.25) if h else S.CARD_2, outline=S.GOOD if h else (S.ACCENT if nm == "ALSU" else S.LINE),
+            size=30 if nm != "REG" else 28)
+    if stage == 0 and seg(t, 0.8, 0.95) > 0:
+        d.text((x0 + 10, y0 + 400), "No A and no C register: both operands arrive together, the result goes straight to bus C",
+               font=S.font("bold", 28), fill=S.TEXT)
+        d.text((x0 + 10, y0 + 450), "Steps for sub:  1 bus → 6   •   2 buses → 5   •   3 buses → 3", font=S.font("bold", 30), fill=_AMB)
+
+    def path(src, dst, via):
+        if src == "MEM":
+            return [(mem[0], y0 + 200), (rect["MBR"][2], y0 + 200)]
+        a, b, c = px[src]
+        sx, by_, ix = (a, AY, ALA) if via == "A" else (b, BY, ALB)
+        dx = px[dst][2]
+        return [(sx, ct), (sx, by_), (ix, by_), (ix, AL[1]), (ALO, AL[3]), (ALO, CY), (dx, CY), (dx, cb)]
+
+    def along(pts, f):
+        segs = [(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+        L = [abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in segs]
+        dist = f * (sum(L) or 1)
+        for (a, b), l in zip(segs, L):
+            if dist <= l:
+                g = dist / (l or 1)
+                return a[0] + (b[0] - a[0]) * g, a[1] + (b[1] - a[1]) * g
+            dist -= l
+        return pts[-1]
+
+    if steps:
+        f = seg(tau, 0.1, 0.8)
+        if 0 < f < 1:
+            for src, dst, via in steps[idx][2]:
+                x, y = along(path(src, dst, via), f)
+                d.ellipse((x - 16, y - 16, x + 16, y + 16), fill=S.ACCENT_2 if via != "A" else _AMB, outline=S.TEXT, width=2)
+        ly = y0 + 400
+        if stage == 2:
+            d.text((x0 + 10, ly), "T0–T1:  fetch (only 2 steps now)", font=S.font("medium", 26), fill=S.DIM)
+            ly += 50
+        for j, st in enumerate(steps):
+            on = j == idx
+            yy = ly + j * 70
+            d.text((x0 + 10, yy), f"{st[0]}:  {st[1]}", font=S.font("bold" if on else "medium", 28),
+                   fill=S.GOOD if on else (S.TEXT if j < idx else S.DIM))
+            d.text((x0 + 70, yy + 34), st[4], font=S.font("bold", 24), fill=_AMB if on else (S.MUTED if j < idx else S.DIM))
+    _cap(d, area, {0: "3-bus SRC: buses A and B carry the two operands, bus C carries the result back",
+                   1: "Fetch in 2 steps: T0 address + memory read + PC + 4 together • T1 IR ← MBR",
+                   2: "sub in ONE step: R[ra] ← R[rb] − R[rc] • fetch 2 + execute 1 = 3 steps"}[min(stage, 2)])
+
+
+_RST_ROWS = [("T0", "MAR ← PC,  C ← PC + 4", "PCout, LMAR, INC4, LC, MRead"),
+             ("T1", "MBR ← M[MAR],  PC ← C", "Cout, LPC, Wait"),
+             ("T2", "IR ← MBR", "MBRout, LIR"),
+             ("T3", "A ← R[rb]", "RBE, R2BUS, LA"),
+             ("T4", "C ← A − R[rc]", "RCE, R2BUS, SUB, LC"),
+             ("T5", "R[ra] ← C", "Cout, RAE, BUS2R, End")]
+
+
+def reset_sub(d, area, s, stage, t):
+    """SRC sub with reset processing: every step is !Rst: (normal work) / Rst: (Rst ← 0, PC ← 0, T ← 0 : ClrPC, Goto0).
+    0 normal run T0-T5 (Rst stays 0), 1 Rst arrives during T3 → ClrPC, Goto0 → next step is T0 with PC = 0."""
+    x0, y0, x1, y1 = area
+    fb, fm = S.font("bold", 28), S.font("medium", 26)
+    d.text((x0 + 10, y0 + 5), "step", font=S.font("bold", 24), fill=S.MUTED)
+    d.text((x0 + 110, y0 + 5), "!Rst:  normal work", font=S.font("bold", 24), fill=S.MUTED)
+    d.text((x0 + 600, y0 + 5), "control signals", font=S.font("bold", 24), fill=S.MUTED)
+    rst_at = 3 if stage == 1 else None
+    if stage == 0:
+        cur = min(int(t * 6), 5)
+        fire, after = False, False
+    else:
+        # T0..T3 run (0..0.5), Rst fires (0.5..0.75), back to T0 (0.75..1)
+        cur = min(int(t / 0.5 * 4), 3) if t < 0.5 else (3 if t < 0.75 else 0)
+        fire, after = 0.5 <= t < 0.75, t >= 0.75
+    for i, (tn, rtl, sig) in enumerate(_RST_ROWS):
+        yy = y0 + 50 + i * 66
+        on = i == cur
+        bad = fire and i == rst_at
+        fill = mix(S.CARD_2, S.BAD if hasattr(S, "BAD") else _AMB, 0.35) if bad else (mix(S.CARD_2, S.GOOD, 0.25) if on else S.CARD_2)
+        d.rounded_rectangle((x0 + 5, yy, x0 + 1120, yy + 56), 10, fill=fill,
+                            outline=(_AMB if bad else (S.GOOD if on else S.LINE)), width=3 if (on or bad) else 2)
+        d.text((x0 + 20, yy + 12), tn, font=fb, fill=S.GOOD if on else S.TEXT)
+        if bad:
+            d.text((x0 + 110, yy + 14), "Rst:  Rst ← 0,  PC ← 0,  T ← 0", font=fb, fill=_AMB)
+            d.text((x0 + 700, yy + 16), "ClrPC, Goto0", font=fb, fill=_AMB)
+        else:
+            d.text((x0 + 110, yy + 14), rtl, font=fm, fill=S.TEXT if on else S.MUTED)
+            d.text((x0 + 600, yy + 16), sig, font=S.font("bold", 22), fill=_AMB if on else S.DIM)
+    # state panel
+    px = x0 + 1200
+    rst = 1 if fire else 0
+    pc = "0" if (after and stage == 1) else ("204" if cur >= 1 else "200")
+    tv = f"T{cur}"
+    for j, (k, v, col) in enumerate([("Rst", str(rst), _AMB if rst else S.MUTED), ("PC", pc, S.GOOD if (after and stage == 1) else S.TEXT),
+                                     ("Step counter T", tv, S.GOOD)]):
+        yy = y0 + 60 + j * 130
+        box(d, (px, yy, x1 - 10, yy + 110), f"{k} = {v}", fill=mix(S.CARD_2, _AMB, 0.3) if (k == "Rst" and rst) else S.CARD_2,
+            outline=col, size=34)
+    if stage == 1 and after:
+        d.text((px, y0 + 460), "fetch starts again from address 0", font=S.font("bold", 26), fill=S.GOOD)
+    _cap(d, area, "Rst is tested in EVERY step, so the CPU can stop even in the middle of an instruction"
+         if stage == 1 else "Normal run: Rst = 0 in every step, so only the !Rst part is done")
+
+
+def exc_flow(d, area, s, stage, t):
+    """Exception processing as a flow: program runs → event (interrupt / divide by zero) → 1 resolve priority →
+    2 identify the source (vector or information register) → 3 save state → 4 disable exceptions during the switch →
+    handler runs → restore and return."""
+    x0, y0, x1, y1 = area
+    steps = [("Program running", "instruction i", S.LINE), ("Exception!", "mouse click / divide by 0", _AMB),
+             ("1. Resolve priority", "timer before keyboard", S.ACCENT), ("2. Identify the source", "vector or info register", S.ACCENT),
+             ("3. Save the state", "PC, registers, flags", S.ACCENT), ("4. Disable exceptions", "during the switch", S.ACCENT),
+             ("Handler runs", "the exception routine", S.GOOD), ("Restore and return", "instruction i + 1", S.GOOD)]
+    W, H = 380, 130
+    pos = []
+    for i in range(8):
+        r, c = divmod(i, 4)
+        c = c if r == 0 else 3 - c
+        pos.append((x0 + 20 + c * 440, y0 + 40 + r * 260))
+    for i, ((a, b, col), (bx, by)) in enumerate(zip(steps, pos)):
+        k = seg(t, i * 0.11, i * 0.11 + 0.12)
+        if k <= 0:
+            continue
+        now = i == min(int(t / 0.11), 7)
+        box(d, (bx, by, bx + W, by + H), a, sub=b, fill=mix(S.CARD_2, col, 0.25) if now else S.CARD_2, outline=col, size=30)
+        if i > 0:
+            (px_, py_) = pos[i - 1]
+            if i == 4:
+                arrow(d, px_ + W / 2, py_ + H, bx + W / 2, by, S.MUTED, width=5)
+            elif i < 4:
+                arrow(d, px_ + W, py_ + H / 2, bx, by + H / 2, S.MUTED, width=5)
+            else:
+                arrow(d, px_, py_ + H / 2, bx + W, by + H / 2, S.MUTED, width=5)
+    _cap(d, area, "A general exception handler needs: priority logic • source identification • state saving • disabling")
+
+
+FUNCS["threebus_src"] = threebus_src
+FUNCS["reset_sub"] = reset_sub
+FUNCS["exc_flow"] = exc_flow
 
 
 def _safe_draw(d):
