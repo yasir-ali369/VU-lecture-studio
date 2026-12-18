@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -3667,6 +3667,17 @@ _SRC_STEPS = {
         ("T5", "MAR ← C", [("C", "MAR")], ["C", "MAR"]),
         ("T6", "MBR ← M[MAR]", [("MEM", "MBR")], ["MEM", "MBR"]),
         ("T7", "R[ra] ← MBR", [("MBR", "REG")], ["MBR", "REG"])],
+    4: [("T0", "MAR ← PC,  C ← PC + 4", [("PC", "MAR"), ("PC", "ALSU>C")], ["PC", "MAR", "ALSU", "C"], "PCout, LMAR, INC4, LC"),
+        ("T1", "MBR ← M[MAR],  PC ← C", [("MEM", "MBR"), ("C", "PC")], ["MBR", "MEM", "C", "PC"], "LMBR, MRead, MARout, Cout, LPC"),
+        ("T2", "IR ← MBR", [("MBR", "IR")], ["MBR", "IR"], "MBRout, LIR")],
+    5: [("T3", "A ← R[rb]", [("REG", "A")], ["REG", "A"], "RBE, R2BUS, LA"),
+        ("T4", "C ← A + R[rc]", [("A", "ALSU>C"), ("REG", "ALSU>C")], ["A", "REG", "ALSU", "C"], "RCE, R2BUS, ADD, LC"),
+        ("T5", "R[ra] ← C", [("C", "REG")], ["C", "REG"], "Cout, RAE, BUS2R")],
+    6: [("T3", "A ← R[rb]", [("REG", "A")], ["REG", "A"], "RBE, R2BUS, LA"),
+        ("T4", "C ← A + c2 (sign-extended)", [("A", "ALSU>C"), ("IR", "ALSU>C")], ["A", "IR", "ALSU", "C"], "c2out, ADD, LC"),
+        ("T5", "MAR ← C", [("C", "MAR")], ["C", "MAR"], "Cout, LMAR"),
+        ("T6", "MBR ← M[MAR]", [("MEM", "MBR")], ["MEM", "MBR"], "MARout, MRead, LMBR"),
+        ("T7", "R[ra] ← MBR", [("MBR", "REG")], ["MBR", "REG"], "MBRout, RAE, BUS2R")],
 }
 
 
@@ -3753,22 +3764,31 @@ def unibus_src(d, area, s, stage, t):
                 d.ellipse((x - 16, y - 16, x + 16, y + 16), fill=S.ACCENT_2, outline=S.TEXT, width=2)
         # timing steps + RTL list
         tx0 = x0 + 1000
-        d.text((tx0, y0 + 300), "timing step generator", font=S.font("bold", 26), fill=S.MUTED)
+        gap = (51 if len(cur_steps) > 4 else 58) if len(cur_steps[0]) > 4 else 46
+        dy = min(0, (y1 - 66 - len(cur_steps) * gap) - (y0 + 400))
+        d.text((tx0, y0 + 300 + dy), "timing step generator", font=S.font("bold", 26), fill=S.MUTED)
         cw = (x1 - tx0) / 8
         for i in range(8):
             lit = cur_steps[idx][0] == f"T{i}"
-            d.rounded_rectangle((tx0 + i * cw + 3, y0 + 340, tx0 + (i + 1) * cw - 3, y0 + 390), 8,
+            d.rounded_rectangle((tx0 + i * cw + 3, y0 + 340 + dy, tx0 + (i + 1) * cw - 3, y0 + 390 + dy), 8,
                                 fill=S.GOOD if lit else S.CARD_2, outline=S.LINE, width=2)
-            ctext(d, tx0 + (i + 0.5) * cw, y0 + 350, f"T{i}", S.font("bold", 24), S.BG_BOTTOM if lit else S.MUTED)
-        for j, (tn, rtl, _, _) in enumerate(cur_steps):
-            yy = y0 + 410 + j * 46
+            ctext(d, tx0 + (i + 0.5) * cw, y0 + 350 + dy, f"T{i}", S.font("bold", 24), S.BG_BOTTOM if lit else S.MUTED)
+        for j, st in enumerate(cur_steps):
+            tn, rtl = st[0], st[1]
+            yy = y0 + 400 + dy + j * gap
             on = j == idx
-            d.text((tx0, yy), f"{tn}:  {rtl}", font=S.font("bold" if on else "medium", 28),
+            d.text((tx0, yy), f"{tn}:  {rtl}", font=S.font("bold" if on else "medium", 26 if len(st) > 4 else 28),
                    fill=S.GOOD if on else (S.TEXT if j < idx else S.DIM))
+            if len(st) > 4:
+                d.text((tx0 + 60, yy + 27), st[4], font=S.font("bold", 20 if len(cur_steps) > 4 else 22),
+                       fill=_AMB if on else (S.MUTED if j < idx else S.DIM))
     title = {0: "Unibus SRC data path: registers, internal bus, ALSU and shifter",
              1: "Instruction fetch: 3 timing steps (T0, T1, T2) — common to every instruction",
              2: "sub ra, rb, rc: execution in T3, T4, T5 → 6 time steps in total",
-             3: "ld ra, c2(rb): address in T3-T5, memory read T6, result to ra in T7"}[min(stage, 3)]
+             3: "ld ra, c2(rb): address in T3-T5, memory read T6, result to ra in T7",
+             4: "Fetch control signals: ...out = write onto the bus • L... = load from the bus • INC4 = ALSU +4",
+             5: "add ra, rb, rc: RBE/RCE/RAE pick the register field • R2BUS = register → bus • BUS2R = bus → register",
+             6: "ld ra, c2(rb) with its control signals: c2out puts the sign-extended constant on the bus"}[min(stage, 6)]
     _cap(d, area, title)
 
 
@@ -3910,6 +3930,67 @@ def falcon_unibus(d, area, s, stage, t):
 
 
 FUNCS["falcon_unibus"] = falcon_unibus
+
+
+# ---------- CS501 Lecture 15: register selection logic ----------
+def reg_select(d, area, s, stage, t):
+    """SRC register connections: IR fields ra/rb/rc gated by RAE/RBE/RCE → 5-to-32 decoder → one register;
+    0 read: RBE + R2BUS puts R[rb] (rb = 5) on the bus, 1 write: RAE + BUS2R loads the bus into R[ra] (ra = 9)."""
+    x0, y0, x1, y1 = area
+    f = S.font("bold", 30)
+    sel = {0: ("rb", 5, "RBE", "R2BUS"), 1: ("ra", 9, "RAE", "BUS2R")}[min(stage, 1)]
+    ir = (x0 + 10, y0 + 10, x0 + 560, y0 + 90)
+    d.rounded_rectangle(ir, 12, fill=S.CARD_2, outline=S.LINE, width=3)
+    d.text((ir[0] + 14, ir[1] + 22), "IR", font=f, fill=S.MUTED)
+    fx = {"ra": x0 + 150, "rb": x0 + 290, "rc": x0 + 430}
+    vals = {"ra": 9, "rb": 5, "rc": 2}
+    k1, k2, k3 = seg(t, 0.05, 0.3), seg(t, 0.3, 0.55), seg(t, 0.55, 0.85)
+    gy = y0 + 190
+    for nm, x in fx.items():
+        on = nm == sel[0]
+        box(d, (x - 60, ir[1] + 10, x + 60, ir[3] - 10), f"{nm} = {vals[nm]}", fill=mix(S.CARD_2, S.GOOD, 0.3) if on and k1 > 0 else S.CARD,
+            outline=S.GOOD if on and k1 > 0 else S.LINE, size=26)
+        d.line((x, ir[3], x, gy), fill=S.GOOD if on and k1 > 0 else S.LINE, width=5 if on else 3)
+        en = {"ra": "RAE", "rb": "RBE", "rc": "RCE"}[nm]
+        d.rounded_rectangle((x - 55, gy, x + 55, gy + 60), 10, fill=S.CARD_2, outline=S.GOOD if on and k1 > 0 else S.LINE, width=3)
+        ctext(d, x, gy + 4, "AND", S.font("medium", 20), S.MUTED)
+        ctext(d, x, gy + 28, en, S.font("bold", 24), _AMB if on and k1 > 0 else S.DIM)
+        d.line((x, gy + 60, x, gy + 110), fill=S.GOOD if on and k1 > 0 else S.LINE, width=3)
+    d.line((fx["ra"], gy + 110, fx["rc"], gy + 110), fill=S.LINE, width=3)
+    dec = (x0 + 190, gy + 140, x0 + 530, gy + 230)
+    d.line(((dec[0] + dec[2]) / 2, gy + 110, (dec[0] + dec[2]) / 2, dec[1]), fill=S.GOOD if k1 >= 1 else S.LINE, width=4)
+    box(d, dec, "5-to-32 decoder", sub=f"input {sel[1]} → output {sel[1]}" if k2 > 0 else None,
+        fill=S.CARD_2, outline=S.GOOD if k2 > 0 else S.LINE, size=30)
+    # registers
+    rx0, rx1 = x0 + 700, x0 + 1100
+    rows = [0, 1, 2, 5, 9, 31]
+    rh = 64
+    ry0 = y0 + 20
+    for i, r in enumerate(rows):
+        y = ry0 + i * (rh + 14)
+        hit = r == sel[1] and k2 >= 1
+        lab = f"R{r}" if r != 2 else "…"
+        box(d, (rx0, y, rx1, y + rh), lab, fill=mix(S.CARD_2, S.GOOD, 0.35) if hit else S.CARD_2,
+            outline=S.GOOD if hit else S.LINE, size=28)
+        if hit:
+            d.line((dec[2], (dec[1] + dec[3]) / 2, rx0 - 10, y + rh / 2), fill=S.GOOD, width=5)
+    bx = x0 + 1260
+    d.line((bx, y0 + 10, bx, y1 - 90), fill=_AMB, width=12)
+    d.text((bx + 20, y0 + 10), "internal bus", font=S.font("bold", 26), fill=_AMB)
+    hi = rows.index(sel[1])
+    yy = ry0 + hi * (rh + 14) + rh / 2
+    if k3 > 0:
+        if stage == 0:
+            arrow(d, rx1 + 5, yy, rx1 + 5 + (bx - rx1 - 15) * k3, yy, S.ACCENT_2, width=6, head=18)
+        else:
+            arrow(d, bx - 10, yy, bx - 10 - (bx - rx1 - 15) * k3, yy, S.ACCENT_2, width=6, head=18)
+        d.text((rx1 + 20, yy - 48), sel[3], font=S.font("bold", 30), fill=_AMB)
+    msg = ["Read: RBE sends the rb field to the decoder, R2BUS lets the chosen register write onto the bus",
+           "Write: RAE selects the ra field, BUS2R lets the chosen register load the value on the bus"][min(stage, 1)]
+    _cap(d, area, msg)
+
+
+FUNCS["reg_select"] = reg_select
 
 
 def _safe_draw(d):

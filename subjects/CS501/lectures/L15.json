@@ -1,0 +1,344 @@
+{
+ "subject": "CS501",
+ "lecture": 15,
+ "title": "Logic Design and Control Signals Generation in SRC",
+ "thumb_title": "SRC Control Signals",
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Logic Design and Control Signals in the SRC",
+   "sub": "Fetch signals • External bus example • MAR & MBR circuitry • Register selection • add, addi, ld signals • Sign extension",
+   "say": "रेलवे स्टेशन पर काँटा बदलने वाला हर गाड़ी के लिए सही वक़्त पर सही लीवर खींचता है, तभी गाड़ी सही ट्रैक पर जाती है। सी पी यू के अंदर ये काम कंट्रोल सिग्नल्स करते हैं। इस लेक्चर में देखेंगे कि एस आर सी में हर स्टेप पर कौन सा लीवर खिंचता है, और रजिस्टर्स बस से कैसे जुड़ते हैं।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Lecture 15 Topics",
+   "chapter": "Lecture 15 Topics",
+   "handout": "Lecture 15 › Summary",
+   "points": [
+    {
+     "text": "Logic design for the uni-bus SRC",
+     "detail": "Control signals, external interface, MAR/MBR circuitry, register connections",
+     "say": "इस बार हैंडआउट दो हिस्सों में बँटा है। पहला, एक बस वाले एस आर सी का लॉजिक डिज़ाइन। यानी कंट्रोल सिग्नल्स पहचानना, बाहरी इंटरफ़ेस, एम ए आर और एम बी आर की सर्किटरी, और रजिस्टर्स के कनेक्शन्स।"
+    },
+    {
+     "text": "Control signals generation in the SRC",
+     "detail": "add, addi, ld • sign extension • zero on the bus",
+     "say": "और दूसरा, एग्ज़ीक्यूशन के कंट्रोल सिग्नल्स। ऐड, ऐड आई और लोड की टेबल्स यहीं से आती हैं, तो ध्यान से देखिए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "The Control Path and Its Signals",
+   "chapter": "Identifying Control Signals",
+   "handout": "Lecture 15 › Logic Design for the Uni-bus SRC / Identifying control signals",
+   "points": [
+    {
+     "text": "Control unit + its signals = the control path",
+     "say": "डेटा पाथ को सही तरतीब से चलाने के लिए कंट्रोल सर्किटरी चाहिए। कंट्रोल यूनिट और उसके सिग्नल्स मिल कर कंट्रोल पाथ बनाते हैं।"
+    },
+    {
+     "text": "Signals select the ALU function, the registers, the memory location",
+     "say": "ये सिग्नल्स तीन काम करते हैं। ए एल यू का फ़ंक्शन चुनना, सही रजिस्टर चुनना, और सही मेमोरी लोकेशन चुनना।"
+    },
+    {
+     "text": "Uppercase names for signals, lowercase for instruction mnemonics",
+     "say": "सिग्नल्स के नाम बड़े हर्फ़ों में लिखते हैं, और इंस्ट्रक्शन्स छोटे हर्फ़ों में, ताकि दोनों गडमड न हों।"
+    },
+    {
+     "text": "Same time slot → together • next slot → in sequence • not shown → 0",
+     "say": "एक टाइम स्लॉट के सारे सिग्नल्स एक साथ जलते हैं, और अगले स्लॉट वाले उसके बाद। और जो सिग्नल टेबल में न लिखा हो, उसकी वैल्यू ज़ीरो।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "unibus_src",
+   "heading": "SRC Fetch with Its Control Signals",
+   "chapter": "Fetch Control Signals",
+   "handout": "Lecture 15 › Control signals for the fetch operation",
+   "steps": [
+    {
+     "stage": 4,
+     "say": "अब एस आर सी के फ़ेच के सिग्नल्स। टी ज़ीरो में चार सिग्नल्स हैं। पी सी आउट से पी सी बस पर, और एल एम ए आर से एम ए आर में। फिर इंक्रीमेंट फ़ोर से ए एल एस यू चार जमा करता है, और एल सी से जवाब सी में। टी वन में पाँच, एल एम बी आर, एम रीड, एम ए आर आउट, सी आउट और एल पी सी। और टी टू में दो, एम बी आर आउट और एल आई आर। पिछले लेक्चर में फ़ाल्कन ए में इंक्रीमेंट टू था, यहाँ फ़ोर है, क्योंकि एस आर सी की इंस्ट्रक्शन चार बाइट की है। और मेमोरी तेज़ न हो, तो वेट स्टेट्स डालनी पड़ती हैं।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Example: Logic Levels on the External SRC Buses",
+   "chapter": "External Bus Example",
+   "handout": "Lecture 15 › External CPU bus activity / Example problem",
+   "lang": "text",
+   "compile": false,
+   "code": "PC = 000DC348h • aligned memory • big-endian\n\nInstruction     Address bus  Data bus   MR MW\nld  r7, 12(r5)  00AB1240h    0785E53Dh  1  0\nld  r2, 32      00000020h    D296492Fh  1  0\nla  r9, 32      unknown      unknown    -  -\nldr r12, -4     000DC344h    4423E3D5h  1  0\nst  r4, 32      00000020h    B7432301h  0  1\nModes: displacement, direct, immediate, PC relative",
+   "steps": [
+    {
+     "lines": [
+      1
+     ],
+     "note": "The handout gives a memory map and a register map",
+     "say": "अब हैंडआउट का एग्ज़ाम्पल, पिछले लेक्चर जैसा, लेकिन एस आर सी के लिए। मेमोरी अलाइंड है, यानी हर ऐड्रेस चार से तक़सीम होता है, और पी सी है ज़ीरो ज़ीरो ज़ीरो डी सी थ्री फ़ोर एट हेक्स।"
+    },
+    {
+     "lines": [
+      [
+       4,
+       5
+      ]
+     ],
+     "note": "Memory read → MR = 1, MW = 0",
+     "say": "लोड में ऐड्रेस बस पर इफ़ेक्टिव ऐड्रेस, और डेटा बस पर उस लोकेशन की वैल्यू। मेमोरी पढ़ी जा रही है, तो एम रीड एक, एम राइट ज़ीरो। एल डी आर टू, थर्टी टू में ऐड्रेस सीधा बत्तीस, जो हेक्स में ट्वेंटी है।"
+    },
+    {
+     "lines": [
+      6
+     ],
+     "note": "la only computes a value → no memory access",
+     "say": "लेकिन एल ए, यानी लोड ऐड्रेस, मेमोरी को छूता ही नहीं, बस बत्तीस रजिस्टर में रख देता है। तो बसें नामालूम।"
+    },
+    {
+     "lines": [
+      [
+       7,
+       9
+      ]
+     ],
+     "note": "ldr: PC-relative • st: MW = 1",
+     "say": "अब एल डी आर में ऐड्रेस पी सी माइनस चार, यानी डी सी थ्री फ़ोर फ़ोर हेक्स। और स्टोर में एम राइट एक, एम रीड ज़ीरो। अब जल्दी से ऐड्रेसिंग मोड्स भी देख लीजिए। बारह ब्रैकेट आर फ़ाइव, डिस्प्लेसमेंट। थर्टी टू अकेला, डायरेक्ट। एल ए, इमीडिएट। और एल डी आर, पी सी रिलेटिव। एस आर सी में रिलेटिव हमेशा पी सी रिलेटिव होता है, और डिस्प्लेसमेंट को बेस्ड, इंडेक्स्ड या रजिस्टर रिलेटिव भी कहते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "MAR and MBR Circuitry",
+   "chapter": "MAR & MBR Circuitry",
+   "handout": "Lecture 15 › Memory address register circuitry / Memory buffer register circuitry",
+   "left": {
+    "title": "MAR",
+    "items": [
+     "Loaded from the internal CPU bus (LMAR)",
+     "Writes onto the external address bus (MARout)",
+     "Gives addresses to memory and I/O"
+    ]
+   },
+   "right": {
+    "title": "MBR",
+    "items": [
+     "Loaded from the internal bus OR the external data bus",
+     "Drives the internal bus AND the external data bus",
+     "Holds the value read from memory or I/O"
+    ]
+   },
+   "say": [
+    "पहले एम ए आर। ये अंदरूनी बस से भरता है, एल एम ए आर सिग्नल से। और एम ए आर आउट सिग्नल से बाहर की ऐड्रेस बस पर ऐड्रेस डालता है, ताकि मेमोरी और आई ओ को पता हो कहाँ जाना है।",
+    "दूसरी तरफ़ एम बी आर दो तरफ़ा है। ये अंदर की बस से भी भर सकता है, और बाहर की डेटा बस से भी। और दोनों को चला भी सकता है। दोनों के कनेक्शन्स पर ट्राई स्टेट बफ़र्स लगे हैं, जो कंट्रोल सिग्नल्स से खुलते बंद होते हैं।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "reg_select",
+   "heading": "Register Connections: Selecting a Register",
+   "chapter": "Register Connections",
+   "handout": "Lecture 15 › Register connections",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब ये कि सही रजिस्टर कैसे चुना जाता है। आई आर में तीन फ़ील्ड्स हैं, आर ए, आर बी और आर सी, हर एक पाँच बिट का। आर बी ई सिग्नल आर बी फ़ील्ड को फ़ाइव टू थर्टी टू डिकोडर तक जाने देता है। यहाँ आर बी फ़ाइव है, तो डिकोडर आर फ़ाइव को चुनता है। और आर टू बस सिग्नल से आर फ़ाइव की वैल्यू बस पर चली जाती है।"
+    },
+    {
+     "stage": 1,
+     "say": "और लिखना हो तो उल्टा। आर ए ई सिग्नल आर ए फ़ील्ड चुनता है, यहाँ नौ। डिकोडर आर नाइन चुनता है, और बस टू आर सिग्नल से बस की वैल्यू आर नाइन में चली जाती है। याद रखने का तरीक़ा, आर टू बस यानी रजिस्टर से बस, और बस टू आर यानी बस से रजिस्टर। हैंडआउट एक दूसरी सर्किट भी दिखाता है, जिसमें हर फ़ील्ड का अपना अलग डिकोडर है। यानी डिज़ाइन का एक ही हल नहीं होता।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "unibus_src",
+   "heading": "Control Signals for add ra, rb, rc",
+   "chapter": "Control Signals: add, addi, ld",
+   "handout": "Lecture 15 › Control signals for the add instruction",
+   "steps": [
+    {
+     "stage": 5,
+     "say": "अब ऐड के सिग्नल्स। टी थ्री में आर बी ई, आर टू बस, और एल ए, यानी आर बी की वैल्यू बस से ए में। टी फ़ोर में आर सी ई, आर टू बस, ऐड, और एल सी, यानी आर सी बस पर, ए एल एस यू जोड़ता है, और जवाब सी में। टी फ़ाइव में सी आउट, आर ए ई और बस टू आर, यानी जवाब आर ए में। देखा, हर रजिस्टर की आवाजाही के पीछे दो सिग्नल्स हैं, एक बोलने वाला और एक सुनने वाला।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "addi: Sign Extension and c2out",
+   "handout": "Lecture 15 › Sign extension / Structural RTL for the addi instruction / To place a 0 on the bus",
+   "lang": "text",
+   "compile": false,
+   "code": "addi ra, rb, c2      same as add, except T4:\n  T4: C ← A + c2 (sign-extended)      c2out, ADD, LC\n\nSign extension of the 17-bit c2:\n  bus<16..0>  = c2<16..0>\n  bus<31..17> = c2<16>      (a 15-line tri-state buffer)\n\nrb = 0 (ld, st):  put a hardwired 0 on the bus, not R0",
+   "steps": [
+    {
+     "lines": [
+      [
+       1,
+       2
+      ]
+     ],
+     "note": "Only T4 changes: c2out instead of RCE, R2BUS",
+     "say": "ऐड आई के सिग्नल्स ऐड जैसे ही हैं, सिवाए टी फ़ोर के। वहाँ आर सी की जगह सी टू आउट, जो साइन एक्सटेंडेड कॉन्स्टेंट को बस पर डालता है।"
+    },
+    {
+     "lines": [
+      [
+       4,
+       6
+      ]
+     ],
+     "note": "Copy bit 16 to bits 31..17",
+     "say": "साइन एक्सटेंशन कैसे होता है? सी टू सत्रह बिट का है। उसके बिट्स सीधे बस के निचले सत्रह बिट्स पर, और बिट सोलह, यानी साइन बिट, बाक़ी पंद्रह लाइनों पर। ये काम पंद्रह लाइन वाला ट्राई स्टेट बफ़र करता है, जिसके सारे इनपुट्स पर सी टू का बिट सोलह लगा है।"
+    },
+    {
+     "lines": [
+      8
+     ],
+     "note": "rb = 0 → 0 on the bus",
+     "say": "इसके साथ एक बारीक नुक्ता भी। लोड और स्टोर में अगर आर बी ज़ीरो हो, तो बस पर आर ज़ीरो नहीं, बल्कि हार्डवायर्ड ज़ीरो डाला जाता है। इसके लिए भी एक छोटी सी सर्किट है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "unibus_src",
+   "heading": "Control Signals for ld ra, c2(rb)",
+   "handout": "Lecture 15 › Control signals for the ld instruction",
+   "steps": [
+    {
+     "stage": 6,
+     "say": "और आख़िर में लोड। टी थ्री में आर बी ई, आर टू बस, एल ए। टी फ़ोर में सी टू आउट, ऐड, एल सी, यानी इफ़ेक्टिव ऐड्रेस सी में। टी फ़ाइव में सी आउट और एल एम ए आर, ऐड्रेस एम ए आर में। टी सिक्स में एम ए आर आउट, एम रीड और एल एम बी आर, यानी मेमोरी से डेटा एम बी आर में। और टी सेवन में एम बी आर आउट, आर ए ई और बस टू आर, यानी डेटा आर ए में। ये पूरी टेबल पेपर में लिखने को आ सकती है, तो एक बार ख़ुद लिख कर देखिए।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "Which control signal lets the contents of the PC be written onto the internal bus?",
+   "options": [
+    "LPC",
+    "PCout",
+    "INC4",
+    "LMAR"
+   ],
+   "answer": 1,
+   "say": "चलिए छह सवाल। पहला। कौन सा कंट्रोल सिग्नल पी सी की वैल्यू अंदरूनी बस पर डालता है?",
+   "reveal_say": "सही जवाब बी, पी सी आउट। एल पी सी उल्टा काम करता है, बस से पी सी में।"
+  },
+  {
+   "type": "mcq",
+   "question": "In the SRC fetch, which ALSU function is used in step T0?",
+   "options": [
+    "INC2",
+    "ADD",
+    "C=B",
+    "INC4"
+   ],
+   "answer": 3,
+   "say": "दूसरा। एस आर सी के फ़ेच में टी ज़ीरो पर ए एल एस यू का कौन सा फ़ंक्शन चलता है?",
+   "reveal_say": "जवाब डी, इंक्रीमेंट फ़ोर, क्योंकि एस आर सी की इंस्ट्रक्शन चार बाइट की है।"
+  },
+  {
+   "type": "mcq",
+   "question": "The control signal BUS2R is used to:",
+   "options": [
+    "Write the bus value into the selected register",
+    "Put a register on the bus",
+    "Read memory",
+    "Select the rb field"
+   ],
+   "answer": 0,
+   "say": "तीसरा। बस टू आर सिग्नल किस काम का है?",
+   "reveal_say": "ये ए है, बस की वैल्यू चुने हुए रजिस्टर में लिखना। रजिस्टर को बस पर डालने वाला आर टू बस है।"
+  },
+  {
+   "type": "mcq",
+   "question": "In the SRC register selection circuit, the selected register field goes to a:",
+   "options": [
+    "3-to-8 decoder",
+    "4-to-16 decoder",
+    "5-to-32 decoder",
+    "Multiplier"
+   ],
+   "answer": 2,
+   "say": "चौथा। एस आर सी में रजिस्टर फ़ील्ड किस डिकोडर में जाता है?",
+   "reveal_say": "सही जवाब सी, फ़ाइव टू थर्टी टू डिकोडर, क्योंकि बत्तीस रजिस्टर्स हैं और फ़ील्ड पाँच बिट का है।"
+  },
+  {
+   "type": "mcq",
+   "question": "Sign extension of the 17-bit c2 field onto the 32-bit bus can be done with:",
+   "options": [
+    "A 5-to-32 decoder",
+    "A 15-line tri-state buffer",
+    "The MAR",
+    "A barrel shifter"
+   ],
+   "answer": 1,
+   "say": "पाँचवाँ। सत्रह बिट के सी टू का साइन एक्सटेंशन बत्तीस बिट की बस पर किस चीज़ से होता है?",
+   "reveal_say": "जवाब बी, पंद्रह लाइन वाला ट्राई स्टेट बफ़र, जिसके हर इनपुट पर बिट सोलह है।"
+  },
+  {
+   "type": "mcq",
+   "question": "In the example, which SRC instruction leaves the external buses unknown because it does not access memory?",
+   "options": [
+    "ld r2, 32",
+    "ldr r12, -4",
+    "st r4, 32",
+    "la r9, 32"
+   ],
+   "answer": 3,
+   "say": "और आख़िरी। एग्ज़ाम्पल में कौन सी इंस्ट्रक्शन मेमोरी को नहीं छूती, इसलिए बाहर की बसें नामालूम रहती हैं?",
+   "reveal_say": "जवाब डी, एल ए आर नाइन, थर्टी टू। ये सिर्फ़ बत्तीस रजिस्टर में रखती है, यानी इमीडिएट मोड। तो स्कोर कितना बना, छह में से? कमेंट में लिख दीजिए।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision",
+   "chapter": "Quick Revision",
+   "points": [
+    "...out = write onto the bus • L... = load from the bus • not shown = 0",
+    "Fetch: T0 PCout, LMAR, INC4, LC • T1 LMBR, MRead, MARout, Cout, LPC • T2 MBRout, LIR",
+    "MAR: bus → address bus • MBR: both ways, internal and external",
+    "RAE / RBE / RCE → 5-to-32 decoder • R2BUS: reg → bus • BUS2R: bus → reg",
+    "add: T3 RBE R2BUS LA • T4 RCE R2BUS ADD LC • T5 Cout RAE BUS2R",
+    "addi: T4 c2out • c2 sign extension: 15-line tri-state buffer • rb = 0 → hardwired 0"
+   ],
+   "say": [
+    "चलिए पूरा लेक्चर एक मिनट में दोहरा लें। आउट यानी बस पर बोलना, एल यानी बस से सुनना, और जो न लिखा हो वो ज़ीरो।",
+    "फ़ेच के तीन स्टेप्स, चार, पाँच और दो सिग्नल्स।",
+    "फिर एम ए आर बस से ऐड्रेस बस तक, और एम बी आर दोनों तरफ़।",
+    "रजिस्टर का चुनाव डिकोडर से, और आर टू बस, बस टू आर।",
+    "ऐड की तीन लाइनों वाली टेबल।",
+    "और ऐड आई में सी टू आउट और साइन एक्सटेंशन।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Lecture 15 Complete!",
+   "next": "Lecture 16: Control Unit Design",
+   "say": "आज बहुत से सिग्नल्स के नाम आए, लेकिन फ़ॉर्मूला एक ही है, कौन बोलेगा, कौन सुनेगा, और ए एल यू क्या करेगा। इसी नज़र से हर टेबल पढ़िए, रटने की ज़रूरत नहीं पड़ेगी। अगले लेक्चर में देखेंगे कि ये सिग्नल्स बनाने वाली कंट्रोल यूनिट ख़ुद कैसे डिज़ाइन होती है।"
+  }
+ ],
+ "youtube": {
+  "titles": [
+   "CS501 Lecture 15 in Urdu | SRC Control Signals: Fetch, add, addi, ld & Register Selection | VU",
+   "CS501 Lecture 15 | Logic Design and Control Signals Generation in SRC | Virtual University",
+   "CS501 Short Lecture 15: SRC Control Signals Explained Step by Step in Easy Urdu | VU"
+  ],
+  "description": "Easy Urdu explanation of CS501 Lecture 15: logic design and control signals generation in the uni-bus SRC. The control path, rules for control signals, the fetch control signals (PCout, LMAR, INC4, LC, LMBR, MRead, MARout, Cout, LPC, MBRout, LIR), the handout's external bus example with addressing modes, MAR and MBR circuitry, register connections (RAE, RBE, RCE, 5-to-32 decoder, R2BUS, BUS2R), control signals for add, addi (c2out, sign extension with a 15-line tri-state buffer, hardwired 0 for rb = 0) and ld.",
+  "tags": [
+   "cs501 lecture 15",
+   "src control signals",
+   "logic design src",
+   "register selection",
+   "sign extension",
+   "cs501 handouts"
+  ],
+  "hashtags": [
+   "#CS501",
+   "#ComputerArchitecture"
+  ]
+ }
+}
