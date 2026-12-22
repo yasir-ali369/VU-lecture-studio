@@ -180,3 +180,5 @@
 61. (2026-12-18) A new theme was added to studio/slides.py under an EXISTING name ("plum", STA301), so the later dict key
     silently replaced MGT502's orange+pink plum → MGT502 L05 came out yellow/sky. Fix: STA301's theme renamed "orchid".
     Rule: before adding a theme, `grep '"<name>"' studio/slides.py` — every theme name must be NEW and unique.
+62. (2026-12-22) FINAL videos: 100 MCQs ≈ 43 min. Section labels must stay short ("LECTURES 24-30"), a long
+    label like "PART 2 • LECTURES 24-30" runs off the edge; summary max ~5-6 points or it hits the SUBSCRIBE pill.

@@ -105,6 +105,44 @@ def check_code(s, where, errs, warns):
             errs.append(f"{where}: Python syntax error: {e}")
 
 
+def final_rules(lec, errs):
+    """Owner rules for FINAL TERM videos (2026-12-22, PERMANENT)."""
+    import json as _j, re as _re
+    from studio import slides as _S
+    mcqs = [s for s in lec["slides"] if s["type"] == "mcq"]
+    if len(mcqs) != 100:
+        errs.append(f"FINAL must have exactly 100 MCQs (has {len(mcqs)})")
+    if "caption" not in lec or "Aman" not in lec.get("caption", ""):
+        errs.append("FINAL must use the Aman voice (set 'caption' with the Aman description)")
+    th = lec.get("theme", "")
+    if not th.startswith("f_") or th not in _S.FINAL_THEMES:
+        errs.append(f"FINAL needs its own new theme f_<code> in slides.FINAL_THEMES (has '{th}')")
+    else:
+        mine = _S.FINAL_THEMES[th]
+        used = {}
+        for q in ROOT.glob("subjects/*/lectures/FINAL.json"):
+            o = _j.loads(q.read_text(encoding="utf-8"))
+            if o.get("subject") != lec.get("subject") and o.get("theme") == th:
+                errs.append(f"theme {th} is already used by {o.get('subject')} FINAL")
+        for k, v in _S.THEMES.items():
+            if k == th:
+                continue
+            dist = sum(abs(a - b) for key in ("accent", "accent2", "bg_top") for a, b in zip(v[key], mine[key]))
+            if dist < 120:
+                errs.append(f"theme {th} colours are too close to theme '{k}' (distance {dist}) - pick new colours")
+            if k in _S.FINAL_THEMES and (v["motif"], v["transition"], v["bullet"]) == (mine["motif"], mine["transition"], mine["bullet"]):
+                errs.append(f"theme {th} has the same motif+transition+bullets as final theme '{k}'")
+    nums = [s.get("total") for s in mcqs]
+    if any(n != 100 for n in nums):
+        errs.append("every FINAL MCQ needs total=100")
+    lecs = [int(m.group(1)) for s in mcqs for m in [_re.search(r"Lecture (\d+)", s.get("handout", ""))] if m]
+    if lecs and min(lecs) <= 18:
+        errs.append("FINAL must not include midterm syllabus (lectures 1-18)")
+    text = " ".join(str(s.get("say", "")) for s in lec["slides"] if s["type"] == "section")
+    if text.count("सब्सक्राइब") < 2 or "लाइक" not in text:
+        errs.append("FINAL needs subscribe at ~25% and ~50% and like at ~75% (section openings)")
+
+
 def coverage(lec, path, warns):
     """Compare handout headings for this lecture with what the slides cover."""
     n = lec.get("lecture")
@@ -273,8 +311,12 @@ def check(path):
                      f"in every video, e.g. {ex}")
     coverage(lec, path, warns)
     mins = total / 60
-    if mins > 30:
-        errs.append(f"estimated {mins:.1f} min - max is 30 min, cut or split the lecture")
+    final = str(lec.get("lecture", "")).upper() == "FINAL"
+    cap = 60 if final else 30            # FINAL = 100 MCQs (owner rule 2026-12-22)
+    if mins > cap:
+        errs.append(f"estimated {mins:.1f} min - max is {cap} min, cut or split the video")
+    if final:
+        final_rules(lec, errs)
     return errs, warns, mins
 
 

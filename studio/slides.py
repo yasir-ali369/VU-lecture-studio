@@ -114,7 +114,19 @@ THEMES = {
                  accent=(250, 204, 21), accent2=(125, 211, 252), glow1=(250, 204, 21), glow2=(125, 211, 252),
                  motif="dots", transition="zoom", bullet="circle"),
 }
-THEME_ORDER = list(THEMES)
+THEME_ORDER = list(THEMES)      # only lecture themes are auto-picked for new subjects
+
+# FINAL TERM themes (owner rule 2026-12-22, PERMANENT): every FINAL video gets its OWN new theme — colours,
+# background motif, transition and bullets never used by any subject or any other final. Name: f_<code>.
+# tools/preqa.py refuses a FINAL whose theme is shared or too close to another theme.
+FINAL_THEMES = {
+    # CS501 final: red-orange + lilac on deep space-blue, circuit traces, iris transition, chevron bullets
+    "f_cs501": dict(bg_top=(12, 14, 36), bg_bottom=(4, 5, 16), card=(26, 29, 64), card2=(36, 40, 84),
+                    line=(78, 84, 140), text=(246, 246, 255), muted=(200, 202, 236), dim=(132, 136, 184),
+                    accent=(255, 99, 64), accent2=(196, 181, 253), glow1=(255, 99, 64), glow2=(196, 181, 253),
+                    motif="circuit", transition="iris", bullet="chevron"),
+}
+THEMES.update(FINAL_THEMES)
 GOOD = (74, 222, 128)
 BAD = (248, 113, 113)
 RED = (229, 57, 53)
@@ -258,6 +270,19 @@ def _motif(img):
                 pts = [(cx + r * math.cos(math.radians(60 * i + 30)), cy + r * math.sin(math.radians(60 * i + 30)))
                        for i in range(6)]
                 g.polygon(pts, outline=c1 + (a,))
+    elif m == "circuit":
+        import random
+        rnd = random.Random(501)
+        for _ in range(34):
+            x, y = rnd.randrange(0, W, 40), rnd.randrange(0, H, 40)
+            pts = [(x, y)]
+            for _k in range(rnd.randint(2, 4)):
+                L = rnd.randrange(80, 320, 40)
+                x, y = (x + rnd.choice((-1, 1)) * L, y) if len(pts) % 2 else (x, y + rnd.choice((-1, 1)) * L)
+                pts.append((x, y))
+            g.line(pts, fill=c1 + (a + 4,), width=3)
+            for px, py in (pts[0], pts[-1]):
+                g.ellipse((px - 7, py - 7, px + 7, py + 7), outline=c1 + (a + 16,), width=3)
     img.paste(lay, (0, 0), lay)
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     gg = ImageDraw.Draw(glow)
@@ -291,6 +316,9 @@ def bullet(d, x, y, size, fill):
     elif b == "diamond":
         h = size / 2
         d.polygon([(x + h, y), (x + size, y + h), (x + h, y + size), (x, y + h)], fill=fill)
+    elif b == "chevron":
+        w = max(3, size // 4)
+        d.line([(x, y), (x + size * 0.7, y + size / 2), (x, y + size)], fill=fill, width=w, joint="curve")
     else:
         d.ellipse((x, y, x + size, y + size), fill=fill)
 
@@ -904,4 +932,70 @@ def thumbnail_prep(meta, subject_name="", range_text="", count=50):
     for i, (txt, sz) in enumerate((("MOST IMPORTANT", 34), ("MCQs", 64))):
         f = font("display", sz)
         d.text((cx - f.getlength(txt) / 2, cy + 30 + (0 if i == 0 else 42)), txt, font=f, fill=on_accent())
+    return img
+
+
+def thumbnail_final(meta, subject_name="", range_text="", count=100):
+    """FINAL TERM thumbnail (owner rule 2026-12-22): its own layout, not the midterm one — big bold
+    'FINAL TERM' + 'PREPARATION' stacked on the left, subject code on an accent slab, a '100 MCQs' badge,
+    the lecture range and URDU chip. Colours come from the video's own f_<code> theme."""
+    TW, TH = 1280, 720
+    img = background().resize((TW, TH), Image.LANCZOS).convert("RGB")
+    dark = (10, 12, 24)
+    # left dark gradient so the big words read on any motif
+    sh = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    for x in range(0, 820):
+        sd.line([(x, 0), (x, TH)], fill=dark + (int(150 * (1 - x / 820)),))
+    img.paste(sh, (0, 0), sh)
+    d = ImageDraw.Draw(img)
+    # subject code slab (top-left), tilted feel with a second colour edge
+    code = meta["subject"]
+    cf = font("display", 118)
+    cw = cf.getlength(code)
+    d.rounded_rectangle((44, 34, 44 + cw + 64, 34 + 150), 26, fill=ACCENT_2)
+    d.rounded_rectangle((36, 26, 36 + cw + 64, 26 + 150), 26, fill=ACCENT)
+    d.text((68, 34), code, font=cf, fill=on_accent())
+    # FINAL TERM / PREPARATION — the boldest words
+    f1 = font("display", 150)
+    while f1.getlength("FINAL TERM") > 790:
+        f1 = font("display", f1.size - 4)
+    _shadow_text(img, (40, 186), "FINAL TERM", f1, (255, 255, 255), shadow=(0, 0, 0), blur=12, offset=(0, 10),
+                 alpha=220, stroke=6, stroke_fill=dark)
+    f2 = font("display", 92)
+    _shadow_text(img, (46, 352), "PREPARATION", f2, ACCENT, shadow=(0, 0, 0), blur=10, offset=(0, 8), alpha=220,
+                 stroke=5, stroke_fill=dark)
+    d = ImageDraw.Draw(img)
+    y = 470
+    if subject_name:
+        nf = fit_font(subject_name, "bold", 40, 28, 720, 1)
+        _shadow_text(img, (50, y), wrap(subject_name, nf, 720)[0], nf, ACCENT_2, blur=6, offset=(0, 4), alpha=200)
+        d = ImageDraw.Draw(img)
+    # bottom chips: range + URDU
+    x = 46
+    if range_text:
+        gf = font("display", 50)
+        gw = gf.getlength(range_text) + 48
+        d.rounded_rectangle((x, 572, x + gw, 668), 18, fill=(255, 255, 255))
+        d.text((x + 24, 586), range_text, font=gf, fill=dark)
+        x += gw + 16
+    uf = font("display", 50)
+    d.rounded_rectangle((x, 572, x + uf.getlength("URDU") + 44, 668), 18, fill=RED)
+    d.text((x + 22, 586), "URDU", font=uf, fill=(255, 255, 255))
+    # 100 MCQs badge: rotated square (diamond) on the right
+    cx, cy, R = 1070, 400, 196
+    lay = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lay)
+    ld.polygon([(cx, cy - R - 14), (cx + R + 14, cy), (cx, cy + R + 14), (cx - R - 14, cy)], fill=ACCENT_2 + (255,))
+    ld.polygon([(cx, cy - R), (cx + R, cy), (cx, cy + R), (cx - R, cy)], fill=ACCENT + (255,))
+    ld.polygon([(cx, cy - R + 26), (cx + R - 26, cy), (cx, cy + R - 26), (cx - R + 26, cy)],
+               outline=on_accent() + (255,), width=5)
+    img.paste(lay, (0, 0), lay)
+    d = ImageDraw.Draw(img)
+    big = str(count)
+    bf = font("display", 92)
+    d.text((cx - bf.getlength(big) / 2, cy - 104), big, font=bf, fill=on_accent())
+    for txt, sz, dy in (("MOST IMPORTANT", 22, 6), ("MCQs", 46, 32)):
+        f = font("display", sz)
+        d.text((cx - f.getlength(txt) / 2, cy + dy), txt, font=f, fill=on_accent())
     return img

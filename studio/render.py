@@ -253,6 +253,22 @@ def transition_frame(a, b, t, style):
         if x > 0:
             img.paste(b.crop((0, 0, x, a.height)), (0, 0))
         return img
+    if style == "iris":            # circle opens from the centre (final-term themes)
+        from PIL import ImageDraw as _D
+        m = Image.new("L", a.size, 0)
+        r = t * (a.width ** 2 + a.height ** 2) ** 0.5 / 2
+        cx, cy = a.width / 2, a.height / 2
+        _D.Draw(m).ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+        return Image.composite(b, a, m)
+    if style == "blinds":          # vertical blinds turn (final-term themes)
+        img = a.copy()
+        n, bw = 12, a.width / 12
+        for k in range(n):
+            w = int(bw * t + 0.999)
+            if w > 0:
+                x = int(k * bw)
+                img.paste(b.crop((x, 0, x + w, a.height)), (x, 0))
+        return img
     return Image.blend(a, b, t)   # fade
 
 
@@ -512,7 +528,9 @@ def main():
                     "-shortest", "-movflags", "+faststart", str(mp4.resolve())], cwd=work, check=True)
 
     # 5) thumbnail + youtube text + QA report
-    (S.thumbnail_prep(meta, sub.get("name", ""), lec.get("prep_range", ""), lec.get("mcq_count", 50))
+    (S.thumbnail_final(meta, sub.get("name", ""), lec.get("prep_range", ""), lec.get("mcq_count", 100))
+     if str(lec["lecture"]).upper() == "FINAL" else
+     S.thumbnail_prep(meta, sub.get("name", ""), lec.get("prep_range", ""), lec.get("mcq_count", 50))
      if not is_num(lec["lecture"]) else
      S.thumbnail(meta, lec.get("thumb_title") or lec["title"], sub.get("name", ""))).save(
         out / f"{name}-thumbnail.jpg", quality=95)

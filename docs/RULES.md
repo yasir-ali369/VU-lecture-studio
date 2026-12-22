@@ -229,3 +229,24 @@ quality, frame theek, baqi sab — render se pehle achha wala QA, phir render." 
 - **First CS621** (week-wise, short: 15 weeks). Every "agla banao" = next CS621 week, until all 15 weeks are done.
   When CS621 is complete, **tell the owner** and ask which subject's lectures come next (one at a time again).
 - **Final-term prep videos** (finals ≈ February): start them early, before the finals, so every subject is covered.
+
+## FINAL TERM videos (owner rules 2026-12-22 — PERMANENT, every subject's FINAL)
+Owner (Roman Urdu, summarised): "final term ki video mein 100 most important MCQs, midterm ka syllabus include nahi
+hona chahiye, har video ki baat cheet nayi, daily casual examples, students ke saath beech beech mein interaction,
+AI na lage; 25% par subscribe ka kaho, 50% par phir, 75% par like; QA solid; har FINAL ka animation/colour/style
+purani kisi video jaisa na ho; thumbnail attractive, 'FINAL TERM PREPARATION' bold, subject code ke saath, layout
+midterm jaisa nahi; Aman ki voice; duplicate bane to pehle batao."
+- **100 most important MCQs**, chosen so the explanations also prepare the **subjective** part (reason + example).
+- **No midterm syllabus**: only lectures **19 onward** (midterm = 1-18 rule). check_lecture refuses lectures ≤ 18.
+- **Aman voice**: FINAL JSON sets `"caption"` = the Aman description (see `subjects/CS501/prep/FINAL_generator.py`).
+- **Own theme per FINAL**: add `f_<code>` to `slides.FINAL_THEMES` — NEW colours (not close to any theme), and a
+  motif + transition + bullet combination no other final uses (new motifs/transitions may be added, e.g. circuit,
+  iris, blinds, chevron). check_lecture refuses a shared/too-close theme. Never reuse a theme name (LESSONS 61).
+- **Own thumbnail layout** (`slides.thumbnail_final`): code slab, huge FINAL TERM + PREPARATION, 100 MCQs diamond,
+  range + URDU chips — different from the midterm layout; colours from the video's own f_ theme.
+- **Calls to action**: section openings at ~25% (subscribe), ~50% (subscribe), ~75% (like); outro: like + subscribe.
+  4 sections of 25 MCQs make this exact. check_lecture checks it.
+- Fresh human talk: own INTRO/REVEAL/check-in lines per FINAL, everyday Pakistani student examples, never "topic".
+- Before making a FINAL, check `subjects/<CODE>/lectures/FINAL.json` / videos branch: if it exists, tell the owner first.
+- Length cap for FINAL is 60 min (lectures 30). QA before (preqa) and after render as always.
+- Owner allows deleting a subject's already-uploaded lecture videos from the videos branch to free space (record kept).

@@ -68,6 +68,9 @@ stock lines across videos) + real-life examples from Pakistani students' everyda
 Several lectures in one push are fine (the Action renders each changed JSON).
 
 ## Prep videos
+- **FINAL (owner rules 2026-12-22, PERMANENT)**: 100 MCQs from lectures 19+ only, Aman voice, own new `f_<code>` theme +
+  final thumbnail layout, subscribe at 25%/50%, like at 75%, fresh talk — see RULES "FINAL TERM videos";
+  pattern: `subjects/CS501/prep/FINAL_generator.py` (+ final_q1..q4.py).
 - Midterm prep: `"lecture": "MID"` → name `<CODE>-MID`. Covers the midterm lectures (ask the owner for the
   range if unsure). Final prep: `"lecture": "FINAL"`, whole course with more weight on post-midterm lectures.
 - Same JSON format; mostly `points`, `definition`, `compare`, short `code`, and **many MCQs**.
