@@ -1,0 +1,412 @@
+{
+ "subject": "CS501",
+ "lecture": 22,
+ "title": "Microprogramming",
+ "thumb_title": "Microprogramming",
+ "youtube": {
+  "titles": [
+   "CS501 Lecture 22 in Urdu | Microprogramming: Microcoded Control Unit, Horizontal vs Vertical | VU",
+   "CS501 Lecture 22 | Microprogramming and the Microcoded SRC Control Unit | Virtual University",
+   "CS501 Short Lecture 22: Microprogramming Explained Step by Step in Easy Urdu | VU"
+  ],
+  "description": "Easy Urdu explanation of CS501 Lecture 22: microprogramming as an alternative to the hardwired control unit (microinstruction, microprogram, control store), hardwired vs microcoded control, the working of a general microcoded controller (micro-PC, microprogram memory, micro-IR with C, B and M bit fields, the 4-to-1 multiplexer and its four sources), microprogram memory, generating microcode for SRC instructions (fetch at 300-302 and an add routine at 400-402), the microprogram controller with branching and looping examples, horizontal and vertical microcode schemes, the microcoded 1-bus SRC design using CON and n, and alternative approaches: bit ORing, nanocoding, writable microprogram memory and microcode subroutines.",
+  "tags": [
+   "cs501 lecture 22",
+   "microprogramming",
+   "microcoded control unit",
+   "horizontal vertical microcode",
+   "control store",
+   "micro pc",
+   "cs501 handouts"
+  ],
+  "hashtags": [
+   "#CS501",
+   "#ComputerArchitecture"
+  ]
+ },
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Microprogramming",
+   "sub": "Microcoded control unit • µPC, control store, µIR • Generating microcode • Branching • Horizontal vs vertical • Microcoded SRC",
+   "say": "घर की ऑटोमैटिक वाशिंग मशीन में कपड़े धोने के क़दम, यानी पानी भरो, घुमाओ, निचोड़ो, अंदर एक छोटी सी मेमोरी में लिखे होते हैं। प्रोग्राम बदलना हो, तो मशीन के तार नहीं बदलते, बस दूसरा प्रोग्राम चुन लेते हैं। कंट्रोल यूनिट बनाने का दूसरा तरीक़ा भी यही है, माइक्रोप्रोग्रामिंग।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Lecture 22 Topics",
+   "chapter": "Lecture 22 Topics",
+   "handout": "Lecture 22 › Summary",
+   "points": [
+    {
+     "text": "Microprogramming and the general microcoded controller",
+     "say": "आज का हैंडआउट चार हिस्सों में। पहले माइक्रोप्रोग्रामिंग, और एक आम माइक्रोकोडेड कंट्रोलर कैसे काम करता है।"
+    },
+    {
+     "text": "Microprogram memory and generating microcode",
+     "say": "फिर माइक्रोप्रोग्राम मेमोरी, और इंस्ट्रक्शन्स का माइक्रोकोड कैसे लिखते हैं।"
+    },
+    {
+     "text": "Horizontal and vertical microcode schemes",
+     "say": "उसके बाद हॉरिज़ॉन्टल और वर्टिकल माइक्रोकोड।"
+    },
+    {
+     "text": "Microcoded 1-bus SRC and its microcontroller",
+     "say": "और आख़िर में एक बस वाले एस आर सी का माइक्रोकोडेड डिज़ाइन।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Microprogramming",
+   "chapter": "Microprogramming",
+   "handout": "Lecture 22 › Microprogramming",
+   "points": [
+    {
+     "text": "Hardwired CU = logic gates • microprogrammed CU = stored words",
+     "say": "तो अब तक हमने कंट्रोल यूनिट गेट्स से बनाई थी, यानी हार्डवायर्ड। माइक्रोप्रोग्राम्ड यूनिट में सिग्नल्स गेट्स से नहीं, मेमोरी में लिखे लफ़्ज़ों से आते हैं।"
+    },
+    {
+     "text": "Control word = microinstruction",
+     "detail": "the signals needed at one time, stored together",
+     "say": "एक वक़्त में जो सिग्नल्स चाहिए, वो एक कंट्रोल वर्ड में इकट्ठे रखे जाते हैं। इसे माइक्रोइंस्ट्रक्शन कहते हैं।"
+    },
+    {
+     "text": "Microinstructions together = microprogram",
+     "detail": "stored in the control store",
+     "say": "कई माइक्रोइंस्ट्रक्शन्स मिल कर माइक्रोप्रोग्राम बनाती हैं, जो एक इंस्ट्रक्शन के लिए सारे सिग्नल्स तरतीब से देता है। ये कंट्रोल स्टोर नाम की मेमोरी में रहता है।"
+    },
+    {
+     "text": "A small stored-program computer: µPC • microprogram memory • µIR",
+     "say": "यानी ये ख़ुद एक छोटा सा कंप्यूटर है, जिसका अपना माइक्रो पी सी है, अपनी मेमोरी है, और अपना माइक्रो आई आर।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Hardwired vs Microcoded Control Unit",
+   "chapter": "Hardwired vs Microcoded",
+   "handout": "Lecture 22 › Comparison of hardwired and microcoded control unit",
+   "left": {
+    "title": "Hardwired",
+    "items": [
+     "Inputs → outputs through Boolean functions",
+     "Generally faster"
+    ]
+   },
+   "right": {
+    "title": "Microcoded",
+    "items": [
+     "Control signals stored as words in microcode memory",
+     "Simpler logic, but comparatively slower"
+    ]
+   },
+   "say": [
+    "दोनों का मुक़ाबला। हार्डवायर्ड में कंट्रोल इनपुट्स और आउटपुट्स का रिश्ता बूलियन फ़ंक्शन्स का सिलसिला है, और ये आम तौर पर तेज़ है।",
+    "माइक्रोकोडेड में सिग्नल्स माइक्रोकोड मेमोरी में लफ़्ज़ों की शक्ल में रखे होते हैं। लॉजिक सादा हो जाता है, लेकिन रफ़्तार कुछ कम। यही बात लेक्चर सोलह में भी आई थी, आज उसकी तफ़सील है।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "micro_cu",
+   "heading": "Working of a General Microcoded Controller",
+   "chapter": "Microcoded Controller",
+   "handout": "Lecture 22 › Working of a general microcoded controller / Fields in the micro instruction",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "ये रहा माइक्रोकोडेड कंट्रोलर। काम आम कंप्यूटर जैसा। माइक्रो इंस्ट्रक्शन फ़ेच करो, माइक्रो पी सी बढ़ाओ, उसे चलाओ, और फिर अगली। माइक्रो पी सी की वैल्यू एक चार से एक मक्स से आती है। माइक्रो पी सी जो ऐड्रेस देता है, मेमोरी वहाँ का कंट्रोल वर्ड माइक्रो आई आर में डाल देती है। इस वर्ड के तीन हिस्से हैं। सी बिट्स, यानी कंट्रोल सिग्नल्स। बी बिट्स, यानी ब्रांच कंट्रोल, जो माइक्रोप्रोग्राम कंट्रोलर को जाते हैं और मक्स चुनते हैं। और एम बिट्स, यानी ब्रांच का ऐड्रेस, जो वापस मक्स के चौथे इनपुट पर।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Loading the Micro-PC: Four Sources",
+   "chapter": "Loading the Micro-PC",
+   "handout": "Lecture 22 › Loading the micro-PC / 4-1 Multiplexer",
+   "points": [
+    {
+     "text": "Simple increment",
+     "detail": "normal flow, one microinstruction after another",
+     "say": "माइक्रो पी सी चार जगहों से भर सकता है। पहली, सादा इंक्रीमेंट, यानी एक के बाद अगली माइक्रोइंस्ट्रक्शन।"
+    },
+    {
+     "text": "Lookup table",
+     "detail": "op-code → start address of its microroutine",
+     "say": "दूसरी, लुक अप टेबल, जो इंस्ट्रक्शन के ऑप कोड से उसकी माइक्रो रूटीन का शुरुआती ऐड्रेस निकालती है।"
+    },
+    {
+     "text": "External source",
+     "detail": "reset, interrupt service",
+     "say": "तीसरी, बाहर का ऐड्रेस, जैसे रीसेट या इंटरप्ट के वक़्त।"
+    },
+    {
+     "text": "Branch address",
+     "detail": "conditional or unconditional jump",
+     "say": "और चौथी, ब्रांच ऐड्रेस, शर्त के साथ या बग़ैर शर्त, मेमोरी में कहीं भी छलांग। आप बताइए, फ़ेच ख़त्म होने के बाद कौन सा ज़रिया चुना जाएगा? अगली स्लाइड में जवाब है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Microprogram Memory",
+   "chapter": "Microprogram Memory",
+   "handout": "Lecture 22 › Microprogram memory",
+   "points": [
+    {
+     "text": "Holds the microroutines for all instructions of the ISA",
+     "say": "अब माइक्रोप्रोग्राम मेमोरी। इसमें इंस्ट्रक्शन सेट की हर इंस्ट्रक्शन की माइक्रो रूटीन रखी होती है।"
+    },
+    {
+     "text": "µPC gives the address → it returns the control word",
+     "say": "माइक्रो पी सी ऐड्रेस देता है, और ये उस जगह का कंट्रोल वर्ड लौटा देती है।"
+    },
+    {
+     "text": "Much faster and smaller than main memory",
+     "say": "और ये मेन मेमोरी से कहीं तेज़ और छोटी होती है, क्योंकि हर क्लॉक में इससे पढ़ना होता है।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "micro_run",
+   "heading": "Microcode for Some SRC Instructions",
+   "chapter": "Generating Microcode",
+   "handout": "Lecture 22 › Generating microcode for some sample instructions / Microcode for some SRC instructions",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब माइक्रोकोड बनता कैसे है। आर टी एल का हर स्टेप एक माइक्रोइंस्ट्रक्शन है, और कंट्रोल वर्ड का हर बिट एक सिग्नल। एक मतलब चालू, ज़ीरो मतलब बंद। तीन सौ पर फ़ेच का पहला स्टेप, पी सी आउट, एल एम ए आर, एल सी और इंक्रीमेंट फ़ोर चालू। तीन सौ एक पर मेमोरी से एम बी आर। तीन सौ दो पर इंस्ट्रक्शन आई आर में, और मक्स कंट्रोल ज़ीरो वन, यानी ऑप कोड से ऐड्रेस। तो पिछले सवाल का जवाब, लुक अप टेबल। ये ऐड इंस्ट्रक्शन है, तो चार सौ पर पहुँचे। चार सौ से चार सौ दो तक ऐड, और आख़िर में मक्स वन वन, यानी ब्रांच, वापस तीन सौ पर अगले फ़ेच के लिए।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Microprogram Controller: Branching and Looping",
+   "chapter": "Microprogram Controller",
+   "handout": "Lecture 22 › Microprogram controller functions",
+   "points": [
+    {
+     "text": "Controls the sequence of microinstructions",
+     "say": "अब माइक्रोप्रोग्राम कंट्रोलर। ये तय करता है कि माइक्रोइंस्ट्रक्शन्स किस तरतीब से चलें।"
+    },
+    {
+     "text": "Input: branch control field • output: mux select",
+     "say": "इसका इनपुट कंट्रोल वर्ड की ब्रांच फ़ील्ड है, और आउटपुट चार से एक मक्स का सेलेक्ट।"
+    },
+    {
+     "text": "Implements conditional execution and branches",
+     "detail": "any condition × any address",
+     "say": "और ये शर्त वाली और बग़ैर शर्त ब्रांचेज़ चलाता है। ब्रांच बनाने के लिए एक शर्त चुनो, जैसे ज़ीरो, नॉट ज़ीरो, पॉज़िटिव या नेगेटिव, और एक ऐड्रेस, जैसे आई आर से, बाहर से, या ब्रांच ऐड्रेस। कोई भी जोड़ बन सकता है।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "Microcode Branching Examples",
+   "chapter": "Branching Examples",
+   "handout": "Lecture 22 › Microcode branching examples",
+   "lang": "text",
+   "compile": false,
+   "code": "Addr Mux Br brz brp brn Br-addr  Action\n400  00  0   0   0   0   xxx     no branch → 401\n401  01  1   0   0   0   xxx     to op-code routine\n402  10  0   1   0   0   xxx     to external if Z\n403  11  0   0   0   1   200     to 200 if N, else 404\n404  11  0   0   1   0   406     to 406 if N false (while N)\n405  11  1   0   0   0   404     back to 404 (loop)",
+   "steps": [
+    {
+     "lines": [
+      [
+       1,
+       3
+      ]
+     ],
+     "note": "Mux 00 = next • 01 = op-code",
+     "say": "ये टेबल बताती है कि मक्स कंट्रोल और ब्रांच बिट्स मिल कर क्या करते हैं। चार सौ पर मक्स ज़ीरो ज़ीरो, कोई ब्रांच नहीं, सीधा अगला ऐड्रेस। चार सौ एक पर ज़ीरो वन, ऑप कोड वाले ऐड्रेस पर।"
+    },
+    {
+     "lines": [
+      [
+       4,
+       5
+      ]
+     ],
+     "note": "10 = external • 11 = branch address",
+     "say": "फिर चार सौ दो पर वन ज़ीरो, यानी ज़ेड फ़्लैग हो तो बाहर के ऐड्रेस पर। चार सौ तीन पर वन वन, यानी एन फ़्लैग हो तो ऐड्रेस दो सौ पर, वरना अगला। ये सी ज़बान के इफ़ जैसा है।"
+    },
+    {
+     "lines": [
+      [
+       6,
+       7
+      ]
+     ],
+     "note": "A while loop in microcode",
+     "say": "और चार सौ चार और पाँच मिल कर एक व्हाइल लूप बनाते हैं। एन ग़लत हो तो बाहर चार सौ छह पर, वरना अंदर, और चार सौ पाँच फिर वापस चार सौ चार पर। इसीलिए कहते हैं कि माइक्रोकोड ऊँची ज़बानों जैसा है, और इसके कम्पाइलर्स भी मिलते हैं।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "horiz_vert",
+   "heading": "Horizontal and Vertical Microcode Schemes",
+   "chapter": "Horizontal vs Vertical",
+   "handout": "Lecture 22 › Horizontal and vertical microcode schemes",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "माइक्रोकोड के दो अंदाज़ हैं। हॉरिज़ॉन्टल में बीच में कोई डिकोडर नहीं। कंट्रोल वर्ड का हर बिट सीधा एक सिग्नल से जुड़ा है, इसलिए वर्ड की चौड़ाई सिग्नल्स की कुल तादाद के बराबर। तेज़, और कई सिग्नल्स एक साथ, लेकिन वर्ड बहुत चौड़ा।"
+    },
+    {
+     "stage": 1,
+     "say": "वर्टिकल में डिकोडिंग का एक और दर्जा है, ताकि वर्ड छोटा हो। एन बिट्स से दो की पावर एन सिग्नल्स। यहाँ तीन बिट्स से आठ। लेकिन पूरा वर्टिकल मुमकिन नहीं, क्योंकि फ़ैन आउट बहुत ज़्यादा हो जाता है, और एक वक़्त में एक ही सिग्नल निकलता है। इसलिए असल डिज़ाइन दोनों का मेल होते हैं। जैसे बाज़ार में हर दुकान का अलग बोर्ड लगाना, या एक ही बोर्ड पर नंबर लिख कर नक़्शा बना देना।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Microcoded 1-Bus SRC Design",
+   "chapter": "Microcoded SRC",
+   "handout": "Lecture 22 › Microcoded 1-bus SRC design / The SRC microprogram controller",
+   "points": [
+    {
+     "text": "Op-code bits in IR → address of the right microroutine",
+     "say": "अब एस आर सी का माइक्रोकोडेड डिज़ाइन। आई आर के ऑप कोड बिट्स डीकोड हो कर सही माइक्रो रूटीन का ऐड्रेस देते हैं।"
+    },
+    {
+     "text": "The controller also handles exceptions and reset",
+     "say": "इसका माइक्रोप्रोग्राम कंट्रोलर एक्सेप्शन्स और रीसेट भी संभालता है।"
+    },
+    {
+     "text": "No condition codes: CON and n replace the N and Z flags",
+     "detail": "for branch if zero / branch if less than",
+     "say": "और याद रखिए, एस आर सी में कंडीशन कोड्स नहीं होते। इसलिए एन और ज़ेड फ़्लैग्स की जगह कॉन और छोटा एन सिग्नल इस्तेमाल होते हैं, ब्रांच इफ़ ज़ीरो और ब्रांच इफ़ लेस दैन के लिए। पेपर में ये बात सीधे पूछी जा सकती है।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Alternative Approaches to Microcoding",
+   "chapter": "Alternative Approaches",
+   "handout": "Lecture 22 › Alternative approaches to microcoding",
+   "points": [
+    {
+     "text": "Bit ORing",
+     "say": "आख़िर में माइक्रोकोडिंग के कुछ और तरीक़े, जिनके सिर्फ़ नाम हैंडआउट में हैं। पहला, बिट ऑरिंग।"
+    },
+    {
+     "text": "Nanocoding",
+     "say": "दूसरा, नैनो कोडिंग, यानी माइक्रोकोड के नीचे एक और छोटी सतह।"
+    },
+    {
+     "text": "Writable microprogram memory",
+     "say": "तीसरा, ऐसी माइक्रोप्रोग्राम मेमोरी जिसमें लिखा जा सके, यानी बाद में माइक्रोकोड बदला जा सके।"
+    },
+    {
+     "text": "Subroutines in microprogramming",
+     "say": "और चौथा, माइक्रोप्रोग्रामिंग में सबरूटीन्स, ताकि एक जैसा कोड बार बार न लिखना पड़े। ये चार नाम एम सी क्यू के लिए याद कर लीजिए।"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "A control word holding the signals needed at one time is called a:",
+   "options": [
+    "Microprogram",
+    "Microinstruction",
+    "Control store",
+    "Macro instruction"
+   ],
+   "answer": 1,
+   "say": "चलिए छह सवाल हल करते हैं। पहला। एक वक़्त के सारे सिग्नल्स वाला कंट्रोल वर्ड क्या कहलाता है?",
+   "reveal_say": "जवाब बी, माइक्रोइंस्ट्रक्शन। इनका मजमूआ माइक्रोप्रोग्राम है।"
+  },
+  {
+   "type": "mcq",
+   "question": "In a microinstruction, the M bits form the:",
+   "options": [
+    "Control signal field",
+    "Branch control field",
+    "Branch address field",
+    "Op-code field"
+   ],
+   "answer": 2,
+   "say": "दूसरा। माइक्रोइंस्ट्रक्शन में एम बिट्स क्या हैं?",
+   "reveal_say": "जवाब सी, ब्रांच ऐड्रेस फ़ील्ड। सी बिट्स सिग्नल्स, और बी बिट्स ब्रांच कंट्रोल।"
+  },
+  {
+   "type": "mcq",
+   "question": "Which source loads the micro-PC with the start of the microroutine for an op-code?",
+   "options": [
+    "Simple increment",
+    "Lookup table",
+    "External source",
+    "Branch address"
+   ],
+   "answer": 1,
+   "say": "तीसरा। ऑप कोड की माइक्रो रूटीन का शुरुआती ऐड्रेस माइक्रो पी सी में कौन डालता है?",
+   "reveal_say": "जवाब बी, लुक अप टेबल, जैसे हमने तीन सौ दो पर देखा।"
+  },
+  {
+   "type": "mcq",
+   "question": "In which scheme is the control word width equal to the total number of control signals?",
+   "options": [
+    "Vertical",
+    "Horizontal",
+    "Nanocoding",
+    "Hardwired"
+   ],
+   "answer": 1,
+   "say": "चौथा। किस स्कीम में कंट्रोल वर्ड की चौड़ाई कुल सिग्नल्स के बराबर होती है?",
+   "reveal_say": "जवाब बी, हॉरिज़ॉन्टल, क्योंकि वहाँ कोई डिकोडर नहीं।"
+  },
+  {
+   "type": "mcq",
+   "question": "A completely vertical microcode scheme is not feasible because of:",
+   "options": [
+    "Too many control word bits",
+    "The high degree of fan-out",
+    "No decoders",
+    "Slow main memory"
+   ],
+   "answer": 1,
+   "say": "पाँचवाँ। पूरा वर्टिकल माइक्रोकोड क्यों मुमकिन नहीं?",
+   "reveal_say": "जवाब बी, फ़ैन आउट बहुत ज़्यादा होने की वजह से।"
+  },
+  {
+   "type": "mcq",
+   "question": "Since the SRC has no condition codes, its microcode branches use:",
+   "options": [
+    "N and Z flags",
+    "CON and n",
+    "Carry and overflow",
+    "IE and IPC"
+   ],
+   "answer": 1,
+   "say": "और आख़िरी। एस आर सी में कंडीशन कोड्स नहीं, तो उसका माइक्रोकोड ब्रांच के लिए क्या इस्तेमाल करता है?",
+   "reveal_say": "जवाब बी, कॉन और एन। छह में से कितने सही आए? कमेंट में बताइए।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision",
+   "chapter": "Quick Revision",
+   "points": [
+    "Microinstruction = control word • microprogram in the control store",
+    "Hardwired: Boolean functions, faster • microcoded: stored words, simpler, slower",
+    "µIR fields: C (signals) • B (branch control) • M (branch address)",
+    "µPC sources: increment 00 • op-code lookup 01 • external 10 • branch 11",
+    "Horizontal: 1 bit per signal • vertical: n bits → 2^n via a decoder",
+    "SRC: CON and n instead of flags • fetch 300-302, add 400-402"
+   ],
+   "say": [
+    "अब एक नज़र दोहराई पर। कंट्रोल वर्ड, यानी माइक्रोइंस्ट्रक्शन, और उनका माइक्रोप्रोग्राम कंट्रोल स्टोर में।",
+    "हार्डवायर्ड तेज़, माइक्रोकोडेड सादा लेकिन धीमा।",
+    "माइक्रो आई आर के तीन हिस्से, सी, बी और एम।",
+    "माइक्रो पी सी के चार ज़रिये, और उनके मक्स कोड।",
+    "हॉरिज़ॉन्टल और वर्टिकल का फ़र्क़।",
+    "और एस आर सी में कॉन और एन, साथ में तीन सौ और चार सौ वाला माइक्रोकोड।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Lecture 22 Complete!",
+   "next": "Lecture 23: I/O Subsystems",
+   "say": "वाशिंग मशीन वाली मिसाल फिर से सोचिए, प्रोग्राम मेमोरी में, और मशीन बस उसे पढ़ कर चलती है। यहाँ तक सी पी यू का अंदरूनी हिस्सा पूरा हुआ। अगले लेक्चर से बाहर की दुनिया, यानी इनपुट आउटपुट सबसिस्टम्स, कीबोर्ड, प्रिंटर और उनसे बात करने का तरीक़ा।"
+  }
+ ]
+}

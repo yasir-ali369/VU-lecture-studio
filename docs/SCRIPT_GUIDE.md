@@ -126,6 +126,9 @@ title slide. Start the title `say` with what we learn today.
 | `hazard_detect` | CS501 SRC stall: pipeline snapshot 200 shl … 216 ld: 0 comparator ra3 = rb2 → pause2, pause1, op3 ← 0, 1 bubble in stage 3 |
 | `superscalar` | CS501 superscalar: 0 fetched queue → decode class → dispatch to IU / FPU / BPU, 1 speculation + reorder buffer → commit to register file |
 | `vliw_word` | CS501 VLIW: one long word (64/128 bits) of 5 slots packed by the compiler, each routed to its own unit |
+| `micro_cu` | CS501 general microcoded control unit: 4-to-1 mux (00 µPC+1, 01 op-code lookup, 10 external, 11 branch) → µPC → control store → µIR (C, B, M bits) → signals / controller / branch address |
+| `micro_run` | CS501 SRC microcode table: fetch 300-302 + add 400-402, µPC walks through with the next-address source |
+| `horiz_vert` | CS501 microcode schemes: 0 horizontal (1 bit per signal), 1 vertical (3 bits → 3-to-8 decoder → 8 signals) |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

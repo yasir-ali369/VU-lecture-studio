@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "fwd_paths", "hazard_detect", "superscalar", "vliw_word", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "fwd_paths", "hazard_detect", "superscalar", "vliw_word", "micro_cu", "micro_run", "horiz_vert", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -4913,6 +4913,150 @@ def vliw_word(d, area, s, stage, t):
 
 FUNCS["superscalar"] = superscalar
 FUNCS["vliw_word"] = vliw_word
+
+
+def micro_cu(d, area, s, stage, t):
+    """General microcoded control unit: 4-to-1 mux (µPC + 1, lookup table from IR op-code, external address, branch
+    address = M bits) → µPC → microprogram memory (control store) → µIR = C bits | B bits | M bits; C → control signals,
+    B → microprogram controller → mux select, M → mux branch input. Stage 0 builds it up."""
+    x0, y0, x1, y1 = area
+    ks = [seg(t, a, a + 0.12) for a in (0.0, 0.12, 0.24, 0.36, 0.5, 0.64, 0.78)]
+    mux = (x0 + 430, y0 + 60, x0 + 570, y0 + 420)
+    ins = [("µPC + 1", "00"), ("Lookup ← op-code", "01"), ("External (reset)", "10"), ("Branch ← M bits", "11")]
+    if ks[0] > 0:
+        d.polygon([(mux[0], mux[1]), (mux[2], mux[1] + 40), (mux[2], mux[3] - 40), (mux[0], mux[3])],
+                  fill=S.CARD_2, outline=S.ACCENT)
+        ctext(d, (mux[0] + mux[2]) / 2, (mux[1] + mux[3]) / 2 - 16, "4-to-1", S.font("bold", 26), S.TEXT)
+        ctext(d, (mux[0] + mux[2]) / 2, (mux[1] + mux[3]) / 2 + 14, "MUX", S.font("bold", 26), S.TEXT)
+        for i, (lab, code) in enumerate(ins):
+            yy = mux[1] + 50 + i * 85
+            d.line((x0 + (400 if i == 3 else 270), yy, mux[0], yy), fill=S.LINE, width=4)
+            d.text((x0 + 10, yy - 16), lab, font=S.font("bold", 24), fill=S.MUTED)
+            d.text((mux[0] + 10, yy - 14), code, font=S.font("bold", 20), fill=_AMB)
+    upc = (x0 + 640, y0 + 190, x0 + 800, y0 + 290)
+    mem = (x0 + 870, y0 + 110, x0 + 1190, y0 + 370)
+    uir = (x0 + 1270, y0 + 190, x1 - 10, y0 + 290)
+    if ks[1] > 0:
+        arrow(d, mux[2], y0 + 240, upc[0], y0 + 240, S.LINE, width=5)
+        box(d, upc, "µPC", fill=S.CARD_2, outline=S.GOOD, size=34)
+    if ks[2] > 0:
+        arrow(d, upc[2], y0 + 240, mem[0], y0 + 240, S.LINE, width=5)
+        box(d, mem, "Microprogram memory", sub="control store", fill=S.CARD_2, outline=S.ACCENT, size=28)
+    if ks[3] > 0:
+        arrow(d, mem[2], y0 + 240, uir[0], y0 + 240, S.LINE, width=5)
+        w = (uir[2] - uir[0]) / 4
+        d.text((uir[0], uir[1] - 36), "µIR (microinstruction)", font=S.font("bold", 24), fill=S.MUTED)
+        for i, (lab, col) in enumerate([("C bits", S.GOOD), ("", S.GOOD), ("B bits", _AMB), ("M bits", S.ACCENT_2)]):
+            if i == 1:
+                continue
+            a = uir[0] + (i if i > 0 else 0) * w
+            b = uir[0] + (i + 1) * w if i > 0 else uir[0] + 2 * w
+            box(d, (a, uir[1], b, uir[3]), lab, fill=S.CARD_2, outline=col, size=26)
+    if ks[4] > 0:
+        cx = uir[0] + (uir[2] - uir[0]) / 4
+        arrow(d, cx, uir[3], cx, y0 + 420, S.GOOD, width=5)
+        d.text((cx - 400, y0 + 380), "control signals: PCout, LMAR …", font=S.font("bold", 24), fill=S.GOOD)
+    if ks[5] > 0:
+        bx = uir[0] + (uir[2] - uir[0]) * 0.625
+        ctl = (x0 + 870, y0 + 440, x0 + 1190, y0 + 530)
+        d.line((bx, uir[3], bx, y0 + 485), fill=_AMB, width=4)
+        arrow(d, bx, y0 + 485, ctl[2], y0 + 485, _AMB, width=4)
+        box(d, ctl, "Microprogram controller", sub="+ flags (Z, N / CON)", fill=S.CARD_2, outline=_AMB, size=24)
+        d.line((ctl[0], y0 + 485, (mux[0] + mux[2]) / 2, y0 + 485), fill=_AMB, width=4)
+        arrow(d, (mux[0] + mux[2]) / 2, y0 + 485, (mux[0] + mux[2]) / 2, mux[3] - 20, _AMB, width=4)
+        d.text(((mux[0] + mux[2]) / 2 + 12, y0 + 440), "select", font=S.font("bold", 22), fill=_AMB)
+    if ks[6] > 0:
+        mx = uir[0] + (uir[2] - uir[0]) * 0.875
+        d.line((mx, uir[1], mx, y0 + 30), fill=S.ACCENT_2, width=4)
+        d.line((mx, y0 + 30, x0 + 400, y0 + 30), fill=S.ACCENT_2, width=4)
+        d.line((x0 + 400, y0 + 30, x0 + 400, mux[1] + 305), fill=S.ACCENT_2, width=4)
+        d.text((x0 + 870, y0 + 36), "branch address", font=S.font("bold", 22), fill=S.ACCENT_2)
+    _cap(d, area, "A microcoded control unit is a small stored-program computer: µPC, control store, µIR")
+
+
+_MICRO_ROWS = [("300", "00", "0", "1 1 1 1 0 …", "xxx", "MAR ← PC: C ← PC + 4"),
+               ("301", "00", "0", "0 0 0 0 1 …", "xxx", "MBR ← M[MAR]: PC ← C"),
+               ("302", "01", "1", "0 0 0 0 0 …", "xxx", "IR ← MBR; µPC ← op-code routine"),
+               ("400", "00", "0", "0 0 0 0 0 …", "xxx", "A ← R[rb]"),
+               ("401", "00", "0", "0 0 0 0 0 …", "xxx", "C ← A + R[rc]"),
+               ("402", "11", "1", "0 0 0 0 0 …", "300", "R[ra] ← C; µPC ← 300  (End)")]
+
+
+def micro_run(d, area, s, stage, t):
+    """SRC microcode in the control store: fetch at 300-302, add routine at 400-402. µPC walks 300 → 301 → 302 →
+    (op-code lookup) 400 → 401 → 402 → (branch) back to 300. Columns: address, mux control, branch, control bits
+    (PCout LMAR LC INC4 LMBR …), branch address, RTL."""
+    x0, y0, x1, y1 = area
+    cols = [("Addr", 10), ("Mux", 130), ("Br", 230), ("PCout LMAR LC INC4 LMBR", 310), ("Br addr", 760), ("RTL", 920)]
+    for lab, cx in cols:
+        d.text((x0 + cx, y0 + 10), lab, font=S.font("bold", 24), fill=S.MUTED)
+    n = len(_MICRO_ROWS)
+    cur = min(int(t * n), n - 1)
+    for i, row in enumerate(_MICRO_ROWS):
+        yy = y0 + 56 + i * 66 + (24 if i >= 3 else 0)
+        on = i == cur
+        d.rounded_rectangle((x0 + 2, yy, x1 - 10, yy + 56), 10, fill=mix(S.CARD_2, S.GOOD, 0.25) if on else S.CARD_2,
+                            outline=S.GOOD if on else S.LINE, width=3 if on else 1)
+        for (lab, cx), val in zip(cols, row):
+            col = S.TEXT if on else S.MUTED
+            if lab == "Mux" and on:
+                col = _AMB
+            d.text((x0 + cx + 6, yy + 14), val, font=S.font("bold" if on else "medium", 24), fill=col)
+    d.text((x1 - 330, y0 + 56 + 3 * 66 - 6), "← add routine", font=S.font("bold", 22), fill=S.ACCENT_2)
+    d.text((x1 - 330, y0 + 20), "", font=S.font("bold", 22))
+    nxt = {0: "next: µPC + 1 (mux 00)", 1: "next: µPC + 1", 2: "next: op-code lookup (mux 01) → 400",
+           3: "next: µPC + 1", 4: "next: µPC + 1", 5: "next: branch (mux 11) → 300, fetch again"}[cur]
+    d.text((x0 + 10, y0 + 500), f"µPC = {_MICRO_ROWS[cur][0]}   •   {nxt}", font=S.font("bold", 30), fill=_AMB)
+    _cap(d, area, "Each RTL step = one microinstruction • each bit = one control signal (1 = on)")
+
+
+def horiz_vert(d, area, s, stage, t):
+    """Horizontal vs vertical microcode: 0 horizontal — every control-word bit wired straight to one signal (width = number
+    of signals); 1 vertical — a 3-bit field goes through a 3-to-8 decoder to 8 signals (narrower word, one signal at a time)."""
+    x0, y0, x1, y1 = area
+    sigs = ["PCout", "LMAR", "LC", "INC4", "LMBR", "MRead", "Cout", "LPC"]
+    bits = [1, 1, 1, 1, 0, 0, 0, 0] if stage == 0 else None
+    sx = x0 + 1100
+    for i, sg in enumerate(sigs):
+        yy = y0 + 30 + i * 58
+        on = (stage == 0 and bits[i] == 1 and t > 0.4) or (stage == 1 and i == 6 and t > 0.55)
+        box(d, (sx, yy, sx + 260, yy + 48), sg, fill=mix(S.CARD_2, S.GOOD, 0.35) if on else S.CARD_2,
+            outline=S.GOOD if on else S.LINE, size=24)
+    if stage == 0:
+        d.text((x0 + 10, y0 + 10), "control word: 8 bits for 8 signals", font=S.font("bold", 26), fill=_AMB)
+        for i in range(8):
+            yy = y0 + 30 + i * 58
+            k = seg(t, 0.05 + i * 0.03, 0.2 + i * 0.03)
+            if k <= 0:
+                continue
+            b = (x0 + 200, yy + 50 - 48, x0 + 270, yy + 48)
+            box(d, (x0 + 200, yy, x0 + 270, yy + 48), str(bits[i]), fill=mix(S.CARD_2, S.GOOD, 0.3) if bits[i] else S.CARD_2,
+                outline=S.GOOD if bits[i] else S.LINE, size=26)
+            d.line((x0 + 270, yy + 24, sx, yy + 24), fill=S.GOOD if (bits[i] and t > 0.4) else S.LINE, width=3)
+        d.text((x0 + 10, y0 + 510), "No decoder • fast • several signals at once • but a WIDE word", font=S.font("bold", 28), fill=S.TEXT)
+        _cap(d, area, "Horizontal: control word width = total number of control signals")
+    else:
+        d.text((x0 + 10, y0 + 10), "control word field: only 3 bits", font=S.font("bold", 26), fill=_AMB)
+        k = seg(t, 0.05, 0.25)
+        if k > 0:
+            for i, b in enumerate("110"):
+                box(d, (x0 + 60 + i * 80, y0 + 220, x0 + 130 + i * 80, y0 + 280), b, fill=S.CARD_2, outline=S.ACCENT, size=28)
+        dec = (x0 + 470, y0 + 60, x0 + 720, y0 + 470)
+        if seg(t, 0.25, 0.4) > 0:
+            arrow(d, x0 + 290, y0 + 250, dec[0], y0 + 250, S.ACCENT, width=5)
+            box(d, dec, "3-to-8", sub="decoder", fill=S.CARD_2, outline=S.ACCENT, size=32)
+            for i in range(8):
+                yy = y0 + 30 + i * 58 + 24
+                on = i == 6 and t > 0.55
+                d.line((dec[2], (dec[1] + dec[3]) / 2, sx, yy), fill=S.GOOD if on else S.LINE, width=4 if on else 2)
+        d.text((x0 + 10, y0 + 510), "n bits → 2^n signals • narrow word • but one signal at a time + decoder delay",
+               font=S.font("bold", 28), fill=S.TEXT)
+        _cap(d, area, "Vertical: an extra level of decoding • fully vertical is not feasible (fan-out too high)")
+
+
+FUNCS["micro_cu"] = micro_cu
+FUNCS["micro_run"] = micro_run
+FUNCS["horiz_vert"] = horiz_vert
 
 
 def _safe_draw(d):
