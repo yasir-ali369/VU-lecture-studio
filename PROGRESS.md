@@ -91,7 +91,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 - Theme: midnight — colours: yellow + teal
 - Made lecture by lecture
 - Lectures made: **22 / 45** — next: Lecture 23
-- Midterm prep: done 2026-12-09 (20:09) | Final prep: not started
+- Midterm prep: done 2026-12-09 (20:09) | Final prep: done 2026-12-22 (37:31)
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/CS501
 
 | Lecture | Status |
@@ -312,3 +312,7 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-16 (22:42) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/STA301
+
+## Storage
+
+- Repo size: 1.14 GB (GitHub limit ~5 GB)
