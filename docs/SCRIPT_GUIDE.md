@@ -120,10 +120,12 @@ title slide. Start the title `say` with what we learn today.
 | `reset_sub` | CS501 sub with reset processing (table T0-T5 + Rst/PC/T panel): 0 normal run, 1 Rst in T3 → ClrPC, Goto0 → T0 with PC = 0 |
 | `exc_flow` | CS501 exception processing flow: program → exception → priority → identify → save state → disable → handler → return |
 | `src_interrupt` | CS501 SRC exception entry at T0: device ireq → test ireq & IE → IPC ← PC, II ← Isrc_info, IE ← 0, PC ← Ivect, iack pulse |
-| `pipe_gantt` | CS501 5-stage pipeline chart (IF ID ALU MEM WB): 0 non-pipelined, 1 pipelined, 2 data dependence, 3 three stalls, 4 forwarding, 5 load delay, 6 propagation 200..400 (branch delay slot), 7 RAW wait in ID, 8 distance 4 |
+| `pipe_gantt` | CS501 5-stage pipeline chart (IF ID ALU MEM WB): 0 non-pipelined, 1 pipelined, 2 data dependence, 3 three stalls, 4 forwarding, 5 load delay, 6 propagation 200..400 (branch delay slot), 7 RAW wait in ID, 8 distance 4, 9 superscalar 2-wide issue |
 | `pipe_src` | CS501 pipelined SRC data path (5 stages + pipeline registers PC2 IR2 / X3 Y3 MD3 IR3 / Z4 MD4 IR4 / Z5 IR5): 0 overview, 1 ALU instr, 2 load/store, 3 branch |
 | `fwd_paths` | CS501 SRC data forwarding: 5 stages + Z4/Z5 → X3/Y3 paths: 0 why (needed at 2, ready after 3/4), 1 SRC rules (alu5 & alu3 & ra5 = rb3 …) |
 | `hazard_detect` | CS501 SRC stall: pipeline snapshot 200 shl … 216 ld: 0 comparator ra3 = rb2 → pause2, pause1, op3 ← 0, 1 bubble in stage 3 |
+| `superscalar` | CS501 superscalar: 0 fetched queue → decode class → dispatch to IU / FPU / BPU, 1 speculation + reorder buffer → commit to register file |
+| `vliw_word` | CS501 VLIW: one long word (64/128 bits) of 5 slots packed by the compiler, each routed to its own unit |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

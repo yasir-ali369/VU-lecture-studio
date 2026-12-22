@@ -1,0 +1,343 @@
+{
+ "subject": "CS501",
+ "lecture": 21,
+ "title": "Instruction Level Parallelism",
+ "thumb_title": "Instruction Level Parallelism",
+ "youtube": {
+  "titles": [
+   "CS501 Lecture 21 in Urdu | Instruction Level Parallelism: Superscalar vs VLIW | VU",
+   "CS501 Lecture 21 | Instruction-Level Parallelism, Superscalar and VLIW | Virtual University",
+   "CS501 Short Lecture 21: Instruction Level Parallelism Explained in Easy Urdu | VU"
+  ],
+  "description": "Easy Urdu explanation of CS501 Lecture 21: the RTL for data forwarding hardware between stages 3-5 and 3-4, the two ways to increase a processor's throughput (clock speed vs parallel execution), instruction-level parallelism, the difference between pipelining and instruction-level parallelism, superscalar architecture (IU, FPU, BPU, fetch-decode-dispatch, branch prediction unit, speculative execution, reorder buffer, examples PowerPC 601, Intel P6, DEC Alpha 21164) and VLIW (very long instruction word) architecture with compile-time scheduling, loop unrolling and code reordering.",
+  "tags": [
+   "cs501 lecture 21",
+   "instruction level parallelism",
+   "superscalar architecture",
+   "vliw architecture",
+   "reorder buffer",
+   "branch prediction",
+   "cs501 handouts"
+  ],
+  "hashtags": [
+   "#CS501",
+   "#ComputerArchitecture"
+  ]
+ },
+ "slides": [
+  {
+   "type": "title",
+   "heading": "Instruction Level Parallelism",
+   "sub": "Forwarding RTL • Two ways to more throughput • Pipelining vs ILP • Superscalar • Branch prediction and reorder buffer • VLIW",
+   "say": "टोल प्लाज़ा पर एक ही बूथ हो, तो कैशियर कितना भी फुर्तीला हो, गाड़ियाँ लाइन में ही रहेंगी। मोटरवे पर इसीलिए आठ दस बूथ होते हैं, ताकि कई गाड़ियाँ एक साथ गुज़रें। पाइपलाइन एक बूथ को तेज़ करने जैसा था। आज की बात है कई बूथ, यानी इंस्ट्रक्शन लेवल पैरेललिज़्म।"
+  },
+  {
+   "type": "points",
+   "heading": "Your Handout: Lecture 21 Topics",
+   "chapter": "Lecture 21 Topics",
+   "handout": "Lecture 21 › Summary",
+   "points": [
+    {
+     "text": "Data forwarding hardware",
+     "detail": "RTL for stages 3-5 and 3-4",
+     "say": "आज के हैंडआउट में पहले पिछले लेक्चर की आख़िरी बात, फ़ॉरवर्डिंग का आर टी एल।"
+    },
+    {
+     "text": "Instruction-level parallelism vs pipelining",
+     "say": "फिर इंस्ट्रक्शन लेवल पैरेललिज़्म, और ये पाइपलाइनिंग से कैसे अलग है।"
+    },
+    {
+     "text": "Superscalar architecture and design",
+     "say": "उसके बाद सुपरस्केलर आर्किटेक्चर, और उसका डिज़ाइन।"
+    },
+    {
+     "text": "VLIW architecture",
+     "say": "और आख़िर में वी एल आई डब्ल्यू, यानी बहुत लंबा इंस्ट्रक्शन वर्ड।"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "heading": "RTL for Data Forwarding (ALU Instructions)",
+   "chapter": "Forwarding RTL",
+   "handout": "Lecture 21 › Data forwarding hardware",
+   "lang": "text",
+   "compile": false,
+   "code": "Stage 3-5:  alu5 & alu3: ( (ra5 = rb3): X ← Z5,\n                            (ra5 = rc3) & !imm3: Y ← Z5 )\nStage 3-4:  alu4 & alu3: ( (ra4 = rb3): X ← Z4,\n                            (ra4 = rc3) & !imm3: Y ← Z4 )",
+   "steps": [
+    {
+     "lines": [
+      [
+       1,
+       2
+      ]
+     ],
+     "note": "Result in stage 5 → back to X or Y of stage 3",
+     "say": "तो पहले फ़ॉरवर्डिंग का आर टी एल। स्टेज पाँच और तीन, दोनों ए एल यू वाली हों। पाँच का आर ए, तीन के आर बी के बराबर, तो ज़ेड फ़ाइव सीधा एक्स में। और आर सी के बराबर हो, बशर्ते तीन वाली में कांस्टेंट न हो, तो ज़ेड फ़ाइव वाई में।"
+    },
+    {
+     "lines": [
+      [
+       3,
+       4
+      ]
+     ],
+     "note": "Same rule one stage closer: Z4",
+     "say": "फिर स्टेज चार और तीन के लिए बिल्कुल यही क़ायदा, बस ज़ेड फ़ाइव की जगह ज़ेड फ़ोर। पिछले लेक्चर की तस्वीर याद है? ये उसी का आर टी एल है। किताब का पेज दो सौ उन्नीस भी इसी मिसाल पर है, फ़ुर्सत में ज़रूर देखिए।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Two Ways to Increase a Processor's Throughput",
+   "chapter": "Increasing Throughput",
+   "handout": "Lecture 21 › Increasing a processor's throughput",
+   "left": {
+    "title": "Increase the clock speed",
+    "items": [
+     "An IC design issue",
+     "Depends on chip technology",
+     "The architect can NOT control it"
+    ]
+   },
+   "right": {
+    "title": "Run more instructions in parallel",
+    "items": [
+     "The architect CAN do this",
+     "Multiple data paths, multiple pipelines",
+     "Two kinds: superscalar and VLIW"
+    ]
+   },
+   "say": [
+    "ज़्यादा इंस्ट्रक्शन्स चलाने के दो रास्ते हैं। पहला, क्लॉक तेज़ करना। लेकिन ये चिप बनाने की टेक्नॉलोजी का मसला है। कंप्यूटर आर्किटेक्ट इसमें कुछ नहीं कर सकता।",
+    "दूसरा, एक साथ ज़्यादा इंस्ट्रक्शन्स चलाना। ये आर्किटेक्ट के हाथ में है। पाइपलाइन में इंस्ट्रक्शन्स सीढ़ी की तरह आगे पीछे चलती थीं। अब एक क़दम आगे, कई डेटा पाथ्स, यानी कई पाइपलाइन्स एक साथ। इसकी दो क़िस्में हैं, सुपरस्केलर और वी एल आई डब्ल्यू।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "pipe_gantt",
+   "heading": "Instruction-Level Parallelism",
+   "chapter": "Instruction-Level Parallelism",
+   "handout": "Lecture 21 › Instruction-level parallelism",
+   "steps": [
+    {
+     "stage": 9,
+     "say": "देखिए, अब दो पाइपलाइन्स हैं। हर साइकल में दो इंस्ट्रक्शन्स एक साथ अंदर आती हैं, और एक साथ आगे बढ़ती हैं। यानी हर साइकल में दो तक इंस्ट्रक्शन्स मुकम्मल हो सकती हैं। सुपरस्केलर में ये फ़ैसला प्रोसेसर ख़ुद चलते वक़्त करता है, और वी एल आई डब्ल्यू में कम्पाइलर पहले से पैकेट बना देता है, ऐसी इंस्ट्रक्शन्स के जो आपस में डिपेंडेंट न हों।"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Pipelining vs Instruction-Level Parallelism",
+   "chapter": "Pipelining vs ILP",
+   "handout": "Lecture 21 › Difference between pipelining and instruction-level parallelism",
+   "left": {
+    "title": "Pipelining",
+    "items": [
+     "Single functional unit",
+     "Instructions issued one after another",
+     "Throughput up by overlapping execution",
+     "Very little extra hardware"
+    ]
+   },
+   "right": {
+    "title": "Instruction-level parallelism",
+    "items": [
+     "Multiple functional units",
+     "Instructions issued in parallel",
+     "Not overlapped: run side by side",
+     "Multiple functional units needed"
+    ]
+   },
+   "say": [
+    "ये टेबल पेपर के लिए बहुत अहम है। पाइपलाइनिंग में एक फ़ंक्शनल यूनिट, इंस्ट्रक्शन्स एक के बाद एक जारी होती हैं, और ओवरलैप से थ्रूपुट बढ़ता है। इसके लिए बहुत कम ज़्यादा हार्डवेयर चाहिए।",
+    "पैरेललिज़्म में कई फ़ंक्शनल यूनिट्स, इंस्ट्रक्शन्स एक साथ जारी होती हैं, और ओवरलैप नहीं, बल्कि साथ साथ चलती हैं। इसीलिए सी पी यू के अंदर कई यूनिट्स चाहिए। एक ही काउंटर पर तेज़ लाइन, या कई काउंटर, बस यही फ़र्क़ है। आप ये चार जोड़े अपनी कॉपी में बना लीजिए।"
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "superscalar",
+   "heading": "Superscalar Architecture",
+   "chapter": "Superscalar Architecture",
+   "handout": "Lecture 21 › Superscalar architecture",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब सुपरस्केलर। ऐसा प्रोसेसर जो एक साथ कई इंस्ट्रक्शन्स जारी कर सके। इसमें एक या ज़्यादा इंटीजर यूनिट्स, फ़्लोटिंग पॉइंट यूनिट्स, और ब्रांच प्रेडिक्शन यूनिट्स होती हैं। और इंस्ट्रक्शन्स तीन क़िस्मों में बँटती हैं, इंटीजर, फ़्लोटिंग पॉइंट और ब्रांच। काम तीन क़दमों में होता है। पहले कई इंस्ट्रक्शन्स फ़ेच। फिर उनका कुछ हिस्सा डीकोड कर के पता कि कौन सी क़िस्म है। और फिर हर एक को उसकी यूनिट की तरफ़ रवाना।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Operation of the Branch Prediction Unit",
+   "chapter": "Branch Prediction Unit",
+   "handout": "Lecture 21 › Operation of branch prediction unit",
+   "points": [
+    {
+     "text": "Calculates the branch target address ahead of time",
+     "say": "अब ब्रांच प्रेडिक्शन यूनिट। ये ब्रांच का टार्गेट ऐड्रेस वक़्त से पहले निकाल लेती है, ताकि सी पी यू के साइकल्स बचें।"
+    },
+    {
+     "text": "Branches are routed from the queue to the BPU",
+     "detail": "target supplied when needed, without stalls",
+     "say": "ब्रांच इंस्ट्रक्शन्स क़तार से सीधी इसी यूनिट को जाती हैं, और ज़रूरत पड़ने पर ऐड्रेस बग़ैर किसी स्टॉल के मिल जाता है।"
+    },
+    {
+     "text": "Executes speculatively, discards results if the guess was wrong",
+     "say": "और ये अंदाज़ा लगा कर आगे की इंस्ट्रक्शन्स चलाना भी शुरू कर देती है। अंदाज़ा ग़लत निकले, तो वो नतीजे फेंक दिए जाते हैं। जैसे ग्रुप में असाइनमेंट का टॉपिक कन्फ़र्म होने से पहले ही आप उस पर काम शुरू कर दें। टॉपिक वही निकला तो वक़्त बच गया, नहीं निकला तो वो काम एक तरफ़।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "superscalar",
+   "heading": "Superscalar Design: Speculation and the Reorder Buffer",
+   "chapter": "Superscalar Design",
+   "handout": "Lecture 21 › Superscalar design",
+   "steps": [
+    {
+     "stage": 1,
+     "say": "सुपरस्केलर डिज़ाइन का फ़लसफ़ा तीन बातें हैं। जितनी हो सकें इंस्ट्रक्शन्स पहले ही फ़ेच और डीकोड कर लो। उस डीकोडिंग की बुनियाद पर ब्रांच की कई राहें अंदाज़े से शुरू कर दो। और आख़िर में सही राह के सिवा सब फेंक दो। लेकिन नतीजे रजिस्टर्स में तब तक नहीं लिखे जाते जब तक ब्रांच का फ़ैसला पक्का न हो। इसके लिए री ऑर्डर बफ़र है, जो प्रोसेसर और रजिस्टर फ़ाइल के बीच बिचौलिए का काम करता है। सारे नतीजे पहले इसमें, और अंदाज़ा सही निकले तो रजिस्टर फ़ाइल में कमिट।"
+    }
+   ]
+  },
+  {
+   "type": "points",
+   "heading": "Examples of Superscalar Processors",
+   "chapter": "Superscalar Examples",
+   "handout": "Lecture 21 › Superscalar processors",
+   "points": [
+    {
+     "text": "PowerPC 601",
+     "say": "सुपरस्केलर प्रोसेसर्स की तीन मिसालें हैंडआउट में हैं। पहली, पावर पी सी छह सौ एक।"
+    },
+    {
+     "text": "Intel P6",
+     "say": "दूसरी, इंटेल पी सिक्स, जिस पर उस ज़माने के पेंटियम प्रो जैसे प्रोसेसर्स बने।"
+    },
+    {
+     "text": "DEC Alpha 21164",
+     "say": "और तीसरी, डेक अल्फ़ा, इक्कीस हज़ार एक सौ चौंसठ। एम सी क्यू में ये नाम पहचानने पड़ सकते हैं, इसलिए एक बार ज़रूर पढ़ लीजिए।"
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "preset": "vliw_word",
+   "heading": "VLIW Architecture",
+   "chapter": "VLIW Architecture",
+   "handout": "Lecture 21 › VLIW architecture",
+   "steps": [
+    {
+     "stage": 0,
+     "say": "अब वी एल आई डब्ल्यू, यानी वेरी लॉन्ग इंस्ट्रक्शन वर्ड। आम तौर पर चौंसठ या एक सौ अट्ठाईस बिट्स लंबा। इस लंबे वर्ड में कई ख़ाने होते हैं, और हर ख़ाना अपनी यूनिट को जाता है। ये पैकिंग कम्पाइलर करता है, यानी कौन सी इंस्ट्रक्शन कब चलेगी, ये फ़ैसला कम्पाइल के वक़्त हो जाता है। सुपरस्केलर में यही फ़ैसला चलते वक़्त होता है। वी एल आई डब्ल्यू की कमज़ोरी ब्रांच है, उसे ये अच्छी तरह नहीं संभालता। इसलिए कम्पाइलर लूप अनरोलिंग और कोड की तरतीब बदल कर डिपेंडेंसीज़ और ब्रांचेज़ कम करता है। बताइए, आपके ख़याल में इन दोनों में से किसका हार्डवेयर सादा होगा?"
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "question": "Which way of increasing throughput can the computer architect NOT control?",
+   "options": [
+    "Adding functional units",
+    "Increasing the clock speed",
+    "Issuing instructions in parallel",
+    "Adding pipelines"
+   ],
+   "answer": 1,
+   "say": "सवालों की बारी, कुल छह। पहला। थ्रूपुट बढ़ाने का कौन सा तरीक़ा आर्किटेक्ट के बस में नहीं?",
+   "reveal_say": "जवाब बी, क्लॉक तेज़ करना, जो चिप टेक्नॉलोजी पर है।"
+  },
+  {
+   "type": "mcq",
+   "question": "A scalar processor that can issue multiple instructions simultaneously is called:",
+   "options": [
+    "VLIW",
+    "Superscalar",
+    "Pipelined",
+    "Microprogrammed"
+   ],
+   "answer": 1,
+   "say": "दूसरा। ऐसा स्केलर प्रोसेसर जो एक साथ कई इंस्ट्रक्शन्स जारी करे, क्या कहलाता है?",
+   "reveal_say": "जवाब बी, सुपरस्केलर। वी एल आई डब्ल्यू में तो एक ही लंबी इंस्ट्रक्शन होती है।"
+  },
+  {
+   "type": "mcq",
+   "question": "Which statement is true for pipelining (not ILP)?",
+   "options": [
+    "Multiple functional units",
+    "Instructions issued in parallel",
+    "Very little extra hardware is needed",
+    "Instructions run side by side, not overlapped"
+   ],
+   "answer": 2,
+   "say": "तीसरा। इनमें से कौन सी बात पाइपलाइनिंग के लिए सही है?",
+   "reveal_say": "जवाब सी, बहुत कम ज़्यादा हार्डवेयर। बाक़ी तीन पैरेललिज़्म की बातें हैं।"
+  },
+  {
+   "type": "mcq",
+   "question": "In a superscalar processor, results wait until the branch is confirmed in the:",
+   "options": [
+    "Register file",
+    "Reorder buffer",
+    "Instruction queue",
+    "Branch delay slot"
+   ],
+   "answer": 1,
+   "say": "चौथा। सुपरस्केलर में ब्रांच पक्की होने तक नतीजे कहाँ इंतज़ार करते हैं?",
+   "reveal_say": "जवाब बी, री ऑर्डर बफ़र, जो बाद में रजिस्टर फ़ाइल में कमिट होता है।"
+  },
+  {
+   "type": "mcq",
+   "question": "In a VLIW processor, the execution order of instructions is decided:",
+   "options": [
+    "At run time by hardware",
+    "At compile time by the compiler",
+    "By the branch prediction unit",
+    "By the reorder buffer"
+   ],
+   "answer": 1,
+   "say": "पाँचवाँ। वी एल आई डब्ल्यू में इंस्ट्रक्शन्स की तरतीब कब तय होती है?",
+   "reveal_say": "जवाब बी, कम्पाइल के वक़्त, कम्पाइलर करता है।"
+  },
+  {
+   "type": "mcq",
+   "question": "Which of these is an example of a superscalar processor?",
+   "options": [
+    "Intel 8086",
+    "DEC Alpha 21164",
+    "FALCON-A",
+    "SRC"
+   ],
+   "answer": 1,
+   "say": "और आख़िरी। इनमें से कौन सा सुपरस्केलर प्रोसेसर की मिसाल है?",
+   "reveal_say": "जवाब बी, डेक अल्फ़ा। साथ में पावर पी सी छह सौ एक और इंटेल पी सिक्स भी। स्कोर बताइए, कमेंट में।"
+  },
+  {
+   "type": "summary",
+   "heading": "Quick Revision",
+   "chapter": "Quick Revision",
+   "points": [
+    "Forwarding RTL: alu5 & alu3 → X/Y ← Z5 • alu4 & alu3 → X/Y ← Z4",
+    "More throughput: clock speed (chip technology) or parallel issue (architect)",
+    "Pipelining: one unit, overlap • ILP: many units, parallel issue",
+    "Superscalar: IU, FPU, BPU • fetch → decode class → dispatch",
+    "Speculation + reorder buffer: commit only when the branch is confirmed",
+    "VLIW: 64/128-bit word • compiler schedules • weak with branches"
+   ],
+   "say": [
+    "तो आज का ख़ुलासा। फ़ॉरवर्डिंग का आर टी एल, ज़ेड फ़ाइव और ज़ेड फ़ोर से।",
+    "थ्रूपुट के दो रास्ते, जिनमें से सिर्फ़ दूसरा आर्किटेक्ट के हाथ में।",
+    "पाइपलाइनिंग में ओवरलैप, पैरेललिज़्म में साथ साथ।",
+    "सुपरस्केलर में तीन क़िस्म की यूनिट्स, और फ़ेच, डीकोड, डिस्पैच।",
+    "अंदाज़े से आगे चलना, और री ऑर्डर बफ़र।",
+    "और वी एल आई डब्ल्यू, जहाँ सारा फ़ैसला कम्पाइलर का।"
+   ]
+  },
+  {
+   "type": "outro",
+   "heading": "Lecture 21 Complete!",
+   "next": "Lecture 22: Microprogramming",
+   "say": "टोल प्लाज़ा वाली मिसाल याद रखिए, सुपरस्केलर में बूथ ख़ुद फ़ैसला करते हैं कि कौन सी गाड़ी किधर, और वी एल आई डब्ल्यू में ये चार्ट पहले से बना होता है। अगले लेक्चर में हम कंट्रोल यूनिट के दूसरे तरीक़े पर आएँगे, माइक्रोप्रोग्रामिंग, जिसका ज़िक्र हमने हार्डवायर्ड के साथ किया था।"
+  }
+ ]
+}

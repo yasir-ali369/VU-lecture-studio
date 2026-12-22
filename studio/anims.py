@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "fwd_paths", "hazard_detect", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "fwd_paths", "hazard_detect", "superscalar", "vliw_word", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -4632,6 +4632,10 @@ def pipe_gantt(d, area, s, stage, t):
         _gantt(d, area, t, rows, 8, arrows=[(0, 5, 1, 6, S.GOOD, "r2 written")],
                note="RAW hazard: without forwarding, sub cannot pass stage 2 until add has written r2")
         _cap(d, area, "Read After Write: sub reads r2, which add writes only in cycle 5")
+    elif stage == 9:
+        rows = [(f"instruction {i + 1}", run(1 + i // 2)) for i in range(6)]
+        _gantt(d, area, t, rows, 7, note="2 pipelines: 2 instructions issued every cycle → up to 2 finish per cycle")
+        _cap(d, area, "Instruction-level parallelism: multiple data paths, instructions issued in parallel")
     elif stage == 8:
         rows = [("add r1, r2, r3", run(1)), ("other 1", run(2)), ("other 2", run(3)), ("other 3", run(4)),
                 ("sub r4, r1, r5", run(5))]
@@ -4828,6 +4832,87 @@ def hazard_detect(d, area, s, stage, t):
 
 FUNCS["fwd_paths"] = fwd_paths
 FUNCS["hazard_detect"] = hazard_detect
+
+
+def superscalar(d, area, s, stage, t):
+    """Superscalar processor: 0 fetch several instructions → decode class → dispatch to IU / FPU / BPU;
+    1 speculation: BPU guesses the branch, results go to the reorder buffer and are committed to the register file only
+    when the guess is confirmed (wrong guess → discarded)."""
+    x0, y0, x1, y1 = area
+    fb = S.font("bold", 26)
+    q = (x0 + 10, y0 + 40, x0 + 330, y0 + 420)
+    d.rounded_rectangle(q, 14, fill=S.CARD, outline=S.LINE, width=3)
+    ctext(d, (q[0] + q[2]) / 2, q[1] + 12, "Fetched queue", fb, S.MUTED)
+    ins = [("add r1, r2, r3", "IU", (96, 165, 250)), ("fmul f1, f2, f3", "FPU", (52, 211, 153)),
+           ("brzr r4, r5", "BPU", (251, 191, 36)), ("sub r6, r7, r8", "IU", (96, 165, 250))]
+    units = {"IU": (x0 + 760, y0 + 30), "FPU": (x0 + 760, y0 + 180), "BPU": (x0 + 760, y0 + 330)}
+    uname = {"IU": "Integer unit (IU)", "FPU": "Floating point unit (FPU)", "BPU": "Branch prediction unit (BPU)"}
+    for u, (ux, uy) in units.items():
+        hot = stage == 0 and seg(t, 0.45, 0.6) > 0
+        box(d, (ux, uy, ux + 470, uy + 110), uname[u], fill=S.CARD_2, outline=S.ACCENT if hot else S.LINE, size=28)
+    for i, (txt, u, col) in enumerate(ins):
+        yy = q[1] + 60 + i * 84
+        k = seg(t, 0.05 + i * 0.05, 0.2 + i * 0.05)
+        if k <= 0:
+            continue
+        r = (q[0] + 16, yy, q[2] - 16, yy + 66)
+        box(d, r, txt, sub=u if seg(t, 0.25, 0.4) > 0 else None, fill=S.CARD_2, outline=col, size=24)
+        if stage == 0 and seg(t, 0.45, 0.6) > 0:
+            ux, uy = units[u]
+            arrow(d, r[2], yy + 33, ux, uy + 55 + (20 if i == 3 else -10), col, width=4)
+    if stage == 0:
+        d.text((x0 + 400, y0 + 440), "1 fetch many  →  2 decode the class  →  3 dispatch", font=S.font("bold", 28), fill=_AMB)
+    if stage == 1:
+        rob = (x0 + 1320, y0 + 60, x1 - 10, y0 + 300)
+        rf = (x0 + 1320, y0 + 340, x1 - 10, y0 + 440)
+        k1, k2 = seg(t, 0.15, 0.4), seg(t, 0.55, 0.8)
+        box(d, rob, "Reorder buffer", sub="results wait here", fill=S.CARD_2, outline=S.ACCENT, size=30)
+        box(d, rf, "Register file", fill=mix(S.CARD_2, S.GOOD, 0.3) if k2 > 0 else S.CARD_2, outline=S.GOOD if k2 > 0 else S.LINE, size=30)
+        if k1 > 0:
+            for u in ("IU", "FPU"):
+                ux, uy = units[u]
+                arrow(d, ux + 470, uy + 55, rob[0], rob[1] + 80, S.ACCENT_2, width=4)
+            ux, uy = units["BPU"]
+            d.text((ux + 20, uy + 116), "guess: branch taken → run ahead", font=S.font("bold", 24), fill=_AMB)
+        if k2 > 0:
+            arrow(d, (rob[0] + rob[2]) / 2, rob[3], (rf[0] + rf[2]) / 2, rf[1], S.GOOD, width=6)
+            d.text((rob[0] - 40, rob[3] + 2), "commit ✓", font=S.font("bold", 24), fill=S.GOOD)
+        if seg(t, 0.82, 0.95) > 0:
+            d.text((x0 + 10, y0 + 500), "Guess right → commit to registers  •  guess wrong → discard the buffer, nothing harmed",
+                   font=S.font("bold", 28), fill=S.TEXT)
+    _cap(d, area, "Superscalar: one CPU issues several instructions at once to different functional units"
+         if stage == 0 else "Speculation: run the guessed path early, write registers only after the branch is confirmed")
+
+
+def vliw_word(d, area, s, stage, t):
+    """VLIW: one very long instruction word (e.g. 128 bits) = several operation slots packed by the compiler,
+    each slot routed to its own execution unit; decisions made at compile time."""
+    x0, y0, x1, y1 = area
+    slots = [("add r1, r2, r3", "Integer unit 1", (96, 165, 250)), ("sub r4, r5, r6", "Integer unit 2", (96, 165, 250)),
+             ("fmul f1, f2, f3", "FP unit", (52, 211, 153)), ("ld r7, 8(r8)", "Load/store unit", (244, 114, 182)),
+             ("nop", "Branch unit", (251, 191, 36))]
+    w = (x1 - x0 - 20) / len(slots)
+    wy = y0 + 70
+    d.text((x0 + 10, y0 + 10), "One instruction word  (64 or 128 bits, packed by the COMPILER)", font=S.font("bold", 28), fill=_AMB)
+    for i, (op, unit, col) in enumerate(slots):
+        k = seg(t, 0.05 + i * 0.08, 0.2 + i * 0.08)
+        r = (x0 + 10 + i * w, wy, x0 + 10 + (i + 1) * w, wy + 90)
+        d.rectangle(r, fill=mix(S.CARD_2, col, 0.35 * k + 0.05), outline=col if k > 0 else S.LINE, width=3)
+        if k > 0:
+            ctext(d, (r[0] + r[2]) / 2, wy + 28, op, S.font("bold", 26), S.TEXT if op != "nop" else S.DIM)
+        k2 = seg(t, 0.5 + i * 0.05, 0.65 + i * 0.05)
+        if k2 > 0:
+            ux = (r[0] + r[2]) / 2
+            arrow(d, ux, wy + 90, ux, wy + 220, col, width=5)
+            box(d, (r[0] + 14, wy + 220, r[2] - 14, wy + 320), unit, fill=S.CARD_2, outline=col, size=26)
+    if seg(t, 0.85, 0.95) > 0:
+        d.text((x0 + 10, wy + 360), "All slots run in the same cycle • no dependencies inside a word • empty slot = nop",
+               font=S.font("bold", 28), fill=S.TEXT)
+    _cap(d, area, "VLIW: execution order fixed at compile time (loop unrolling, code reordering) • branches are its weak point")
+
+
+FUNCS["superscalar"] = superscalar
+FUNCS["vliw_word"] = vliw_word
 
 
 def _safe_draw(d):
