@@ -31,10 +31,11 @@ jobs:
       - name: Make samples
         env:
           TEXT: ${{ github.event.inputs.text }}
+          ONLY: aman
         run: python tools/voice_samples.py samples
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete voice-test -y --cleanup-tag >/dev/null 2>&1 || true
-          gh release create voice-test samples/*.mp3 --title "Voice test" --notes "Listen and tell Claude which one you like."
+          gh release delete voice-test-aman -y --cleanup-tag >/dev/null 2>&1 || true
+          gh release create voice-test-aman samples/*.mp3 --title "Voice test: Aman" --latest=false --notes "Listen and tell Claude which one you like."
