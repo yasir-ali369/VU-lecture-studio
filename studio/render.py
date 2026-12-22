@@ -547,8 +547,9 @@ def main():
     for ln in bd.splitlines():
         if "black_start" in ln:
             problems.append("black frames in the video: " + ln.split("]")[-1].strip())
-    if total > 30 * 60:
-        problems.append("longer than 30 minutes")
+    cap = 60 if str(lec.get("lecture", "")).upper() == "FINAL" else 30   # FINAL = 100 MCQs (owner 2026-12-22)
+    if total > cap * 60:
+        problems.append(f"longer than {cap} minutes")
     print("===== VIDEO QA =====")
     print(f"length {fmt_ts(real)}, beats {len(beats)}, theme {S.T['name']}, problems {len(problems)}")
     for p in problems:
