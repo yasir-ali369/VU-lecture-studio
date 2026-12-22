@@ -119,7 +119,7 @@ Auto-updated after every render. Har subject = ek playlist (videos branch par al
 | L21 | done 2026-12-22 (6:57) |
 | L22 | done 2026-12-22 (8:14) |
 
-Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS501-L01.mp4 (2026-12-10), CS501-L02.mp4 (2026-12-10), CS501-MID.mp4 (2026-12-10), CS501-L03.mp4 (2026-12-11), CS501-L04.mp4 (2026-12-11)
+Videos deleted from the videos branch (owner approved; record + YouTube text kept): CS501-L01.mp4 (2026-12-10), CS501-L02.mp4 (2026-12-10), CS501-MID.mp4 (2026-12-10), CS501-L03.mp4 (2026-12-11), CS501-L04.mp4 (2026-12-11), CS501-L05.mp4 (2026-12-22), CS501-L06.mp4 (2026-12-22), CS501-L07.mp4 (2026-12-22), CS501-L08.mp4 (2026-12-22), CS501-L09.mp4 (2026-12-22), CS501-L10.mp4 (2026-12-22), CS501-L11.mp4 (2026-12-22), CS501-L12.mp4 (2026-12-22), CS501-L13.mp4 (2026-12-22), CS501-L14.mp4 (2026-12-22), CS501-L15.mp4 (2026-12-22), CS501-L16.mp4 (2026-12-22), CS501-L17.mp4 (2026-12-22), CS501-L18.mp4 (2026-12-22), CS501-L19.mp4 (2026-12-22), CS501-L20.mp4 (2026-12-22)
 
 ## CS502 — Fundamentals of Algorithms
 
@@ -312,7 +312,3 @@ Videos deleted from the videos branch (owner approved; record + YouTube text kep
 - Lectures made: **0 / 45** — next: Lecture 1
 - Midterm prep: done 2026-12-16 (22:42) | Final prep: not started
 - Videos: https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/STA301
-
-## Storage
-
-- Repo size: 1.36 GB (GitHub limit ~5 GB)
