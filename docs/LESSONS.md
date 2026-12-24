@@ -182,3 +182,4 @@
     Rule: before adding a theme, `grep '"<name>"' studio/slides.py` — every theme name must be NEW and unique.
 62. (2026-12-22) FINAL videos: 100 MCQs ≈ 43 min. Section labels must stay short ("LECTURES 24-30"), a long
     label like "PART 2 • LECTURES 24-30" runs off the edge; summary max ~5-6 points or it hits the SUBSCRIBE pill.
+63. (2026-12-24) Never use the key `caption` in a slide for your own text: slides.py draws it as an extra line (it showed twice on MGT502-L06) and render.py reads `caption` as the VOICE description. Use `note` instead.

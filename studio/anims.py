@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "fwd_paths", "hazard_detect", "superscalar", "vliw_word", "micro_cu", "micro_run", "horiz_vert", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "fwd_paths", "hazard_detect", "superscalar", "vliw_word", "micro_cu", "micro_run", "horiz_vert", "pole_sliders", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -5057,6 +5057,35 @@ def horiz_vert(d, area, s, stage, t):
 FUNCS["micro_cu"] = micro_cu
 FUNCS["micro_run"] = micro_run
 FUNCS["horiz_vert"] = horiz_vert
+
+
+def pole_sliders(d, area, s, stage, t):
+    """Generic two-pole sliders (e.g. Hofstede's culture dimensions): `items: [{title, left, right}]`;
+    stage i = slider i appears and its marker swings between the two poles; earlier sliders stay."""
+    x0, y0, x1, y1 = area
+    items = s.get("items", [])
+    n = max(1, len(items))
+    gap = min(130, (y1 - y0 - 80) / n)
+    for i, it in enumerate(items):
+        if i > stage:
+            break
+        cur = i == stage
+        yy = y0 + 20 + i * gap
+        ctext(d, (x0 + x1) / 2, yy, it.get("title", ""), S.font("bold", 30), S.TEXT if cur else S.MUTED)
+        ly = yy + 64
+        lx0, lx1 = x0 + 430, x1 - 430
+        d.text((x0 + 10, ly - 18), it.get("left", ""), font=S.font("bold", 26), fill=S.ACCENT if cur else S.DIM)
+        rw = d.textlength(it.get("right", ""), font=S.font("bold", 26))
+        d.text((x1 - 10 - rw, ly - 18), it.get("right", ""), font=S.font("bold", 26), fill=S.ACCENT_2 if cur else S.DIM)
+        d.rounded_rectangle((lx0, ly - 6, lx1, ly + 6), 6, fill=mix(S.ACCENT, S.ACCENT_2, 0.5) if cur else S.LINE)
+        import math
+        f = 0.5 + 0.42 * math.sin(t * math.pi * 2.2) if cur else 0.5
+        mx = lx0 + (lx1 - lx0) * f
+        d.ellipse((mx - 18, ly - 18, mx + 18, ly + 18), fill=S.TEXT if cur else S.MUTED, outline=S.BG_BOTTOM, width=3)
+    _cap(d, area, s.get("note", "Every culture sits somewhere between the two ends"))
+
+
+FUNCS["pole_sliders"] = pole_sliders
 
 
 def _safe_draw(d):
