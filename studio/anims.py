@@ -5560,6 +5560,14 @@ def _safe_draw(d):
         radius = max(0, int(min(radius, (x2 - x1) / 2, (y2 - y1) / 2)))
         return orig((x1, y1, x2, y2), radius, *a, **kw)
     d.rounded_rectangle = rr
+    orig_r = d.rectangle
+
+    def rect(xy, *a, **kw):
+        x1, y1, x2, y2 = [float(v) for v in xy]
+        if x2 < x1 or y2 < y1:      # a growing bar that is still smaller than its gap
+            return None
+        return orig_r((x1, y1, x2, y2), *a, **kw)
+    d.rectangle = rect
     return d
 
 

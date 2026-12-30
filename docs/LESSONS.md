@@ -190,3 +190,6 @@
 65. (2026-12-30) CS501 L23: new anims io_share, io_modules, io_space, bus_timing, serial_parallel, serial_frames, io_bus.
     preqa does not catch a line drawn THROUGH a label (bus_timing): draw labels last, on a filled box, and look at
     every new anim at half size (960x540), not only on the small contact sheet.
+66. (2026-12-30) CS501 L23's first render crashed AFTER all voice was made: a growing bar was < 3 px high, so PIL got y1 < y0.
+    `_safe_draw` now guards rectangle() too. Test new anims at t = 0.000..1.000 in steps of 0.001 (`tools/test_anims.py
+    <json>`), not 0.02: the real render uses ~200 different t values per beat.
