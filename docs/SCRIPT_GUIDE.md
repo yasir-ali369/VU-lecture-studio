@@ -62,6 +62,9 @@ title slide. Start the title `say` with what we learn today.
 | `wora` | 0 C++ compiled per OS (Linux needs recompile), 1 Java: .java → javac → bytecode → JVM for Windows/Linux/Mac |
 | `layers` | stack that builds bottom-up; `items: [{label, sub}]` bottom first; stage i = item i drops in (e.g. Java platform) |
 | `pole_sliders` | two-pole sliders (e.g. Hofstede dimensions); `items: [{title, left, right}]`, optional `note` (bottom line — never call it `caption`); stage i = slider i |
+| `evln_matrix` | MGT502 responses to dissatisfaction on active/passive × constructive/destructive: 0 Exit, 1 Voice, 2 Loyalty, 3 Neglect, 4 constructive side vs destructive side |
+| `dissonance` | MGT502 cognitive dissonance: 0 attitude vs behavior clash, pressure climbs, 1 externally imposed → pressure drops, 2 big reward → pressure drops (opts: `attitude`, `behavior` sub texts) |
+| `satisfaction_links` | MGT502: satisfaction up → 0 absenteeism falls a little, 1 turnover falls more |
 | `cycle` | items around an oval with a moving dotted arrow; `items: [{label, sub}]`, `center`; stage i = item i (management functions, 4-P cycle, any cycle) |
 | `categories` | columns of cards; `groups: [{title, items: [label or {label, sub}]}]`; stage i = column i fills (roles, course parts, types) |
 | `commit_2pc` | 0 VOTE_REQUEST to all, 1 VOTE_COMMIT back, 2 GLOBAL_COMMIT → COMMITTED, 3 coordinator crashes → participants BLOCKED |

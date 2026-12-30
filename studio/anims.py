@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "fwd_paths", "hazard_detect", "superscalar", "vliw_word", "micro_cu", "micro_run", "horiz_vert", "pole_sliders", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "fwd_paths", "hazard_detect", "superscalar", "vliw_word", "micro_cu", "micro_run", "horiz_vert", "pole_sliders", "evln_matrix", "dissonance", "satisfaction_links", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -5086,6 +5086,124 @@ def pole_sliders(d, area, s, stage, t):
 
 
 FUNCS["pole_sliders"] = pole_sliders
+
+
+def evln_matrix(d, area, s, stage, t):
+    """MGT502 L07: how employees express dissatisfaction, on two axes (active/passive, constructive/destructive).
+    0 Exit, 1 Voice, 2 Loyalty, 3 Neglect, 4 all four: constructive vs destructive side lit."""
+    x0, y0, x1, y1 = area
+    lw, th = 190, 64
+    gx0, gy0, gx1, gy1 = x0 + lw, y0 + th, x1 - 10, y1 - 14
+    mx, my = (gx0 + gx1) / 2, (gy0 + gy1) / 2
+    f = S.font("bold", 34)
+    ctext(d, (gx0 + mx) / 2, y0 + 8, "DESTRUCTIVE", f, S.BAD)
+    ctext(d, (mx + gx1) / 2, y0 + 8, "CONSTRUCTIVE", f, S.GOOD)
+    d.text((x0 + 10, (gy0 + my) / 2 - 20), "ACTIVE", font=f, fill=S.TEXT)
+    d.text((x0 + 10, (my + gy1) / 2 - 20), "PASSIVE", font=f, fill=S.TEXT)
+    cells = [("EXIT", ["Leave the organization:", "look for a new job, resign"], 0, 0, S.BAD),
+             ("VOICE", ["Try to improve conditions:", "suggest, discuss with the boss"], 1, 0, S.GOOD),
+             ("LOYALTY", ["Wait with hope and trust,", "defend it against criticism"], 1, 1, S.GOOD),
+             ("NEGLECT", ["Let things get worse:", "late, absent, more errors"], 0, 1, S.BAD)]
+    cw, ch = (gx1 - gx0) / 2 - 14, (gy1 - gy0) / 2 - 14
+    for i, (name, lines, cx, cy, col) in enumerate(cells):
+        xa = gx0 + cx * (cw + 28)
+        ya = gy0 + cy * (ch + 28)
+        d.rounded_rectangle((xa, ya, xa + cw, ya + ch), 22, outline=S.LINE, width=2)
+        if i > stage:
+            continue
+        cur = i == stage
+        k = pop(seg(t, 0.0, 0.35)) if cur else 1.0
+        if stage == 4:
+            on = seg(t, 0.05, 0.3) if cx == 1 else seg(t, 0.4, 0.65)
+            fill, oc, wd = mix(S.CARD, col, 0.10 + 0.25 * on), mix(S.LINE, col, on), 5
+        else:
+            fill, oc, wd = mix(S.CARD, col, 0.30 if cur else 0.10), col if cur else S.LINE, 5 if cur else 2
+        d.rounded_rectangle(scaled(xa + cw / 2, ya + ch / 2, cw, ch, k), 22, fill=fill, outline=oc, width=wd)
+        if k < 0.9:
+            continue
+        ctext(d, xa + cw / 2, ya + 26, name, S.font("bold", 52), col if (cur or stage == 4) else S.TEXT)
+        for j, ln in enumerate(lines):
+            a = seg(t, 0.35 + 0.2 * j, 0.55 + 0.2 * j) if cur else 1.0
+            ctext(d, xa + cw / 2, ya + 112 + j * 48, ln, S.font("medium", 34), mix(fill, S.TEXT, a))
+
+
+def dissonance(d, area, s, stage, t):
+    """MGT502 L07: cognitive dissonance. Attitude and behaviour cards pulled apart + a PRESSURE bar.
+    0 they clash, pressure climbs; 1 externally imposed / beyond control -> pressure drops; 2 big reward -> drops."""
+    import math
+    x0, y0, x1, y1 = area
+    cx = (x0 + x1) / 2
+    press = [0.15 + 0.75 * seg(t, 0.25, 0.9), 0.9 - 0.52 * seg(t, 0.4, 0.95), 0.9 - 0.6 * seg(t, 0.4, 0.95)][stage]
+    shake = (math.sin(t * 60) * 7 * press) if t < 0.97 else 0
+    w, h, cy = 560, 190, y0 + 125
+    k = pop(seg(t, 0.0, 0.2)) if stage == 0 else 1.0
+    lx, rx = x0 + 30 + w / 2 + shake, x1 - 30 - w / 2 - shake
+    for px, lab, sub, col in ((lx, "ATTITUDE", s.get("attitude", ""), S.ACCENT), (rx, "BEHAVIOR", s.get("behavior", ""), S.ACCENT_2)):
+        bx = scaled(px, cy, w, h, k)
+        if k > 0.85:
+            box(d, bx, lab, sub=sub, fill=mix(S.CARD, col, 0.25), outline=col, size=48, radius=24, width=4)
+        else:
+            d.rounded_rectangle(bx, 24, fill=mix(S.CARD, col, 0.25))
+    pts = []
+    a, b = lx + w / 2 + 14, rx - w / 2 - 14
+    n = 14
+    for i in range(n + 1):
+        pts.append((a + (b - a) * i / n, cy + (0 if i in (0, n) else (1 if i % 2 else -1) * (10 + 34 * press))))
+    sc = mix(S.GOOD, S.BAD, press)
+    if k > 0.85:
+        d.line(pts, fill=sc, width=8, joint="curve")
+    # pressure bar
+    by = y0 + 330
+    bx0, bx1 = x0 + 30, x1 - 30
+    d.text((bx0, by - 58), "PRESSURE TO REDUCE THE DISSONANCE", font=S.font("bold", 32), fill=S.MUTED)
+    d.rounded_rectangle((bx0, by, bx1, by + 56), 28, fill=S.CARD, outline=S.LINE, width=3)
+    d.rounded_rectangle((bx0 + 5, by + 5, bx0 + 5 + (bx1 - bx0 - 10) * press, by + 51), 23, fill=sc)
+    # reason card
+    kr = seg(t, 0.1, 0.35)
+    ttl, sub = [("Something has to change", "the attitude, the behavior, or the reason we give ourselves"),
+                ("Externally imposed", "beyond my control: the boss ordered it, I had no choice"),
+                ("The reward is big enough", "it offsets the discomfort, so I can live with it")][stage]
+    col = [S.BAD, S.GOOD, S.GOOD][stage]
+    if kr > 0:
+        bb = scaled(cx, by + 185, 1300, 170, pop(kr))
+        if kr > 0.8:
+            box(d, bb, ttl, sub=sub, fill=mix(S.CARD, col, 0.2), outline=col, size=46, radius=24, width=4)
+        else:
+            d.rounded_rectangle(bb, 24, fill=mix(S.CARD, col, 0.2))
+
+
+def satisfaction_links(d, area, s, stage, t):
+    """MGT502 L07: satisfaction rises -> 0 absenteeism falls a little (weaker link), 1 turnover falls more (stronger)."""
+    x0, y0, x1, y1 = area
+    g = seg(t, 0.15, 0.8)
+    base, top = y1 - 110, y0 + 70
+    hm = base - top
+    up = 0.25 + 0.65 * g
+    bars = [("JOB SATISFACTION", up, S.GOOD, True, "goes up"),
+            ("ABSENTEEISM", 0.85 - 0.25 * g, S.ACCENT, True, "falls (weaker link)"),
+            ("TURNOVER", 0.85 - 0.6 * g, S.ACCENT_2, stage >= 1, "falls (stronger link)")]
+    cw = (x1 - x0) / 3
+    d.line((x0 + 20, base, x1 - 20, base), fill=S.LINE, width=4)
+    for i, (lab, v, col, on, cap) in enumerate(bars):
+        cx = x0 + cw * (i + 0.5)
+        if not on:
+            continue
+        hot = i == 0 or i == stage + 1
+        d.rounded_rectangle((cx - 110, base - hm * v, cx + 110, base), 16, fill=col if hot else mix(S.CARD, col, 0.45))
+        ctext(d, cx, base + 14, lab, S.font("bold", 36), S.TEXT if hot else S.MUTED)
+        ctext(d, cx, base + 60, cap, S.font("medium", 30), S.MUTED)
+        ax = cx + 160
+        if g > 0.02:
+            if i == 0:
+                arrow(d, ax, base - 40, ax, base - 40 - 200 * g, S.GOOD, 10, 28)
+            else:
+                ln = (90 if i == 1 else 260) * g
+                arrow(d, ax, top + 60, ax, top + 60 + max(10, ln), col, 10, 28)
+
+
+FUNCS["evln_matrix"] = evln_matrix
+FUNCS["dissonance"] = dissonance
+FUNCS["satisfaction_links"] = satisfaction_links
 
 
 def _safe_draw(d):
