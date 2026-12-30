@@ -133,6 +133,13 @@ title slide. Start the title `say` with what we learn today.
 | `micro_cu` | CS501 general microcoded control unit: 4-to-1 mux (00 µPC+1, 01 op-code lookup, 10 external, 11 branch) → µPC → control store → µIR (C, B, M bits) → signals / controller / branch address |
 | `micro_run` | CS501 SRC microcode table: fetch 300-302 + add 400-402, µPC walks through with the next-address source |
 | `horiz_vert` | CS501 microcode schemes: 0 horizontal (1 bit per signal), 1 vertical (3 bits → 3-to-8 decoder → 8 signals) |
+| `io_share` | CS501 L23: CPU 40% faster every year, I/O fixed at 20 s: 0 year 0, 1 years 1-7 (I/O share 10% → 54%) |
+| `io_modules` | CS501: 0 CPU, memory, four I/O modules on the system bus, 1 inside a module: decoder + data/status/control registers ↔ printer |
+| `io_space` | CS501: 0 isolated I/O (Pentium, 64 KB I/O space, IOR#/MEMR#), 1 memory-mapped I/O (one space, pros and cons) |
+| `bus_timing` | CS501 read waveforms: 0 synchronous, 1 semi-synchronous (Complete + extra clocks), 2 asynchronous (Ready / Acknowledge) |
+| `serial_parallel` | CS501: one byte 0 bit by bit on one pair, 1 on 8 lines together |
+| `serial_frames` | CS501: 0 asynchronous characters (start, data, parity, stop, dead time), 1 synchronous (SYNC, back to back, IDLE, shared clock) |
+| `io_bus` | CS501: 0 one shared bus, 1 separate memory and I/O buses, 2 example: 168 MB/s demand on a 120 MB/s bus |
 | `parallel_vs_distributed` | 0 one computer: processors + bus + shared memory, 1 many computers + network messages, 2 both |
 Add new presets in `studio/anims.py` (function + `PRESETS` + `FUNCS`) when a subject needs another picture.
 `--frames-only` also saves `NNNN-anim15/40/70.png` in-between frames: check them.

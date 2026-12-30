@@ -187,3 +187,6 @@
 64. (2026-12-30) MGT502 L07: `humanize.EN` turns every "फ़र्क़" into "डिफ़रेंस", which breaks verb phrases ("लोगों में फ़र्क़
     करता है" → "डिफ़रेंस करता है"). Read beats.txt (it shows the line AFTER the swap) and reword such lines.
     New anims: evln_matrix, dissonance, satisfaction_links.
+65. (2026-12-30) CS501 L23: new anims io_share, io_modules, io_space, bus_timing, serial_parallel, serial_frames, io_bus.
+    preqa does not catch a line drawn THROUGH a label (bus_timing): draw labels last, on a filled box, and look at
+    every new anim at half size (960x540), not only on the small contact sheet.

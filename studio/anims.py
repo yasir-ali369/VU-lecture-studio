@@ -70,7 +70,7 @@ PRESETS = {"serial_vs_parallel", "split_problem", "cores", "timeline", "load_bal
            "static_counter", "ability_job_fit", "array_distribution", "master_slave",
            "concurrency", "memory_pyramid", "fire_hose", "cache_effect",
            "topology", "switching", "interconnect",
-           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "fwd_paths", "hazard_detect", "superscalar", "vliw_word", "micro_cu", "micro_run", "horiz_vert", "pole_sliders", "evln_matrix", "dissonance", "satisfaction_links", "falcon_e",
+           "ops_timeline", "replication", "register_bus", "falcon_a", "falcon_formats", "rtl_fetch", "eagle_formats", "unibus_src", "falcon_unibus", "reg_select", "con_logic", "cu_blackbox", "cu_gates", "twobus_src", "threebus_src", "reset_sub", "exc_flow", "src_interrupt", "pipe_gantt", "pipe_src", "fwd_paths", "hazard_detect", "superscalar", "vliw_word", "micro_cu", "micro_run", "horiz_vert", "pole_sliders", "evln_matrix", "dissonance", "satisfaction_links", "io_share", "io_modules", "io_space", "bus_timing", "serial_parallel", "serial_frames", "io_bus", "falcon_e",
            "cpu_vs_gpu", "gpu_hierarchy", "code_migration", "vm_migration",
            "msg_modes", "thread_models", "thread_sync",
            "task_graph", "granularity", "recursive_min",
@@ -5204,6 +5204,346 @@ def satisfaction_links(d, area, s, stage, t):
 FUNCS["evln_matrix"] = evln_matrix
 FUNCS["dissonance"] = dissonance
 FUNCS["satisfaction_links"] = satisfaction_links
+
+
+# ---------- CS501 Lecture 23: I/O subsystems ----------
+def io_share(d, area, s, stage, t):
+    """CPU time improves 40%/year, I/O time stays 20 s: 0 year 0 only (180 + 20), 1 years 1-7, I/O share 10% -> 54%."""
+    x0, y0, x1, y1 = area
+    cpu = [180, 129, 92, 66, 47, 34, 24, 17]
+    pct = ["10%", "13.4%", "17.9%", "23.3%", "29.9%", "37%", "45.5%", "54%"]
+    base, hm = y1 - 95, (y1 - 95) - (y0 + 110)
+    cw = (x1 - x0) / 8
+    d.rounded_rectangle((x0 + 10, y0 + 6, x0 + 40, y0 + 36), 6, fill=S.ACCENT)
+    d.text((x0 + 54, y0), "CPU time (sec)", font=S.font("bold", 32), fill=S.TEXT)
+    d.rounded_rectangle((x0 + 350, y0 + 6, x0 + 380, y0 + 36), 6, fill=S.ACCENT_2)
+    d.text((x0 + 394, y0), "I/O time = 20 sec, no change", font=S.font("bold", 32), fill=S.TEXT)
+    d.line((x0, base, x1, base), fill=S.LINE, width=4)
+    for i in range(8):
+        if stage == 0 and i > 0:
+            break
+        k = seg(t, 0.1, 0.6) if stage == 0 else (1.0 if i == 0 else seg(t, 0.05 + (i - 1) * 0.12, 0.17 + (i - 1) * 0.12))
+        if k <= 0.02:
+            continue
+        cx = x0 + cw * (i + 0.5)
+        hio, hc = hm * 20 / 200 * k, hm * cpu[i] / 200 * k
+        d.rectangle((cx - 62, base - hio, cx + 62, base), fill=S.ACCENT_2)
+        d.rectangle((cx - 62, base - hio - hc, cx + 62, base - hio - 3), fill=S.ACCENT)
+        ctext(d, cx, base + 8, f"Year {i}", S.font("bold", 30), S.TEXT)
+        if k > 0.9:
+            ctext(d, cx, base + 46, f"{cpu[i]} + 20 = {cpu[i] + 20}", S.font("medium", 26), S.MUTED)
+            ctext(d, cx, base - hio - hc - 46, pct[i], S.font("bold", 34), S.BAD if i == 7 else S.ACCENT_2)
+    if stage == 0:
+        k = seg(t, 0.55, 0.8)
+        if k > 0.7:
+            box(d, (x0 + 420, y0 + 230, x1 - 60, y0 + 420), "I/O = 20 of 200 sec = 10%",
+                sub="Now the CPU gets 40% faster every year. I/O stays the same.",
+                fill=mix(S.CARD, S.ACCENT_2, 0.2), outline=S.ACCENT_2, size=46, radius=24)
+
+
+def io_modules(d, area, s, stage, t):
+    """0 CPU + memory + four I/O modules on the system bus, 1 inside one I/O module: decoder + data/status/control
+    registers between the three buses and a printer."""
+    x0, y0, x1, y1 = area
+    if stage == 0:
+        by = y0 + 235
+        k = seg(t, 0.0, 0.25)
+        d.rounded_rectangle((x0, by, x0 + (x1 - x0) * k, by + 46), 12, fill=S.ACCENT)
+        if k > 0.9:
+            ctext(d, (x0 + x1) / 2, by + 3, "SYSTEM BUS (address + data + control)", S.font("bold", 32), S.BG_BOTTOM)
+        for i, (lab, cx) in enumerate((("CPU", x0 + 480), ("MEMORY", x1 - 480))):
+            kk = pop(seg(t, 0.12 + i * 0.08, 0.3 + i * 0.08))
+            if kk > 0.85:
+                d.line((cx, y0 + 135, cx, by), fill=S.TEXT, width=8)
+                box(d, scaled(cx, y0 + 75, 380, 125, kk), lab, outline=S.TEXT, size=46)
+        devs = ["Keyboard + mouse", "Monitor", "Hard disk", "Modem"]
+        cw = (x1 - x0) / 4
+        for i, dv in enumerate(devs):
+            cx = x0 + cw * (i + 0.5)
+            kk = pop(seg(t, 0.35 + i * 0.1, 0.5 + i * 0.1))
+            if kk > 0.85:
+                d.line((cx, by + 46, cx, by + 100), fill=S.ACCENT, width=8)
+                box(d, scaled(cx, by + 155, cw - 60, 110, kk), "I/O module", fill=mix(S.CARD, S.ACCENT_2, 0.3),
+                    outline=S.ACCENT_2, size=38)
+                d.line((cx, by + 211, cx, by + 265), fill=S.MUTED, width=5)
+                box(d, scaled(cx, by + 315, cw - 90, 95, kk), dv, size=34, outline=S.LINE)
+                f = (t * 3 + i * 0.25) % 1
+                if t < 0.97:
+                    _dot(d, cx, by + 262, cx, by + 48, f, S.GOOD, 11)
+        return
+    # stage 1
+    names = ["Address bus", "Data bus", "Control bus"]
+    for i, nm in enumerate(names):
+        yy = y0 + 110 + i * 150
+        k = seg(t, 0.0 + i * 0.06, 0.15 + i * 0.06)
+        if k > 0.05:
+            arrow(d, x0 + 10, yy + 48, x0 + 10 + 330 * k, yy + 48, S.ACCENT, 8, 22)
+            if i == 1 and k > 0.9:
+                arrow(d, x0 + 60, yy + 48, x0 + 10, yy + 48, S.ACCENT, 8, 22)
+            d.text((x0 + 10, yy - 6), nm, font=S.font("bold", 34), fill=S.TEXT)
+    mx0, mx1 = x0 + 370, x0 + 1210
+    d.rounded_rectangle((mx0, y0 + 10, mx1, y1 - 20), 24, outline=S.ACCENT_2, width=4)
+    ctext(d, (mx0 + mx1) / 2, y0 + 24, "I/O MODULE (I/O port)", S.font("bold", 36), S.ACCENT_2)
+    kd = pop(seg(t, 0.15, 0.3))
+    if kd > 0.85:
+        box(d, scaled(mx0 + 165, y0 + 320, 270, 210, kd), "I/O address decoder", sub="is it for me?", size=36, outline=S.LINE)
+    regs = [("DATA register", "holds the byte (buffer)", "page data", S.GOOD, 1), ("STATUS register", "device to CPU", "\"out of paper\"", S.BAD, 0),
+            ("CONTROL register", "CPU to device", "\"new page\"", S.ACCENT, 1)]
+    px0 = x1 - 270
+    box(d, (px0, y0 + 90, x1 - 5, y1 - 40), "PRINTER", outline=S.TEXT, size=42)
+    for i, (nm, sb, msg, col, out) in enumerate(regs):
+        cy = y0 + 160 + i * 165
+        st = 0.3 + i * 0.2
+        k = pop(seg(t, st, st + 0.12))
+        if k < 0.85:
+            continue
+        box(d, scaled(mx1 - 245, cy, 440, 130, k), nm, sub=sb, fill=mix(S.CARD, col, 0.22), outline=col, size=38)
+        ka = seg(t, st + 0.08, st + 0.2)
+        a, b = mx1 - 20, px0 - 10
+        if ka > 0.05:
+            if out:
+                arrow(d, a, cy + 20, a + (b - a) * ka, cy + 20, col, 7, 20)
+            else:
+                arrow(d, b, cy + 20, b - (b - a) * ka, cy + 20, col, 7, 20)
+            ctext(d, (a + b) / 2, cy - 30, msg, S.font("bold", 28), S.TEXT)
+
+
+def io_space(d, area, s, stage, t):
+    """0 isolated I/O (Pentium: separate 64 KB I/O space; in → IOR#, mov → MEMR#), 1 memory-mapped (SRC: one space)."""
+    x0, y0, x1, y1 = area
+    top, bot = y0 + 70, y1 - 20
+    if stage == 0:
+        kb = seg(t, 0.0, 0.2)
+        d.rounded_rectangle((x0 + 60, bot - (bot - top) * kb, x0 + 430, bot), 18, fill=mix(S.CARD, S.ACCENT, 0.3), outline=S.ACCENT, width=4)
+        ctext(d, x0 + 245, y0 + 14, "MEMORY SPACE", S.font("bold", 36), S.ACCENT)
+        d.rounded_rectangle((x0 + 540, bot - 250 * kb, x0 + 910, bot), 18, fill=mix(S.CARD, S.ACCENT_2, 0.3), outline=S.ACCENT_2, width=4)
+        ctext(d, x0 + 725, bot - 310, "I/O SPACE", S.font("bold", 36), S.ACCENT_2)
+        if kb > 0.95:
+            ctext(d, x0 + 725, bot - 170, "64 KB", S.font("bold", 46), S.TEXT)
+            ctext(d, x0 + 725, bot - 105, "8 banks x 8 KB", S.font("medium", 32), S.TEXT)
+            ctext(d, x0 + 245, (top + bot) / 2 - 30, "RAM, ROM", S.font("bold", 40), S.TEXT)
+        rows = [("in", "IOR# active", "goes to the I/O space", S.ACCENT_2, 0.3), ("mov", "MEMR# active", "goes to the memory space", S.ACCENT, 0.6)]
+        for i, (ins, sig, w, col, st) in enumerate(rows):
+            k = pop(seg(t, st, st + 0.15))
+            if k > 0.85:
+                cy = y0 + 180 + i * 250
+                box(d, scaled(x0 + 1340, cy, 760, 200, k), f"{ins}  →  {sig}", sub=w, fill=mix(S.CARD, col, 0.2), outline=col, size=50, radius=24)
+        return
+    d.rounded_rectangle((x0 + 60, top, x0 + 520, bot), 18, fill=mix(S.CARD, S.ACCENT, 0.3), outline=S.ACCENT, width=4)
+    ctext(d, x0 + 290, y0 + 14, "ONE ADDRESS SPACE", S.font("bold", 36), S.ACCENT)
+    ctext(d, x0 + 290, (top + bot) / 2 + 60, "Memory", S.font("bold", 44), S.TEXT)
+    k = seg(t, 0.1, 0.35)
+    if k > 0.05:
+        sx = x0 + 60 + (1 - k) * 500
+        d.rounded_rectangle((sx, top + 30, sx + 460, top + 170), 14, fill=mix(S.CARD, S.ACCENT_2, 0.55), outline=S.ACCENT_2, width=4)
+        ctext(d, sx + 230, top + 72, "I/O devices", S.font("bold", 42), S.TEXT)
+    for i, (h, sb, col) in enumerate((("+ No special I/O instructions", "ld and st work for devices too", S.GOOD),
+                                      ("- Complex I/O interface", "more address bits to decode", S.BAD),
+                                      ("- Partial decoding wastes addresses", "simpler, but eats up memory space", S.BAD))):
+        kk = pop(seg(t, 0.35 + i * 0.2, 0.5 + i * 0.2))
+        if kk > 0.85:
+            box(d, scaled(x0 + 1170, top + 80 + i * 190, 1050, 160, kk), h, sub=sb, fill=mix(S.CARD, col, 0.18), outline=col, size=44, radius=22)
+
+
+def bus_timing(d, area, s, stage, t):
+    """Read timing, master M and slave S: 0 synchronous (Read, Data, Enable), 1 semi-synchronous (+ Complete, wait
+    clocks), 2 asynchronous (Ready, Data, Acknowledge, Enable: handshaking, no clock)."""
+    x0, y0, x1, y1 = area
+    lx, rx = x0 + 370, x1 - 20
+    clk = ("Clock", "", "clk", [], S.MUTED)
+    sets = [[clk, ("Read", "M", "sig", [.125, .75], S.ACCENT), ("Data", "S", "bus", [.375, .875], S.GOOD),
+             ("Enable", "M", "sig", [.5, .625], S.ACCENT_2)],
+            [clk, ("Read", "M", "sig", [.125, .875], S.ACCENT), ("Data", "S", "bus", [.625, .95], S.GOOD),
+             ("Complete", "S", "sig", [.66, .9], S.GOOD), ("Enable", "M", "sig", [.75, .85], S.ACCENT_2)],
+            [("Ready", "M", "sig", [.10, .68], S.ACCENT), ("Data", "S", "bus", [.27, .84], S.GOOD),
+             ("Acknowledge", "S", "sig", [.32, .86], S.GOOD), ("Enable", "M", "sig", [.46, .58], S.ACCENT_2)]][stage]
+    f = min(1.0, t / 0.9)
+    X = lambda u: lx + (rx - lx) * u
+    n = len(sets)
+    rh = min(125, (y1 - y0 - 100) / n)
+    if stage == 1:
+        k = seg(t, 0.3, 0.45)
+        if k > 0.05:
+            d.rectangle((X(.25), y0 + 4, X(.25) + (X(.625) - X(.25)) * k, y0 + 10 + n * rh), fill=mix(S.CARD, S.BAD, 0.22))
+    for i, (nm, who, kind, tr, col) in enumerate(sets):
+        yt, yb = y0 + 22 + i * rh, y0 + 22 + i * rh + rh * 0.58
+        d.text((x0 + 10, (yt + yb) / 2 - 24), nm, font=S.font("bold", 38), fill=S.TEXT)
+        if who:
+            d.rounded_rectangle((lx - 72, (yt + yb) / 2 - 24, lx - 22, (yt + yb) / 2 + 24), 10, fill=mix(S.CARD, S.ACCENT if who == "M" else S.GOOD, 0.45))
+            ctext(d, lx - 47, (yt + yb) / 2 - 20, who, S.font("bold", 32), S.TEXT)
+        if f <= 0.005:
+            continue
+        if kind == "bus":
+            a, b = tr
+            d.line((X(0), (yt + yb) / 2, X(min(f, a)), (yt + yb) / 2), fill=S.LINE, width=5)
+            if f > a:
+                e = min(f, b)
+                d.rounded_rectangle((X(a), yt, max(X(e), X(a) + 4), yb), 12, fill=mix(S.CARD, col, 0.4), outline=col, width=4)
+                if e - a > 0.15:
+                    ctext(d, (X(a) + X(e)) / 2, (yt + yb) / 2 - 20, "valid data", S.font("bold", 32), S.TEXT)
+            if f > b:
+                d.line((X(b), (yt + yb) / 2, X(f), (yt + yb) / 2), fill=S.LINE, width=5)
+            continue
+        edges = [j / 16 for j in range(1, 16)] if kind == "clk" else tr
+        pts, lev = [(X(0), yb)], 0
+        for e in edges:
+            if e > f:
+                break
+            pts.append((X(e), yt if lev else yb))
+            lev = 1 - lev
+            pts.append((X(e), yt if lev else yb))
+        pts.append((X(f), yt if lev else yb))
+        d.line(pts, fill=col, width=7 if kind != "clk" else 4)
+    if stage == 1 and t > 0.45:
+        yy = y0 + 22 + 2 * rh + rh * 0.29
+        box(d, (X(.26), yy - 34, X(.615), yy + 34), "extra clocks: slave not ready", fill=S.BG_BOTTOM, outline=S.BAD, text=S.BAD, size=30, radius=12)
+    msg = ["Slave is always fast enough: no handshake. Example: register to register inside the CPU",
+           "Slave says Complete when it is ready. Example: CPU and main memory",
+           "No common clock: Ready and Acknowledge coordinate the transfer"][stage]
+    ctext(d, (x0 + x1) / 2, y1 - 62, msg, S.fit_font(msg, "medium", 34, 24, x1 - x0 - 20, 1), S.MUTED)
+
+
+def serial_parallel(d, area, s, stage, t):
+    """One byte (0100 0001) between I/O port and device: 0 serial (one bit at a time on one pair), 1 parallel (8 lines)."""
+    x0, y0, x1, y1 = area
+    bits = [1, 0, 0, 0, 0, 0, 1, 0]
+    ax, bx = x0 + 330, x1 - 330
+    box(d, (x0 + 10, y0 + 20, ax, y1 - 80), "I/O PORT", outline=S.ACCENT, size=44)
+    box(d, (bx, y0 + 20, x1 - 10, y1 - 80), "DEVICE", outline=S.ACCENT_2, size=44)
+    f = S.font("bold", 34)
+    def chip(x, y, b):
+        col = S.ACCENT if b else S.MUTED
+        d.rounded_rectangle((x - 27, y - 27, x + 27, y + 27), 12, fill=mix(S.CARD, col, 0.5), outline=col, width=3)
+        ctext(d, x, y - 22, str(b), f, S.TEXT)
+    if stage == 0:
+        cy = (y0 + y1) / 2 - 50
+        d.line((ax, cy - 38, bx, cy - 38), fill=S.TEXT, width=5)
+        d.line((ax, cy + 38, bx, cy + 38), fill=S.TEXT, width=5)
+        for i, b in enumerate(bits):
+            u = (t * 1.0 - i * 0.075) / 0.42
+            if 0 < u < 1:
+                chip(ax + 32 + (bx - ax - 64) * u, cy, b)
+            elif u >= 1:
+                chip(bx - 40 - (i % 4) * 66 - 30, cy + 130 + (i // 4) * 66, b)
+        ctext(d, (ax + bx) / 2, cy - 110, "one pair of wires, one bit at a time", S.font("bold", 36), S.ACCENT)
+    else:
+        h = (y1 - 100 - (y0 + 40)) / 8
+        for i, b in enumerate(bits):
+            yy = y0 + 40 + h * (i + 0.5)
+            d.line((ax, yy, bx, yy), fill=S.LINE, width=4)
+            u = seg(t, 0.12, 0.7)
+            chip(ax + 34 + (bx - ax - 68) * u, yy, b)
+    _cap(d, area, ["Serial: cheap, good for long distance, but slow", "Parallel: fast, but more wires, more cost, more noise with distance"][stage])
+
+
+def serial_frames(d, area, s, stage, t):
+    """0 asynchronous characters: start bit 0, data, parity, stop bit 1, dead time between them; 1 synchronous: SYNC,
+    characters back to back, IDLE filler, one shared clock."""
+    x0, y0, x1, y1 = area
+    cy = y0 + 215
+    def cells(items, st, dur):
+        tot = sum(w for _, w, _ in items)
+        x, u = x0 + 10, (x1 - x0 - 20) / tot
+        for i, (lab, w, col) in enumerate(items):
+            k = seg(t, st + dur * i / len(items), st + dur * (i + 1) / len(items))
+            if k > 0.05:
+                if lab == "gap":
+                    d.line((x, cy - 65, x + w * u * k, cy - 65), fill=S.GOOD, width=5)
+                    if k > 0.9:
+                        ctext(d, x + w * u / 2, cy - 40, "dead time", S.font("bold", 28), S.MUTED)
+                        ctext(d, x + w * u / 2, cy, "any length", S.font("medium", 26), S.MUTED)
+                else:
+                    box(d, (x + 3, cy - 65, x + max(8, w * u * k) - 3, cy + 65), lab if k > 0.9 else None,
+                        fill=mix(S.CARD, col, 0.4), outline=col, size=34, radius=12)
+            x += w * u
+    if stage == 0:
+        ch = [("Start 0", 1.3, S.BAD), ("Data bits", 3.4, S.ACCENT), ("Parity", 1.2, S.ACCENT_2), ("Stop 1", 1.3, S.GOOD)]
+        cells(ch + [("gap", 2.2, S.MUTED)] + ch, 0.05, 0.65)
+        notes = [("Each character carries its own start and stop bits", S.TEXT), ("Clocks may differ a little at the two ends", S.TEXT)]
+    else:
+        cells([("SYNC", 1.4, S.BAD), ("SYNC", 1.4, S.BAD), ("Char 1", 2, S.ACCENT), ("Char 2", 2, S.ACCENT), ("Char 3", 2, S.ACCENT),
+               ("IDLE", 1.5, S.MUTED), ("Char 4", 2, S.ACCENT)], 0.05, 0.5)
+        k = seg(t, 0.4, 0.7)
+        n, pts, lev = 40, [(x0 + 10, cy + 150)], 0
+        for i in range(1, int(n * k) + 1):
+            xx = x0 + 10 + (x1 - x0 - 20) * i / n
+            pts += [(xx, cy + 150 - 45 * lev)]
+            lev = 1 - lev
+            pts += [(xx, cy + 150 - 45 * lev)]
+        if len(pts) > 2:
+            d.line(pts, fill=S.ACCENT_2, width=4)
+        notes = [("One clock for both ends, sent along with the data", S.TEXT), ("Same bit rate, more information: no extra bits per character", S.TEXT)]
+    ctext(d, (x0 + x1) / 2, y0 + 50, ["ASYNCHRONOUS SERIAL", "SYNCHRONOUS SERIAL"][stage], S.font("bold", 42), S.ACCENT_2)
+    for i, (n_, c) in enumerate(notes):
+        k = seg(t, 0.7 + i * 0.12, 0.82 + i * 0.12)
+        if k > 0:
+            ctext(d, (x0 + x1) / 2, cy + 210 + i * 62, n_, S.font("medium", 38), mix(S.BG_BOTTOM, c, k))
+
+
+def io_bus(d, area, s, stage, t):
+    """0 one shared bus (memory and I/O share the bandwidth), 1 separate memory bus and I/O bus, 2 handout example:
+    disk 40 + video 128 = 168 MB/s demand on a 120 MB/s bus."""
+    x0, y0, x1, y1 = area
+    if stage < 2:
+        def bar(xa, xb, y, lab, col):
+            d.rounded_rectangle((xa, y, xb, y + 50), 12, fill=col)
+            ctext(d, (xa + xb) / 2, y + 5, lab, S.font("bold", 32), S.BG_BOTTOM)
+        mid = (x0 + x1) / 2
+        by = y0 + 300
+        dev = [("Keyboard", .2), ("Disk", .4), ("Video", .6), ("Network", .8)]
+        if stage == 0:
+            bar(x0 + 40, x1 - 40, by, "ONE SYSTEM BUS", S.ACCENT)
+            tops = [("CPU", mid - 330), ("MEMORY", mid + 330)]
+            for lab, cx in tops:
+                d.line((cx, y0 + 170, cx, by), fill=S.TEXT, width=8)
+                box(d, (cx - 190, y0 + 40, cx + 190, y0 + 170), lab, outline=S.TEXT, size=44)
+        else:
+            k = seg(t, 0.05, 0.35)
+            cl, mr = x0 + 330, x1 - 330
+            box(d, (cl - 220, y0 + 40, cl + 220, y0 + 170), "CPU", outline=S.TEXT, size=44)
+            box(d, (mr - 220, y0 + 40, mr + 220, y0 + 170), "MEMORY", outline=S.TEXT, size=44)
+            if k > 0.05:
+                d.rounded_rectangle((cl + 222, y0 + 80, cl + 222 + (mr - cl - 444) * k, y0 + 130), 12, fill=S.GOOD)
+                if k > 0.95:
+                    ctext(d, mid, y0 + 85, "MEMORY BUS", S.font("bold", 32), S.BG_BOTTOM)
+            d.line((cl, y0 + 170, cl, by), fill=S.TEXT, width=8)
+            bar(x0 + 40, x1 - 40, by, "I/O BUS (PCI, ISA)", S.ACCENT_2)
+        for i, (lab, u) in enumerate(dev):
+            cx = x0 + (x1 - x0) * u
+            d.line((cx, by + 50, cx, by + 130), fill=S.MUTED, width=6)
+            box(d, (cx - 150, by + 130, cx + 150, by + 230), lab, size=36, outline=S.LINE)
+        if t < 0.97:
+            for i in range(8):
+                f = (t * 2.2 + i / 8) % 1
+                if stage == 0:
+                    _dot(d, x0 + 60, by - 14, x1 - 60, by - 14, f, S.ACCENT if i % 2 else S.ACCENT_2, 12)
+                elif i % 2:
+                    _dot(d, x0 + 560, y0 + 62, x1 - 560, y0 + 62, f, S.GOOD, 12)
+                else:
+                    _dot(d, x0 + 60, by - 14, x1 - 60, by - 14, f, S.ACCENT_2, 12)
+        _cap(d, area, ["Memory and devices share the same bandwidth", "Memory traffic no longer competes with the devices"][stage])
+        return
+    sc = (x1 - x0 - 40) / 190
+    ys = [y0 + 90, y0 + 330]
+    d.text((x0 + 10, y0 + 25), "BUS CAN GIVE: 30 MHz x 4 bytes", font=S.font("bold", 38), fill=S.GOOD)
+    k = seg(t, 0.05, 0.3)
+    box(d, (x0 + 10, ys[0], x0 + 20 + 120 * sc * k, ys[0] + 110), "120 MB/s" if k > 0.9 else None, fill=mix(S.CARD, S.GOOD, 0.45), outline=S.GOOD, size=44)
+    d.text((x0 + 10, ys[1] - 65), "DEVICES WANT: 40 + 128 = 168 MB/s", font=S.font("bold", 38), fill=S.BAD)
+    k1, k2 = seg(t, 0.3, 0.45), seg(t, 0.45, 0.7)
+    if k1 > 0.05:
+        box(d, (x0 + 10, ys[1], x0 + 10 + 40 * sc * k1, ys[1] + 110), "Disk 40" if k1 > 0.9 else None, fill=mix(S.CARD, S.ACCENT, 0.45), outline=S.ACCENT, size=40)
+    if k2 > 0.03:
+        box(d, (x0 + 14 + 40 * sc, ys[1], x0 + 14 + 40 * sc + 128 * sc * k2, ys[1] + 110), "Video card 128" if k2 > 0.9 else None,
+            fill=mix(S.CARD, S.ACCENT_2, 0.45), outline=S.ACCENT_2, size=40)
+    lx = x0 + 20 + 120 * sc
+    for yy in range(int(ys[0]) + 110, int(ys[1]) - 12, 24):
+        d.line((lx, yy, lx, yy + 12), fill=S.GOOD, width=5)
+    if t > 0.72:
+        ctext(d, (x0 + x1) / 2, ys[1] + 175, "48 MB/s too much: one or both devices must run slower", S.font("bold", 42), S.BAD)
+
+
+for _f in (io_share, io_modules, io_space, bus_timing, serial_parallel, serial_frames, io_bus):
+    FUNCS[_f.__name__] = _f
 
 
 def _safe_draw(d):
