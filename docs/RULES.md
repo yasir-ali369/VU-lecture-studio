@@ -167,6 +167,8 @@ quality, frame theek, baqi sab — render se pehle achha wala QA, phir render." 
   animation. Change per subject, never per lecture.
 - Focus: big subject code, subject name, big lecture number, "EASY & DETAILED" + "URDU", short topic line
   (`thumb_title`). Built by `slides.thumbnail()` from the subject theme. Give the thumbnail link with every video.
+- (owner 2026-12-30, PERMANENT) With every video ALSO send the thumbnail image itself in the chat
+  (`subjects/<CODE>/out/<NAME>-thumbnail.jpg`, with the send-file tool), together with the repo link.
 
 ## YouTube text (give in chat after every video, each in its own code box)
 - 3 title options: subject code + lecture/topic + "Urdu" + VU (≤ 100 chars).

@@ -60,6 +60,7 @@ stock lines across videos) + real-life examples from Pakistani students' everyda
    - video link: `https://github.com/yasir-ali369/VU-lecture-studio/blob/videos/<CODE>/<NAME>.mp4`
      (folder: `https://github.com/yasir-ali369/VU-lecture-studio/tree/videos/<CODE>`)
    - thumbnail link: `https://github.com/yasir-ali369/VU-lecture-studio/blob/videos/<CODE>/<NAME>-thumbnail.jpg`
+     **and send the thumbnail image itself in the chat** (`subjects/<CODE>/out/<NAME>-thumbnail.jpg`)
    - from `subjects/<CODE>/out/<NAME>-youtube.md`: the 3 titles, the description and the tags,
      **each in its own code box** so he can copy them.
 9. The Action updates `subject.json` + `PROGRESS.md` automatically. Tell the owner the count
